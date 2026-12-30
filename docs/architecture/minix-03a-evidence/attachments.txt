@@ -1,0 +1,11 @@
+os (#block100): disk.qcow2 (qcow2)
+    Attached to:      /machine/peripheral-anon/device[0]
+    Cache mode:       writeback
+
+guard (#block342): /home/ehsantor/Projects/sunlightos-kernel/target/minix03a/guard.raw (raw, read-only)
+    Attached to:      /machine/peripheral-anon/device[3]/virtio-backend
+    Cache mode:       writeback
+
+minix (#block557): /home/ehsantor/Projects/sunlightos-kernel/target/minix03a/test.raw (raw)
+    Attached to:      /machine/peripheral-anon/device[4]/virtio-backend
+    Cache mode:       writeback

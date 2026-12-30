@@ -1,0 +1,49 @@
+[BOOT-SOURCE] media=0 installation=4225ec53-199d-4ad4-a5f8-a4cd40937f7f
+[TTY]  Login success: root (uid=0, gid=0)
+[TTY]  exit: storagectl devices -> 0
+[MINIX] verified disposable VirtIO extent and barrier
+[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX-CENSUS] inventory=true fds=118 service_rows=1 refs=1 stat_slots=0 file_slots=1
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX-CENSUS] rows=1 descriptions=1
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [2, 13, 2, 5, 0, 2, 1, 0], orphans: 1, staged: 0 })
+[MINIX] teardown id=3 refs,inodes,zones=Ok((1, 120, 126)) handles=5 heap=193266
+[MINIX-CENSUS] inventory=false fds=118 service_rows=1 refs=1 stat_slots=1 file_slots=0
+[MINIX] holder=45 retiring sole orphan reference
+[MINIX] result=Ok(())
+[MINIX] child=45 rename unlink truncate busy replacement passed ms=70
+[MINIX] result=Ok(())
+[TTY]  exit: storagectl minix 4 overlap -> 0
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Err(Failed)
+[TTY]  exit: storagectl minix 4 links -> 1
+[TTY]  cmd: ls /mnt/minix-test -> \x1b[38;2;239;241;244mkeep.txt\x1b[0m  \x1b[38;2;112;201;237ma/\x1b[0m  \x1b[38;2;112;201;237mb/\x1b[0m  \x1b[38;2;239;241;244malias\x1b[0m  \x1b[38;2;239;241;244mref\x1b[0m  \x1b[38;2;239;241;244m\xd8\xae\xd9\x88\xd8\xb1\
+[TTY]  exit: ls /mnt/minix-test -> 0
+[TTY]  exit: cat /mnt/minix-test/dir03a/alias03a -> 0
+[TTY]  Login success: user (uid=1000, gid=1000)
+[TTY]  exit: mkdir /tmp/positive03a -> 0
+[TTY]  exit: rmdir /tmp/positive03a -> 0
+[MINIX] uid=1000 open follow lstat readlink chmod chown mkdir=[Err(Access), Err(Access), Err(Access), Err(Access), Err(Failed), Err(Failed), Err(Access)] mount=Err(-1) unmount=Err(-1)
+[TTY]  exit: storagectl minix 4 denied -> 1
+[TTY]  exit: cat /mnt/minix-test/ref -> 1
+[SHUTDOWN] acpi_button at_ms=218990
+[SHUTDOWN] host_received at_ms=218990
+[SHUTDOWN] kernel_entry at_ms=218990
+[SHUTDOWN] kernel_entry at_ms=218990
+[SHUTDOWN] storage_dispatch at_ms=218990
+[MINIX] pre-release shutdown=true Ok(Diagnostics { barriers: [8, 29, 16, 11, 0, 12, 1, 1], orphans: 0, staged: 0 })
+[MINIX] teardown id=3 refs,inodes,zones=Ok((0, 123, 129)) handles=2 heap=193049
+[VFS-N1O] settled lease=1 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=1
+[SHUTDOWN] kernel_entry at_ms=219000
+[SHUTDOWN] storage_reply at_ms=219000 errno=0
+[SHUTDOWN] acpi_s5 at_ms=219000
+[VFS-SHUTDOWN] before descriptions=0 refs=0
+[VFS-SHUTDOWN] before parent=3 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] service settlement complete
+[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before ACPI S5

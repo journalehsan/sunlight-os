@@ -1,0 +1,101 @@
+57ab1b250fb567a3e904ef7348b4ac11b09e4104f504ce588179235f333b6166  /tmp/sunlight-minix03.J1xqrOYB/dev/disk.qcow2
+Leaked cluster 3352 refcount=1 reference=0
+
+1 leaked clusters were found on the image.
+This means waste of disk space, but no harm to data.
+3343/65536 = 5.10% allocated, 0.00% fragmented, 0.00% compressed clusters
+Image end offset: 219742208
+image: /tmp/sunlight-minix03.J1xqrOYB/dev/disk.qcow2
+file format: qcow2
+virtual size: 4 GiB (4294967296 bytes)
+disk size: 209 MiB
+cluster_size: 65536
+Snapshot list:
+ID      TAG               VM_SIZE                DATE        VM_CLOCK     ICOUNT
+1       installed             0 B 2026-12-30 18:23:14  0000:00:00.000          0
+Format specific information:
+    compat: 1.1
+    compression type: zlib
+    lazy refcounts: false
+    refcount bits: 16
+    corrupt: false
+    extended l2: false
+Child node '/file':
+    filename: /tmp/sunlight-minix03.J1xqrOYB/dev/disk.qcow2
+    protocol type: file
+    file length: 210 MiB (219742208 bytes)
+    disk size: 209 MiB
+997647a2ba88c092579bbf2ba770b2feec48d2a43abfe45791021d85f1e76eef  /tmp/sunlight-minix03.O19hxygG/dev/disk.qcow2
+No errors were found on the image.
+3343/65536 = 5.10% allocated, 0.03% fragmented, 0.00% compressed clusters
+Image end offset: 219742208
+image: /tmp/sunlight-minix03.O19hxygG/dev/disk.qcow2
+file format: qcow2
+virtual size: 4 GiB (4294967296 bytes)
+disk size: 209 MiB
+cluster_size: 65536
+Snapshot list:
+ID      TAG               VM_SIZE                DATE        VM_CLOCK     ICOUNT
+1       installed             0 B 2026-12-30 18:30:22  0000:00:00.000          0
+Format specific information:
+    compat: 1.1
+    compression type: zlib
+    lazy refcounts: false
+    refcount bits: 16
+    corrupt: false
+    extended l2: false
+Child node '/file':
+    filename: /tmp/sunlight-minix03.O19hxygG/dev/disk.qcow2
+    protocol type: file
+    file length: 210 MiB (219742208 bytes)
+    disk size: 209 MiB
+Images are identical.
+No errors were found on the image.
+3343/65536 = 5.10% allocated, 0.00% fragmented, 0.00% compressed clusters
+Image end offset: 219676672
+label: gpt
+label-id: 41FD659B-0B0C-4384-98E2-E026F2423F81
+device: first.raw
+unit: sectors
+first-lba: 2048
+last-lba: 8388574
+sector-size: 512
+
+first.raw1 : start=        2048, size=        2048, type=21686148-6449-6E6F-744E-656564454649, uuid=339A5B3C-86DC-46EE-9550-2FF112A74A8B
+first.raw2 : start=        4096, size=     1048576, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B, uuid=85D4D0F5-1000-40B9-975A-DFF41491A40D
+fsck.fat 4.2 (2021-01-31)
+first.fat: 11 files, 53321/130811 clusters
+boot/sunlight-kernel.elf
+2b45ae6fd0a9469494f7c5d37e48e372c57effec19a7d3acd0795ff2a97207fe  -
+boot/sunlight-resources.bin
+4783b646eaa98e611427237791df5f4a96f38fd38cbdf8b86ff5ab63a5409344  -
+boot/limine/limine.conf
+bd2e0474a948673f34c6cc21f54cc215696d58fcb2da25bd63a9b93760421d09  -
+EFI/BOOT/BOOTX64.EFI
+f089fce8536f9a85fa1c2e5b4dff9a772c4137b8a1161b3515ee8f3299edddaf  -
+boot/limine/limine-bios.sys
+2ffe34d4bf8e6f3baf91f37912ff8aa914d73ef10a407fc3093f5f37bfda1b1d  -
+label: gpt
+label-id: 4225EC53-199D-4AD4-A5F8-A4CD40937F7F
+device: second.raw
+unit: sectors
+first-lba: 2048
+last-lba: 8388574
+sector-size: 512
+
+second.raw1 : start=        2048, size=        2048, type=21686148-6449-6E6F-744E-656564454649, uuid=96965044-5599-48B5-91D7-C046CE060E41
+second.raw2 : start=        4096, size=     1048576, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B, uuid=D4578A9A-EFEC-4387-9A6E-9EF744E7577A
+fsck.fat 4.2 (2021-01-31)
+second.fat: 11 files, 53321/130811 clusters
+boot/sunlight-kernel.elf
+2b45ae6fd0a9469494f7c5d37e48e372c57effec19a7d3acd0795ff2a97207fe  -
+boot/sunlight-resources.bin
+4783b646eaa98e611427237791df5f4a96f38fd38cbdf8b86ff5ab63a5409344  -
+boot/limine/limine.conf
+c12d1596dbff75808e4f52e55351b7cac257a545f4ac715977da992e3bd64d82  -
+EFI/BOOT/BOOTX64.EFI
+f089fce8536f9a85fa1c2e5b4dff9a772c4137b8a1161b3515ee8f3299edddaf  -
+boot/limine/limine-bios.sys
+2ffe34d4bf8e6f3baf91f37912ff8aa914d73ef10a407fc3093f5f37bfda1b1d  -
+[{ "start": 0, "length": 65536, "depth": 0, "present": true, "zero": false, "data": true, "compressed": false, "offset": 327680},
+[{ "start": 0, "length": 65536, "depth": 0, "present": true, "zero": false, "data": true, "compressed": false, "offset": 219676672},

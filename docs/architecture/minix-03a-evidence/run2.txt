@@ -1,0 +1,1775 @@
+[BOOT-SOURCE] media=0 installation=4225ec53-199d-4ad4-a5f8-a4cd40937f7f
+[TTY]  exit: storagectl devices -> 0
+[MINIX] verified disposable VirtIO extent and barrier
+[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX-CENSUS] inventory=true fds=120 service_rows=2 refs=3 stat_slots=0 file_slots=1
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] peer=45 records=500 exiting with open fd
+[MINIX] result=Ok(())
+[SCHED] process_reaped pid=45 name='storagectl' user_frames=36 page_tables=8 swap_blocks=0 ipc_cleared=0
+[MINIX] parent=44 child=45 verified=1000 ms=2640
+[MINIX] result=Ok(())
+[SCHED] process_reaped pid=44 name='storagectl' user_frames=100 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY]  exit: storagectl minix 4 multi -> 0
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] /mnt/minix-test renamed and reopened 5 UTF-8 names
+[MINIX] /tmp renamed and reopened 5 UTF-8 names
+[MINIX] result=Ok(())
+[TTY]  exit: storagectl minix 4 names -> 0
+[UTILS] ls start path=/mnt/minix-test/names03a
+[UTILS] ls entries=5
+[UTILS] ls shown=5
+[UTILS] ls pages=2
+[TTY]  cmd: ls /mnt/minix-test/names03a -> \x1b[38;2;239;241;244m\xd8\xb3\xd9\x84\xd8\xa7\xd9\x85.txt\x1b[0m  \x1b[38;2;239;241;244m\xd8\xa7\xd9\x84\xd8\xb9\xd8\xb1\xd8\xa8\xd9\x8a\xd8\xa9.txt\x1b[0m  \x1b[38;2;239;241;244m\xd9\x85\xd8\xaa\xd9\x86 English
+[TTY]  exit: ls /mnt/minix-test/names03a -> 0
+[UTILS] ls start path=/tmp/names03a
+[UTILS] ls entries=5
+[UTILS] ls shown=5
+[UTILS] ls pages=2
+[TTY]  cmd: ls /tmp/names03a -> \x1b[38;2;239;241;244m\xd8\xb3\xd9\x84\xd8\xa7\xd9\x85.txt\x1b[0m  \x1b[38;2;239;241;244m\xd8\xa7\xd9\x84\xd8\xb9\xd8\xb1\xd8\xa8\xd9\x8a\xd8\xa9.txt\x1b[0m  \x1b[38;2;239;241;244m\xd9\x85\xd8\xaa\xd9\x86 English \xdb\xb1\xd
+[TTY]  exit: ls /tmp/names03a -> 0
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] lstat readlink short-buffer passed
+[MINIX] metadata=1000 symlink_stats=1000 seed=58 ms=18770
+[MINIX] result=Ok(())
+[SCHED] process_reaped pid=49 name='storagectl' user_frames=36 page_tables=8 swap_blocks=0 ipc_cleared=0
+[TTY]  exit: storagectl minix 4 metadata -> 0
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [1007, 2045, 25, 21, 0, 22, 1, 8], orphans: 0, staged: 0 })
+[MINIX] teardown id=3 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193279
+[VFS-N1O] settled lease=1 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=1
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=11 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=2 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=2
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=19 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=3 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=3
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=27 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=4 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=4
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=35 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=5 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=5
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=43 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=6 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=6
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=51 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=7 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=7
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=59 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=8 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=8
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=67 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=9 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=9
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=75 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=10 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=10
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=10 ms=130
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=83 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=11 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=11
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=91 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=12 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=12
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=99 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=13 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=13
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=107 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=14 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=14
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=115 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=15 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=15
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=123 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=16 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=16
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=131 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=17 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=17
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=139 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=18 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=18
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=147 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=19 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=19
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=155 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=20 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=20
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=20 ms=260
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=163 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=21 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=21
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=171 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=22 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=22
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=179 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=23 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=23
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=187 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=24 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=24
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=195 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=25 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=25
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=203 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=26 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=26
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=211 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=27 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=27
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=219 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=28 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=28
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=227 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=29 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=29
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=235 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=30 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=30
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=30 ms=380
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=243 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=31 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=31
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=251 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=32 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=32
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=259 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=33 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=33
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=267 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=34 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=34
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=275 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=35 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=35
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=283 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=36 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=36
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=291 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=37 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=37
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=299 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=38 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=38
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=307 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=39 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=39
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=315 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=40 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=40
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=40 ms=500
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=323 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=41 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=41
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=331 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=42 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=42
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=339 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=43 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=43
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=347 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=44 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=44
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=355 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=45 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=45
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=363 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=46 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=46
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=371 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=47 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=47
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=379 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=48 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=48
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=387 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=49 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=49
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=395 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=50 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=50
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=50 ms=650
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=403 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=51 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=51
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=411 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=52 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=52
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=419 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=53 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=53
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=427 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=54 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=54
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=435 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=55 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=55
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=443 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=56 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=56
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=451 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=57 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=57
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=459 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=58 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=58
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=467 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=59 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=59
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=475 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=60 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=60
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=60 ms=780
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=483 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=61 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=61
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=491 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=62 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=62
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=499 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=63 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=63
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=507 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=64 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=64
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=4 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=65 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=65
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=12 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=66 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=66
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=20 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=67 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=67
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=28 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=68 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=68
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=36 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=69 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=69
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=44 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=70 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=70
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=70 ms=930
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=52 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=71 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=71
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=60 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=72 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=72
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=68 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=73 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=73
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=76 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=74 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=74
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=84 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=75 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=75
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=92 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=76 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=76
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=100 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=77 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=77
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=108 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=78 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=78
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=116 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=79 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=79
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=124 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=80 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=80
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=80 ms=1060
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=132 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=81 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=81
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=140 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=82 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=82
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=148 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=83 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=83
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=156 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=84 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=84
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=164 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=85 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=85
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=172 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=86 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=86
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=180 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=87 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=87
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=188 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=88 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=88
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=196 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=89 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=89
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=204 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=90 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=90
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=90 ms=1190
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=212 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=91 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=91
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=220 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=92 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=92
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=228 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=93 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=93
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=236 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=94 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=94
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=244 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=95 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=95
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=252 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=96 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=96
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=260 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=97 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=97
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=268 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=98 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=98
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=276 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=99 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=99
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=284 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=100 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=100
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=100 ms=1320
+[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+[MINIX] result=Ok(())
+[TTY]  exit: storagectl minix 4 cycles -> 0
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] begin mount=9223372041149743396 source=4
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=292 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=101 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=101
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=300 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=102 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=102
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=308 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=103 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=103
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=316 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=104 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=104
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=324 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=105 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=105
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=332 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=106 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=106
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=340 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=107 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=107
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=348 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=108 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=108
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=356 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=109 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=109
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=364 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=110 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=110
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=10 ms=140
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=372 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=111 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=111
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=380 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=112 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=112
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=388 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=113 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=113
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=396 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=114 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=114
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=404 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=115 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=115
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=412 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=116 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=116
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=420 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=117 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=117
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=428 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=118 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=118
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=436 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=119 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=119
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=444 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=120 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=120
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=20 ms=280
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=452 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=121 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=121
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=460 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=122 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=122
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=468 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=123 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=123
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=476 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=124 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=124
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=484 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=125 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=125
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=492 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=126 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=126
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=500 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=127 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=127
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=508 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=128 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=128
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=5 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=129 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=129
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=13 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=130 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=130
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=30 ms=420
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=21 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=131 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=131
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=29 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=132 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=132
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=37 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=133 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=133
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=45 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=134 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=134
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=53 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=135 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=135
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=61 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=136 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=136
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=69 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=137 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=137
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=77 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=138 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=138
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=85 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=139 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=139
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=93 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=140 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=140
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=40 ms=560
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=101 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=141 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=141
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=109 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=142 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=142
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=117 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=143 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=143
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=125 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=144 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=144
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=133 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=145 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=145
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=141 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=146 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=146
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=149 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=147 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=147
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=157 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=148 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=148
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=165 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=149 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=149
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=173 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=150 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=150
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=50 ms=690
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=181 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=151 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=151
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=189 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=152 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=152
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=197 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=153 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=153
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=205 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=154 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=154
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=213 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=155 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=155
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=221 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=156 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=156
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=229 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=157 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=157
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=237 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=158 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=158
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=245 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=159 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=159
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=253 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=160 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=160
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=60 ms=830
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=261 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=161 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=161
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=269 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=162 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=162
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=277 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=163 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=163
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=285 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=164 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=164
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=293 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=165 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=165
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=301 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=166 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=166
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=309 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=167 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=167
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=317 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=168 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=168
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=325 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=169 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=169
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=333 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=170 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=170
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=70 ms=980
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=341 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=171 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=171
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=349 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=172 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=172
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=357 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=173 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=173
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=365 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=174 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=174
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=373 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=175 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=175
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=381 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=176 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=176
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=389 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=177 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=177
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=397 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=178 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=178
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=405 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=179 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=179
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=413 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=180 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=180
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=80 ms=1110
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=421 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=181 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=181
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=429 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=182 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=182
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=437 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=183 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=183
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=445 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=184 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=184
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=453 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=185 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=185
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=461 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=186 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=186
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=469 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=187 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=187
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=477 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=188 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=188
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=485 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=189 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=189
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=493 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=190 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=190
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=90 ms=1240
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=501 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=191 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=191
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=509 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=192 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=192
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=6 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=193 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=193
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=14 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=194 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=194
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=22 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=195 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=195
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=30 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=196 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=196
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=38 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=197 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=197
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=46 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=198 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=198
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=54 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=199 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=199
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=62 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193223
+[VFS-N1O] settled lease=200 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=200
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=100 ms=1370
+[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+[MINIX] result=Ok(())
+[TTY]  exit: storagectl minix 4 cycles -> 0
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] begin mount=9223372041149743174 source=4
+[MINIX] copied=1000 cancelled=100 ms=43600
+[MINIX] result=Ok(())
+[SCHED] process_reaped pid=52 name='storagectl' user_frames=37 page_tables=8 swap_blocks=0 ipc_cleared=0
+[TTY]  exit: storagectl minix 4 transfers -> 0
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] begin mount=9223372041149743174 source=4
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [1449, 7949, 4016, 2700, 0, 2166, 1, 1051], orphans: 0, staged: 0 })
+[MINIX] teardown id=70 refs,inodes,zones=Ok((0, 16, 16)) handles=4 heap=193279
+[VFS-N1O] settled lease=201 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=201
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] result=Ok(())
+[TTY]  exit: storagectl minix 4 detach -> 0
+[MINIX] verified disposable VirtIO extent and barrier
+[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] begin mount=9223372041149743182 source=4
+[MINIX] starting link
+[MINIX] starting symlink
+[MINIX] starting rename
+[MINIX] starting ftruncate
+[MINIX] posix=1 atime=1798654426000000000 ms=130
+[MINIX] posix=100 atime=1798654436000000000 ms=10640
+[MINIX] mixed=100 ms=10640
+[MINIX] starting link
+[MINIX] starting symlink
+[MINIX] starting rename
+[MINIX] starting ftruncate
+[MINIX] posix=1 atime=1798654436000000000 ms=100
+[MINIX] posix=100 atime=1798654450000000000 ms=13610
+[MINIX] mixed=200 ms=24250
+[MINIX] starting link
+[MINIX] starting symlink
+[MINIX] starting rename
+[MINIX] starting ftruncate
+[MINIX] posix=1 atime=1798654450000000000 ms=120
+[MINIX] posix=100 atime=1798654469000000000 ms=19060
+[MINIX] mixed=300 ms=43310
+[MINIX] starting link
+[MINIX] starting symlink
+[MINIX] starting rename
+[MINIX] starting ftruncate
+[MINIX] posix=1 atime=1798654469000000000 ms=200
+[MINIX] posix=100 atime=1798654486000000000 ms=17100
+[MINIX] mixed=400 ms=60410
+[MINIX] starting link
+[MINIX] starting symlink
+[MINIX] starting rename
+[MINIX] starting ftruncate
+[MINIX] posix=1 atime=1798654486000000000 ms=120
+[APP_LIFECYCLE] app_instance_created pid=64 name=Sunlight policy=ExitOnLastWindowClosed
+[APP_LIFECYCLE] app_window_attached pid=64 win_id=4
+[APP_LIFECYCLE] app_lifecycle_policy pid=64 policy=ExitOnLastWindowClosed
+[MINIX] posix=100 atime=1798654502000000000 ms=16370
+[MINIX] mixed=500 ms=76790
+[MINIX] starting link
+[MINIX] starting symlink
+[MINIX] starting rename
+[MINIX] starting ftruncate
+[MINIX] posix=1 atime=1798654502000000000 ms=160
+[UTILS] ls start path=/mnt/minix-test/names03a
+[UTILS] ls entries=5
+[UTILS] ls shown=5
+[UTILS] ls pages=2
+[MINIX] posix=100 atime=1798654518000000000 ms=15780
+[MINIX] mixed=600 ms=92570
+[MINIX] starting link
+[MINIX] starting symlink
+[MINIX] starting rename
+[MINIX] starting ftruncate
+[MINIX] posix=1 atime=1798654518000000000 ms=220
+[UTILS] ls start path=/tmp/names03a
+[UTILS] ls entries=5
+[UTILS] ls shown=5
+[UTILS] ls pages=2
+[MINIX] posix=100 atime=1798654535000000000 ms=16760
+[MINIX] mixed=700 ms=109340
+[MINIX] starting link
+[MINIX] starting symlink
+[MINIX] starting rename
+[MINIX] starting ftruncate
+[MINIX] posix=1 atime=1798654535000000000 ms=190
+[MINIX] posix=100 atime=1798654550000000000 ms=15510
+[MINIX] mixed=800 ms=124860
+[MINIX] starting link
+[MINIX] starting symlink
+[MINIX] starting rename
+[MINIX] starting ftruncate
+[MINIX] posix=1 atime=1798654550000000000 ms=180
+[EXEC] cp fg pid=70
+[SCHED] process_reaped pid=70 name='cp' user_frames=163 page_tables=8 swap_blocks=0 ipc_cleared=0
+[MINIX] posix=100 atime=1798654566000000000 ms=15900
+[MINIX] mixed=900 ms=140760
+[MINIX] starting link
+[MINIX] starting symlink
+[MINIX] starting rename
+[MINIX] starting ftruncate
+[MINIX] posix=1 atime=1798654566000000000 ms=110
+[EXEC] cp fg pid=71
+[SCHED] process_reaped pid=71 name='cp' user_frames=163 page_tables=8 swap_blocks=0 ipc_cleared=0
+[EXEC] cat fg pid=72
+[SCHED] process_reaped pid=72 name='cat' user_frames=8 page_tables=8 swap_blocks=0 ipc_cleared=0

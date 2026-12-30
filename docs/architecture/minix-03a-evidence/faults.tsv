@@ -1,0 +1,660 @@
+operation	failure	nth	lba	result	mount	fsck	reopen	diagnostic	pending_inode2	offline	inode2_mode_links_size	allocated_inode_bits	allocated_zone_bits	root_entries
+create	Read	1	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+create	Read	2	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+create	Read	3	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+create	Read	4	10	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+create	Read	5	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+create	Read	6	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+create	Read	7	10	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+create	Before	1	4	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+create	Before	2	8	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3
+create	Before	3	10	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3
+create	Before	4	8	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3,new=4
+create	After	1	4	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3
+create	After	2	8	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3
+create	After	3	10	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3,new=4
+create	After	4	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3,new=4
+create	Short	1	4	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3
+create	Short	2	8	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3
+create	Short	3	10	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3
+create	Short	4	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3,new=4
+create	Flush	1	0	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3
+create	Flush	2	0	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3
+create	Flush	3	0	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3,new=4
+create	Flush	4	0	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3,new=4
+mkdir	Read	1	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+mkdir	Read	2	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+mkdir	Read	3	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+mkdir	Read	4	10	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+mkdir	Read	5	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+mkdir	Read	6	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+mkdir	Read	7	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+mkdir	Read	8	10	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+mkdir	Before	1	4	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+mkdir	Before	2	6	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3
+mkdir	Before	3	22	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+mkdir	Before	4	23	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+mkdir	Before	5	22	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+mkdir	Before	6	22	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+mkdir	Before	7	8	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+mkdir	Before	8	10	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+mkdir	Before	9	8	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+mkdir	After	1	4	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3
+mkdir	After	2	6	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+mkdir	After	3	22	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+mkdir	After	4	23	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+mkdir	After	5	22	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+mkdir	After	6	22	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+mkdir	After	7	8	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+mkdir	After	8	10	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+mkdir	After	9	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+mkdir	Short	1	4	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3
+mkdir	Short	2	6	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+mkdir	Short	3	22	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+mkdir	Short	4	23	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+mkdir	Short	5	22	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+mkdir	Short	6	22	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+mkdir	Short	7	8	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+mkdir	Short	8	10	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+mkdir	Short	9	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+mkdir	Flush	1	0	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3
+mkdir	Flush	2	0	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+mkdir	Flush	3	0	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+mkdir	Flush	4	0	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+mkdir	Flush	5	0	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+mkdir	Flush	6	0	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+mkdir	Flush	7	0	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+mkdir	Flush	8	0	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+mkdir	Flush	9	0	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+direct	Read	1	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+direct	Read	2	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+direct	Read	3	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+direct	Read	4	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+direct	Read	5	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+direct	Before	1	6	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+direct	Before	2	22	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	7	.=1,..=1,file=2,dir=3
+direct	Before	3	23	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	7	.=1,..=1,file=2,dir=3
+direct	Before	4	22	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	7	.=1,..=1,file=2,dir=3
+direct	Before	5	8	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	7	.=1,..=1,file=2,dir=3
+direct	After	1	6	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	7	.=1,..=1,file=2,dir=3
+direct	After	2	22	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	7	.=1,..=1,file=2,dir=3
+direct	After	3	23	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	7	.=1,..=1,file=2,dir=3
+direct	After	4	22	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	7	.=1,..=1,file=2,dir=3
+direct	After	5	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	7	.=1,..=1,file=2,dir=3
+direct	Short	1	6	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	7	.=1,..=1,file=2,dir=3
+direct	Short	2	22	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	7	.=1,..=1,file=2,dir=3
+direct	Short	3	23	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	7	.=1,..=1,file=2,dir=3
+direct	Short	4	22	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	7	.=1,..=1,file=2,dir=3
+direct	Short	5	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	7	.=1,..=1,file=2,dir=3
+direct	Flush	1	0	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	7	.=1,..=1,file=2,dir=3
+direct	Flush	2	0	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	7	.=1,..=1,file=2,dir=3
+direct	Flush	3	0	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	7	.=1,..=1,file=2,dir=3
+direct	Flush	4	0	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	7	.=1,..=1,file=2,dir=3
+direct	Flush	5	0	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	7	.=1,..=1,file=2,dir=3
+indirect	Read	1	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+indirect	Read	2	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+indirect	Read	3	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+indirect	Read	4	14	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+indirect	Read	5	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+indirect	Read	6	16	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+indirect	Read	7	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+indirect	Read	8	18	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+indirect	Read	9	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+indirect	Read	10	20	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+indirect	Read	11	21	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+indirect	Read	12	14	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+indirect	Read	13	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+indirect	Read	14	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+indirect	Before	1	20	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+indirect	Before	2	21	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+indirect	Before	3	6	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+indirect	Before	4	22	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	7	.=1,..=1,file=2,dir=3
+indirect	Before	5	23	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	7	.=1,..=1,file=2,dir=3
+indirect	Before	6	6	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	7	.=1,..=1,file=2,dir=3
+indirect	Before	7	24	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	8	.=1,..=1,file=2,dir=3
+indirect	Before	8	25	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	8	.=1,..=1,file=2,dir=3
+indirect	Before	9	6	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	8	.=1,..=1,file=2,dir=3
+indirect	Before	10	26	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	9	.=1,..=1,file=2,dir=3
+indirect	Before	11	27	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	9	.=1,..=1,file=2,dir=3
+indirect	Before	12	24	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	9	.=1,..=1,file=2,dir=3
+indirect	Before	13	22	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	9	.=1,..=1,file=2,dir=3
+indirect	Before	14	14	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	9	.=1,..=1,file=2,dir=3
+indirect	Before	15	26	Err(Io)	fenced	0	false		false	true	(33152, 1, 67378177)	3	9	.=1,..=1,file=2,dir=3
+indirect	Before	16	8	Err(Io)	fenced	0	false		false	true	(33152, 1, 67378177)	3	9	.=1,..=1,file=2,dir=3
+indirect	After	1	20	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+indirect	After	2	21	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+indirect	After	3	6	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	7	.=1,..=1,file=2,dir=3
+indirect	After	4	22	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	7	.=1,..=1,file=2,dir=3
+indirect	After	5	23	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	7	.=1,..=1,file=2,dir=3
+indirect	After	6	6	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	8	.=1,..=1,file=2,dir=3
+indirect	After	7	24	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	8	.=1,..=1,file=2,dir=3
+indirect	After	8	25	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	8	.=1,..=1,file=2,dir=3
+indirect	After	9	6	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	9	.=1,..=1,file=2,dir=3
+indirect	After	10	26	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	9	.=1,..=1,file=2,dir=3
+indirect	After	11	27	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	9	.=1,..=1,file=2,dir=3
+indirect	After	12	24	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	9	.=1,..=1,file=2,dir=3
+indirect	After	13	22	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	9	.=1,..=1,file=2,dir=3
+indirect	After	14	14	Err(Io)	fenced	0	false		false	true	(33152, 1, 67378177)	3	9	.=1,..=1,file=2,dir=3
+indirect	After	15	26	Err(Io)	fenced	0	false		false	true	(33152, 1, 67378177)	3	9	.=1,..=1,file=2,dir=3
+indirect	After	16	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 134487041)	3	9	.=1,..=1,file=2,dir=3
+indirect	Short	1	20	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+indirect	Short	2	21	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+indirect	Short	3	6	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	7	.=1,..=1,file=2,dir=3
+indirect	Short	4	22	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	7	.=1,..=1,file=2,dir=3
+indirect	Short	5	23	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	7	.=1,..=1,file=2,dir=3
+indirect	Short	6	6	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	8	.=1,..=1,file=2,dir=3
+indirect	Short	7	24	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	8	.=1,..=1,file=2,dir=3
+indirect	Short	8	25	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	8	.=1,..=1,file=2,dir=3
+indirect	Short	9	6	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	9	.=1,..=1,file=2,dir=3
+indirect	Short	10	26	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	9	.=1,..=1,file=2,dir=3
+indirect	Short	11	27	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	9	.=1,..=1,file=2,dir=3
+indirect	Short	12	24	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	9	.=1,..=1,file=2,dir=3
+indirect	Short	13	22	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	9	.=1,..=1,file=2,dir=3
+indirect	Short	14	14	Err(Io)	fenced	0	false		false	true	(33152, 1, 67378177)	3	9	.=1,..=1,file=2,dir=3
+indirect	Short	15	26	Err(Io)	fenced	0	false		false	true	(33152, 1, 67378177)	3	9	.=1,..=1,file=2,dir=3
+indirect	Short	16	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 134487041)	3	9	.=1,..=1,file=2,dir=3
+indirect	Flush	1	0	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+indirect	Flush	2	0	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+indirect	Flush	3	0	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	7	.=1,..=1,file=2,dir=3
+indirect	Flush	4	0	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	7	.=1,..=1,file=2,dir=3
+indirect	Flush	5	0	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	7	.=1,..=1,file=2,dir=3
+indirect	Flush	6	0	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	8	.=1,..=1,file=2,dir=3
+indirect	Flush	7	0	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	8	.=1,..=1,file=2,dir=3
+indirect	Flush	8	0	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	8	.=1,..=1,file=2,dir=3
+indirect	Flush	9	0	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	9	.=1,..=1,file=2,dir=3
+indirect	Flush	10	0	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	9	.=1,..=1,file=2,dir=3
+indirect	Flush	11	0	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	9	.=1,..=1,file=2,dir=3
+indirect	Flush	12	0	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	9	.=1,..=1,file=2,dir=3
+indirect	Flush	13	0	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	9	.=1,..=1,file=2,dir=3
+indirect	Flush	14	0	Err(Io)	fenced	0	false		false	true	(33152, 1, 67378177)	3	9	.=1,..=1,file=2,dir=3
+indirect	Flush	15	0	Err(Io)	fenced	0	false		false	true	(33152, 1, 67378177)	3	9	.=1,..=1,file=2,dir=3
+indirect	Flush	16	0	Err(Io)	fenced	0	true		false	false	(33152, 1, 134487041)	3	9	.=1,..=1,file=2,dir=3
+truncate	Read	1	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+truncate	Read	2	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+truncate	Read	3	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+truncate	Read	4	14	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+truncate	Read	5	16	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+truncate	Read	6	18	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+truncate	Read	7	19	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+truncate	Read	8	17	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+truncate	Read	9	15	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+truncate	Read	10	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+truncate	Read	11	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+truncate	Before	1	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+truncate	Before	2	6	Err(Io)	fenced	4	false	Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 0)	3	6	.=1,..=1,file=2,dir=3
+truncate	After	1	8	Err(Io)	fenced	4	false	Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 0)	3	6	.=1,..=1,file=2,dir=3
+truncate	After	2	6	Err(Io)	fenced	0	true		false	false	(33152, 1, 0)	3	2	.=1,..=1,file=2,dir=3
+truncate	Short	1	8	Err(Io)	fenced	4	false	Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 0)	3	6	.=1,..=1,file=2,dir=3
+truncate	Short	2	6	Err(Io)	fenced	0	true		false	false	(33152, 1, 0)	3	2	.=1,..=1,file=2,dir=3
+truncate	Flush	1	0	Err(Io)	fenced	4	false	Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 0)	3	6	.=1,..=1,file=2,dir=3
+truncate	Flush	2	0	Err(Io)	fenced	0	true		false	false	(33152, 1, 0)	3	2	.=1,..=1,file=2,dir=3
+unlink	Read	1	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+unlink	Read	2	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+unlink	Read	3	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+unlink	Read	4	10	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+unlink	Read	5	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+unlink	Read	6	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+unlink	Read	7	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+unlink	Read	8	10	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+unlink	Read	9	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+unlink	Read	10	14	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+unlink	Read	11	16	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+unlink	Read	12	18	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+unlink	Read	13	19	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+unlink	Read	14	17	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+unlink	Read	15	15	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+unlink	Read	16	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+unlink	Read	17	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+unlink	Before	1	10	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+unlink	Before	2	8	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	6	.=1,..=1,dir=3
+unlink	Before	3	8	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	6	.=1,..=1,dir=3
+unlink	Before	4	6	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(0, 0, 0)	3	6	.=1,..=1,dir=3
+unlink	Before	5	4	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap.	false	true	(0, 0, 0)	3	2	.=1,..=1,dir=3
+unlink	After	1	10	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	6	.=1,..=1,dir=3
+unlink	After	2	8	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	6	.=1,..=1,dir=3
+unlink	After	3	8	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(0, 0, 0)	3	6	.=1,..=1,dir=3
+unlink	After	4	6	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap.	false	true	(0, 0, 0)	3	2	.=1,..=1,dir=3
+unlink	After	5	4	Err(Io)	fenced	0	true		false	false	(0, 0, 0)	2	2	.=1,..=1,dir=3
+unlink	Short	1	10	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	6	.=1,..=1,dir=3
+unlink	Short	2	8	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	6	.=1,..=1,dir=3
+unlink	Short	3	8	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(0, 0, 0)	3	6	.=1,..=1,dir=3
+unlink	Short	4	6	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap.	false	true	(0, 0, 0)	3	2	.=1,..=1,dir=3
+unlink	Short	5	4	Err(Io)	fenced	0	true		false	false	(0, 0, 0)	2	2	.=1,..=1,dir=3
+unlink	Flush	1	0	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	6	.=1,..=1,dir=3
+unlink	Flush	2	0	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	6	.=1,..=1,dir=3
+unlink	Flush	3	0	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(0, 0, 0)	3	6	.=1,..=1,dir=3
+unlink	Flush	4	0	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap.	false	true	(0, 0, 0)	3	2	.=1,..=1,dir=3
+unlink	Flush	5	0	Err(Io)	fenced	0	true		false	false	(0, 0, 0)	2	2	.=1,..=1,dir=3
+rmdir	Read	1	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rmdir	Read	2	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rmdir	Read	3	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rmdir	Read	4	10	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rmdir	Read	5	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rmdir	Read	6	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rmdir	Read	7	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rmdir	Read	8	12	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rmdir	Read	9	10	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rmdir	Read	10	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rmdir	Read	11	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rmdir	Read	12	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rmdir	Before	1	10	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rmdir	Before	2	8	Err(Io)	fenced	4	false	Inode 1 (mode = 0040755), i_nlinks=3, counted=2. Inode 3 not used, marked used in the bitmap. Zone 6: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	6	.=1,..=1,file=2
+rmdir	Before	3	8	Err(Io)	fenced	4	false	Inode 3 not used, marked used in the bitmap. Zone 6: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	6	.=1,..=1,file=2
+rmdir	Before	4	6	Err(Io)	fenced	4	false	Inode 3 not used, marked used in the bitmap. Zone 6: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	6	.=1,..=1,file=2
+rmdir	Before	5	4	Err(Io)	fenced	4	false	Inode 3 not used, marked used in the bitmap.	false	true	(33152, 1, 67378177)	3	5	.=1,..=1,file=2
+rmdir	After	1	10	Err(Io)	fenced	4	false	Inode 1 (mode = 0040755), i_nlinks=3, counted=2. Inode 3 not used, marked used in the bitmap. Zone 6: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	6	.=1,..=1,file=2
+rmdir	After	2	8	Err(Io)	fenced	4	false	Inode 3 not used, marked used in the bitmap. Zone 6: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	6	.=1,..=1,file=2
+rmdir	After	3	8	Err(Io)	fenced	4	false	Inode 3 not used, marked used in the bitmap. Zone 6: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	6	.=1,..=1,file=2
+rmdir	After	4	6	Err(Io)	fenced	4	false	Inode 3 not used, marked used in the bitmap.	false	true	(33152, 1, 67378177)	3	5	.=1,..=1,file=2
+rmdir	After	5	4	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	2	5	.=1,..=1,file=2
+rmdir	Short	1	10	Err(Io)	fenced	4	false	Inode 1 (mode = 0040755), i_nlinks=3, counted=2. Inode 3 not used, marked used in the bitmap. Zone 6: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	6	.=1,..=1,file=2
+rmdir	Short	2	8	Err(Io)	fenced	4	false	Inode 3 not used, marked used in the bitmap. Zone 6: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	6	.=1,..=1,file=2
+rmdir	Short	3	8	Err(Io)	fenced	4	false	Inode 3 not used, marked used in the bitmap. Zone 6: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	6	.=1,..=1,file=2
+rmdir	Short	4	6	Err(Io)	fenced	4	false	Inode 3 not used, marked used in the bitmap.	false	true	(33152, 1, 67378177)	3	5	.=1,..=1,file=2
+rmdir	Short	5	4	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	2	5	.=1,..=1,file=2
+rmdir	Flush	1	0	Err(Io)	fenced	4	false	Inode 1 (mode = 0040755), i_nlinks=3, counted=2. Inode 3 not used, marked used in the bitmap. Zone 6: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	6	.=1,..=1,file=2
+rmdir	Flush	2	0	Err(Io)	fenced	4	false	Inode 3 not used, marked used in the bitmap. Zone 6: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	6	.=1,..=1,file=2
+rmdir	Flush	3	0	Err(Io)	fenced	4	false	Inode 3 not used, marked used in the bitmap. Zone 6: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	6	.=1,..=1,file=2
+rmdir	Flush	4	0	Err(Io)	fenced	4	false	Inode 3 not used, marked used in the bitmap.	false	true	(33152, 1, 67378177)	3	5	.=1,..=1,file=2
+rmdir	Flush	5	0	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	2	5	.=1,..=1,file=2
+sync	Flush	1	0	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rename	Read	1	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rename	Read	2	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rename	Read	3	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rename	Read	4	10	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rename	Read	5	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rename	Read	6	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rename	Read	7	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rename	Read	8	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rename	Read	9	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rename	Read	10	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rename	Read	11	10	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rename	Read	12	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rename	Read	13	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rename	Read	14	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rename	Read	15	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rename	Read	16	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rename	Read	17	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rename	Read	18	12	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rename	Read	19	12	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rename	Read	20	10	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rename	Read	21	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rename	Before	1	12	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rename	Before	2	10	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rename	Before	3	8	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	6	.=1,..=1,dir=3
+rename	Before	4	8	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	6	.=1,..=1,dir=3
+rename	Before	5	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,dir=3
+rename	After	1	12	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rename	After	2	10	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	6	.=1,..=1,dir=3
+rename	After	3	8	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	6	.=1,..=1,dir=3
+rename	After	4	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,dir=3
+rename	After	5	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,dir=3
+rename	Short	1	12	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rename	Short	2	10	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	6	.=1,..=1,dir=3
+rename	Short	3	8	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	6	.=1,..=1,dir=3
+rename	Short	4	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,dir=3
+rename	Short	5	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,dir=3
+rename	Flush	1	0	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+rename	Flush	2	0	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	6	.=1,..=1,dir=3
+rename	Flush	3	0	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	6	.=1,..=1,dir=3
+rename	Flush	4	0	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,dir=3
+rename	Flush	5	0	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,dir=3
+move_dir	Read	1	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+move_dir	Read	2	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+move_dir	Read	3	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+move_dir	Read	4	10	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+move_dir	Read	5	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+move_dir	Read	6	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+move_dir	Read	7	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+move_dir	Read	8	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+move_dir	Read	9	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+move_dir	Read	10	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+move_dir	Read	11	10	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+move_dir	Read	12	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+move_dir	Read	13	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+move_dir	Read	14	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+move_dir	Read	15	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+move_dir	Read	16	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+move_dir	Read	17	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+move_dir	Read	18	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+move_dir	Read	19	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+move_dir	Read	20	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+move_dir	Read	21	22	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+move_dir	Read	22	22	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+move_dir	Read	23	12	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+move_dir	Read	24	10	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+move_dir	Read	25	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+move_dir	Before	1	22	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+move_dir	Before	2	12	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+move_dir	Before	3	10	Err(Io)	fenced	4	false	Inode 1 (mode = 0040755), i_nlinks=4, counted=3. Inode 4 (mode = 0040755), i_nlinks=2, counted=3. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+move_dir	Before	4	8	Err(Io)	fenced	4	false	Inode 1 (mode = 0040755), i_nlinks=4, counted=3. Inode 3 not used, marked used in the bitmap. Zone 6: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,new=4
+move_dir	Before	5	8	Err(Io)	fenced	4	false	Inode 3 not used, marked used in the bitmap. Zone 6: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,new=4
+move_dir	Before	6	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,new=4
+move_dir	After	1	22	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+move_dir	After	2	12	Err(Io)	fenced	4	false	Inode 1 (mode = 0040755), i_nlinks=4, counted=3. Inode 4 (mode = 0040755), i_nlinks=2, counted=3. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+move_dir	After	3	10	Err(Io)	fenced	4	false	Inode 1 (mode = 0040755), i_nlinks=4, counted=3. Inode 3 not used, marked used in the bitmap. Zone 6: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,new=4
+move_dir	After	4	8	Err(Io)	fenced	4	false	Inode 3 not used, marked used in the bitmap. Zone 6: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,new=4
+move_dir	After	5	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,new=4
+move_dir	After	6	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,new=4
+move_dir	Short	1	22	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+move_dir	Short	2	12	Err(Io)	fenced	4	false	Inode 1 (mode = 0040755), i_nlinks=4, counted=3. Inode 4 (mode = 0040755), i_nlinks=2, counted=3. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+move_dir	Short	3	10	Err(Io)	fenced	4	false	Inode 1 (mode = 0040755), i_nlinks=4, counted=3. Inode 3 not used, marked used in the bitmap. Zone 6: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,new=4
+move_dir	Short	4	8	Err(Io)	fenced	4	false	Inode 3 not used, marked used in the bitmap. Zone 6: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,new=4
+move_dir	Short	5	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,new=4
+move_dir	Short	6	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,new=4
+move_dir	Flush	1	0	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+move_dir	Flush	2	0	Err(Io)	fenced	4	false	Inode 1 (mode = 0040755), i_nlinks=4, counted=3. Inode 4 (mode = 0040755), i_nlinks=2, counted=3. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+move_dir	Flush	3	0	Err(Io)	fenced	4	false	Inode 1 (mode = 0040755), i_nlinks=4, counted=3. Inode 3 not used, marked used in the bitmap. Zone 6: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,new=4
+move_dir	Flush	4	0	Err(Io)	fenced	4	false	Inode 3 not used, marked used in the bitmap. Zone 6: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,new=4
+move_dir	Flush	5	0	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,new=4
+move_dir	Flush	6	0	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,new=4
+replace	Read	1	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3,new=4
+replace	Read	2	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3,new=4
+replace	Read	3	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3,new=4
+replace	Read	4	10	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3,new=4
+replace	Read	5	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3,new=4
+replace	Read	6	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3,new=4
+replace	Read	7	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3,new=4
+replace	Read	8	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3,new=4
+replace	Read	9	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3,new=4
+replace	Read	10	10	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3,new=4
+replace	Read	11	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3,new=4
+replace	Read	12	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3,new=4
+replace	Read	13	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3,new=4
+replace	Read	14	10	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3,new=4
+replace	Read	15	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3,new=4
+replace	Read	16	14	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3,new=4
+replace	Read	17	16	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3,new=4
+replace	Read	18	18	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3,new=4
+replace	Read	19	19	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3,new=4
+replace	Read	20	17	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3,new=4
+replace	Read	21	15	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3,new=4
+replace	Read	22	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3,new=4
+replace	Read	23	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3,new=4
+replace	Before	1	10	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3,new=4
+replace	Before	2	10	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Inode 4 (mode = 0100600), i_nlinks=1, counted=2. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=4,dir=3,new=4
+replace	Before	3	8	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=4,dir=3
+replace	Before	4	8	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=4,dir=3
+replace	Before	5	8	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=4,dir=3
+replace	Before	6	6	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(0, 0, 0)	4	6	.=1,..=1,file=4,dir=3
+replace	Before	7	4	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap.	false	true	(0, 0, 0)	4	2	.=1,..=1,file=4,dir=3
+replace	After	1	10	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Inode 4 (mode = 0100600), i_nlinks=1, counted=2. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=4,dir=3,new=4
+replace	After	2	10	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=4,dir=3
+replace	After	3	8	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=4,dir=3
+replace	After	4	8	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=4,dir=3
+replace	After	5	8	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(0, 0, 0)	4	6	.=1,..=1,file=4,dir=3
+replace	After	6	6	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap.	false	true	(0, 0, 0)	4	2	.=1,..=1,file=4,dir=3
+replace	After	7	4	Err(Io)	fenced	0	true		false	false	(0, 0, 0)	3	2	.=1,..=1,file=4,dir=3
+replace	Short	1	10	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Inode 4 (mode = 0100600), i_nlinks=1, counted=2. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=4,dir=3,new=4
+replace	Short	2	10	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Inode 4 (mode = 0100600), i_nlinks=1, counted=2. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=4,dir=3,new=4
+replace	Short	3	8	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=4,dir=3
+replace	Short	4	8	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=4,dir=3
+replace	Short	5	8	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(0, 0, 0)	4	6	.=1,..=1,file=4,dir=3
+replace	Short	6	6	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap.	false	true	(0, 0, 0)	4	2	.=1,..=1,file=4,dir=3
+replace	Short	7	4	Err(Io)	fenced	0	true		false	false	(0, 0, 0)	3	2	.=1,..=1,file=4,dir=3
+replace	Flush	1	0	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Inode 4 (mode = 0100600), i_nlinks=1, counted=2. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=4,dir=3,new=4
+replace	Flush	2	0	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=4,dir=3
+replace	Flush	3	0	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=4,dir=3
+replace	Flush	4	0	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=4,dir=3
+replace	Flush	5	0	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(0, 0, 0)	4	6	.=1,..=1,file=4,dir=3
+replace	Flush	6	0	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap.	false	true	(0, 0, 0)	4	2	.=1,..=1,file=4,dir=3
+replace	Flush	7	0	Err(Io)	fenced	0	true		false	false	(0, 0, 0)	3	2	.=1,..=1,file=4,dir=3
+link	Read	1	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+link	Read	2	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+link	Read	3	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+link	Read	4	10	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+link	Read	5	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+link	Read	6	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+link	Read	7	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+link	Read	8	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+link	Read	9	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+link	Read	10	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+link	Read	11	10	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+link	Read	12	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+link	Read	13	10	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+link	Before	1	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+link	Before	2	10	Err(Io)	fenced	4	false	Inode 2 (mode = 0100600), i_nlinks=2, counted=1.	false	true	(33152, 2, 67378177)	3	6	.=1,..=1,file=2,dir=3
+link	Before	3	8	Err(Io)	fenced	4	false	Inode 2 (mode = 0100600), i_nlinks=2, counted=1.	false	true	(33152, 2, 67378177)	3	6	.=1,..=1,file=2,dir=3,new=2
+link	After	1	8	Err(Io)	fenced	4	false	Inode 2 (mode = 0100600), i_nlinks=2, counted=1.	false	true	(33152, 2, 67378177)	3	6	.=1,..=1,file=2,dir=3
+link	After	2	10	Err(Io)	fenced	4	false	Inode 2 (mode = 0100600), i_nlinks=2, counted=1.	false	true	(33152, 2, 67378177)	3	6	.=1,..=1,file=2,dir=3,new=2
+link	After	3	8	Err(Io)	fenced	0	true		false	false	(33152, 2, 67378177)	3	6	.=1,..=1,file=2,dir=3,new=2
+link	Short	1	8	Err(Io)	fenced	4	false	Inode 2 (mode = 0100600), i_nlinks=2, counted=1.	false	true	(33152, 2, 67378177)	3	6	.=1,..=1,file=2,dir=3
+link	Short	2	10	Err(Io)	fenced	4	false	Inode 2 (mode = 0100600), i_nlinks=2, counted=1.	false	true	(33152, 2, 67378177)	3	6	.=1,..=1,file=2,dir=3
+link	Short	3	8	Err(Io)	fenced	0	true		false	false	(33152, 2, 67378177)	3	6	.=1,..=1,file=2,dir=3,new=2
+link	Flush	1	0	Err(Io)	fenced	4	false	Inode 2 (mode = 0100600), i_nlinks=2, counted=1.	false	true	(33152, 2, 67378177)	3	6	.=1,..=1,file=2,dir=3
+link	Flush	2	0	Err(Io)	fenced	4	false	Inode 2 (mode = 0100600), i_nlinks=2, counted=1.	false	true	(33152, 2, 67378177)	3	6	.=1,..=1,file=2,dir=3,new=2
+link	Flush	3	0	Err(Io)	fenced	0	true		false	false	(33152, 2, 67378177)	3	6	.=1,..=1,file=2,dir=3,new=2
+symlink	Read	1	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+symlink	Read	2	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+symlink	Read	3	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+symlink	Read	4	10	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+symlink	Read	5	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+symlink	Read	6	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+symlink	Read	7	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+symlink	Read	8	10	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+symlink	Before	1	4	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+symlink	Before	2	6	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3
+symlink	Before	3	22	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+symlink	Before	4	23	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+symlink	Before	5	22	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+symlink	Before	6	8	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+symlink	Before	7	10	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+symlink	Before	8	8	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+symlink	After	1	4	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3
+symlink	After	2	6	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+symlink	After	3	22	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+symlink	After	4	23	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+symlink	After	5	22	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+symlink	After	6	8	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+symlink	After	7	10	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+symlink	After	8	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+symlink	Short	1	4	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3
+symlink	Short	2	6	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+symlink	Short	3	22	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+symlink	Short	4	23	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+symlink	Short	5	22	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+symlink	Short	6	8	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+symlink	Short	7	10	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+symlink	Short	8	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+symlink	Flush	1	0	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3
+symlink	Flush	2	0	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+symlink	Flush	3	0	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+symlink	Flush	4	0	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+symlink	Flush	5	0	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+symlink	Flush	6	0	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+symlink	Flush	7	0	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+symlink	Flush	8	0	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,new=4
+open_unlink	Read	1	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+open_unlink	Read	2	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+open_unlink	Read	3	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+open_unlink	Read	4	10	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+open_unlink	Read	5	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+open_unlink	Read	6	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+open_unlink	Read	7	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+open_unlink	Read	8	10	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+open_unlink	Read	9	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+open_unlink	Before	1	10	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+open_unlink	Before	2	8	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	6	.=1,..=1,dir=3
+open_unlink	Before	3	8	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	6	.=1,..=1,dir=3
+open_unlink	After	1	10	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	6	.=1,..=1,dir=3
+open_unlink	After	2	8	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	6	.=1,..=1,dir=3
+open_unlink	After	3	8	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 0, 67378177)	3	6	.=1,..=1,dir=3
+open_unlink	Short	1	10	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	6	.=1,..=1,dir=3
+open_unlink	Short	2	8	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	6	.=1,..=1,dir=3
+open_unlink	Short	3	8	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 0, 67378177)	3	6	.=1,..=1,dir=3
+open_unlink	Flush	1	0	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	6	.=1,..=1,dir=3
+open_unlink	Flush	2	0	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	3	6	.=1,..=1,dir=3
+open_unlink	Flush	3	0	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 0, 67378177)	3	6	.=1,..=1,dir=3
+last_close	Read	1	4	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	true	true	(33152, 0, 67378177)	3	6	.=1,..=1,dir=3
+last_close	Read	2	8	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	true	true	(33152, 0, 67378177)	3	6	.=1,..=1,dir=3
+last_close	Read	3	6	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	true	true	(33152, 0, 67378177)	3	6	.=1,..=1,dir=3
+last_close	Read	4	14	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	true	true	(33152, 0, 67378177)	3	6	.=1,..=1,dir=3
+last_close	Read	5	16	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	true	true	(33152, 0, 67378177)	3	6	.=1,..=1,dir=3
+last_close	Read	6	18	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	true	true	(33152, 0, 67378177)	3	6	.=1,..=1,dir=3
+last_close	Read	7	19	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	true	true	(33152, 0, 67378177)	3	6	.=1,..=1,dir=3
+last_close	Read	8	17	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	true	true	(33152, 0, 67378177)	3	6	.=1,..=1,dir=3
+last_close	Read	9	15	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	true	true	(33152, 0, 67378177)	3	6	.=1,..=1,dir=3
+last_close	Read	10	8	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	true	true	(33152, 0, 67378177)	3	6	.=1,..=1,dir=3
+last_close	Read	11	6	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	true	true	(33152, 0, 67378177)	3	6	.=1,..=1,dir=3
+last_close	Read	12	4	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	true	true	(33152, 0, 67378177)	3	6	.=1,..=1,dir=3
+last_close	Before	1	8	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	true	true	(33152, 0, 67378177)	3	6	.=1,..=1,dir=3
+last_close	Before	2	6	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	true	true	(0, 0, 0)	3	6	.=1,..=1,dir=3
+last_close	Before	3	4	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap.	true	true	(0, 0, 0)	3	2	.=1,..=1,dir=3
+last_close	After	1	8	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	true	true	(0, 0, 0)	3	6	.=1,..=1,dir=3
+last_close	After	2	6	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap.	true	true	(0, 0, 0)	3	2	.=1,..=1,dir=3
+last_close	After	3	4	Err(Io)	fenced	0	true		true	false	(0, 0, 0)	2	2	.=1,..=1,dir=3
+last_close	Short	1	8	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	true	true	(0, 0, 0)	3	6	.=1,..=1,dir=3
+last_close	Short	2	6	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap.	true	true	(0, 0, 0)	3	2	.=1,..=1,dir=3
+last_close	Short	3	4	Err(Io)	fenced	0	true		true	false	(0, 0, 0)	2	2	.=1,..=1,dir=3
+last_close	Flush	1	0	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	true	true	(0, 0, 0)	3	6	.=1,..=1,dir=3
+last_close	Flush	2	0	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap.	true	true	(0, 0, 0)	3	2	.=1,..=1,dir=3
+last_close	Flush	3	0	Err(Io)	fenced	0	true		true	false	(0, 0, 0)	2	2	.=1,..=1,dir=3
+chmod	Read	1	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+chmod	Read	2	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+chmod	Read	3	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+chmod	Read	4	10	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+chmod	Read	5	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+chmod	Read	6	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+chmod	Read	7	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+chmod	Read	8	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+chmod	Read	9	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+chmod	Read	10	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+chmod	Read	11	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+chmod	Before	1	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+chmod	After	1	8	Err(Io)	fenced	0	true		false	false	(33188, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+chmod	Short	1	8	Err(Io)	fenced	0	true		false	false	(33188, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+chmod	Flush	1	0	Err(Io)	fenced	0	true		false	false	(33188, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+chown	Read	1	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+chown	Read	2	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+chown	Read	3	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+chown	Read	4	10	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+chown	Read	5	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+chown	Read	6	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+chown	Read	7	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+chown	Read	8	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+chown	Read	9	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+chown	Read	10	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+chown	Read	11	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+chown	Before	1	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+chown	After	1	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+chown	Short	1	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+chown	Flush	1	0	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+resize	Read	1	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+resize	Read	2	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+resize	Read	3	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+resize	Read	4	14	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+resize	Read	5	16	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+resize	Read	6	18	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+resize	Read	7	19	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+resize	Read	8	17	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+resize	Read	9	15	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+resize	Read	10	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+resize	Read	11	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+resize	Before	1	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+resize	Before	2	6	Err(Io)	fenced	4	false	Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 513)	3	6	.=1,..=1,file=2,dir=3
+resize	After	1	8	Err(Io)	fenced	4	false	Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 513)	3	6	.=1,..=1,file=2,dir=3
+resize	After	2	6	Err(Io)	fenced	0	true		false	false	(33152, 1, 513)	3	2	.=1,..=1,file=2,dir=3
+resize	Short	1	8	Err(Io)	fenced	4	false	Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 513)	3	6	.=1,..=1,file=2,dir=3
+resize	Short	2	6	Err(Io)	fenced	0	true		false	false	(33152, 1, 513)	3	2	.=1,..=1,file=2,dir=3
+resize	Flush	1	0	Err(Io)	fenced	4	false	Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.	false	true	(33152, 1, 513)	3	6	.=1,..=1,file=2,dir=3
+resize	Flush	2	0	Err(Io)	fenced	0	true		false	false	(33152, 1, 513)	3	2	.=1,..=1,file=2,dir=3
+rename_link	Read	1	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+rename_link	Read	2	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+rename_link	Read	3	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+rename_link	Read	4	10	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+rename_link	Read	5	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+rename_link	Read	6	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+rename_link	Read	7	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+rename_link	Read	8	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+rename_link	Read	9	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+rename_link	Read	10	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+rename_link	Read	11	10	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+rename_link	Read	12	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+rename_link	Read	13	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+rename_link	Read	14	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+rename_link	Read	15	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+rename_link	Read	16	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+rename_link	Read	17	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+rename_link	Read	18	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+rename_link	Read	19	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+rename_link	Read	20	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+rename_link	Read	21	12	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+rename_link	Read	22	12	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+rename_link	Read	23	10	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+rename_link	Read	24	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+rename_link	Before	1	12	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+rename_link	Before	2	10	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+rename_link	Before	3	8	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+rename_link	Before	4	8	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+rename_link	Before	5	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+rename_link	After	1	12	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+rename_link	After	2	10	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+rename_link	After	3	8	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+rename_link	After	4	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+rename_link	After	5	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+rename_link	Short	1	12	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+rename_link	Short	2	10	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+rename_link	Short	3	8	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+rename_link	Short	4	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+rename_link	Short	5	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+rename_link	Flush	1	0	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+rename_link	Flush	2	0	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+rename_link	Flush	3	0	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+rename_link	Flush	4	0	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+rename_link	Flush	5	0	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+unlink_link	Read	1	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+unlink_link	Read	2	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+unlink_link	Read	3	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+unlink_link	Read	4	10	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+unlink_link	Read	5	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+unlink_link	Read	6	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+unlink_link	Read	7	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+unlink_link	Read	8	10	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+unlink_link	Read	9	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+unlink_link	Read	10	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+unlink_link	Read	11	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+unlink_link	Before	1	10	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+unlink_link	Before	2	8	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+unlink_link	Before	3	8	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+unlink_link	Before	4	6	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+unlink_link	Before	5	4	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3
+unlink_link	After	1	10	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+unlink_link	After	2	8	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+unlink_link	After	3	8	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+unlink_link	After	4	6	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3
+unlink_link	After	5	4	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+unlink_link	Short	1	10	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,ref=4
+unlink_link	Short	2	8	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+unlink_link	Short	3	8	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+unlink_link	Short	4	6	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3
+unlink_link	Short	5	4	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+unlink_link	Flush	1	0	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+unlink_link	Flush	2	0	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+unlink_link	Flush	3	0	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.	false	true	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3
+unlink_link	Flush	4	0	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.	false	true	(33152, 1, 67378177)	4	6	.=1,..=1,file=2,dir=3
+unlink_link	Flush	5	0	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	3	6	.=1,..=1,file=2,dir=3
+publish_temp	Read	1	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,temp=4
+publish_temp	Read	2	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,temp=4
+publish_temp	Read	3	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,temp=4
+publish_temp	Read	4	10	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,temp=4
+publish_temp	Read	5	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,temp=4
+publish_temp	Read	6	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,temp=4
+publish_temp	Read	7	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,temp=4
+publish_temp	Read	8	4	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,temp=4
+publish_temp	Read	9	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,temp=4
+publish_temp	Read	10	6	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,temp=4
+publish_temp	Read	11	10	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,temp=4
+publish_temp	Read	12	10	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,temp=4
+publish_temp	Read	13	8	Err(Io)	unchanged	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,temp=4
+publish_temp	Before	1	10	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,temp=4
+publish_temp	Before	2	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,final=4
+publish_temp	Before	3	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,final=4
+publish_temp	After	1	10	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,final=4
+publish_temp	After	2	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,final=4
+publish_temp	After	3	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,final=4
+publish_temp	Short	1	10	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,temp=4
+publish_temp	Short	2	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,final=4
+publish_temp	Short	3	8	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,final=4
+publish_temp	Flush	1	0	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,final=4
+publish_temp	Flush	2	0	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,final=4
+publish_temp	Flush	3	0	Err(Io)	fenced	0	true		false	false	(33152, 1, 67378177)	4	7	.=1,..=1,file=2,dir=3,final=4

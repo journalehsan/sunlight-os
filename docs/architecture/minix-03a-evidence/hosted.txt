@@ -1,0 +1,86 @@
+rustc 1.98.0-nightly (8954863c8 2026-06-05)
+cargo 1.98.0-nightly (0b1123a48 2026-06-01)
+empty.img: OK
+reference.img: OK
+mkfs.minix from util-linux 2.42.4
+fsck.minix from util-linux 2.42.4
+test result: ok. 160 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+test vfs_rpc::file_transport::tests::leaf_observations_require_an_exact_receipt_and_no_flags ... ok
+test result: ok. 204 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test open::minix_tests::independent_callers_append_dup_and_retirement ... ignored, uses the Linux MINIX fixture in tools/minix/rw.sh
+test result: ok. 113 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test open::minix_tests::independent_callers_append_dup_and_retirement ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 113 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+barrier mount writes=0 flushes=1 wait_ns=691048 io_ns=29976 total_ns=749665
+distribution mount bytes=0 buckets=[0, 0, 1, 0, 0, 0]
+barrier create writes=4 flushes=4 wait_ns=2937121 io_ns=84158 total_ns=3049354
+distribution create bytes=2048 buckets=[0, 0, 4, 0, 0, 0]
+barrier write3 writes=5 flushes=5 wait_ns=3064465 io_ns=46761 total_ns=3121332
+distribution write3 bytes=2560 buckets=[0, 0, 5, 0, 0, 0]
+barrier rename writes=3 flushes=3 wait_ns=1761963 io_ns=41723 total_ns=1819895
+distribution rename bytes=1536 buckets=[0, 0, 3, 0, 0, 0]
+barrier truncate1 writes=1 flushes=1 wait_ns=601130 io_ns=12553 total_ns=618648
+distribution truncate1 bytes=512 buckets=[0, 0, 1, 0, 0, 0]
+barrier sync writes=0 flushes=1 wait_ns=1698 io_ns=0 total_ns=2441
+distribution sync bytes=0 buckets=[1, 0, 0, 0, 0, 0]
+barrier unlink writes=5 flushes=5 wait_ns=3272420 io_ns=57427 total_ns=3343859
+distribution unlink bytes=2560 buckets=[0, 0, 5, 0, 0, 0]
+attribution Diagnostics { barriers: [1, 8, 4, 3, 0, 2, 1, 1], orphans: 0, staged: 0 }
+barrier unmount writes=0 flushes=1 wait_ns=626226 io_ns=10512 total_ns=657065
+distribution unmount bytes=0 buckets=[0, 0, 1, 0, 0, 0]
+injected=659
+test guarded_transfer_and_cancel ... 16 inodes
+test inspect_links_without_following ... 16 inodes
+seed=42 rename/link/open-unlink cycles=1000 baseline=final (0, 4, 4) elapsed=25.086368419s
+mounts=100 lifecycle=1000 elapsed=7.611060515s create/write/sync/open-read-close/delete mean_ns=[2078686, 2585517, 71783, 20632, 2584349]
+random mutations=1000 writes=857 mean_ns=7122955 reads=1000 mean_ns=13499
+sequential 1MiB write=4.243782317s read=6.207958ms
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 60.79s
+new/سلام size=67378180 mode=100640 uid=123 gid=456 times=1700000100
+MINIX_INTEROP_OK
+empty.img: OK
+reference.img: OK
+hard link, ownership, permissions, symlink chain and moved directory OK
+MINIX_INTEROP_OK
+config0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s
+config1
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s
+files
+test tests::write_layout_previews ... ignored, Writes host framebuffer previews; run explicitly for visual review
+test result: ok. 40 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.15s
+libc
+test file_ops::job::tests::cut_selection_records_non_prefix_completion_and_rejects_cross_filesystem_move ... ok
+test file_ops::job::tests::cancel_preparation_stream_and_commit_leave_sources_and_previous_publications ... ok
+test file_ops::job::tests::faults_and_source_changes_do_not_publish_or_discard_original ... ok
+test file_ops::job::tests::history_bounds_stalls_pauses_and_clock_anomalies ... ok
+test file_ops::job::tests::publication_race_keep_both_preserves_other_writer ... ok
+test file_ops::job::tests::streaming_short_reads_and_writes_count_confirmed_bytes ... ok
+test file_ops::tests::duplicate_names_keep_extensions_and_dotfiles ... ok
+test file_ops::tests::conflicts_and_descendant_targets_do_not_modify_sources ... ok
+test file_ops::tests::normalized_paths_cannot_hide_descendants ... ok
+test file_ops::tests::failed_write_removes_incomplete_file_and_keeps_original ... ok
+test file_ops::tests::failed_reservation_removes_empty_destination_and_keeps_original ... ok
+test file_ops::tests::partial_move_reports_only_successful_prefix ... ok
+test file_ops::tests::named_tree_copy_can_publish_hidden_sibling_without_overwrite ... ok
+test file_ops::tests::overlapping_and_missing_sources_fail_before_copying ... ok
+test file_ops::tests::remove_tree_cleans_nested_staging_after_failed_install ... ok
+test file_ops::tests::same_folder_copy_gets_unique_name_but_cut_is_a_noop ... ok
+test file_ops::tests::copies_large_nested_tree_and_empty_files_across_directory_pages ... ok
+test result: ok. 161 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+channel
+test result: ok. 204 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test open::minix_tests::independent_callers_append_dup_and_retirement ... ignored, uses the Linux MINIX fixture in tools/minix/rw.sh
+test result: ok. 118 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.02s
+service
+test open::minix_tests::independent_callers_append_dup_and_retirement ... ok
+test result: ok. 120 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  transfer-minix-0
+94e1c77d23e949c5fe5b5309709054b595ae0ddd29b86b0b4f89ba8a7de870fe  transfer-minix-3
+a3467616b46f10050fc4dbe9345546fa8be8a8038ce7bacca572c2f3997c31c0  transfer-minix-8193
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  transfer-tmpfs-0
+94e1c77d23e949c5fe5b5309709054b595ae0ddd29b86b0b4f89ba8a7de870fe  transfer-tmpfs-3
+a3467616b46f10050fc4dbe9345546fa8be8a8038ce7bacca572c2f3997c31c0  transfer-tmpfs-8193
+876ff6efe179d501906b284560e680ff25a97e67df23406323a0ff7e9a1bbde4  interop.img
+37037c7a59f870dea39f6398fc95544dfd8876be778bbee9eabb249ed34521fb  posix.img

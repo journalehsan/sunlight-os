@@ -1,0 +1,41 @@
+0a3812098aa53d12d30497fd4cfcc44e4345e19b119a89f28394b9e734735644  /tmp/sunlight-minix03.O19hxygG/dev/disk.qcow2
+22c90ef2c905f77b24b905e013b3fbb2e4f23d2e63c68c47541d6489fc9c6977  /home/ehsantor/Projects/sunlightos-kernel/target/minix03a/test.raw
+Leaked cluster 8222 refcount=1 reference=0
+
+1 leaked clusters were found on the image.
+This means waste of disk space, but no harm to data.
+8002/65536 = 12.21% allocated, 0.06% fragmented, 0.00% compressed clusters
+Image end offset: 538902528
+[{ "start": 0, "length": 65536, "depth": 0, "present": true, "zero": false, "data": true, "compressed": false, "offset": 379256832},
+Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix03a/aborted.img.
+
+    19 inodes used (1%)
+    86 zones used (1%)
+
+    12 regular files
+     6 directories
+     0 character device files
+     0 block device files
+     1 links
+     1 symbolic links
+------
+    20 files
+95b77c236562f24c3d91e2197cbc0a222f6ce351a0dab38aef30941a8c37947b  /home/ehsantor/Projects/sunlightos-kernel/target/minix03a/aborted.img
+Leaked cluster 8222 identical to guest cluster zero
+label: gpt
+label-id: 4225EC53-199D-4AD4-A5F8-A4CD40937F7F
+device: /home/ehsantor/Projects/sunlightos-kernel/target/minix03a/incident2.raw
+unit: sectors
+first-lba: 2048
+last-lba: 8388574
+sector-size: 512
+
+/home/ehsantor/Projects/sunlightos-kernel/target/minix03a/incident2.raw1 : start=        2048, size=        2048, type=21686148-6449-6E6F-744E-656564454649, uuid=96965044-5599-48B5-91D7-C046CE060E41
+/home/ehsantor/Projects/sunlightos-kernel/target/minix03a/incident2.raw2 : start=        4096, size=     1048576, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B, uuid=D4578A9A-EFEC-4387-9A6E-9EF744E7577A
+fsck.fat 4.2 (2021-01-31)
+/home/ehsantor/Projects/sunlightos-kernel/target/minix03a/incident2.fat: 11 files, 57970/130811 clusters
+4d1044fc173f8aea80e5562f8feaf7720db12af076faa7114e23456739b0d70c  boot/sunlight-kernel.elf
+4783b646eaa98e611427237791df5f4a96f38fd38cbdf8b86ff5ab63a5409344  boot/sunlight-resources.bin
+c12d1596dbff75808e4f52e55351b7cac257a545f4ac715977da992e3bd64d82  boot/limine/limine.conf
+f089fce8536f9a85fa1c2e5b4dff9a772c4137b8a1161b3515ee8f3299edddaf  EFI/BOOT/BOOTX64.EFI
+2ffe34d4bf8e6f3baf91f37912ff8aa914d73ef10a407fc3093f5f37bfda1b1d  boot/limine/limine-bios.sys

@@ -1,0 +1,57 @@
+[BOOT-SOURCE] media=0 installation=4225ec53-199d-4ad4-a5f8-a4cd40937f7f
+[TTY]  Login success: root (uid=0, gid=0)
+[TTY]  exit: storagectl devices -> 0
+[MINIX] verified disposable VirtIO extent and barrier
+[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] no-replace live=Err(Exists)
+[MINIX] no-replace dangling=Err(Exists)
+[MINIX] absolute nested directory nofollow dangling collision loop escape unlink passed
+[MINIX] result=Ok(())
+[TTY]  exit: storagectl minix 4 links -> 0
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX-CENSUS] inventory=true fds=118 service_rows=1 refs=1 stat_slots=0 file_slots=1
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX-CENSUS] rows=1 descriptions=1
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [7, 36, 22, 16, 0, 12, 1, 1], orphans: 1, staged: 0 })
+[MINIX] teardown id=3 refs,inodes,zones=Ok((1, 120, 126)) handles=5 heap=193266
+[MINIX-CENSUS] inventory=false fds=118 service_rows=1 refs=1 stat_slots=1 file_slots=0
+[MINIX] holder=46 retiring sole orphan reference
+[MINIX] result=Ok(())
+[MINIX] child=46 rename unlink truncate busy replacement passed ms=70
+[MINIX] result=Ok(())
+[TTY]  exit: storagectl minix 4 overlap -> 0
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX-CENSUS] inventory=true fds=120 service_rows=2 refs=3 stat_slots=0 file_slots=1
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] peer=48 records=500 exiting with open fd
+[MINIX] result=Ok(())
+[MINIX] parent=47 child=48 verified=1000 ms=2480
+[MINIX] result=Ok(())
+[TTY]  exit: storagectl minix 4 multi -> 0
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [1010, 1053, 35, 22, 0, 22, 1, 3], orphans: 0, staged: 0 })
+[MINIX] teardown id=3 refs,inodes,zones=Ok((0, 119, 125)) handles=4 heap=193105
+[VFS-N1O] settled lease=1 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=1
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] result=Ok(())
+[TTY]  exit: storagectl minix 4 detach -> 0
+[SHUTDOWN] guest_requested at_ms=52680
+[SHUTDOWN] guest_received at_ms=52840
+[SHUTDOWN] kernel_entry at_ms=52840
+[SHUTDOWN] storage_dispatch at_ms=52840
+[SHUTDOWN] kernel_entry at_ms=52840
+[SHUTDOWN] storage_reply at_ms=52840 errno=0
+[SHUTDOWN] acpi_s5 at_ms=52840
+[VFS-SHUTDOWN] before descriptions=0 refs=0
+[VFS-SHUTDOWN] before parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] service settlement complete
+[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before ACPI S5

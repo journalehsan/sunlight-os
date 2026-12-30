@@ -1,0 +1,33 @@
+No errors were found on the image.
+8191/65536 = 12.50% allocated, 0.10% fragmented, 0.00% compressed clusters
+Image end offset: 679739392
+881abb92231cb6b8ff43aae9ca3a5a910dffc06743d0f6c619dbf355b4947004  /home/ehsantor/Projects/sunlightos-kernel/target/minix03a/third.img
+Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix03a/third.img.
+
+   123 inodes used (12%)
+   197 zones used (2%)
+
+    13 regular files
+   106 directories
+     0 character device files
+     0 block device files
+     1 links
+     4 symbolic links
+------
+   124 files
+fsck.fat 4.2 (2021-01-31)
+/home/ehsantor/Projects/sunlightos-kernel/target/minix03a/third.fat: 11 files, 57972/130811 clusters
+3f0b830a3d522f52f575b1c984285a09c29a8c33f1b4aaa7d182b7bd6c4b12bf  boot/sunlight-kernel.elf
+4783b646eaa98e611427237791df5f4a96f38fd38cbdf8b86ff5ab63a5409344  boot/sunlight-resources.bin
+c12d1596dbff75808e4f52e55351b7cac257a545f4ac715977da992e3bd64d82  boot/limine/limine.conf
+f089fce8536f9a85fa1c2e5b4dff9a772c4137b8a1161b3515ee8f3299edddaf  EFI/BOOT/BOOTX64.EFI
+2ffe34d4bf8e6f3baf91f37912ff8aa914d73ef10a407fc3093f5f37bfda1b1d  boot/limine/limine-bios.sys
+2027 blocks
+native keep.txt size=18 mode=100644 uid=0 gid=0
+copy0=abc
+copy1=abc
+native3 alias, ref, 0640 root, moved directory, Persian bytes and cleanup OK
+MINIX_INTEROP_OK
+[    2.037251] reboot: Power down
+Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix03a/third.img.
+/home/ehsantor/Projects/sunlightos-kernel/target/minix03a/third.img: OK

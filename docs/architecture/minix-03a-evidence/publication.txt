@@ -1,0 +1,23 @@
+qemu-img version 11.2.0
+Copyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers
+cluster 5 = leaked cluster 3352
+[{ "start": 0, "length": 65536, "depth": 0, "present": true, "zero": false, "data": true, "compressed": false, "offset": 327680},
+wrote 512/512 bytes at offset 0
+512 bytes, 1 ops; 00.01 sec (91.971 KiB/sec and 183.9413 ops/sec)
+[{ "start": 0, "length": 65536, "depth": 0, "present": true, "zero": false, "data": true, "compressed": false, "offset": 219676672},
+No errors were found on the image.
+3343/65536 = 5.10% allocated, 0.03% fragmented, 0.00% compressed clusters
+Image end offset: 219742208
+Images are identical.
+../minix03/during.txt:os: idle_time_ns=136195301982
+../minix03/during.txt-                          bytes       operations            total_time_ns     merged
+../minix03/during.txt-Read:                 223718400             6995                689773189          0
+../minix03/during.txt-Write:                      512                1                   764164          0
+../minix03/during.txt-Flush:                                         0                        0
+--
+../minix03/pre-mixed.txt:os: idle_time_ns=295664667788
+../minix03/pre-mixed.txt-                          bytes       operations            total_time_ns     merged
+../minix03/pre-mixed.txt-Read:                 223718400             6995                689773189          0
+../minix03/pre-mixed.txt-Write:                      512                1                   764164          0
+../minix03/pre-mixed.txt-Flush:                                         0                        0
+57ab1b250fb567a3e904ef7348b4ac11b09e4104f504ce588179235f333b6166  /tmp/sunlight-minix03.J1xqrOYB/dev/disk.qcow2

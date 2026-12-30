@@ -1,0 +1,85 @@
+{
+  "state": "stopped",
+  "config": {
+    "memory": 4096,
+    "cpu": 2,
+    "firmware": "bios",
+    "gpu": "std",
+    "network": "none",
+    "resolution": "auto",
+    "size": 4,
+    "profile": "alpha",
+    "accel": "tcg",
+    "uuid": "e6cdc0e7-be48-441c-b652-cc25cc205ac6"
+  },
+  "virtual_bytes": 4294967296,
+  "boot": null,
+  "allocated_bytes": 839073792,
+  "freshness": null,
+  "installation": {
+    "schema": 1,
+    "layout": 1,
+    "installation_uuid": "4225ec53-199d-4ad4-a5f8-a4cd40937f7f",
+    "installed_at": "2026-12-30T15:00:21.390492+00:00",
+    "profile": "alpha",
+    "build_iso_sha256": null,
+    "sha256": {
+      "boot/sunlight-kernel.elf": "38cd99733ff75d4edcb3f9cc5df7994508a5baddd174daba5712a665795fd1a4",
+      "EFI/BOOT/BOOTX64.EFI": "f089fce8536f9a85fa1c2e5b4dff9a772c4137b8a1161b3515ee8f3299edddaf",
+      "boot/limine/limine-bios.sys": "2ffe34d4bf8e6f3baf91f37912ff8aa914d73ef10a407fc3093f5f37bfda1b1d",
+      "boot/sunlight-resources.bin": "4783b646eaa98e611427237791df5f4a96f38fd38cbdf8b86ff5ab63a5409344",
+      "boot/limine/limine.conf": "c12d1596dbff75808e4f52e55351b7cac257a545f4ac715977da992e3bd64d82"
+    },
+    "bootloader": "Limine g5ed5674",
+    "build": {
+      "version": "0.3.12458-alpha.3",
+      "revision": "c25dd06b27a128f48e86f0eb441cdf69e886e056",
+      "dirty": true,
+      "profile": "alpha-minix",
+      "sha256": {
+        "boot/sunlight-kernel.elf": "38cd99733ff75d4edcb3f9cc5df7994508a5baddd174daba5712a665795fd1a4",
+        "boot/sunlight-resources.bin": "4783b646eaa98e611427237791df5f4a96f38fd38cbdf8b86ff5ab63a5409344"
+      },
+      "id": "64ec37e6e2d84f630bcecc4894c2462a0dac53f2fd18b2ce471a82c3e03fd242"
+    },
+    "generation": 4
+  }
+}
+{
+  "expected": {
+    "version": "0.3.12458-alpha.3",
+    "revision": "c25dd06b27a128f48e86f0eb441cdf69e886e056",
+    "dirty": true,
+    "profile": "alpha-minix",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "38cd99733ff75d4edcb3f9cc5df7994508a5baddd174daba5712a665795fd1a4",
+      "boot/sunlight-resources.bin": "4783b646eaa98e611427237791df5f4a96f38fd38cbdf8b86ff5ab63a5409344"
+    },
+    "id": "64ec37e6e2d84f630bcecc4894c2462a0dac53f2fd18b2ce471a82c3e03fd242"
+  },
+  "installed": {
+    "version": "0.3.12458-alpha.3",
+    "revision": "c25dd06b27a128f48e86f0eb441cdf69e886e056",
+    "dirty": true,
+    "profile": "alpha-minix",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "38cd99733ff75d4edcb3f9cc5df7994508a5baddd174daba5712a665795fd1a4",
+      "boot/sunlight-resources.bin": "4783b646eaa98e611427237791df5f4a96f38fd38cbdf8b86ff5ab63a5409344"
+    },
+    "id": "64ec37e6e2d84f630bcecc4894c2462a0dac53f2fd18b2ce471a82c3e03fd242"
+  },
+  "generation": 4,
+  "running": null
+}
+No errors were found on the image.
+8193/65536 = 12.50% allocated, 0.13% fragmented, 0.00% compressed clusters
+Image end offset: 839319552
+57ab1b250fb567a3e904ef7348b4ac11b09e4104f504ce588179235f333b6166  /tmp/sunlight-minix03.J1xqrOYB/dev/disk.qcow2
+0a3812098aa53d12d30497fd4cfcc44e4345e19b119a89f28394b9e734735644  /tmp/sunlight-minix03.O19hxygG/dev/disk.qcow2
+22c90ef2c905f77b24b905e013b3fbb2e4f23d2e63c68c47541d6489fc9c6977  /home/ehsantor/Projects/sunlightos-kernel/target/minix03a/test.raw
+95b77c236562f24c3d91e2197cbc0a222f6ce351a0dab38aef30941a8c37947b  /home/ehsantor/Projects/sunlightos-kernel/target/minix03a/aborted.img
+2f5d89ac5e8e94e5f19ceb5a94d62dbde0a3778ac2a10f16b964e839ecbfdbe6  /home/ehsantor/Projects/sunlightos-kernel/target/minix03a/orderly.img
+2f5d89ac5e8e94e5f19ceb5a94d62dbde0a3778ac2a10f16b964e839ecbfdbe6  /home/ehsantor/Projects/sunlightos-kernel/target/minix03a/cold-check.img
+881abb92231cb6b8ff43aae9ca3a5a910dffc06743d0f6c619dbf355b4947004  /home/ehsantor/Projects/sunlightos-kernel/target/minix03a/third.img
+18ec722ded9e61186e7bcce8009bb9dbfa9fdbd7d8b3dc73bdecd85996eddf05  /home/ehsantor/Projects/sunlightos-kernel/target/minix03a/before-user.img
+18ec722ded9e61186e7bcce8009bb9dbfa9fdbd7d8b3dc73bdecd85996eddf05  /home/ehsantor/Projects/sunlightos-kernel/target/minix03a/after-user.img

@@ -1,0 +1,32 @@
+/home/ehsantor/Projects/sunlightos-kernel/target/qcow-probe.kGYXgdYc
+qemu-img version 11.2.0
+Copyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers
+writeback
+wrote 512/512 bytes at offset 0
+512 bytes, 1 ops; 00.00 sec (162.893 KiB/sec and 325.7854 ops/sec)
+qemu-io> wrote 512/512 bytes at offset 0
+Leaked cluster 9 refcount=1 reference=0
+
+1 leaked clusters were found on the image.
+This means waste of disk space, but no harm to data.
+1/64 = 1.56% allocated, 0.00% fragmented, 0.00% compressed clusters
+Image end offset: 655360
+No errors were found on the image.
+1/64 = 1.56% allocated, 0.00% fragmented, 0.00% compressed clusters
+Image end offset: 655360
+Images are identical.
+[{ "start": 0, "length": 4096, "depth": 0, "present": true, "zero": false, "data": true, "compressed": false, "offset": 327680},
+[{ "start": 0, "length": 65536, "depth": 0, "present": true, "zero": false, "data": true, "compressed": false, "offset": 589824},
+directsync
+wrote 512/512 bytes at offset 0
+512 bytes, 1 ops; 00.00 sec (180.187 KiB/sec and 360.3741 ops/sec)
+qemu-io> wrote 512/512 bytes at offset 0
+No errors were found on the image.
+1/64 = 1.56% allocated, 0.00% fragmented, 0.00% compressed clusters
+Image end offset: 655360
+No errors were found on the image.
+1/64 = 1.56% allocated, 0.00% fragmented, 0.00% compressed clusters
+Image end offset: 655360
+Images are identical.
+[{ "start": 0, "length": 65536, "depth": 0, "present": true, "zero": false, "data": true, "compressed": false, "offset": 589824},
+[{ "start": 0, "length": 65536, "depth": 0, "present": true, "zero": false, "data": true, "compressed": false, "offset": 589824},

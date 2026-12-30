@@ -1,0 +1,92 @@
+Wed Dec 30 21:39:42 +0330 2026
+{
+  "state": "stopped",
+  "config": {
+    "memory": 4096,
+    "cpu": 2,
+    "firmware": "bios",
+    "gpu": "std",
+    "network": "none",
+    "resolution": "auto",
+    "size": 4,
+    "profile": "alpha",
+    "accel": "tcg",
+    "uuid": "e6cdc0e7-be48-441c-b652-cc25cc205ac6"
+  },
+  "virtual_bytes": 4294967296,
+  "boot": null,
+  "allocated_bytes": 379076608,
+  "freshness": null,
+  "installation": {
+    "schema": 1,
+    "layout": 1,
+    "installation_uuid": "4225ec53-199d-4ad4-a5f8-a4cd40937f7f",
+    "installed_at": "2026-12-30T15:00:21.390492+00:00",
+    "profile": "alpha",
+    "build_iso_sha256": null,
+    "sha256": {
+      "boot/sunlight-kernel.elf": "1d9103c7aa9bf9b3cffab589fecdab842d5906c3c6b45cc99be3b60c8462e978",
+      "EFI/BOOT/BOOTX64.EFI": "f089fce8536f9a85fa1c2e5b4dff9a772c4137b8a1161b3515ee8f3299edddaf",
+      "boot/limine/limine-bios.sys": "2ffe34d4bf8e6f3baf91f37912ff8aa914d73ef10a407fc3093f5f37bfda1b1d",
+      "boot/sunlight-resources.bin": "4783b646eaa98e611427237791df5f4a96f38fd38cbdf8b86ff5ab63a5409344",
+      "boot/limine/limine.conf": "c12d1596dbff75808e4f52e55351b7cac257a545f4ac715977da992e3bd64d82"
+    },
+    "bootloader": "Limine g5ed5674",
+    "build": {
+      "version": "0.3.12458-alpha.3",
+      "revision": "a21841eb7b2cb9c16d930665e6753914eba9b875",
+      "dirty": true,
+      "profile": "alpha-minix",
+      "sha256": {
+        "boot/sunlight-kernel.elf": "1d9103c7aa9bf9b3cffab589fecdab842d5906c3c6b45cc99be3b60c8462e978",
+        "boot/sunlight-resources.bin": "4783b646eaa98e611427237791df5f4a96f38fd38cbdf8b86ff5ab63a5409344"
+      },
+      "id": "b9c88f21eb7cd84df9adeb896b82184e62648f9244632570cdc2998be7b3d7f0"
+    },
+    "generation": 1
+  }
+}
+{
+  "expected": {
+    "version": "0.3.12458-alpha.3",
+    "revision": "a21841eb7b2cb9c16d930665e6753914eba9b875",
+    "dirty": true,
+    "profile": "alpha-minix",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "1d9103c7aa9bf9b3cffab589fecdab842d5906c3c6b45cc99be3b60c8462e978",
+      "boot/sunlight-resources.bin": "4783b646eaa98e611427237791df5f4a96f38fd38cbdf8b86ff5ab63a5409344"
+    },
+    "id": "b9c88f21eb7cd84df9adeb896b82184e62648f9244632570cdc2998be7b3d7f0"
+  },
+  "installed": {
+    "version": "0.3.12458-alpha.3",
+    "revision": "a21841eb7b2cb9c16d930665e6753914eba9b875",
+    "dirty": true,
+    "profile": "alpha-minix",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "1d9103c7aa9bf9b3cffab589fecdab842d5906c3c6b45cc99be3b60c8462e978",
+      "boot/sunlight-resources.bin": "4783b646eaa98e611427237791df5f4a96f38fd38cbdf8b86ff5ab63a5409344"
+    },
+    "id": "b9c88f21eb7cd84df9adeb896b82184e62648f9244632570cdc2998be7b3d7f0"
+  },
+  "generation": 1,
+  "running": null
+}
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  475G  267G  203G  57% /home/ehsantor/Projects/sunlightos-kernel
+tmpfs            16G  3.6G   12G  24% /tmp
+No errors were found on the image.
+5698/65536 = 8.69% allocated, 0.07% fragmented, 0.00% compressed clusters
+Image end offset: 379322368
+label: gpt
+label-id: 28181AD0-1084-4CC8-B3C9-060054660078
+device: /home/ehsantor/Projects/sunlightos-kernel/target/minix03a/test.raw
+unit: sectors
+first-lba: 2048
+last-lba: 24542
+sector-size: 512
+
+/home/ehsantor/Projects/sunlightos-kernel/target/minix03a/test.raw1 : start=        2048, size=       16384, type=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7, uuid=49D40DCA-131B-4878-AE25-408EE11E9001
+Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix03a/first.img.
+808c94169a32f013861a38fa7bdcb10bfa7e99c5d62e49e9d456b85af3084a00  /home/ehsantor/Projects/sunlightos-kernel/target/minix03a/first.img
+3e606a277d238ca839c6ebc10427d92ccba60f6eabc1f723bf4443f6a8560f25  /home/ehsantor/Projects/sunlightos-kernel/target/minix03a/guard.raw

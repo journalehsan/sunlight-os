@@ -1,0 +1,80 @@
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  475G  266G  204G  57% /home/ehsantor/Projects/sunlightos-kernel
+tmpfs            16G  3.3G   13G  21% /tmp
+{
+  "state": "stopped",
+  "config": {
+    "memory": 4096,
+    "cpu": 2,
+    "firmware": "bios",
+    "gpu": "std",
+    "network": "none",
+    "resolution": "auto",
+    "size": 4,
+    "profile": "alpha",
+    "accel": "tcg",
+    "uuid": "e6cdc0e7-be48-441c-b652-cc25cc205ac6"
+  },
+  "virtual_bytes": 4294967296,
+  "boot": null,
+  "allocated_bytes": 219557888,
+  "freshness": null,
+  "installation": {
+    "schema": 1,
+    "layout": 1,
+    "installation_uuid": "4225ec53-199d-4ad4-a5f8-a4cd40937f7f",
+    "installed_at": "2026-12-30T15:00:21.390492+00:00",
+    "profile": "alpha",
+    "build_iso_sha256": "dcd5d1d112f880c46557d5f4e6506a584ec0ecf46a925e09ed7ab36184412c31",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "2b45ae6fd0a9469494f7c5d37e48e372c57effec19a7d3acd0795ff2a97207fe",
+      "EFI/BOOT/BOOTX64.EFI": "f089fce8536f9a85fa1c2e5b4dff9a772c4137b8a1161b3515ee8f3299edddaf",
+      "boot/limine/limine-bios.sys": "2ffe34d4bf8e6f3baf91f37912ff8aa914d73ef10a407fc3093f5f37bfda1b1d",
+      "boot/sunlight-resources.bin": "4783b646eaa98e611427237791df5f4a96f38fd38cbdf8b86ff5ab63a5409344",
+      "boot/limine/limine.conf": "c12d1596dbff75808e4f52e55351b7cac257a545f4ac715977da992e3bd64d82"
+    },
+    "bootloader": "Limine g5ed5674"
+  }
+}
+{
+  "expected": null,
+  "installed": {
+    "boot/sunlight-kernel.elf": "2b45ae6fd0a9469494f7c5d37e48e372c57effec19a7d3acd0795ff2a97207fe",
+    "EFI/BOOT/BOOTX64.EFI": "f089fce8536f9a85fa1c2e5b4dff9a772c4137b8a1161b3515ee8f3299edddaf",
+    "boot/limine/limine-bios.sys": "2ffe34d4bf8e6f3baf91f37912ff8aa914d73ef10a407fc3093f5f37bfda1b1d",
+    "boot/sunlight-resources.bin": "4783b646eaa98e611427237791df5f4a96f38fd38cbdf8b86ff5ab63a5409344",
+    "boot/limine/limine.conf": "c12d1596dbff75808e4f52e55351b7cac257a545f4ac715977da992e3bd64d82"
+  },
+  "generation": 0,
+  "running": null,
+  "staging_error": "[Errno 2] No such file or directory: '../staging.json'"
+}
+label: gpt
+label-id: 28181AD0-1084-4CC8-B3C9-060054660078
+device: /home/ehsantor/Projects/sunlightos-kernel/target/minix03a/test.raw
+unit: sectors
+first-lba: 2048
+last-lba: 24542
+sector-size: 512
+
+/home/ehsantor/Projects/sunlightos-kernel/target/minix03a/test.raw1 : start=        2048, size=       16384, type=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7, uuid=49D40DCA-131B-4878-AE25-408EE11E9001
+label: dos
+label-id: 0xfec3a2d2
+device: /home/ehsantor/Projects/sunlightos-kernel/target/minix03a/guard.raw
+unit: sectors
+sector-size: 512
+
+/home/ehsantor/Projects/sunlightos-kernel/target/minix03a/guard.raw1 : start=        2048, size=       16384, type=83
+920fd0540d0013402241d8d8b5e6a1f06c614dff35dabbcd52dc1acf71b89861  /home/ehsantor/Projects/sunlightos-kernel/target/minix03a/test.raw
+3e606a277d238ca839c6ebc10427d92ccba60f6eabc1f723bf4443f6a8560f25  /home/ehsantor/Projects/sunlightos-kernel/target/minix03a/guard.raw
+c6c9bec3556984ea19ce9e018df5922bc939d038170254349bccdfbe863bdd0d  /home/ehsantor/Projects/sunlightos-kernel/target/minix03a/baseline.img
+Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix03a/baseline.img.
+2011 blocks
+native keep.txt size=18 mode=100644 uid=0 gid=0
+copy0=abc
+copy1=abc
+native3 alias, ref, 0640 root, moved directory, Persian bytes and cleanup OK
+MINIX_INTEROP_OK
+[    2.244988] reboot: Power down
+Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix02.mVq4zEJO/offline3.img.
+/home/ehsantor/Projects/sunlightos-kernel/target/minix02.mVq4zEJO/offline3.img: OK

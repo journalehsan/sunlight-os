@@ -1,0 +1,434 @@
+[BOOT-SOURCE] media=0 installation=4225ec53-199d-4ad4-a5f8-a4cd40937f7f
+[TTY]  exit: storagectl devices -> 0
+[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+[MINIX] metadata=1000 symlink_stats=1000 seed=58 ms=20530
+[TTY]  exit: storagectl minix 4 metadata -> 0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [1, 1008, 6, 4, 0, 2, 1, 1], orphans: 0, staged: 0 })
+[MINIX] teardown id=3 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=11 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=19 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=27 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=35 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=43 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=51 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=59 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=67 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=75 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] remounts=10 ms=120
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=83 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=91 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=99 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=107 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=115 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=123 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=131 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=139 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=147 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=155 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] remounts=20 ms=220
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=163 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=171 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=179 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=187 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=195 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=203 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=211 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=219 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=227 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=235 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] remounts=30 ms=340
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=243 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=251 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=4 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=12 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=20 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=28 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=36 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=44 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=52 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=60 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] remounts=40 ms=480
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=68 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=76 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=84 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=92 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=100 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=108 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=116 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=124 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=132 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=140 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] remounts=50 ms=570
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=148 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=156 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=164 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=172 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=180 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=188 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=196 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=204 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=212 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=220 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] remounts=60 ms=670
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=228 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=236 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=244 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=252 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=5 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=13 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=21 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=29 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=37 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=45 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] remounts=70 ms=770
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=53 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=61 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=69 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=77 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=85 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=93 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=101 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=109 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=117 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=125 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] remounts=80 ms=880
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=133 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=141 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=149 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=157 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=165 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=173 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=181 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=189 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=197 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=205 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] remounts=90 ms=980
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=213 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=221 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=229 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=237 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=245 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=253 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=6 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=14 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=22 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=30 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] remounts=100 ms=1080
+[TTY]  exit: storagectl minix 4 cycles -> 0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=38 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=46 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=54 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=62 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=70 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=78 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=86 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=94 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=102 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=110 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] remounts=10 ms=120
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=118 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=126 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=134 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=142 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=150 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=158 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=166 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=174 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=182 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=190 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] remounts=20 ms=250
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=198 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=206 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=214 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=222 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=230 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=238 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=246 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=254 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=7 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=15 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] remounts=30 ms=370
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=23 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=31 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=39 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=47 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=55 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=63 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=71 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=79 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=87 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=95 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] remounts=40 ms=480
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=103 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=111 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=119 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=127 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=135 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=143 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=151 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=159 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=167 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=175 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] remounts=50 ms=600
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=183 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=191 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=199 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=207 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=215 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=223 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=231 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=239 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=247 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=255 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] remounts=60 ms=710
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=8 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=16 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=24 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=32 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=40 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=48 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=56 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=64 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=72 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=80 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] remounts=70 ms=800
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=88 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=96 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=104 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=112 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=120 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=128 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=136 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=144 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=152 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=160 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] remounts=80 ms=940
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=168 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=176 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=184 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=192 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=200 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=208 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=216 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=224 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=232 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=240 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] remounts=90 ms=1080
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=248 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=256 refs,inodes,zones=Ok((0, 10, 10)) handles=4 heap=193049
+[KV-PERSIST] reservation failed: Filesystem(TooManyOpenFiles)
+[TTY]  exit: storagectl minix 4 cycles -> 1
+[TTY]  exit: storagectl minix 4 mixed -> 1
+[KV-PERSIST] reservation failed: Filesystem(TooManyOpenFiles)
+[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 1
+[SHUTDOWN] guest_requested at_ms=169170
+[SHUTDOWN] guest_received at_ms=169510
+[SHUTDOWN] kernel_entry at_ms=169510
+[SHUTDOWN] storage_dispatch at_ms=169510
+[SHUTDOWN] kernel_entry at_ms=169520
+[SHUTDOWN] storage_reply at_ms=169520 errno=0
+[SHUTDOWN] acpi_s5 at_ms=169520
+No errors were found on the image.
+5698/65536 = 8.69% allocated, 0.07% fragmented, 0.00% compressed clusters
+Image end offset: 379322368
+808c94169a32f013861a38fa7bdcb10bfa7e99c5d62e49e9d456b85af3084a00  /home/ehsantor/Projects/sunlightos-kernel/target/minix03a/first.img
+2011 blocks
+native keep.txt size=18 mode=100644 uid=0 gid=0
+copy0=abc
+copy1=abc
+native3 alias, ref, 0640 root, moved directory, Persian bytes and cleanup OK
+MINIX_INTEROP_OK
+[    4.113892] reboot: Power down
+Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix03a/first.img.
+/home/ehsantor/Projects/sunlightos-kernel/target/minix03a/first.img: OK

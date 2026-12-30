@@ -1,0 +1,12 @@
+os (#block155): disk.qcow2 (qcow2)
+    Attached to:      /machine/peripheral-anon/device[0]
+    Cache mode:       writethrough, direct
+    Backing file:     /home/ehsantor/Projects/sunlightos-kernel/target/minix03a/incident2.raw (chain depth: 1)
+
+guard (#block585): /home/ehsantor/Projects/sunlightos-kernel/target/minix03a/guard.raw (raw, read-only)
+    Attached to:      /machine/peripheral-anon/device[3]/virtio-backend
+    Cache mode:       writeback
+
+minix (#block793): /home/ehsantor/Projects/sunlightos-kernel/target/minix03a/retry.raw (raw)
+    Attached to:      /machine/peripheral-anon/device[4]/virtio-backend
+    Cache mode:       writeback

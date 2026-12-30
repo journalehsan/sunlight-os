@@ -1,0 +1,30 @@
+[BOOT-SOURCE] media=0 installation=4225ec53-199d-4ad4-a5f8-a4cd40937f7f
+[TTY]  Login success: root (uid=0, gid=0)
+[TTY]  exit: storagectl devices -> 0
+[MINIX] verified disposable VirtIO extent and barrier
+[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+[MINIX] result=Ok(())
+[TTY]  exit: storagectl minix 4 check -> 0
+[TTY]  cmd: ls /mnt/minix-test/names03a -> \x1b[38;2;239;241;244m\xd8\xb3\xd9\x84\xd8\xa7\xd9\x85.txt\x1b[0m  \x1b[38;2;239;241;244m\xd8\xa7\xd9\x84\xd8\xb9\xd8\xb1\xd8\xa8\xd9\x8a\xd8\xa9.txt\x1b[0m  \x1b[38;2;239;241;244m\xd9\x85\xd8\xaa\xd9\x86 English
+[TTY]  exit: ls /mnt/minix-test/names03a -> 0
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0], orphans: 0, staged: 0 })
+[MINIX] teardown id=3 refs,inodes,zones=Ok((0, 119, 125)) handles=4 heap=193049
+[VFS-N1O] settled lease=1 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=1
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] result=Ok(())
+[TTY]  exit: storagectl minix 4 detach -> 0
+[SHUTDOWN] guest_requested at_ms=36020
+[SHUTDOWN] guest_received at_ms=36520
+[SHUTDOWN] kernel_entry at_ms=36520
+[SHUTDOWN] kernel_entry at_ms=36520
+[SHUTDOWN] storage_dispatch at_ms=36520
+[SHUTDOWN] kernel_entry at_ms=36530
+[SHUTDOWN] storage_reply at_ms=36530 errno=0
+[SHUTDOWN] acpi_s5 at_ms=36530

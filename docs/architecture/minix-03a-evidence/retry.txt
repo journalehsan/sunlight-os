@@ -1,0 +1,359 @@
+[BOOT-SOURCE] media=0 installation=4225ec53-199d-4ad4-a5f8-a4cd40937f7f
+[TTY]  Login success: root (uid=0, gid=0)
+[TTY]  exit: storagectl devices -> 0
+[MINIX] verified disposable VirtIO extent and barrier
+[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] /mnt/minix-test renamed and reopened 5 UTF-8 names
+[MINIX] /tmp renamed and reopened 5 UTF-8 names
+[MINIX] result=Ok(())
+[TTY]  exit: storagectl minix 4 names -> 0
+[TTY]  exit: mkdir /mnt/minix-test/gui03a -> 0
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [5, 29, 14, 16, 0, 14, 1, 6], orphans: 0, staged: 0 })
+[MINIX] teardown id=3 refs,inodes,zones=Ok((0, 17, 17)) handles=4 heap=193223
+[VFS-N1O] settled lease=1 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=1
+[MINIX-CENSUS] inventory=false fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] result=Ok(())
+[TTY]  exit: storagectl minix 4 detach -> 0
+[MINIX] verified disposable VirtIO extent and barrier
+[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+[MINIX-CENSUS] inventory=true fds=114 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] begin mount=9223372041149743115 source=4
+[MINIX] posix=1 atime=1798654768000000000 ms=110
+[MINIX] posix=100 atime=1798654779000000000 ms=10480
+[MINIX] mixed=100 ms=10480
+[MINIX] posix=1 atime=1798654779000000000 ms=80
+[TTY]  Login success: root (uid=0, gid=0)
+[MINIX] posix=100 atime=1798654791000000000 ms=11960
+[MINIX] mixed=200 ms=22440
+[MINIX] posix=1 atime=1798654791000000000 ms=240
+[APP_LIFECYCLE] app_instance_created pid=55 name=Sunlight policy=ExitOnLastWindowClosed
+[APP_LIFECYCLE] app_window_attached pid=55 win_id=3
+[APP_LIFECYCLE] app_lifecycle_policy pid=55 policy=ExitOnLastWindowClosed
+[MINIX] posix=100 atime=1798654806000000000 ms=15620
+[MINIX] mixed=300 ms=38060
+[MINIX] posix=1 atime=1798654806000000000 ms=170
+[MINIX] posix=100 atime=1798654822000000000 ms=15310
+[MINIX] mixed=400 ms=53380
+[MINIX] posix=1 atime=1798654822000000000 ms=180
+[MINIX] posix=100 atime=1798654838000000000 ms=16400
+[MINIX] mixed=500 ms=69780
+[MINIX] posix=1 atime=1798654838000000000 ms=170
+[MINIX] posix=100 atime=1798654853000000000 ms=14990
+[MINIX] mixed=600 ms=84770
+[MINIX] posix=1 atime=1798654853000000000 ms=140
+[MINIX] posix=100 atime=1798654868000000000 ms=14970
+[MINIX] mixed=700 ms=99740
+[MINIX] posix=1 atime=1798654868000000000 ms=100
+[MINIX] posix=100 atime=1798654883000000000 ms=14880
+[MINIX] mixed=800 ms=114630
+[MINIX] posix=1 atime=1798654883000000000 ms=110
+[MINIX] posix=100 atime=1798654898000000000 ms=14870
+[MINIX] mixed=900 ms=129500
+[MINIX] posix=1 atime=1798654898000000000 ms=250
+[MINIX] posix=100 atime=1798654913000000000 ms=15160
+[MINIX] mixed=1000 ms=144660
+[MINIX] posix=1 atime=1798654913000000000 ms=140
+[MINIX] posix=100 atime=1798654928000000000 ms=14880
+[MINIX] mixed=1100 ms=159540
+[MINIX] posix=1 atime=1798654928000000000 ms=120
+[MINIX] posix=100 atime=1798654943000000000 ms=15170
+[MINIX] mixed=1200 ms=174710
+[MINIX] posix=1 atime=1798654943000000000 ms=170
+[FILE-OPS] id=523989614593 state=Completed bytes=22 items=1 failed=0 skipped=0 active_ns=110000000 paused_ns=0
+[MINIX] posix=100 atime=1798654958000000000 ms=14880
+[MINIX] mixed=1300 ms=189600
+[MINIX] posix=1 atime=1798654958000000000 ms=160
+[APP_LIFECYCLE] app_window_attached pid=55 win_id=4 app_name=Sunlight
+[MINIX] posix=100 atime=1798654972000000000 ms=14620
+[MINIX] mixed=1400 ms=204220
+[MINIX] posix=1 atime=1798654973000000000 ms=150
+[MINIX] posix=100 atime=1798654987000000000 ms=14030
+[MINIX] mixed=1500 ms=218250
+[MINIX] posix=1 atime=1798654987000000000 ms=110
+[FILE-OPS] id=523989614594 state=Cancelled bytes=22 items=0 failed=0 skipped=0 active_ns=160000000 paused_ns=0
+[MINIX] posix=100 atime=1798655001000000000 ms=14430
+[MINIX] mixed=1600 ms=232690
+[MINIX] posix=1 atime=1798655001000000000 ms=130
+[APP_LIFECYCLE] app_window_detached pid=55 win_id=4 remaining=1
+[MINIX] posix=100 atime=1798655015000000000 ms=14480
+[MINIX] mixed=1700 ms=247170
+[MINIX] posix=1 atime=1798655016000000000 ms=150
+[MINIX] posix=100 atime=1798655031000000000 ms=15060
+[MINIX] mixed=1800 ms=262230
+[MINIX] posix=1 atime=1798655031000000000 ms=120
+[MINIX] posix=100 atime=1798655046000000000 ms=15700
+[MINIX] mixed=1900 ms=277940
+[MINIX] posix=1 atime=1798655046000000000 ms=210
+[MINIX] posix=100 atime=1798655067000000000 ms=21010
+[MINIX] mixed=2000 ms=298960
+[MINIX] posix=1 atime=1798655067000000000 ms=260
+[MINIX] posix=100 atime=1798655085000000000 ms=17490
+[MINIX] mixed=2100 ms=316460
+[MINIX] posix=1 atime=1798655085000000000 ms=160
+[MINIX] posix=100 atime=1798655108000000000 ms=23060
+[MINIX] mixed=2200 ms=339520
+[MINIX] posix=1 atime=1798655108000000000 ms=140
+[MINIX] posix=100 atime=1798655128000000000 ms=20070
+[MINIX] mixed=2300 ms=359610
+[MINIX] posix=1 atime=1798655128000000000 ms=170
+[MINIX] posix=100 atime=1798655153000000000 ms=24990
+[MINIX] mixed=2400 ms=384600
+[MINIX] posix=1 atime=1798655153000000000 ms=120
+[MINIX] posix=100 atime=1798655172000000000 ms=18960
+[MINIX] mixed=2500 ms=403560
+[MINIX] posix=1 atime=1798655172000000000 ms=140
+[MINIX] posix=100 atime=1798655188000000000 ms=16010
+[MINIX] mixed=2600 ms=419570
+[MINIX] posix=1 atime=1798655188000000000 ms=150
+[MINIX] posix=100 atime=1798655218000000000 ms=30540
+[MINIX] mixed=2700 ms=450160
+[MINIX] posix=1 atime=1798655219000000000 ms=670
+[MINIX] posix=100 atime=1798655267000000000 ms=49860
+[MINIX] mixed=2800 ms=500050
+[MINIX] posix=1 atime=1798655268000000000 ms=210
+[MINIX] posix=100 atime=1798655299000000000 ms=30490
+[MINIX] mixed=2900 ms=530540
+[MINIX] posix=1 atime=1798655299000000000 ms=110
+[MINIX] posix=100 atime=1798655316000000000 ms=17350
+[MINIX] mixed=3000 ms=547900
+[MINIX] posix=1 atime=1798655316000000000 ms=120
+[MINIX] posix=100 atime=1798655364000000000 ms=47590
+[MINIX] mixed=3100 ms=595500
+[MINIX] posix=1 atime=1798655364000000000 ms=150
+[MINIX] posix=100 atime=1798655416000000000 ms=54110
+[MINIX] mixed=3200 ms=649700
+[MINIX] posix=1 atime=1798655418000000000 ms=1060
+[MINIX] posix=100 atime=1798655477000000000 ms=59280
+[MINIX] mixed=3300 ms=708980
+[MINIX] posix=1 atime=1798655477000000000 ms=240
+[MINIX] posix=100 atime=1798655499000000000 ms=21620
+[MINIX] mixed=3400 ms=730610
+[MINIX] posix=1 atime=1798655499000000000 ms=140
+[MINIX] posix=100 atime=1798655518000000000 ms=19620
+[MINIX] mixed=3500 ms=750240
+[MINIX] posix=1 atime=1798655519000000000 ms=220
+[MINIX] posix=100 atime=1798655564000000000 ms=45490
+[MINIX] mixed=3600 ms=795730
+[MINIX] posix=1 atime=1798655564000000000 ms=150
+[MINIX] posix=100 atime=1798655691000000000 ms=127190
+[MINIX] mixed=3700 ms=922920
+[MINIX] posix=1 atime=1798655691000000000 ms=130
+[MINIX] posix=100 atime=1798655708000000000 ms=16870
+[MINIX] mixed=3800 ms=939800
+[MINIX] posix=1 atime=1798655708000000000 ms=150
+[MINIX] posix=100 atime=1798655726000000000 ms=18070
+[MINIX] mixed=3900 ms=957870
+[MINIX] posix=1 atime=1798655726000000000 ms=150
+[MINIX] posix=100 atime=1798655742000000000 ms=16230
+[MINIX] mixed=4000 ms=974100
+[MINIX] posix=1 atime=1798655743000000000 ms=150
+[MINIX] posix=100 atime=1798655758000000000 ms=15260
+[MINIX] mixed=4100 ms=989360
+[MINIX] posix=1 atime=1798655758000000000 ms=200
+[MINIX] posix=100 atime=1798655776000000000 ms=18180
+[MINIX] mixed=4200 ms=1007540
+[MINIX] posix=1 atime=1798655776000000000 ms=150
+[MINIX] posix=100 atime=1798655794000000000 ms=18120
+[MINIX] mixed=4300 ms=1025660
+[MINIX] posix=1 atime=1798655794000000000 ms=130
+[FILE-OPS] id=523989614595 state=Completed bytes=18 items=1 failed=0 skipped=0 active_ns=90000000 paused_ns=0
+[MINIX] posix=100 atime=1798655810000000000 ms=16160
+[MINIX] mixed=4400 ms=1041820
+[MINIX] posix=1 atime=1798655810000000000 ms=120
+[MINIX] posix=100 atime=1798655825000000000 ms=14900
+[MINIX] mixed=4500 ms=1056720
+[MINIX] posix=1 atime=1798655825000000000 ms=140
+[FILE-OPS] id=523989614596 state=Completed bytes=18 items=1 failed=0 skipped=0 active_ns=100000000 paused_ns=0
+[MINIX] posix=100 atime=1798655844000000000 ms=19320
+[MINIX] mixed=4600 ms=1076040
+[MINIX] posix=1 atime=1798655844000000000 ms=150
+[MINIX] posix=100 atime=1798655861000000000 ms=16220
+[MINIX] mixed=4700 ms=1092270
+[MINIX] posix=1 atime=1798655861000000000 ms=110
+[MINIX] posix=100 atime=1798655878000000000 ms=17960
+[MINIX] mixed=4800 ms=1110230
+[MINIX] posix=1 atime=1798655879000000000 ms=160
+[FILE-OPS] id=523989614597 state=Failed bytes=0 items=0 failed=1 skipped=0 active_ns=30000000 paused_ns=0
+[APP_LIFECYCLE] app_window_attached pid=55 win_id=7 app_name=Sunlight
+[MINIX] posix=100 atime=1798655895000000000 ms=16080
+[MINIX] mixed=4900 ms=1126310
+[MINIX] posix=1 atime=1798655895000000000 ms=110
+[APP_LIFECYCLE] app_window_detached pid=55 win_id=7 remaining=1
+[MINIX] posix=100 atime=1798655910000000000 ms=15210
+[MINIX] mixed=5000 ms=1141520
+[MINIX] posix=1 atime=1798655910000000000 ms=150
+[MINIX] posix=100 atime=1798655927000000000 ms=17280
+[MINIX] mixed=5100 ms=1158800
+[MINIX] posix=1 atime=1798655927000000000 ms=260
+[MINIX] posix=100 atime=1798655944000000000 ms=16620
+[MINIX] mixed=5200 ms=1175420
+[MINIX] posix=1 atime=1798655944000000000 ms=230
+[FILE-OPS] id=523989614598 state=Completed bytes=0 items=1 failed=0 skipped=0 active_ns=100000000 paused_ns=0
+[MINIX] posix=100 atime=1798655961000000000 ms=17530
+[MINIX] mixed=5300 ms=1192950
+[MINIX] posix=1 atime=1798655961000000000 ms=200
+[MINIX] posix=100 atime=1798655980000000000 ms=19320
+[MINIX] mixed=5400 ms=1212280
+[MINIX] posix=1 atime=1798655981000000000 ms=450
+[MINIX] posix=100 atime=1798656011000000000 ms=30430
+[MINIX] mixed=5500 ms=1242720
+[APP_LIFECYCLE] app_window_detached pid=55 win_id=3 remaining=0
+[APP_LIFECYCLE] app_last_window_closed pid=55 name=Sunlight File Operations policy=ExitOnLastWindowClosed
+[MINIX] posix=1 atime=1798656011000000000 ms=230
+[SCHED] process_reaped pid=55 name='sunlight-files' user_frames=5589 page_tables=20 swap_blocks=0 ipc_cleared=0
+[APP_LIFECYCLE] app_exited pid=55 name=Sunlight File Operations (detected_dead)
+[APP_LIFECYCLE] app_instance_removed pid=55 name=Sunlight File Operations
+[MINIX] posix=100 atime=1798656024000000000 ms=13140
+[MINIX] mixed=5600 ms=1255860
+[MINIX] posix=1 atime=1798656024000000000 ms=150
+[MINIX] posix=100 atime=1798656039000000000 ms=15280
+[MINIX] mixed=5700 ms=1271140
+[MINIX] posix=1 atime=1798656040000000000 ms=120
+[MINIX] posix=100 atime=1798656054000000000 ms=14140
+[MINIX] mixed=5800 ms=1285290
+[MINIX] posix=1 atime=1798656054000000000 ms=170
+[MINIX] posix=100 atime=1798656066000000000 ms=12830
+[MINIX] mixed=5900 ms=1298120
+[MINIX] posix=1 atime=1798656067000000000 ms=130
+[MINIX] posix=100 atime=1798656083000000000 ms=16340
+[MINIX] mixed=6000 ms=1314460
+[MINIX] posix=1 atime=1798656083000000000 ms=150
+[MINIX] posix=100 atime=1798656098000000000 ms=15080
+[MINIX] mixed=6100 ms=1329540
+[MINIX] posix=1 atime=1798656098000000000 ms=180
+[MINIX] posix=100 atime=1798656113000000000 ms=14700
+[MINIX] mixed=6200 ms=1344240
+[MINIX] posix=1 atime=1798656113000000000 ms=180
+[MINIX] posix=100 atime=1798656127000000000 ms=14060
+[MINIX] mixed=6300 ms=1358310
+[MINIX] posix=1 atime=1798656127000000000 ms=150
+[MINIX] posix=100 atime=1798656142000000000 ms=15360
+[MINIX] mixed=6400 ms=1373670
+[MINIX] posix=1 atime=1798656142000000000 ms=190
+[MINIX] posix=100 atime=1798656160000000000 ms=18510
+[MINIX] mixed=6500 ms=1392180
+[MINIX] posix=1 atime=1798656161000000000 ms=140
+[MINIX] posix=100 atime=1798656173000000000 ms=12580
+[MINIX] mixed=6600 ms=1404760
+[MINIX] posix=1 atime=1798656173000000000 ms=130
+[MINIX] posix=100 atime=1798656185000000000 ms=12040
+[MINIX] mixed=6700 ms=1416800
+[MINIX] posix=1 atime=1798656185000000000 ms=130
+[MINIX] posix=100 atime=1798656198000000000 ms=12590
+[MINIX] mixed=6800 ms=1429390
+[MINIX] posix=1 atime=1798656198000000000 ms=140
+[MINIX] posix=100 atime=1798656211000000000 ms=13790
+[MINIX] mixed=6900 ms=1443180
+[MINIX] posix=1 atime=1798656212000000000 ms=120
+[MINIX] posix=100 atime=1798656226000000000 ms=14060
+[MINIX] mixed=7000 ms=1457240
+[MINIX] posix=1 atime=1798656226000000000 ms=140
+[MINIX] posix=100 atime=1798656239000000000 ms=13250
+[MINIX] mixed=7100 ms=1470490
+[MINIX] posix=1 atime=1798656239000000000 ms=200
+[MINIX] posix=100 atime=1798656252000000000 ms=13350
+[MINIX] mixed=7200 ms=1483840
+[MINIX] posix=1 atime=1798656252000000000 ms=140
+[MINIX] posix=100 atime=1798656266000000000 ms=13640
+[MINIX] mixed=7300 ms=1497480
+[MINIX] posix=1 atime=1798656266000000000 ms=190
+[MINIX] posix=100 atime=1798656279000000000 ms=13680
+[MINIX] mixed=7400 ms=1511160
+[MINIX] posix=1 atime=1798656280000000000 ms=140
+[MINIX] posix=100 atime=1798656293000000000 ms=13750
+[MINIX] mixed=7500 ms=1524910
+[MINIX] posix=1 atime=1798656293000000000 ms=160
+[MINIX] posix=100 atime=1798656307000000000 ms=13350
+[MINIX] mixed=7600 ms=1538260
+[MINIX] posix=1 atime=1798656307000000000 ms=130
+[MINIX] posix=100 atime=1798656320000000000 ms=13350
+[MINIX] mixed=7700 ms=1551610
+[MINIX] posix=1 atime=1798656320000000000 ms=170
+[MINIX] posix=100 atime=1798656335000000000 ms=15300
+[MINIX] mixed=7800 ms=1566910
+[MINIX] posix=1 atime=1798656335000000000 ms=190
+[MINIX] posix=100 atime=1798656349000000000 ms=14170
+[MINIX] mixed=7900 ms=1581080
+[MINIX] posix=1 atime=1798656350000000000 ms=130
+[MINIX] posix=100 atime=1798656367000000000 ms=17290
+[MINIX] mixed=8000 ms=1598370
+[MINIX] posix=1 atime=1798656367000000000 ms=170
+[MINIX] posix=100 atime=1798656383000000000 ms=16460
+[MINIX] mixed=8100 ms=1614830
+[MINIX] posix=1 atime=1798656383000000000 ms=190
+[MINIX] posix=100 atime=1798656400000000000 ms=16580
+[MINIX] mixed=8200 ms=1631410
+[MINIX] posix=1 atime=1798656400000000000 ms=170
+[MINIX] posix=100 atime=1798656414000000000 ms=14310
+[MINIX] mixed=8300 ms=1645720
+[MINIX] posix=1 atime=1798656414000000000 ms=140
+[MINIX] posix=100 atime=1798656431000000000 ms=16630
+[MINIX] mixed=8400 ms=1662350
+[MINIX] posix=1 atime=1798656431000000000 ms=190
+[MINIX] posix=100 atime=1798656446000000000 ms=15800
+[MINIX] mixed=8500 ms=1678160
+[MINIX] posix=1 atime=1798656447000000000 ms=320
+[MINIX] posix=100 atime=1798656463000000000 ms=16580
+[MINIX] mixed=8600 ms=1694740
+[MINIX] posix=1 atime=1798656463000000000 ms=220
+[MINIX] posix=100 atime=1798656479000000000 ms=16360
+[MINIX] mixed=8700 ms=1711100
+[MINIX] posix=1 atime=1798656480000000000 ms=140
+[MINIX] posix=100 atime=1798656495000000000 ms=15510
+[MINIX] mixed=8800 ms=1726610
+[MINIX] posix=1 atime=1798656495000000000 ms=170
+[MINIX] posix=100 atime=1798656511000000000 ms=16100
+[MINIX] mixed=8900 ms=1742720
+[MINIX] posix=1 atime=1798656511000000000 ms=150
+[MINIX] posix=100 atime=1798656527000000000 ms=15950
+[MINIX] mixed=9000 ms=1758670
+[MINIX] posix=1 atime=1798656527000000000 ms=170
+[MINIX] posix=100 atime=1798656543000000000 ms=15710
+[MINIX] mixed=9100 ms=1774380
+[MINIX] posix=1 atime=1798656543000000000 ms=140
+[MINIX] posix=100 atime=1798656559000000000 ms=15980
+[MINIX] mixed=9200 ms=1790360
+[MINIX] posix=1 atime=1798656559000000000 ms=130
+[MINIX] posix=100 atime=1798656575000000000 ms=16800
+[MINIX] mixed=9300 ms=1807160
+[MINIX] result=Ok(())
+[TTY]  exit: storagectl minix 4 mixed -> 0
+[MINIX-CENSUS] inventory=true fds=128 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] begin mount=9223372041149743115 source=4
+[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+[MINIX] result=Ok(())
+[TTY]  exit: storagectl minix 4 check -> 0
+[MINIX-CENSUS] inventory=true fds=128 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] begin mount=9223372041149743115 source=4
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX] pre-release shutdown=false Ok(Diagnostics { barriers: [55803, 223429, 111820, 84014, 0, 56020, 1, 96], orphans: 0, staged: 0 })
+[MINIX] teardown id=11 refs,inodes,zones=Ok((0, 119, 125)) handles=4 heap=195298
+[VFS-N1O] settled lease=2 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[VFS-N1O] released lease=2
+[MINIX-CENSUS] inventory=false fds=128 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] result=Ok(())
+[TTY]  exit: storagectl minix 4 detach -> 0
+[SHUTDOWN] guest_requested at_ms=1969490
+[SHUTDOWN] guest_received at_ms=1969620
+[SHUTDOWN] session_drain_begin at_ms=1969620
+[SHUTDOWN] application_close at_ms=1969620 owners=[]
+[SHUTDOWN] applications_settled at_ms=1969630
+[SHUTDOWN] session_logout_requested at_ms=1969640
+[SHUTDOWN] session_settled at_ms=1969740
+[SHUTDOWN] kernel_entry at_ms=1969740
+[SHUTDOWN] storage_dispatch at_ms=1969740
+[SHUTDOWN] kernel_entry at_ms=1969740
+[SHUTDOWN] storage_reply at_ms=1969740 errno=0
+[SHUTDOWN] acpi_s5 at_ms=1969740
+[VFS-SHUTDOWN] before descriptions=0 refs=0
+[VFS-SHUTDOWN] before parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] service settlement complete
+[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before ACPI S5

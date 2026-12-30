@@ -1,0 +1,17 @@
+os: idle_time_ns=1947768762155
+                          bytes       operations            total_time_ns     merged
+Read:                 242822144             7578               1074694455          0
+Write:                      512                1                  1003634          0
+Flush:                                         0                        0
+
+guard: idle_time_ns=1947513304838
+                          bytes       operations            total_time_ns     merged
+Read:                    384000              140                  6947915          0
+Write:                        0                0                     8940          0
+Flush:                                         0                        0
+
+minix: idle_time_ns=5665958089
+                          bytes       operations            total_time_ns     merged
+Read:                6601675776         12893288             205597483027          0
+Write:                271956480           531165              15891860163          0
+Flush:                                    531270             381765624885
