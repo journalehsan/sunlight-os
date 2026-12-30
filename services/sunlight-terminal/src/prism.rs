@@ -170,3 +170,6 @@ pub fn run(api: &mut impl ConsoleApi, colors: &Palette) -> u8 {
         }
     }
 }
+
+#[cfg(all(test, target_os = "linux"))]
+mod tests;
