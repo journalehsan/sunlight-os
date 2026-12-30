@@ -1,0 +1,2200 @@
+[ACPI] RSDP structure located at physical address: 0xffff80007fe63014
+[ACPI] Checksum verified completely. ACPI Revision: 2.0 (XSDT active)
+[ACPI] Found table: XSDT (Extended System Description Table) at 0x7fe620e8
+[ACPI] Found table: FACP at 0x7fe5e000
+[ACPI] Found table: APIC at 0x7fe5d000
+[ACPI] Found table: HPET at 0x7fe5c000
+[ACPI] Found table: MCFG at 0x7fe5b000
+[ACPI] Found table: WAET at 0x7fe5a000
+[ACPI] Found table: BGRT at 0x7fe59000
+[ACPI] PM1a_CNT_BLK port assigned: 0x604
+[ACPI] PM1b_CNT_BLK port assigned: 0x0
+[ACPI] Enabling ACPI mode via SMI_CMD port 0xb2... Done.
+[ACPI] _S5 Sleep Types: a=0x0, b=0x0
+[ACPI] Initialization complete. System is ACPI revision 2
+[ACPI] OK
+[ACPI] MADT: Local APIC base = 0xfee00000, flags = 0x1
+[ACPI] MADT:  Local APIC  proc_uid=  0  apic_id=  0  flags=0x1  [enabled]
+[ACPI] MADT:  Local APIC  proc_uid=  1  apic_id=  1  flags=0x1  [enabled]
+[ACPI] MADT:  I/O APIC    id=  0  addr=0xfec00000  gsi_base=0
+[ACPI] MADT:  IRQ override bus=0  src=  0  gsi=  2  flags=0x0
+[ACPI] MADT:  IRQ override bus=0  src=  5  gsi=  5  flags=0xd
+[ACPI] MADT:  IRQ override bus=0  src=  9  gsi=  9  flags=0xd
+[ACPI] MADT:  IRQ override bus=0  src= 10  gsi= 10  flags=0xd
+[ACPI] MADT:  IRQ override bus=0  src= 11  gsi= 11  flags=0xd
+[ACPI] MADT:  LAPIC NMI   proc_uid=255  lint=1  flags=0x0
+[ACPI] MADT: 2 logical processor(s) found, 2 usable
+[ACPI] MADT: 2 logical processor(s) detected (2 usable)
+[BOOT-SOURCE] media=0 installation=8e5d2848-c29e-48b4-85e2-861406ec1b15
+[ACPI] enabled fixed power button port=0x600
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[SSH2D] launched pid=44 generation=102 uid=1000 gid=1000 session=1 epoch=1
+[SSH2D] shell_launch_ms=40
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=1
+[SCHED] process_mark_finished pid=44 name='sshl' reason=exit code=0
+[SCHED] process_reaped pid=44 name='sshl' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[SSH2D] retired pid=44 status=0 sessions=0
+[SESSION] switched to F2 GraphicalDesktop
+[SESSION] switched to F1 TTY/Login
+[SESSION] TTY shell launched with account session
+[TTY]  Spawning /bin/sshl (pid=49)...
+[SESSION] switched to F2 GraphicalDesktop
+[DEV-APP] /bin/sunlight-terminal pid=52 sha256=6434c7c89e518035682e23e724e1d2be66b2f112ab7d904fd17bf1c0f36f42ed
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[SUNTERM02] shell opened=60ms tabs=1 live=959616
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[SSH2D] launched pid=54 generation=118 uid=1000 gid=1000 session=4 epoch=1
+[SSH2D] shell_launch_ms=30
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=1
+[SCHED] process_mark_finished pid=54 name='sshl' reason=exit code=0
+[SCHED] process_reaped pid=54 name='sshl' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[SSH2D] retired pid=54 status=0 sessions=0
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=2 live=1926156
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=3 live=2893792
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] shell opened=70ms tabs=4 live=3858628
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=90ms tabs=5 live=4829064
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[SUNTERM02] shell opened=80ms tabs=6 live=5793900
+[PTY-INV] capacity=16 used=7 free=9 pending=0 closing=0
+[PTY-INV] capacity=16 used=7 free=9 pending=0 closing=0
+[SUNTERM02] shell opened=40ms tabs=7 live=6758736
+[PTY-INV] capacity=16 used=8 free=8 pending=0 closing=0
+[PTY-INV] capacity=16 used=8 free=8 pending=0 closing=0
+[SUNTERM02] shell opened=120ms tabs=8 live=7723572
+[PTY-MASTER] id=8 reads=3 bytes=143 last_read_ms=109020 ms=123320
+[SCHED] process_mark_finished pid=61 name='sshl136' reason=exit code=129
+[PTY-INV] capacity=16 used=7 free=9 pending=0 closing=0
+[SCHED] process_reaped pid=61 name='sshl136' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=7 live=6765356
+[PTY-INV] capacity=16 used=8 free=8 pending=0 closing=0
+[PTY-INV] capacity=16 used=8 free=8 pending=0 closing=0
+[SUNTERM02] shell opened=80ms tabs=8 live=7723572
+[PTY-INV] capacity=16 used=9 free=7 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=38:87 master=39:88 fg=0 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=9 free=7 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=38:87 master=39:88 fg=63 cols=100 rows=30 closing=false
+[SSH2D] launched pid=63 generation=136 uid=1000 gid=1000 session=5 epoch=1
+[SSH2D] shell_launch_ms=50
+[SCHED] process_mark_finished pid=64 name='top' reason=exit code=0
+[SCHED] process_reaped pid=64 name='top' user_frames=117 page_tables=12 swap_blocks=0 ipc_cleared=0
+[PTY-MASTER] id=8 reads=77 bytes=75527 last_read_ms=184930 ms=185720
+[PTY-INV] capacity=16 used=8 free=8 pending=0 closing=0
+[SCHED] process_mark_finished pid=65 name='top' reason=exit code=129
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=38:87 master=39:88 fg=63 cols=100 rows=30 closing=false
+[SCHED] process_reaped pid=65 name='top' user_frames=117 page_tables=12 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=7 live=6765356
+[SCHED] process_mark_finished pid=62 name='sshl136' reason=exit code=129
+[SCHED] process_reaped pid=62 name='sshl136' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=9 free=7 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=38:87 master=39:88 fg=63 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=9 free=7 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=38:87 master=39:88 fg=63 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=160ms tabs=8 live=7723572
+[DEV-APP] /bin/sunlight-terminal pid=68 sha256=6434c7c89e518035682e23e724e1d2be66b2f112ab7d904fd17bf1c0f36f42ed
+[PTY] local limit reached, close a local session and retry
+[PTY-INV] capacity=16 used=9 free=7 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=38:87 master=39:88 fg=63 cols=100 rows=30 closing=false
+[SUNTERM02] backend startup failed
+[SUNTERM02] shell opened=30ms tabs=1 live=1461
+[SUNTERM02] closed tabs=0 live=1400
+[SCHED] process_reaped pid=68 name='sunlight-terminal' user_frames=4591 page_tables=17 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=9 free=7 pending=0 closing=1
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=38:87 master=39:88 fg=63 cols=100 rows=30 closing=true
+[SCHED] process_mark_finished pid=63 name='sshl' reason=exit code=0
+[SCHED] process_reaped pid=63 name='sshl' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=8 free=8 pending=0 closing=0
+[SSH2D] retired pid=63 status=0 sessions=0
+[PTY-MASTER] id=8 reads=4 bytes=143 last_read_ms=203340 ms=204980
+[PTY-INV] capacity=16 used=7 free=9 pending=0 closing=0
+[SCHED] process_mark_finished pid=67 name='sshl136' reason=exit code=129
+[SUNTERM02] closed tabs=7 live=6765356
+[SCHED] process_reaped pid=67 name='sshl136' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-MASTER] id=7 reads=7 bytes=143 last_read_ms=205170 ms=207460
+[SCHED] process_mark_finished pid=60 name='sshl135' reason=exit code=129
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[SCHED] process_reaped pid=60 name='sshl135' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=6 live=5800520
+[PTY-MASTER] id=6 reads=8 bytes=143 last_read_ms=207670 ms=208940
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SCHED] process_mark_finished pid=59 name='sshl134' reason=exit code=129
+[SCHED] process_reaped pid=59 name='sshl134' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=5 live=4835684
+[PTY-MASTER] id=5 reads=9 bytes=143 last_read_ms=209070 ms=210840
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=58 name='sshl133' reason=exit code=129
+[SUNTERM02] closed tabs=4 live=3870848
+[SCHED] process_reaped pid=58 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-MASTER] id=4 reads=10 bytes=143 last_read_ms=211030 ms=213140
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[SUNTERM02] closed tabs=3 live=2906012
+[SCHED] process_mark_finished pid=57 name='sshl132' reason=exit code=129
+[SCHED] process_reaped pid=57 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] navigator opened=1070ms tabs=4 live=6497477
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SSH2D] launched pid=70 generation=150 uid=1000 gid=1000 session=6 epoch=1
+[SSH2D] shell_launch_ms=40
+[DISPLAY-RESIZE] win=3 client=960x542 generation=2 surface_bytes=2081280
+[DISPLAY-RESIZE] win=3 client=960x560 generation=3 surface_bytes=2150400
+[DISPLAY-RESIZE] win=3 client=960x579 generation=4 surface_bytes=2223360
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x560 generation=5 surface_bytes=2150400
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x542 generation=6 surface_bytes=2081280
+[DISPLAY-RESIZE] win=3 client=960x566 generation=7 surface_bytes=2173440
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x584 generation=8 surface_bytes=2242560
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x566 generation=9 surface_bytes=2173440
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x542 generation=10 surface_bytes=2081280
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x523 generation=11 surface_bytes=2008320
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x547 generation=12 surface_bytes=2100480
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x566 generation=13 surface_bytes=2173440
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x590 generation=14 surface_bytes=2265600
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x571 generation=15 surface_bytes=2192640
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x552 generation=16 surface_bytes=2119680
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x571 generation=17 surface_bytes=2192640
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x552 generation=18 surface_bytes=2119680
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x534 generation=19 surface_bytes=2050560
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x552 generation=20 surface_bytes=2119680
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SSH2D] launched pid=74 generation=158 uid=1000 gid=1000 session=7 epoch=1
+[SSH2D] shell_launch_ms=70
+[DISPLAY-RESIZE] win=3 client=960x571 generation=21 surface_bytes=2192640
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x590 generation=22 surface_bytes=2265600
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x571 generation=23 surface_bytes=2192640
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x547 generation=24 surface_bytes=2100480
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x566 generation=25 surface_bytes=2173440
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x584 generation=26 surface_bytes=2242560
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x566 generation=27 surface_bytes=2173440
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x542 generation=28 surface_bytes=2081280
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x523 generation=29 surface_bytes=2008320
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x542 generation=30 surface_bytes=2081280
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x560 generation=31 surface_bytes=2150400
+[DISPLAY-RESIZE] win=3 client=960x542 generation=32 surface_bytes=2081280
+[DISPLAY-RESIZE] win=3 client=960x523 generation=33 surface_bytes=2008320
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x542 generation=34 surface_bytes=2081280
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x560 generation=35 surface_bytes=2150400
+[DISPLAY-RESIZE] win=3 client=960x579 generation=36 surface_bytes=2223360
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x560 generation=37 surface_bytes=2150400
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x536 generation=38 surface_bytes=2058240
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SCHED] process_mark_finished pid=75 name='sshl' reason=exit code=0
+[SCHED] process_reaped pid=75 name='sshl' user_frames=400 page_tables=10 swap_blocks=0 ipc_cleared=0
+[DISPLAY-RESIZE] win=3 client=960x555 generation=39 surface_bytes=2131200
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x573 generation=40 surface_bytes=2200320
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x592 generation=41 surface_bytes=2273280
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x573 generation=42 surface_bytes=2200320
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SCHED] process_mark_finished pid=76 name='sshl' reason=exit code=2
+[SCHED] process_reaped pid=76 name='sshl' user_frames=400 page_tables=10 swap_blocks=0 ipc_cleared=0
+[DISPLAY-RESIZE] win=3 client=960x555 generation=43 surface_bytes=2131200
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x536 generation=44 surface_bytes=2058240
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x555 generation=45 surface_bytes=2131200
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x573 generation=46 surface_bytes=2200320
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x592 generation=47 surface_bytes=2273280
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SCHED] process_mark_finished pid=77 name='sshl' reason=exit code=0
+[SCHED] process_reaped pid=77 name='sshl' user_frames=400 page_tables=10 swap_blocks=0 ipc_cleared=0
+[DISPLAY-RESIZE] win=3 client=960x573 generation=48 surface_bytes=2200320
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x549 generation=49 surface_bytes=2108160
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x573 generation=50 surface_bytes=2200320
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x555 generation=51 surface_bytes=2131200
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x536 generation=52 surface_bytes=2058240
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x555 generation=53 surface_bytes=2131200
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SCHED] process_mark_finished pid=78 name='sshl' reason=exit code=0
+[SCHED] process_reaped pid=78 name='sshl' user_frames=400 page_tables=10 swap_blocks=0 ipc_cleared=0
+[DISPLAY-RESIZE] win=3 client=960x573 generation=54 surface_bytes=2200320
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x549 generation=55 surface_bytes=2108160
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x525 generation=56 surface_bytes=2016000
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x544 generation=57 surface_bytes=2088960
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x562 generation=58 surface_bytes=2158080
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x581 generation=59 surface_bytes=2231040
+[DISPLAY-RESIZE] win=3 client=960x562 generation=60 surface_bytes=2158080
+[DISPLAY-RESIZE] win=3 client=960x538 generation=61 surface_bytes=2065920
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x520 generation=62 surface_bytes=1996800
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x544 generation=63 surface_bytes=2088960
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x562 generation=64 surface_bytes=2158080
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x544 generation=65 surface_bytes=2088960
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x562 generation=66 surface_bytes=2158080
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x586 generation=67 surface_bytes=2250240
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x568 generation=68 surface_bytes=2181120
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x549 generation=69 surface_bytes=2108160
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x531 generation=70 surface_bytes=2039040
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x549 generation=71 surface_bytes=2108160
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x568 generation=72 surface_bytes=2181120
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x586 generation=73 surface_bytes=2250240
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x568 generation=74 surface_bytes=2181120
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x549 generation=75 surface_bytes=2108160
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x568 generation=76 surface_bytes=2181120
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x549 generation=77 surface_bytes=2108160
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x531 generation=78 surface_bytes=2039040
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x549 generation=79 surface_bytes=2108160
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x568 generation=80 surface_bytes=2181120
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x586 generation=81 surface_bytes=2250240
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x562 generation=82 surface_bytes=2158080
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x544 generation=83 surface_bytes=2088960
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x525 generation=84 surface_bytes=2016000
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x544 generation=85 surface_bytes=2088960
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x562 generation=86 surface_bytes=2158080
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x581 generation=87 surface_bytes=2231040
+[DISPLAY-RESIZE] win=3 client=960x562 generation=88 surface_bytes=2158080
+[DISPLAY-RESIZE] win=3 client=960x544 generation=89 surface_bytes=2088960
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x562 generation=90 surface_bytes=2158080
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x581 generation=91 surface_bytes=2231040
+[DISPLAY-RESIZE] win=3 client=960x562 generation=92 surface_bytes=2158080
+[DISPLAY-RESIZE] win=3 client=960x544 generation=93 surface_bytes=2088960
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x562 generation=94 surface_bytes=2158080
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x581 generation=95 surface_bytes=2231040
+[DISPLAY-RESIZE] win=3 client=960x562 generation=96 surface_bytes=2158080
+[DISPLAY-RESIZE] win=3 client=960x544 generation=97 surface_bytes=2088960
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x525 generation=98 surface_bytes=2016000
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x544 generation=99 surface_bytes=2088960
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x562 generation=100 surface_bytes=2158080
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x544 generation=101 surface_bytes=2088960
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x562 generation=102 surface_bytes=2158080
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x544 generation=103 surface_bytes=2088960
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x525 generation=104 surface_bytes=2016000
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x549 generation=105 surface_bytes=2108160
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x568 generation=106 surface_bytes=2181120
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x544 generation=107 surface_bytes=2088960
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x525 generation=108 surface_bytes=2016000
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x549 generation=109 surface_bytes=2108160
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x573 generation=110 surface_bytes=2200320
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x592 generation=111 surface_bytes=2273280
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x573 generation=112 surface_bytes=2200320
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x555 generation=113 surface_bytes=2131200
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x536 generation=114 surface_bytes=2058240
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x555 generation=115 surface_bytes=2131200
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x573 generation=116 surface_bytes=2200320
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x555 generation=117 surface_bytes=2131200
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x573 generation=118 surface_bytes=2200320
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x555 generation=119 surface_bytes=2131200
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x531 generation=120 surface_bytes=2039040
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x549 generation=121 surface_bytes=2108160
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x573 generation=122 surface_bytes=2200320
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x549 generation=123 surface_bytes=2108160
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x568 generation=124 surface_bytes=2181120
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[SSH2D] launched pid=80 generation=170 uid=1000 gid=1000 session=8 epoch=1
+[SSH2D] shell_launch_ms=50
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=1
+[SCHED] process_mark_finished pid=80 name='sshl' reason=exit code=0
+[SCHED] process_reaped pid=80 name='sshl' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SSH2D] retired pid=80 status=0 sessions=2
+[DISPLAY-RESIZE] win=3 client=960x544 generation=125 surface_bytes=2088960
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x562 generation=126 surface_bytes=2158080
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x581 generation=127 surface_bytes=2231040
+[DISPLAY-RESIZE] win=3 client=960x562 generation=128 surface_bytes=2158080
+[DISPLAY-RESIZE] win=3 client=960x538 generation=129 surface_bytes=2065920
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x520 generation=130 surface_bytes=1996800
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x544 generation=131 surface_bytes=2088960
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x562 generation=132 surface_bytes=2158080
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x581 generation=133 surface_bytes=2231040
+[DISPLAY-RESIZE] win=3 client=960x557 generation=134 surface_bytes=2138880
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x576 generation=135 surface_bytes=2211840
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x557 generation=136 surface_bytes=2138880
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x538 generation=137 surface_bytes=2065920
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x557 generation=138 surface_bytes=2138880
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x576 generation=139 surface_bytes=2211840
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x594 generation=140 surface_bytes=2280960
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x576 generation=141 surface_bytes=2211840
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x557 generation=142 surface_bytes=2138880
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x538 generation=143 surface_bytes=2065920
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x562 generation=144 surface_bytes=2158080
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x544 generation=145 surface_bytes=2088960
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x525 generation=146 surface_bytes=2016000
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x544 generation=147 surface_bytes=2088960
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x562 generation=148 surface_bytes=2158080
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x581 generation=149 surface_bytes=2231040
+[DISPLAY-RESIZE] win=3 client=960x562 generation=150 surface_bytes=2158080
+[DISPLAY-RESIZE] win=3 client=960x544 generation=151 surface_bytes=2088960
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x562 generation=152 surface_bytes=2158080
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x544 generation=153 surface_bytes=2088960
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x520 generation=154 surface_bytes=1996800
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x544 generation=155 surface_bytes=2088960
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x562 generation=156 surface_bytes=2158080
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x586 generation=157 surface_bytes=2250240
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x568 generation=158 surface_bytes=2181120
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x549 generation=159 surface_bytes=2108160
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x531 generation=160 surface_bytes=2039040
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x549 generation=161 surface_bytes=2108160
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x573 generation=162 surface_bytes=2200320
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x592 generation=163 surface_bytes=2273280
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x573 generation=164 surface_bytes=2200320
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x555 generation=165 surface_bytes=2131200
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x536 generation=166 surface_bytes=2058240
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x560 generation=167 surface_bytes=2150400
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x579 generation=168 surface_bytes=2223360
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x560 generation=169 surface_bytes=2150400
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x542 generation=170 surface_bytes=2081280
+[DISPLAY-RESIZE] win=3 client=960x518 generation=171 surface_bytes=1989120
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x542 generation=172 surface_bytes=2081280
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x560 generation=173 surface_bytes=2150400
+[DISPLAY-RESIZE] win=3 client=960x542 generation=174 surface_bytes=2081280
+[DISPLAY-RESIZE] win=3 client=960x566 generation=175 surface_bytes=2173440
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x547 generation=176 surface_bytes=2100480
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x566 generation=177 surface_bytes=2173440
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x590 generation=178 surface_bytes=2265600
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x566 generation=179 surface_bytes=2173440
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x547 generation=180 surface_bytes=2100480
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x528 generation=181 surface_bytes=2027520
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x547 generation=182 surface_bytes=2100480
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x571 generation=183 surface_bytes=2192640
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x547 generation=184 surface_bytes=2100480
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x566 generation=185 surface_bytes=2173440
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x547 generation=186 surface_bytes=2100480
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x528 generation=187 surface_bytes=2027520
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x547 generation=188 surface_bytes=2100480
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x566 generation=189 surface_bytes=2173440
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x584 generation=190 surface_bytes=2242560
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x566 generation=191 surface_bytes=2173440
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x547 generation=192 surface_bytes=2100480
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x528 generation=193 surface_bytes=2027520
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x547 generation=194 surface_bytes=2100480
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x566 generation=195 surface_bytes=2173440
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x547 generation=196 surface_bytes=2100480
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x566 generation=197 surface_bytes=2173440
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x542 generation=198 surface_bytes=2081280
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x523 generation=199 surface_bytes=2008320
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x542 generation=200 surface_bytes=2081280
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x566 generation=201 surface_bytes=2173440
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x584 generation=202 surface_bytes=2242560
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x566 generation=203 surface_bytes=2173440
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x547 generation=204 surface_bytes=2100480
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x566 generation=205 surface_bytes=2173440
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=3 client=960x584 generation=206 surface_bytes=2242560
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] switches=20 paint_ms=350
+[SUNTERM02] switches=40 paint_ms=740
+[SUNTERM02] switches=60 paint_ms=1130
+[SUNTERM02] switches=80 paint_ms=1510
+[SUNTERM02] switches=100 paint_ms=1920
+[SUNTERM02] switches=120 paint_ms=2320
+[SUNTERM02] switches=140 paint_ms=2680
+[SUNTERM02] switches=160 paint_ms=3050
+[SUNTERM02] switches=180 paint_ms=3480
+[SUNTERM02] switches=200 paint_ms=3870
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7525559
+[PTY-MASTER] id=6 reads=27 bytes=5715 last_read_ms=1269930 ms=1270330
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SCHED] process_mark_finished pid=85 name='sshl134' reason=exit code=129
+[SUNTERM02] closed tabs=4 live=6552927
+[SCHED] process_reaped pid=85 name='sshl134' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=80ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[SUNTERM02] shell opened=70ms tabs=5 live=7525559
+[PTY-MASTER] id=6 reads=2 bytes=143 last_read_ms=1276540 ms=1277520
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SCHED] process_mark_finished pid=88 name='sshl134' reason=exit code=129
+[SCHED] process_reaped pid=88 name='sshl134' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SUNTERM02] chronos opened=130ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=5 live=7525559
+[PTY-MASTER] id=6 reads=3 bytes=143 last_read_ms=1283940 ms=1284710
+[SCHED] process_mark_finished pid=89 name='sshl134' reason=exit code=129
+[SCHED] process_reaped pid=89 name='sshl134' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SUNTERM02] chronos opened=50ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=5 live=7525559
+[PTY-MASTER] id=6 reads=3 bytes=143 last_read_ms=1294460 ms=1294940
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SCHED] process_mark_finished pid=90 name='sshl134' reason=exit code=129
+[SCHED] process_reaped pid=90 name='sshl134' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=100ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[SUNTERM02] shell opened=40ms tabs=5 live=7525559
+[PTY-MASTER] id=6 reads=3 bytes=143 last_read_ms=1302080 ms=1303560
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SCHED] process_mark_finished pid=91 name='sshl134' reason=exit code=129
+[SCHED] process_reaped pid=91 name='sshl134' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SUNTERM02] chronos opened=50ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[SUNTERM02] shell opened=60ms tabs=5 live=7525559
+[PTY-MASTER] id=6 reads=28 bytes=5715 last_read_ms=1318790 ms=1319500
+[SCHED] process_mark_finished pid=92 name='sshl134' reason=exit code=129
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SCHED] process_reaped pid=92 name='sshl134' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SUNTERM02] chronos opened=50ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7525559
+[PTY-MASTER] id=6 reads=3 bytes=143 last_read_ms=1325870 ms=1326610
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SCHED] process_mark_finished pid=94 name='sshl134' reason=exit code=129
+[SCHED] process_reaped pid=94 name='sshl134' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SUNTERM02] chronos opened=60ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[SUNTERM02] shell opened=80ms tabs=5 live=7525559
+[PTY-MASTER] id=6 reads=3 bytes=143 last_read_ms=1331440 ms=1332390
+[SCHED] process_mark_finished pid=95 name='sshl134' reason=exit code=129
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SCHED] process_reaped pid=95 name='sshl134' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SUNTERM02] chronos opened=40ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7525559
+[PTY-MASTER] id=6 reads=2 bytes=143 last_read_ms=1340950 ms=1341440
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SCHED] process_mark_finished pid=96 name='sshl134' reason=exit code=129
+[SCHED] process_reaped pid=96 name='sshl134' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SUNTERM02] chronos opened=40ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=5 live=7525559
+[PTY-MASTER] id=6 reads=2 bytes=143 last_read_ms=1349410 ms=1350220
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SCHED] process_mark_finished pid=97 name='sshl134' reason=exit code=129
+[SCHED] process_reaped pid=97 name='sshl134' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=70ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7525559
+[PTY-MASTER] id=6 reads=28 bytes=5715 last_read_ms=1368070 ms=1369380
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SCHED] process_mark_finished pid=98 name='sshl134' reason=exit code=129
+[SCHED] process_reaped pid=98 name='sshl134' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SUNTERM02] chronos opened=70ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[SUNTERM02] shell opened=60ms tabs=5 live=7525559
+[PTY-MASTER] id=6 reads=2 bytes=143 last_read_ms=1376440 ms=1377590
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SCHED] process_mark_finished pid=101 name='sshl134' reason=exit code=129
+[SCHED] process_reaped pid=101 name='sshl134' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=40ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=5 live=7525559
+[PTY-MASTER] id=6 reads=2 bytes=143 last_read_ms=1433400 ms=1434900
+[SCHED] process_mark_finished pid=102 name='sshl134' reason=exit code=129
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SCHED] process_reaped pid=102 name='sshl134' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SUNTERM02] chronos opened=50ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7525559
+[PTY-MASTER] id=6 reads=3 bytes=143 last_read_ms=1442040 ms=1442610
+[SCHED] process_mark_finished pid=103 name='sshl134' reason=exit code=129
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SCHED] process_reaped pid=103 name='sshl134' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SUNTERM02] chronos opened=60ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7525559
+[PTY-MASTER] id=6 reads=2 bytes=143 last_read_ms=1449430 ms=1450960
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SCHED] process_mark_finished pid=104 name='sshl134' reason=exit code=129
+[SCHED] process_reaped pid=104 name='sshl134' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=40ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7525559
+[PTY-MASTER] id=6 reads=27 bytes=5715 last_read_ms=1466180 ms=1467410
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SCHED] process_mark_finished pid=106 name='sshl134' reason=exit code=129
+[SCHED] process_reaped pid=106 name='sshl134' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SUNTERM02] chronos opened=40ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[SUNTERM02] shell opened=80ms tabs=5 live=7525559
+[PTY-MASTER] id=6 reads=2 bytes=143 last_read_ms=1472980 ms=1473760
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SCHED] process_mark_finished pid=108 name='sshl134' reason=exit code=129
+[SCHED] process_reaped pid=108 name='sshl134' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SUNTERM02] chronos opened=120ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[SUNTERM02] shell opened=40ms tabs=5 live=7525559
+[PTY-MASTER] id=6 reads=3 bytes=143 last_read_ms=1479690 ms=1480510
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SCHED] process_mark_finished pid=109 name='sshl134' reason=exit code=129
+[SCHED] process_reaped pid=109 name='sshl134' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SUNTERM02] chronos opened=70ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[SUNTERM02] shell opened=60ms tabs=5 live=7525559
+[PTY-MASTER] id=6 reads=3 bytes=143 last_read_ms=1486390 ms=1487570
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SCHED] process_mark_finished pid=110 name='sshl134' reason=exit code=129
+[SCHED] process_reaped pid=110 name='sshl134' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=80ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[SUNTERM02] shell opened=90ms tabs=5 live=7525559
+[PTY-MASTER] id=6 reads=2 bytes=143 last_read_ms=1493790 ms=1495370
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SCHED] process_mark_finished pid=111 name='sshl134' reason=exit code=129
+[SCHED] process_reaped pid=111 name='sshl134' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=50ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7525559
+[PTY-MASTER] id=6 reads=27 bytes=5715 last_read_ms=1512460 ms=1513150
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SCHED] process_mark_finished pid=112 name='sshl134' reason=exit code=129
+[SCHED] process_reaped pid=112 name='sshl134' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SUNTERM02] chronos opened=50ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[SUNTERM02] shell opened=40ms tabs=5 live=7525559
+[PTY-MASTER] id=6 reads=3 bytes=143 last_read_ms=1520650 ms=1521450
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SCHED] process_mark_finished pid=114 name='sshl134' reason=exit code=129
+[SCHED] process_reaped pid=114 name='sshl134' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SUNTERM02] chronos opened=90ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[SUNTERM02] shell opened=80ms tabs=5 live=7525559
+[PTY-MASTER] id=6 reads=2 bytes=143 last_read_ms=1527380 ms=1528180
+[SCHED] process_mark_finished pid=115 name='sshl134' reason=exit code=129
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SCHED] process_reaped pid=115 name='sshl134' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SUNTERM02] chronos opened=60ms tabs=5 live=7680459
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=1
+[SCHED] process_mark_finished pid=70 name='sshl' reason=exit code=0
+[SCHED] process_reaped pid=70 name='sshl' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SSH2D] retired pid=70 status=0 sessions=1
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=5 live=7525559
+[PTY-MASTER] id=4 reads=2 bytes=143 last_read_ms=1534250 ms=1535490
+[SCHED] process_mark_finished pid=116 name='sshl132' reason=exit code=129
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=116 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SUNTERM02] chronos opened=60ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=60ms tabs=5 live=7525559
+[PTY-MASTER] id=4 reads=2 bytes=143 last_read_ms=1543520 ms=1544350
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=117 name='sshl132' reason=exit code=129
+[SCHED] process_reaped pid=117 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SUNTERM02] chronos opened=50ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=70ms tabs=5 live=7525559
+[PTY-MASTER] id=4 reads=27 bytes=5715 last_read_ms=1560300 ms=1561120
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=118 name='sshl132' reason=exit code=129
+[SCHED] process_reaped pid=118 name='sshl132' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SUNTERM02] chronos opened=50ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7525559
+[PTY-MASTER] id=4 reads=3 bytes=143 last_read_ms=1568790 ms=1571160
+[SCHED] process_mark_finished pid=120 name='sshl132' reason=exit code=129
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=120 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SUNTERM02] chronos opened=50ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7525559
+[PTY-MASTER] id=4 reads=2 bytes=143 last_read_ms=1577530 ms=1577940
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=121 name='sshl132' reason=exit code=129
+[SUNTERM02] closed tabs=4 live=6552927
+[SCHED] process_reaped pid=121 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=80ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=70ms tabs=5 live=7525559
+[PTY-MASTER] id=4 reads=3 bytes=143 last_read_ms=1584000 ms=1584800
+[SCHED] process_mark_finished pid=122 name='sshl132' reason=exit code=129
+[SCHED] process_reaped pid=122 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SUNTERM02] chronos opened=40ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=60ms tabs=5 live=7525559
+[PTY-MASTER] id=4 reads=3 bytes=143 last_read_ms=1592390 ms=1592830
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=123 name='sshl132' reason=exit code=129
+[SUNTERM02] closed tabs=4 live=6552927
+[SCHED] process_reaped pid=123 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=50ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=60ms tabs=5 live=7525559
+[PTY-MASTER] id=4 reads=28 bytes=5715 last_read_ms=1610370 ms=1610810
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SCHED] process_mark_finished pid=124 name='sshl132' reason=exit code=129
+[SCHED] process_reaped pid=124 name='sshl132' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=40ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=60ms tabs=5 live=7525559
+[PTY-MASTER] id=4 reads=3 bytes=143 last_read_ms=1617470 ms=1619320
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=126 name='sshl132' reason=exit code=129
+[SCHED] process_reaped pid=126 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SUNTERM02] chronos opened=50ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=60ms tabs=5 live=7525559
+[PTY-MASTER] id=4 reads=2 bytes=143 last_read_ms=1626300 ms=1627060
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=127 name='sshl132' reason=exit code=129
+[SUNTERM02] closed tabs=4 live=6552927
+[SCHED] process_reaped pid=127 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=40ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=60ms tabs=5 live=7525559
+[PTY-MASTER] id=4 reads=3 bytes=143 last_read_ms=1633460 ms=1635690
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SCHED] process_mark_finished pid=128 name='sshl132' reason=exit code=129
+[SCHED] process_reaped pid=128 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=50ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7525559
+[PTY-MASTER] id=4 reads=2 bytes=143 last_read_ms=1640910 ms=1642660
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SCHED] process_mark_finished pid=129 name='sshl132' reason=exit code=129
+[SCHED] process_reaped pid=129 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=50ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=80ms tabs=5 live=7525559
+[PTY-MASTER] id=4 reads=27 bytes=5715 last_read_ms=1657570 ms=1658830
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=130 name='sshl132' reason=exit code=129
+[SCHED] process_reaped pid=130 name='sshl132' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SUNTERM02] chronos opened=40ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=80ms tabs=5 live=7525559
+[PTY-MASTER] id=4 reads=3 bytes=143 last_read_ms=1664760 ms=1666140
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=133 name='sshl132' reason=exit code=129
+[SCHED] process_reaped pid=133 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SUNTERM02] chronos opened=110ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=40ms tabs=5 live=7525559
+[PTY-MASTER] id=4 reads=3 bytes=143 last_read_ms=1672510 ms=1673320
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=134 name='sshl132' reason=exit code=129
+[SUNTERM02] closed tabs=4 live=6552927
+[SCHED] process_reaped pid=134 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=80ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=5 live=7525559
+[PTY-MASTER] id=4 reads=2 bytes=143 last_read_ms=1679350 ms=1680100
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=135 name='sshl132' reason=exit code=129
+[SCHED] process_reaped pid=135 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SUNTERM02] chronos opened=70ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=5 live=7525559
+[PTY-MASTER] id=4 reads=3 bytes=143 last_read_ms=1686270 ms=1687070
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SCHED] process_mark_finished pid=136 name='sshl132' reason=exit code=129
+[SCHED] process_reaped pid=136 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=50ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=5 live=7525559
+[PTY-MASTER] id=4 reads=28 bytes=5715 last_read_ms=1705270 ms=1705920
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=137 name='sshl132' reason=exit code=129
+[SUNTERM02] closed tabs=4 live=6552927
+[SCHED] process_reaped pid=137 name='sshl132' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=70ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7525559
+[PTY-MASTER] id=4 reads=3 bytes=143 last_read_ms=1711590 ms=1713130
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=139 name='sshl132' reason=exit code=129
+[SCHED] process_reaped pid=139 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SUNTERM02] chronos opened=50ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=70ms tabs=5 live=7525559
+[PTY-MASTER] id=4 reads=3 bytes=143 last_read_ms=1719130 ms=1719820
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SCHED] process_mark_finished pid=140 name='sshl132' reason=exit code=129
+[SCHED] process_reaped pid=140 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=40ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=80ms tabs=5 live=7525559
+[PTY-MASTER] id=4 reads=2 bytes=143 last_read_ms=1726790 ms=1727500
+[SCHED] process_mark_finished pid=141 name='sshl132' reason=exit code=129
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=141 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SUNTERM02] chronos opened=60ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=5 live=7525559
+[PTY-MASTER] id=4 reads=2 bytes=143 last_read_ms=1733400 ms=1734130
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=142 name='sshl132' reason=exit code=129
+[SUNTERM02] closed tabs=4 live=6552927
+[SCHED] process_reaped pid=142 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=40ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=70ms tabs=5 live=7525559
+[PTY-MASTER] id=4 reads=27 bytes=5715 last_read_ms=1752410 ms=1753190
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SCHED] process_mark_finished pid=143 name='sshl132' reason=exit code=129
+[SCHED] process_reaped pid=143 name='sshl132' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=110ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7525559
+[PTY-MASTER] id=4 reads=2 bytes=143 last_read_ms=1759290 ms=1759850
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=145 name='sshl132' reason=exit code=129
+[SCHED] process_reaped pid=145 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SUNTERM02] chronos opened=80ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=40ms tabs=5 live=7525559
+[PTY-MASTER] id=4 reads=3 bytes=143 last_read_ms=1768670 ms=1769440
+[SCHED] process_mark_finished pid=146 name='sshl132' reason=exit code=129
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=146 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SUNTERM02] chronos opened=60ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=5 live=7525559
+[PTY-MASTER] id=4 reads=2 bytes=143 last_read_ms=1774970 ms=1775690
+[SCHED] process_mark_finished pid=147 name='sshl132' reason=exit code=129
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=147 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6552927
+[SUNTERM02] chronos opened=40ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=5 live=7525559
+[PTY-MASTER] id=4 reads=3 bytes=143 last_read_ms=1781610 ms=1782580
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=148 name='sshl132' reason=exit code=129
+[SUNTERM02] closed tabs=4 live=6552927
+[SCHED] process_reaped pid=148 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=60ms tabs=5 live=7680459
+[SUNTERM02] closed tabs=4 live=6552927
+[DISPLAY-RESIZE] win=3 client=1280x764 generation=207 surface_bytes=3911680
+[DISPLAY-RESIZE] win=3 client=960x584 generation=208 surface_bytes=2242560
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=1
+[SCHED] process_mark_finished pid=74 name='sshl' reason=exit code=0
+[SCHED] process_reaped pid=74 name='sshl' user_frames=410 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[SSH2D] retired pid=74 status=0 sessions=0
+[SCHED] process_mark_finished pid=72 name='top' reason=exit code=0
+[SCHED] process_reaped pid=72 name='top' user_frames=117 page_tables=12 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=3 live=2957921
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=4 live=3930553
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=1
+[SCHED] process_mark_finished pid=151 name='sshl132' reason=exit code=0
+[SCHED] process_reaped pid=151 name='sshl132' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-MASTER] id=4 reads=182 bytes=1078 last_read_ms=2342410 ms=2342420
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[PTY-MASTER] id=1 reads=3836 bytes=5143390 last_read_ms=2342410 ms=2345510
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[SCHED] process_mark_finished pid=53 name='sshl129' reason=exit code=129
+[SCHED] process_reaped pid=53 name='sshl129' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-MASTER] id=2 reads=80 bytes=256 last_read_ms=2342410 ms=2345520
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[SCHED] process_mark_finished pid=55 name='sshl130' reason=exit code=129
+[PTY-MASTER] id=3 reads=86 bytes=342 last_read_ms=2342410 ms=2345520
+[SCHED] process_reaped pid=55 name='sshl130' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[SUNTERM02] closed tabs=0 live=11200
+[SCHED] process_mark_finished pid=56 name='sshl131' reason=exit code=129
+[SCHED] process_reaped pid=56 name='sshl131' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=52 name='sunlight-terminal' user_frames=4596 page_tables=17 swap_blocks=0 ipc_cleared=0
+[DEV-APP] /bin/sunlight-terminal pid=156 sha256=2ca22fa5191c16d2e954f87ba43954d132583009dea85bc32b6dd053098aed45
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[SUNTERM02] shell opened=90ms tabs=1 live=959616
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=2 live=1925845
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[SUNTERM02] shell opened=60ms tabs=3 live=2886861
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] shell opened=70ms tabs=4 live=3851690
+[PTY-MASTER] id=1 reads=2 bytes=143 last_read_ms=2397430 ms=2497860
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[SCHED] process_mark_finished pid=157 name='sshl129' reason=exit code=129
+[PTY-MASTER] id=2 reads=3 bytes=143 last_read_ms=2398440 ms=2497860
+[SCHED] process_mark_finished pid=158 name='sshl130' reason=exit code=129
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[SCHED] process_reaped pid=157 name='sshl129' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=158 name='sshl130' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-MASTER] id=3 reads=3 bytes=143 last_read_ms=2398740 ms=2497870
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[SCHED] process_mark_finished pid=159 name='sshl131' reason=exit code=129
+[PTY-MASTER] id=4 reads=191 bytes=1524 last_read_ms=2434250 ms=2497870
+[SCHED] process_reaped pid=159 name='sshl131' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[SCHED] process_mark_finished pid=160 name='sshl132' reason=exit code=129
+[SUNTERM02] closed tabs=0 live=5600
+[SCHED] process_reaped pid=160 name='sshl132' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=156 name='sunlight-terminal' user_frames=4591 page_tables=17 swap_blocks=0 ipc_cleared=0
+[DEV-APP] /bin/sunlight-terminal pid=164 sha256=db6c109c18b99287ef7cf2f2587938d856db5ca2a8e33f53fc3e20ab37124a64
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=1 live=959616
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=2 live=1925845
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[SUNTERM02] shell opened=40ms tabs=3 live=2893474
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] shell opened=80ms tabs=4 live=3858303
+[PTY-MASTER] id=4 reads=223 bytes=5295 last_read_ms=2567910 ms=2585640
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[SCHED] process_mark_finished pid=168 name='sshl132' reason=exit code=129
+[SCHED] process_reaped pid=168 name='sshl132' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=3 live=2900087
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] shell opened=60ms tabs=4 live=3858303
+[PTY-MASTER] id=4 reads=199 bytes=5295 last_read_ms=2625500 ms=2640850
+[SCHED] process_mark_finished pid=172 name='sshl132' reason=exit code=129
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[SCHED] process_reaped pid=172 name='sshl132' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=3 live=2900087
+[SUNTERM02] navigator opened=990ms tabs=4 live=6497915
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SSH2D] launched pid=177 generation=360 uid=1000 gid=1000 session=9 epoch=1
+[SSH2D] shell_launch_ms=100
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=70ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=20 bytes=5715 last_read_ms=2704760 ms=2705520
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=178 name='sshl133' reason=exit code=129
+[SCHED] process_reaped pid=178 name='sshl133' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SUNTERM02] chronos opened=110ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=60ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=2712610 ms=2713420
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=180 name='sshl133' reason=exit code=129
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_reaped pid=180 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=50ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=2719620 ms=2720460
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=181 name='sshl133' reason=exit code=129
+[SCHED] process_reaped pid=181 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SUNTERM02] chronos opened=60ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=80ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=2729360 ms=2729820
+[SCHED] process_mark_finished pid=182 name='sshl133' reason=exit code=129
+[SCHED] process_reaped pid=182 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SUNTERM02] chronos opened=40ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=2 bytes=143 last_read_ms=2736220 ms=2736580
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=183 name='sshl133' reason=exit code=129
+[SCHED] process_reaped pid=183 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SUNTERM02] chronos opened=70ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=23 bytes=5715 last_read_ms=2750390 ms=2751720
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=184 name='sshl133' reason=pending-fatal-signal code=129
+[SCHED] process_reaped pid=184 name='sshl133' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SUNTERM02] chronos opened=40ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=60ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=2 bytes=143 last_read_ms=2758520 ms=2759250
+[SCHED] process_mark_finished pid=186 name='sshl133' reason=exit code=129
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=186 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SUNTERM02] chronos opened=80ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=40ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=2765230 ms=2766180
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_mark_finished pid=187 name='sshl133' reason=exit code=129
+[SCHED] process_reaped pid=187 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=40ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=40ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=2772860 ms=2773240
+[SCHED] process_mark_finished pid=188 name='sshl133' reason=exit code=129
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=188 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SUNTERM02] chronos opened=60ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=70ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=2782590 ms=2783260
+[SCHED] process_mark_finished pid=189 name='sshl133' reason=exit code=129
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=189 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SUNTERM02] chronos opened=40ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=14 bytes=5715 last_read_ms=2794860 ms=2796010
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=190 name='sshl133' reason=pending-fatal-signal code=129
+[SCHED] process_reaped pid=190 name='sshl133' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SUNTERM02] chronos opened=60ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=2803430 ms=2803880
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_mark_finished pid=192 name='sshl133' reason=exit code=129
+[SCHED] process_reaped pid=192 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=60ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=60ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=1 bytes=0 last_read_ms=2809970 ms=2811080
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=193 name='sshl133' reason=exit code=129
+[SCHED] process_reaped pid=193 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SUNTERM02] chronos opened=60ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=2 bytes=143 last_read_ms=2815430 ms=2815870
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=194 name='sshl133' reason=exit code=129
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_reaped pid=194 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=60ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=80ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=2 bytes=143 last_read_ms=2823250 ms=2823890
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_mark_finished pid=196 name='sshl133' reason=exit code=129
+[SCHED] process_reaped pid=196 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=50ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=40ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=14 bytes=5715 last_read_ms=2836850 ms=2838330
+[SCHED] process_mark_finished pid=197 name='sshl133' reason=exit code=129
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=197 name='sshl133' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SUNTERM02] chronos opened=50ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=20ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=2 bytes=143 last_read_ms=2844950 ms=2845290
+[SCHED] process_mark_finished pid=199 name='sshl133' reason=exit code=129
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=199 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SUNTERM02] chronos opened=40ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=40ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=2 bytes=143 last_read_ms=2852420 ms=2852820
+[SCHED] process_mark_finished pid=200 name='sshl133' reason=exit code=129
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=200 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SUNTERM02] chronos opened=80ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=2858210 ms=2859500
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=201 name='sshl133' reason=exit code=129
+[SCHED] process_reaped pid=201 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SUNTERM02] chronos opened=60ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=60ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=2 bytes=143 last_read_ms=2865990 ms=2867270
+[SCHED] process_mark_finished pid=202 name='sshl133' reason=exit code=129
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=202 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SUNTERM02] chronos opened=40ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=18 bytes=5715 last_read_ms=2881580 ms=2881930
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=203 name='sshl133' reason=exit code=129
+[SCHED] process_reaped pid=203 name='sshl133' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SUNTERM02] chronos opened=70ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=80ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=2 bytes=143 last_read_ms=2889330 ms=2890040
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_mark_finished pid=205 name='sshl133' reason=exit code=129
+[SCHED] process_reaped pid=205 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=70ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=60ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=2896990 ms=2897650
+[SCHED] process_mark_finished pid=206 name='sshl133' reason=exit code=129
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=206 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SUNTERM02] chronos opened=40ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=60ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=2904580 ms=2905070
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_mark_finished pid=207 name='sshl133' reason=exit code=129
+[SCHED] process_reaped pid=207 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=40ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=2912730 ms=2913430
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=208 name='sshl133' reason=exit code=129
+[SCHED] process_reaped pid=208 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SUNTERM02] chronos opened=70ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=80ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=25 bytes=5715 last_read_ms=2925600 ms=2926720
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_mark_finished pid=209 name='sshl133' reason=exit code=129
+[SCHED] process_reaped pid=209 name='sshl133' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=30ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=110ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=2 bytes=143 last_read_ms=2934740 ms=2935430
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_mark_finished pid=211 name='sshl133' reason=exit code=129
+[SCHED] process_reaped pid=211 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=50ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=2941400 ms=2942120
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=212 name='sshl133' reason=exit code=129
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_reaped pid=212 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=40ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=2948880 ms=2949290
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=213 name='sshl133' reason=exit code=129
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_reaped pid=213 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=90ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=2956050 ms=2956230
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=214 name='sshl133' reason=exit code=129
+[SCHED] process_reaped pid=214 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SUNTERM02] chronos opened=50ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=21 bytes=5715 last_read_ms=2968960 ms=2970890
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=215 name='sshl133' reason=exit code=129
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_reaped pid=215 name='sshl133' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=60ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=2975790 ms=2975970
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_mark_finished pid=217 name='sshl133' reason=exit code=129
+[SCHED] process_reaped pid=217 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=70ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=90ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=2982450 ms=2982980
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_mark_finished pid=218 name='sshl133' reason=exit code=129
+[SCHED] process_reaped pid=218 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=60ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=70ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=2 bytes=143 last_read_ms=2988580 ms=2989710
+[SCHED] process_mark_finished pid=219 name='sshl133' reason=exit code=129
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_reaped pid=219 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=60ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=60ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=2995680 ms=2996580
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_mark_finished pid=220 name='sshl133' reason=exit code=129
+[SCHED] process_reaped pid=220 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=90ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=100ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=18 bytes=5715 last_read_ms=3007590 ms=3008320
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=221 name='sshl133' reason=exit code=129
+[SCHED] process_reaped pid=221 name='sshl133' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SUNTERM02] chronos opened=30ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=40ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=2 bytes=143 last_read_ms=3013610 ms=3014010
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_mark_finished pid=224 name='sshl133' reason=exit code=129
+[SCHED] process_reaped pid=224 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=40ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=2 bytes=143 last_read_ms=3020940 ms=3021710
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=225 name='sshl133' reason=exit code=129
+[SCHED] process_reaped pid=225 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SUNTERM02] chronos opened=60ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=3027570 ms=3027750
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=226 name='sshl133' reason=exit code=129
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_reaped pid=226 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=50ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=1 bytes=0 last_read_ms=3033500 ms=3034260
+[SCHED] process_mark_finished pid=227 name='sshl133' reason=exit code=129
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=227 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SUNTERM02] chronos opened=50ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=16 bytes=5715 last_read_ms=3046810 ms=3048160
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=228 name='sshl133' reason=exit code=129
+[SCHED] process_reaped pid=228 name='sshl133' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SUNTERM02] chronos opened=50ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=40ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=2 bytes=143 last_read_ms=3053000 ms=3053610
+[SCHED] process_mark_finished pid=230 name='sshl133' reason=exit code=129
+[SCHED] process_reaped pid=230 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SUNTERM02] chronos opened=80ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=3058230 ms=3059120
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=231 name='sshl133' reason=exit code=129
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_reaped pid=231 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=60ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=3064580 ms=3065520
+[SCHED] process_mark_finished pid=232 name='sshl133' reason=exit code=129
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=232 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SUNTERM02] chronos opened=70ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=60ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=3070890 ms=3072060
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_mark_finished pid=233 name='sshl133' reason=exit code=129
+[SCHED] process_reaped pid=233 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=70ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=26 bytes=5715 last_read_ms=3084050 ms=3085350
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=234 name='sshl133' reason=exit code=129
+[SCHED] process_reaped pid=234 name='sshl133' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SUNTERM02] chronos opened=50ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=40ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=2 bytes=143 last_read_ms=3090540 ms=3091190
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_mark_finished pid=236 name='sshl133' reason=exit code=129
+[SCHED] process_reaped pid=236 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=60ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=70ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=3096580 ms=3097040
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_mark_finished pid=237 name='sshl133' reason=exit code=129
+[SCHED] process_reaped pid=237 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=50ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=90ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=1 bytes=0 last_read_ms=3103210 ms=3105230
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_mark_finished pid=238 name='sshl133' reason=exit code=129
+[SCHED] process_reaped pid=238 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=60ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=40ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=2 bytes=143 last_read_ms=3111610 ms=3112250
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=239 name='sshl133' reason=exit code=129
+[SCHED] process_reaped pid=239 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SUNTERM02] chronos opened=50ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=80ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=27 bytes=5715 last_read_ms=3136180 ms=3137740
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=240 name='sshl133' reason=exit code=129
+[SCHED] process_reaped pid=240 name='sshl133' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SUNTERM02] chronos opened=50ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=3147030 ms=3149620
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_mark_finished pid=242 name='sshl133' reason=pending-fatal-signal code=129
+[SCHED] process_reaped pid=242 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=70ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=3158600 ms=3160830
+[SCHED] process_mark_finished pid=243 name='sshl133' reason=exit code=129
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=243 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SUNTERM02] chronos opened=50ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=110ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=3169480 ms=3172050
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=244 name='sshl133' reason=exit code=129
+[SCHED] process_reaped pid=244 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SUNTERM02] chronos opened=100ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=40ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=3179660 ms=3183230
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=245 name='sshl133' reason=exit code=129
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_reaped pid=245 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=60ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+[SUNTERM02] switches=20 paint_ms=380
+[SUNTERM02] switches=40 paint_ms=760
+[SUNTERM02] switches=60 paint_ms=1190
+[SUNTERM02] switches=80 paint_ms=1530
+[SUNTERM02] switches=100 paint_ms=1960
+[SUNTERM02] switches=120 paint_ms=2280
+[SUNTERM02] switches=140 paint_ms=2660
+[SUNTERM02] switches=160 paint_ms=3010
+[SUNTERM02] switches=180 paint_ms=3450
+[SUNTERM02] switches=200 paint_ms=3850
+[DISPLAY-RESIZE] win=8 client=941x560 generation=2 surface_bytes=2107840
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=960x560 generation=3 surface_bytes=2150400
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=984x560 generation=4 surface_bytes=2204160
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=965x560 generation=5 surface_bytes=2161600
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=947x560 generation=6 surface_bytes=2121280
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=928x560 generation=7 surface_bytes=2078720
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=947x560 generation=8 surface_bytes=2121280
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SSH2D] launched pid=248 generation=502 uid=1000 gid=1000 session=10 epoch=1
+[SSH2D] shell_launch_ms=50
+[DISPLAY-RESIZE] win=8 client=965x560 generation=9 surface_bytes=2161600
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=947x560 generation=10 surface_bytes=2121280
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=928x560 generation=11 surface_bytes=2078720
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=952x560 generation=12 surface_bytes=2132480
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=971x560 generation=13 surface_bytes=2175040
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=952x560 generation=14 surface_bytes=2132480
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=976x560 generation=15 surface_bytes=2186240
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=952x560 generation=16 surface_bytes=2132480
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=933x560 generation=17 surface_bytes=2089920
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=952x560 generation=18 surface_bytes=2132480
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=976x560 generation=19 surface_bytes=2186240
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=957x560 generation=20 surface_bytes=2143680
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=976x560 generation=21 surface_bytes=2186240
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=1000x560 generation=22 surface_bytes=2240000
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=981x560 generation=23 surface_bytes=2197440
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=963x560 generation=24 surface_bytes=2157120
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=944x560 generation=25 surface_bytes=2114560
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=963x560 generation=26 surface_bytes=2157120
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=944x560 generation=27 surface_bytes=2114560
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=968x560 generation=28 surface_bytes=2168320
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=987x560 generation=29 surface_bytes=2210880
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=963x560 generation=30 surface_bytes=2157120
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=944x560 generation=31 surface_bytes=2114560
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=963x560 generation=32 surface_bytes=2157120
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=981x560 generation=33 surface_bytes=2197440
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=963x560 generation=34 surface_bytes=2157120
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=944x560 generation=35 surface_bytes=2114560
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=968x560 generation=36 surface_bytes=2168320
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=987x560 generation=37 surface_bytes=2210880
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=968x560 generation=38 surface_bytes=2168320
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=944x560 generation=39 surface_bytes=2114560
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=926x560 generation=40 surface_bytes=2074240
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=944x560 generation=41 surface_bytes=2114560
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=963x560 generation=42 surface_bytes=2157120
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=944x560 generation=43 surface_bytes=2114560
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=926x560 generation=44 surface_bytes=2074240
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=944x560 generation=45 surface_bytes=2114560
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=963x560 generation=46 surface_bytes=2157120
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=944x560 generation=47 surface_bytes=2114560
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=963x560 generation=48 surface_bytes=2157120
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=981x560 generation=49 surface_bytes=2197440
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=963x560 generation=50 surface_bytes=2157120
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=944x560 generation=51 surface_bytes=2114560
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=968x560 generation=52 surface_bytes=2168320
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=944x560 generation=53 surface_bytes=2114560
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=926x560 generation=54 surface_bytes=2074240
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=944x560 generation=55 surface_bytes=2114560
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=963x560 generation=56 surface_bytes=2157120
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=944x560 generation=57 surface_bytes=2114560
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=968x560 generation=58 surface_bytes=2168320
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=950x560 generation=59 surface_bytes=2128000
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=968x560 generation=60 surface_bytes=2168320
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=987x560 generation=61 surface_bytes=2210880
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=968x560 generation=62 surface_bytes=2168320
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=944x560 generation=63 surface_bytes=2114560
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=926x560 generation=64 surface_bytes=2074240
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=944x560 generation=65 surface_bytes=2114560
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=963x560 generation=66 surface_bytes=2157120
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=981x560 generation=67 surface_bytes=2197440
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=963x560 generation=68 surface_bytes=2157120
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=939x560 generation=69 surface_bytes=2103360
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=915x560 generation=70 surface_bytes=2049600
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=933x560 generation=71 surface_bytes=2089920
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=952x560 generation=72 surface_bytes=2132480
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=971x560 generation=73 surface_bytes=2175040
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=995x560 generation=74 surface_bytes=2228800
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=971x560 generation=75 surface_bytes=2175040
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=952x560 generation=76 surface_bytes=2132480
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=976x560 generation=77 surface_bytes=2186240
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=995x560 generation=78 surface_bytes=2228800
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=971x560 generation=79 surface_bytes=2175040
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=952x560 generation=80 surface_bytes=2132480
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=928x560 generation=81 surface_bytes=2078720
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=947x560 generation=82 surface_bytes=2121280
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=965x560 generation=83 surface_bytes=2161600
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=947x560 generation=84 surface_bytes=2121280
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=965x560 generation=85 surface_bytes=2161600
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=947x560 generation=86 surface_bytes=2121280
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=928x560 generation=87 surface_bytes=2078720
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=947x560 generation=88 surface_bytes=2121280
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=971x560 generation=89 surface_bytes=2175040
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=989x560 generation=90 surface_bytes=2215360
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=971x560 generation=91 surface_bytes=2175040
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=952x560 generation=92 surface_bytes=2132480
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=933x560 generation=93 surface_bytes=2089920
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=952x560 generation=94 surface_bytes=2132480
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=971x560 generation=95 surface_bytes=2175040
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=989x560 generation=96 surface_bytes=2215360
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=971x560 generation=97 surface_bytes=2175040
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=952x560 generation=98 surface_bytes=2132480
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=976x560 generation=99 surface_bytes=2186240
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=952x560 generation=100 surface_bytes=2132480
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=971x560 generation=101 surface_bytes=2175040
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=989x560 generation=102 surface_bytes=2215360
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=971x560 generation=103 surface_bytes=2175040
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=947x560 generation=104 surface_bytes=2121280
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=928x560 generation=105 surface_bytes=2078720
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=947x560 generation=106 surface_bytes=2121280
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=965x560 generation=107 surface_bytes=2161600
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=989x560 generation=108 surface_bytes=2215360
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=971x560 generation=109 surface_bytes=2175040
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=947x560 generation=110 surface_bytes=2121280
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=928x560 generation=111 surface_bytes=2078720
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=947x560 generation=112 surface_bytes=2121280
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=965x560 generation=113 surface_bytes=2161600
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=989x560 generation=114 surface_bytes=2215360
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=971x560 generation=115 surface_bytes=2175040
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=952x560 generation=116 surface_bytes=2132480
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=933x560 generation=117 surface_bytes=2089920
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=952x560 generation=118 surface_bytes=2132480
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=971x560 generation=119 surface_bytes=2175040
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=947x560 generation=120 surface_bytes=2121280
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=965x560 generation=121 surface_bytes=2161600
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=947x560 generation=122 surface_bytes=2121280
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=965x560 generation=123 surface_bytes=2161600
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=947x560 generation=124 surface_bytes=2121280
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=928x560 generation=125 surface_bytes=2078720
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=947x560 generation=126 surface_bytes=2121280
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=965x560 generation=127 surface_bytes=2161600
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=989x560 generation=128 surface_bytes=2215360
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=971x560 generation=129 surface_bytes=2175040
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=952x560 generation=130 surface_bytes=2132480
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=928x560 generation=131 surface_bytes=2078720
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=947x560 generation=132 surface_bytes=2121280
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=965x560 generation=133 surface_bytes=2161600
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=941x560 generation=134 surface_bytes=2107840
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=923x560 generation=135 surface_bytes=2067520
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=941x560 generation=136 surface_bytes=2107840
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=960x560 generation=137 surface_bytes=2150400
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=978x560 generation=138 surface_bytes=2190720
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=960x560 generation=139 surface_bytes=2150400
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=941x560 generation=140 surface_bytes=2107840
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=960x560 generation=141 surface_bytes=2150400
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=978x560 generation=142 surface_bytes=2190720
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=960x560 generation=143 surface_bytes=2150400
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=941x560 generation=144 surface_bytes=2107840
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=965x560 generation=145 surface_bytes=2161600
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=984x560 generation=146 surface_bytes=2204160
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=960x560 generation=147 surface_bytes=2150400
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=941x560 generation=148 surface_bytes=2107840
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=965x560 generation=149 surface_bytes=2161600
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=947x560 generation=150 surface_bytes=2121280
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=971x560 generation=151 surface_bytes=2175040
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=989x560 generation=152 surface_bytes=2215360
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=965x560 generation=153 surface_bytes=2161600
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=947x560 generation=154 surface_bytes=2121280
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=928x560 generation=155 surface_bytes=2078720
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=947x560 generation=156 surface_bytes=2121280
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=965x560 generation=157 surface_bytes=2161600
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=984x560 generation=158 surface_bytes=2204160
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=965x560 generation=159 surface_bytes=2161600
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=947x560 generation=160 surface_bytes=2121280
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=965x560 generation=161 surface_bytes=2161600
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=947x560 generation=162 surface_bytes=2121280
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=971x560 generation=163 surface_bytes=2175040
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=952x560 generation=164 surface_bytes=2132480
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=933x560 generation=165 surface_bytes=2089920
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=952x560 generation=166 surface_bytes=2132480
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=971x560 generation=167 surface_bytes=2175040
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=952x560 generation=168 surface_bytes=2132480
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=928x560 generation=169 surface_bytes=2078720
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=947x560 generation=170 surface_bytes=2121280
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=965x560 generation=171 surface_bytes=2161600
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=984x560 generation=172 surface_bytes=2204160
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=965x560 generation=173 surface_bytes=2161600
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=947x560 generation=174 surface_bytes=2121280
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=928x560 generation=175 surface_bytes=2078720
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=947x560 generation=176 surface_bytes=2121280
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=965x560 generation=177 surface_bytes=2161600
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=984x560 generation=178 surface_bytes=2204160
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=960x560 generation=179 surface_bytes=2150400
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=941x560 generation=180 surface_bytes=2107840
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=923x560 generation=181 surface_bytes=2067520
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=941x560 generation=182 surface_bytes=2107840
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=960x560 generation=183 surface_bytes=2150400
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=978x560 generation=184 surface_bytes=2190720
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=960x560 generation=185 surface_bytes=2150400
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=941x560 generation=186 surface_bytes=2107840
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=923x560 generation=187 surface_bytes=2067520
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=941x560 generation=188 surface_bytes=2107840
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=960x560 generation=189 surface_bytes=2150400
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=936x560 generation=190 surface_bytes=2096640
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=912x560 generation=191 surface_bytes=2042880
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=936x560 generation=192 surface_bytes=2096640
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=960x560 generation=193 surface_bytes=2150400
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=978x560 generation=194 surface_bytes=2190720
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=960x560 generation=195 surface_bytes=2150400
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=941x560 generation=196 surface_bytes=2107840
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=923x560 generation=197 surface_bytes=2067520
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=941x560 generation=198 surface_bytes=2107840
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=960x560 generation=199 surface_bytes=2150400
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=936x560 generation=200 surface_bytes=2096640
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=917x560 generation=201 surface_bytes=2054080
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=936x560 generation=202 surface_bytes=2096640
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=954x560 generation=203 surface_bytes=2136960
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=973x560 generation=204 surface_bytes=2179520
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=949x560 generation=205 surface_bytes=2125760
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=967x560 generation=206 surface_bytes=2166080
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[DISPLAY-RESIZE] win=8 client=991x560 generation=207 surface_bytes=2219840
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=1
+[SCHED] process_mark_finished pid=177 name='sshl' reason=exit code=0
+[SCHED] process_reaped pid=177 name='sshl' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SSH2D] retired pid=177 status=0 sessions=1
+[SESSION] switched to F1 TTY/Login
+[SESSION] TTY shell launched with account session
+[TTY]  Spawning /bin/sshl (pid=253)...
+[SCHED] process_mark_finished pid=254 name='top' reason=exit code=0
+[SCHED] process_reaped pid=254 name='top' user_frames=117 page_tables=12 swap_blocks=0 ipc_cleared=0
+[SESSION] switched to F2 GraphicalDesktop
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=5 live=7510020
+[PTY-MASTER] id=4 reads=15 bytes=241 last_read_ms=4222090 ms=4239840
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=260 name='sshl132' reason=exit code=129
+[SCHED] process_reaped pid=260 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6541328
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=1
+[SCHED] process_mark_finished pid=248 name='sshl' reason=exit code=0
+[SCHED] process_reaped pid=248 name='sshl' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[SSH2D] retired pid=248 status=0 sessions=0
+[PTY-MASTER] id=1 reads=4401 bytes=5729737 last_read_ms=4541200 ms=4541340
+[SCHED] process_mark_finished pid=165 name='sshl129' reason=pending-fatal-signal code=129
+[SCHED] process_reaped pid=165 name='sshl129' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[SCHED] process_mark_finished pid=176 name='top' reason=exit code=129
+[SCHED] process_reaped pid=176 name='top' user_frames=245 page_tables=12 swap_blocks=0 ipc_cleared=0
+[PTY-MASTER] id=2 reads=76 bytes=5715 last_read_ms=4240080 ms=4541370
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-MASTER] id=3 reads=83 bytes=288 last_read_ms=4240080 ms=4541370
+[SCHED] process_mark_finished pid=166 name='sshl130' reason=exit code=129
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[SCHED] process_reaped pid=166 name='sshl130' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=0 live=11200
+[SCHED] process_mark_finished pid=167 name='sshl131' reason=exit code=129
+[SCHED] process_reaped pid=167 name='sshl131' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=164 name='sunlight-terminal' user_frames=4596 page_tables=17 swap_blocks=0 ipc_cleared=0
+[ACPI] fixed power button acknowledged port=0x600
+[VFS-SHUTDOWN] before descriptions=0 refs=0
+[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] synchronized lease=1
+[VFS-SHUTDOWN] released lease=1
+[VFS-SHUTDOWN] service settlement complete
+[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+[ACPI] Shutdown: PM1a_CNT=0x604 SLP_TYPa=0x0
+[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604

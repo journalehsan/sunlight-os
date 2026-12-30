@@ -1,0 +1,262 @@
+[ACPI] RSDP structure located at physical address: 0xffff80007fe63014
+[ACPI] Checksum verified completely. ACPI Revision: 2.0 (XSDT active)
+[ACPI] Found table: XSDT (Extended System Description Table) at 0x7fe620e8
+[ACPI] Found table: FACP at 0x7fe5e000
+[ACPI] Found table: APIC at 0x7fe5d000
+[ACPI] Found table: HPET at 0x7fe5c000
+[ACPI] Found table: MCFG at 0x7fe5b000
+[ACPI] Found table: WAET at 0x7fe5a000
+[ACPI] Found table: BGRT at 0x7fe59000
+[ACPI] PM1a_CNT_BLK port assigned: 0x604
+[ACPI] PM1b_CNT_BLK port assigned: 0x0
+[ACPI] Enabling ACPI mode via SMI_CMD port 0xb2... Done.
+[ACPI] _S5 Sleep Types: a=0x0, b=0x0
+[ACPI] Initialization complete. System is ACPI revision 2
+[ACPI] OK
+[ACPI] MADT: Local APIC base = 0xfee00000, flags = 0x1
+[ACPI] MADT:  Local APIC  proc_uid=  0  apic_id=  0  flags=0x1  [enabled]
+[ACPI] MADT:  Local APIC  proc_uid=  1  apic_id=  1  flags=0x1  [enabled]
+[ACPI] MADT:  I/O APIC    id=  0  addr=0xfec00000  gsi_base=0
+[ACPI] MADT:  IRQ override bus=0  src=  0  gsi=  2  flags=0x0
+[ACPI] MADT:  IRQ override bus=0  src=  5  gsi=  5  flags=0xd
+[ACPI] MADT:  IRQ override bus=0  src=  9  gsi=  9  flags=0xd
+[ACPI] MADT:  IRQ override bus=0  src= 10  gsi= 10  flags=0xd
+[ACPI] MADT:  IRQ override bus=0  src= 11  gsi= 11  flags=0xd
+[ACPI] MADT:  LAPIC NMI   proc_uid=255  lint=1  flags=0x0
+[ACPI] MADT: 2 logical processor(s) found, 2 usable
+[ACPI] MADT: 2 logical processor(s) detected (2 usable)
+[BOOT-SOURCE] media=0 installation=8e5d2848-c29e-48b4-85e2-861406ec1b15
+[ACPI] enabled fixed power button port=0x600
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[SSH2D] launched pid=44 generation=102 uid=1000 gid=1000 session=1 epoch=1
+[SSH2D] shell_launch_ms=80
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=1
+[SCHED] process_mark_finished pid=44 name='sshl' reason=exit code=0
+[SCHED] process_reaped pid=44 name='sshl' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[SSH2D] retired pid=44 status=0 sessions=0
+[SESSION] switched to F2 GraphicalDesktop
+[SESSION] switched to F1 TTY/Login
+[SESSION] TTY shell launched with account session
+[TTY]  Spawning /bin/sshl (pid=49)...
+[SCHED] process_mark_finished pid=49 name='sshl' reason=exit code=0
+[SCHED] process_reaped pid=49 name='sshl' user_frames=400 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SESSION] TTY shell launched with account session
+[TTY]  Spawning /bin/sshl (pid=50)...
+[SCHED] process_mark_finished pid=51 name='sshl2' reason=exit code=0
+[SCHED] process_reaped pid=51 name='sshl2' user_frames=401 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] process_mark_finished pid=50 name='sshl' reason=signal(SIGKILL) code=137 (external)
+[SCHED] process_reaped pid=50 name='sshl' user_frames=400 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SESSION] switched to F2 GraphicalDesktop
+[DEV-APP] /bin/sunlight-terminal pid=54 sha256=ad0159613b36c9f60e3d9f9f66a15248277f14d82449bc50e0028825413fda3a
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[SUNTERM02] shell opened=40ms tabs=1 live=959616
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[SSH2D] launched pid=56 generation=122 uid=1000 gid=1000 session=5 epoch=1
+[SSH2D] shell_launch_ms=50
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=1
+[SCHED] process_mark_finished pid=56 name='sshl' reason=exit code=0
+[SCHED] process_reaped pid=56 name='sshl' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[SSH2D] retired pid=56 status=0 sessions=0
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[SUNTERM02] shell opened=40ms tabs=2 live=1924546
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=3 live=2890876
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=4 live=3854406
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=80ms tabs=5 live=4823536
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[SUNTERM02] shell opened=70ms tabs=6 live=5787066
+[PTY-INV] capacity=16 used=7 free=9 pending=0 closing=0
+[PTY-INV] capacity=16 used=7 free=9 pending=0 closing=0
+[SUNTERM02] shell opened=150ms tabs=7 live=6750596
+[PTY-INV] capacity=16 used=8 free=8 pending=0 closing=0
+[PTY-INV] capacity=16 used=8 free=8 pending=0 closing=0
+[SUNTERM02] shell opened=90ms tabs=8 live=7714126
+[PTY-INV] capacity=16 used=9 free=7 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=38:87 master=41:90 fg=0 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=9 free=7 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=38:87 master=41:90 fg=64 cols=100 rows=30 closing=false
+[SSH2D] launched pid=64 generation=138 uid=1000 gid=1000 session=6 epoch=1
+[SSH2D] shell_launch_ms=120
+[PTY-INV] capacity=16 used=10 free=6 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=38:87 master=41:90 fg=64 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=10 free=6 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=38:87 master=41:90 fg=64 cols=100 rows=30 closing=false
+[SSH2D] launched pid=65 generation=140 uid=1000 gid=1000 session=7 epoch=1
+[SSH2D] shell_launch_ms=40
+[PTY-INV] capacity=16 used=11 free=5 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=38:87 master=41:90 fg=64 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=11 free=5 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=38:87 master=41:90 fg=64 cols=100 rows=30 closing=false
+[SSH2D] launched pid=66 generation=142 uid=1000 gid=1000 session=8 epoch=1
+[SSH2D] shell_launch_ms=60
+[PTY-INV] capacity=16 used=12 free=4 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=38:87 master=41:90 fg=64 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=12 free=4 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=38:87 master=41:90 fg=64 cols=100 rows=30 closing=false
+[SSH2D] launched pid=67 generation=144 uid=1000 gid=1000 session=9 epoch=1
+[SSH2D] shell_launch_ms=70
+[PTY-INV] capacity=16 used=13 free=3 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=38:87 master=41:90 fg=64 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=13 free=3 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=38:87 master=41:90 fg=64 cols=100 rows=30 closing=false
+[SSH2D] launched pid=68 generation=146 uid=1000 gid=1000 session=10 epoch=1
+[SSH2D] shell_launch_ms=50
+[PTY-INV] capacity=16 used=14 free=2 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=38:87 master=41:90 fg=64 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=14 free=2 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=38:87 master=41:90 fg=64 cols=100 rows=30 closing=false
+[SSH2D] launched pid=69 generation=148 uid=1000 gid=1000 session=11 epoch=1
+[SSH2D] shell_launch_ms=60
+[PTY-INV] capacity=16 used=15 free=1 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=38:87 master=41:90 fg=64 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=15 free=1 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=38:87 master=41:90 fg=64 cols=100 rows=30 closing=false
+[SSH2D] launched pid=70 generation=150 uid=1000 gid=1000 session=12 epoch=1
+[SSH2D] shell_launch_ms=30
+[DEV-APP] /bin/sunlight-terminal pid=71 sha256=ad0159613b36c9f60e3d9f9f66a15248277f14d82449bc50e0028825413fda3a
+[PTY] local limit reached, close a local session and retry
+[PTY-INV] capacity=16 used=15 free=1 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=38:87 master=41:90 fg=64 cols=100 rows=30 closing=false
+[SUNTERM02] backend startup failed
+[SUNTERM02] shell opened=50ms tabs=1 live=1461
+[SUNTERM02] closed tabs=0 live=1400
+[SCHED] process_reaped pid=71 name='sunlight-terminal' user_frames=4591 page_tables=17 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=15 free=1 pending=0 closing=1
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=38:87 master=41:90 fg=64 cols=100 rows=30 closing=false
+[SCHED] process_mark_finished pid=70 name='sshl' reason=exit code=0
+[SCHED] process_reaped pid=70 name='sshl' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=14 free=2 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=38:87 master=41:90 fg=64 cols=100 rows=30 closing=false
+[SSH2D] retired pid=70 status=0 sessions=6
+[PTY-INV] capacity=16 used=14 free=2 pending=0 closing=1
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=38:87 master=41:90 fg=64 cols=100 rows=30 closing=false
+[SCHED] process_mark_finished pid=69 name='sshl' reason=exit code=0
+[SCHED] process_reaped pid=69 name='sshl' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=13 free=3 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=38:87 master=41:90 fg=64 cols=100 rows=30 closing=false
+[SSH2D] retired pid=69 status=0 sessions=5
+[PTY-INV] capacity=16 used=13 free=3 pending=0 closing=1
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=38:87 master=41:90 fg=64 cols=100 rows=30 closing=false
+[SCHED] process_mark_finished pid=68 name='sshl' reason=exit code=0
+[SCHED] process_reaped pid=68 name='sshl' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=12 free=4 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=38:87 master=41:90 fg=64 cols=100 rows=30 closing=false
+[SSH2D] retired pid=68 status=0 sessions=4
+[PTY-INV] capacity=16 used=12 free=4 pending=0 closing=1
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=38:87 master=41:90 fg=64 cols=100 rows=30 closing=false
+[SCHED] process_mark_finished pid=67 name='sshl' reason=exit code=0
+[SCHED] process_reaped pid=67 name='sshl' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=11 free=5 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=38:87 master=41:90 fg=64 cols=100 rows=30 closing=false
+[SSH2D] retired pid=67 status=0 sessions=3
+[PTY-INV] capacity=16 used=11 free=5 pending=0 closing=1
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=38:87 master=41:90 fg=64 cols=100 rows=30 closing=false
+[SCHED] process_mark_finished pid=66 name='sshl' reason=exit code=0
+[SCHED] process_reaped pid=66 name='sshl' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=10 free=6 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=38:87 master=41:90 fg=64 cols=100 rows=30 closing=false
+[SSH2D] retired pid=66 status=0 sessions=2
+[PTY-INV] capacity=16 used=10 free=6 pending=0 closing=1
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=38:87 master=41:90 fg=64 cols=100 rows=30 closing=false
+[SCHED] process_mark_finished pid=65 name='sshl' reason=exit code=0
+[SCHED] process_reaped pid=65 name='sshl' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=9 free=7 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=38:87 master=41:90 fg=64 cols=100 rows=30 closing=false
+[SSH2D] retired pid=65 status=0 sessions=1
+[PTY-INV] capacity=16 used=9 free=7 pending=0 closing=1
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=38:87 master=41:90 fg=64 cols=100 rows=30 closing=true
+[SCHED] process_mark_finished pid=64 name='sshl' reason=exit code=0
+[SCHED] process_reaped pid=64 name='sshl' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=8 free=8 pending=0 closing=0
+[SSH2D] retired pid=64 status=0 sessions=0
+[PTY-INV] capacity=16 used=9 free=7 pending=0 closing=0
+[PTY-INV] capacity=16 used=9 free=7 pending=0 closing=0
+[SSH2D] launched pid=72 generation=154 uid=1000 gid=1000 session=13 epoch=1
+[SSH2D] shell_launch_ms=50
+[PTY-INV] capacity=16 used=9 free=7 pending=0 closing=1
+[SCHED] process_mark_finished pid=72 name='sshl' reason=exit code=0
+[SCHED] process_reaped pid=72 name='sshl' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=8 free=8 pending=0 closing=0
+[SSH2D] retired pid=72 status=0 sessions=0
+[PTY-INV] capacity=16 used=9 free=7 pending=0 closing=0
+[PTY-INV] capacity=16 used=9 free=7 pending=0 closing=0
+[SSH2D] launched pid=73 generation=156 uid=1000 gid=1000 session=14 epoch=1
+[SSH2D] shell_launch_ms=70
+[PTY-INV] capacity=16 used=9 free=7 pending=0 closing=1
+[SCHED] process_mark_finished pid=73 name='sshl' reason=exit code=0
+[SCHED] process_reaped pid=73 name='sshl' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=8 free=8 pending=0 closing=0
+[SSH2D] retired pid=73 status=0 sessions=0
+[PTY-MASTER] id=8 reads=27 bytes=339 last_read_ms=218790 ms=291990
+[PTY-INV] capacity=16 used=7 free=9 pending=0 closing=0
+[SCHED] process_mark_finished pid=63 name='sshl136' reason=exit code=129
+[SUNTERM02] closed tabs=7 live=6755910
+[SCHED] process_reaped pid=63 name='sshl136' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-MASTER] id=7 reads=4 bytes=143 last_read_ms=292460 ms=293880
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[SCHED] process_mark_finished pid=62 name='sshl135' reason=exit code=129
+[SCHED] process_reaped pid=62 name='sshl135' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=6 live=5792380
+[PTY-MASTER] id=6 reads=5 bytes=143 last_read_ms=294070 ms=295830
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] closed tabs=5 live=4828850
+[SCHED] process_mark_finished pid=61 name='sshl134' reason=exit code=129
+[SCHED] process_reaped pid=61 name='sshl134' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-MASTER] id=5 reads=6 bytes=143 last_read_ms=296070 ms=298230
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_mark_finished pid=60 name='sshl133' reason=exit code=129
+[SUNTERM02] closed tabs=4 live=3865320
+[SCHED] process_reaped pid=60 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-MASTER] id=4 reads=7 bytes=143 last_read_ms=298450 ms=299720
+[SCHED] process_mark_finished pid=59 name='sshl132' reason=exit code=129
+[SCHED] process_reaped pid=59 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[SUNTERM02] closed tabs=3 live=2901790
+[SUNTERM02] navigator opened=920ms tabs=4 live=6492173
+[PTY-MASTER] id=1 reads=8 bytes=143 last_read_ms=299940 ms=719700
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[SCHED] process_mark_finished pid=55 name='sshl129' reason=exit code=129
+[SCHED] process_reaped pid=55 name='sshl129' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-MASTER] id=3 reads=33 bytes=5715 last_read_ms=666670 ms=719710
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[SCHED] process_mark_finished pid=58 name='sshl131' reason=exit code=129
+[SCHED] process_reaped pid=58 name='sshl131' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-MASTER] id=2 reads=25 bytes=246 last_read_ms=707430 ms=719710
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[SCHED] process_mark_finished pid=57 name='sshl130' reason=exit code=129
+[SCHED] process_reaped pid=57 name='sshl130' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=0 live=11200
+[SCHED] process_reaped pid=54 name='sunlight-terminal' user_frames=4596 page_tables=17 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[SSH2D] launched pid=75 generation=160 uid=1000 gid=1000 session=15 epoch=1
+[SSH2D] shell_launch_ms=60
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=1
+[SCHED] process_mark_finished pid=75 name='sshl' reason=exit code=0
+[SCHED] process_reaped pid=75 name='sshl' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[SSH2D] retired pid=75 status=0 sessions=0
+[ACPI] fixed power button acknowledged port=0x600
+[VFS-SHUTDOWN] before descriptions=0 refs=0
+[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] synchronized lease=1
+[VFS-SHUTDOWN] released lease=1
+[VFS-SHUTDOWN] service settlement complete
+[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+[ACPI] Shutdown: PM1a_CNT=0x604 SLP_TYPa=0x0
+[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604

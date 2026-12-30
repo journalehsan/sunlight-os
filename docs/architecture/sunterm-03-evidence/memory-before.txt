@@ -1,0 +1,2 @@
+[DEV-RESOURCES] ticks=4475 fds=128 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=4475 used=283168768 private=108969984 shared=4104192 pt=1880064 fs=0 graphics=0 tasks=44 users=44 heap=5112448 reusable=11664768 ramfs=0 unknown=0

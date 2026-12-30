@@ -116,7 +116,7 @@ The [Linux PTY run](sunterm-02-evidence/profile.txt) measured 5916, 10888 and 14
 
 ## Qualification decision
 
-**PARTIAL. Hold release sign-off.** See the [machine-readable results](SUNTERM-02-results.json) for build digests and individual gates.
+**PARTIAL. Hold release sign-off.** See the [SUNTERM-02A corrective qualification](SUNTERM-02A.md) for subsequent native admission, readiness, mouse and stress results. The table below records generation 1. See the [machine-readable results](SUNTERM-02-results.json) for build digests and individual gates.
 
 | Gate | Result | Scope and remaining work |
 | --- | --- | --- |

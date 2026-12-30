@@ -1,0 +1,61 @@
+{
+  "state": "stopped",
+  "config": {
+    "memory": 4096,
+    "cpu": 2,
+    "firmware": "uefi",
+    "gpu": "virtio",
+    "network": "user",
+    "resolution": "1280x800",
+    "size": 16,
+    "profile": "alpha",
+    "accel": "tcg",
+    "uuid": "027e2ea7-2a55-44ae-a3a2-34141f9a19cc",
+    "ssh_port": 22953
+  },
+  "virtual_bytes": 17179869184,
+  "boot": null,
+  "allocated_bytes": 1279234048,
+  "freshness": null,
+  "installation": {
+    "schema": 1,
+    "layout": 1,
+    "installation_uuid": "8e5d2848-c29e-48b4-85e2-861406ec1b15",
+    "installed_at": "2026-12-29T19:31:21.567859+00:00",
+    "profile": "alpha",
+    "build_iso_sha256": null,
+    "sha256": {
+      "boot/sunlight-kernel.elf": "919ac23fc5c4497ccf974506c43ea08395de4ad4e3c728f72a4c8ecf83051577",
+      "EFI/BOOT/BOOTX64.EFI": "f089fce8536f9a85fa1c2e5b4dff9a772c4137b8a1161b3515ee8f3299edddaf",
+      "boot/limine/limine-bios.sys": "2ffe34d4bf8e6f3baf91f37912ff8aa914d73ef10a407fc3093f5f37bfda1b1d",
+      "boot/sunlight-resources.bin": "ae5fa2291b8db244fd905337a6bd68066654aa782d1536fba142797e019d5573",
+      "boot/limine/limine.conf": "4f210b1ee89bfdf7e11aa26f8085be17467ca1951f04562aad9195194c33ae57"
+    },
+    "bootloader": "Limine g5ed5674",
+    "build": {
+      "version": "0.3.12438-alpha.3",
+      "revision": "0177a60fb6e0c0c788a5f1009183cd7e9dd56e77",
+      "dirty": true,
+      "profile": "alpha-ssh",
+      "sha256": {
+        "boot/sunlight-kernel.elf": "919ac23fc5c4497ccf974506c43ea08395de4ad4e3c728f72a4c8ecf83051577",
+        "boot/sunlight-resources.bin": "ae5fa2291b8db244fd905337a6bd68066654aa782d1536fba142797e019d5573"
+      },
+      "id": "ae93e8afd3e4d3675a3255a8a5cdc8c3554ecef7f30c3ce76f685905005044e2"
+    },
+    "generation": 6
+  }
+}
+[SHUTDOWN] storage_reply at_ms=319650 errno=0
+[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+[KHEALTH] v=1 phase=shutdown cpu=0 tick=31965 last_timer=31964 switches=244815 source=ticks event=lapic-periodic
+[KHEALTH] v=1 phase=shutdown cpu=1 tick=31965 last_timer=31964 switches=207026 source=ticks event=lapic-periodic
+[ACPI] Shutdown: PM1a_CNT=0x604 SLP_TYPa=0x0
+[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+[SHUTDOWN] acpi_s5 at_ms=319650
+[ACPI] Shutdown initiated. Powering down...
+No errors were found on the image.
+8195/262144 = 3.13% allocated, 0.07% fragmented, 0.00% compressed clusters
+Image end offset: 1279787008

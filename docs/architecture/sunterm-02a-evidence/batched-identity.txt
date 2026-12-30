@@ -1,0 +1,1 @@
+{"app": "sunlight-terminal", "expected": "db6c109c18b99287ef7cf2f2587938d856db5ca2a8e33f53fc3e20ab37124a64", "base": "6434c7c89e518035682e23e724e1d2be66b2f112ab7d904fd17bf1c0f36f42ed", "deployed": "db6c109c18b99287ef7cf2f2587938d856db5ca2a8e33f53fc3e20ab37124a64", "bank": 2, "running": {"164": "db6c109c18b99287ef7cf2f2587938d856db5ca2a8e33f53fc3e20ab37124a64"}}

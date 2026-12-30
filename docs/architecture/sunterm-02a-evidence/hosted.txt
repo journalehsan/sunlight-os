@@ -1,0 +1,609 @@
+tests:cargo test --target x86_64-unknown-linux-gnu -p sunshell --lib
+tests:     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunshell-7196bd83f83a7962)
+tests:test arithmetic::tests::precedence_assignments_and_short_circuit ... ok
+tests:test calc::tests::calc_result_is_printed_regardless_of_history ... ok
+tests:test calc::tests::calc_does_not_hang_on_history_failure ... ok
+tests:test calc::tests::required_eval_cases ... ok
+tests:test calc::tests::solve_linear_equation ... ok
+tests:test calc::tests::errors_are_friendly ... ok
+tests:test calc::tests::variables_are_session_local ... ok
+tests:test calc::tests::history_reports_unavailable_or_empty_gracefully ... ok
+tests:test completion::tests::common_prefix_ends_at_a_utf8_boundary ... ok
+tests:test completion::tests::preserves_quoted_and_escaped_names ... ok
+tests:test expansion::tests::positional_fields_empty_at_and_ifs_joining ... ok
+tests:test expansion::tests::quote_context_empty_arguments_and_embedded_parameters ... ok
+tests:test expansion::tests::redirection_does_not_split_and_unsupported_expansions_fail ... ok
+tests:test expansion::tests::splitting_only_unquoted_expansion_regions ... ok
+tests:test expansion::tests::tilde_is_only_expanded_at_an_unquoted_word_start ... ok
+tests:test expansion::tests::assignment_scalars_and_expansion_budget ... ok
+tests:test parser::tests::empty ... ok
+tests:test parser::io_number_tests::descriptor_numbers_require_adjacency_and_unquoted_digits ... ok
+tests:test parser::tests::malformed_syntax_is_reported ... ok
+tests:test parser::tests::quotes_and_escapes_keep_operators_literal ... ok
+tests:test parser::tests::redirection_order_is_preserved ... ok
+tests:test prompt::tests::data_cannot_end_frame ... ok
+tests:test arithmetic::tests::errors_bounds_readonly_and_nonrecursive_values ... ok
+tests:test prompt::tests::ordinary_heads_only ... ok
+tests:test prompt::tests::thresholds_and_overrides ... ok
+tests:test prompt::tests::path_boundaries ... ok
+tests:test script::cancellation_tests::cancellation_stops_compound_loop_at_execution_checkpoint ... ok
+tests:test script::cancellation_tests::nested_cancel_discards_partial_capture_and_unwinds_every_sink ... ok
+tests:test script_parser::tests::nested_grammar ... ok
+tests:test script_parser::tests::errors_and_positions ... ok
+tests:test shellenv::tests::account_uses_unique_credentials_and_configured_home ... ok
+tests:test script_parser::tests::substitution_boundaries_are_decided_by_the_grammar ... ok
+tests:test shellenv::tests::snapshots_include_only_exports_and_do_not_mutate_the_parent ... ok
+tests:test stream::tests::stream_editing ... ok
+tests:test stream::tests::wrapped_history_and_application_arrows ... ok
+tests:test shellenv::tests::aggregate_variable_and_attribute_limits_preserve_existing_values ... ok
+tests:test shellenv::tests::temporary_restoration_rolls_back_variable_growth_on_limit_failure ... ok
+tests:test sysfetch::tests::privacy_and_plain_dominate ... ok
+tests:test sysfetch::tests::reports_scheduler_policy ... ok
+tests:test shellenv::tests::oversized_export_fails_without_truncation_and_can_be_recovered ... ok
+tests:test sysfetch::tests::layouts_fit_and_reset ... ok
+tests:test result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+tests:cargo test --target x86_64-unknown-linux-gnu -p sunshell --no-default-features --features std
+tests:     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunshell-e45d0f3a0752cd55)
+tests:test calc::tests::calc_does_not_hang_on_history_failure ... ok
+tests:test calc::tests::calc_result_is_printed_regardless_of_history ... ok
+tests:test calc::tests::variables_are_session_local ... ok
+tests:test arithmetic::tests::precedence_assignments_and_short_circuit ... ok
+tests:test calc::tests::required_eval_cases ... ok
+tests:test calc::tests::history_reports_unavailable_or_empty_gracefully ... ok
+tests:test calc::tests::errors_are_friendly ... ok
+tests:test expansion::tests::positional_fields_empty_at_and_ifs_joining ... ok
+tests:test calc::tests::solve_linear_equation ... ok
+tests:test expansion::tests::quote_context_empty_arguments_and_embedded_parameters ... ok
+tests:test expansion::tests::redirection_does_not_split_and_unsupported_expansions_fail ... ok
+tests:test parser::tests::empty ... ok
+tests:test parser::tests::malformed_syntax_is_reported ... ok
+tests:test parser::tests::quotes_and_escapes_keep_operators_literal ... ok
+tests:test prompt::tests::thresholds_and_overrides ... ok
+tests:test expansion::tests::tilde_is_only_expanded_at_an_unquoted_word_start ... ok
+tests:test parser::io_number_tests::descriptor_numbers_require_adjacency_and_unquoted_digits ... ok
+tests:test expansion::tests::splitting_only_unquoted_expansion_regions ... ok
+tests:test prompt::tests::path_boundaries ... ok
+tests:test expansion::tests::assignment_scalars_and_expansion_budget ... ok
+tests:test script_parser::tests::nested_grammar ... ok
+tests:test script_parser::tests::errors_and_positions ... ok
+tests:test prompt::tests::ordinary_heads_only ... ok
+tests:test arithmetic::tests::errors_bounds_readonly_and_nonrecursive_values ... ok
+tests:test shellenv::tests::account_uses_unique_credentials_and_configured_home ... ok
+tests:test prompt::tests::data_cannot_end_frame ... ok
+tests:test shellenv::tests::oversized_export_fails_without_truncation_and_can_be_recovered ... ok
+tests:test script::cancellation_tests::cancellation_stops_compound_loop_at_execution_checkpoint ... ok
+tests:test shellenv::tests::snapshots_include_only_exports_and_do_not_mutate_the_parent ... ok
+tests:test stream::tests::stream_editing ... ok
+tests:test script_parser::tests::substitution_boundaries_are_decided_by_the_grammar ... ok
+tests:test stream::tests::wrapped_history_and_application_arrows ... ok
+tests:test parser::tests::redirection_order_is_preserved ... ok
+tests:test sysfetch::tests::privacy_and_plain_dominate ... ok
+tests:test shellenv::tests::temporary_restoration_rolls_back_variable_growth_on_limit_failure ... ok
+tests:test sysfetch::tests::reports_scheduler_policy ... ok
+tests:test script::cancellation_tests::nested_cancel_discards_partial_capture_and_unwinds_every_sink ... ok
+tests:test shellenv::tests::aggregate_variable_and_attribute_limits_preserve_existing_values ... ok
+tests:test sysfetch::tests::layouts_fit_and_reset ... ok
+tests:test result: ok. 39 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+tests:     Running unittests src/main.rs (target/x86_64-unknown-linux-gnu/debug/deps/sshl-3e42109ed0fd0bab)
+tests:test foreground_tests::dead_foreground_remembered_before_input_is_recovered ... ok
+tests:test host_script::tests::arithmetic_errors_leave_context_usable ... ok
+tests:test host_script::tests::arithmetic_errors_terminate_only_the_substitution_context ... ok
+tests:test host_script::tests::arithmetic_expansion_order_isolation_and_status ... ok
+tests:test host_script::tests::loop_control_and_case_patterns ... ok
+tests:test host_script::tests::command_substitution_isolation_status_and_no_second_expansion ... ok
+tests:test exec::tests::builtin_pipeline_runs_in_a_child_environment ... ok
+tests:test host_script::tests::nested_control_and_short_circuit ... ok
+tests:test host_script::tests::environment_limit_failure_leaves_context_usable ... ok
+tests:test host_script::tests::functions_parameters_return_and_isolation ... ok
+tests:test exec::tests::two_and_three_stage_streaming_pipelines ... ok
+tests:test host_script::tests::quoted_at_empty_arguments_and_ifs ... ok
+tests:test host_script::tests::substitution_errors_follow_active_compound_redirections ... ok
+tests:test exec::tests::streams_more_than_pipe_capacity_and_handles_early_close ... ok
+tests:test host_script::tests::pipeline_assignments_have_independent_environments ... ok
+tests:test host_script::tests::exported_variables_and_prefix_scope ... ok
+tests:test host_script::tests::descriptors_and_pipeline_status ... ok
+tests:test exec::tests::reports_final_status_missing_commands_and_failed_middle_stage ... ok
+tests:test host_script::tests::command_substitution_streams_nested_stdout_and_stderr ... ok
+tests:test status_tests::records_real_errors_and_does_not_reset_on_empty_input ... ok
+tests:test host_script::tests::temporary_assignments_restore_attributes_and_survive_launch_errors ... ok
+tests:test exec::tests::input_append_truncate_stderr_and_ordered_duplication ... ok
+tests:test host_script::tests::environment_handoff_unset_and_special_assignments ... ok
+tests:test host_script::tests::command_substitution_failures_release_capture_and_allow_recovery ... ok
+tests:test exec::tests::repeated_runs_and_redirection_open_failure_are_clean ... ok
+tests:test host_script::tests::resource_limits_and_errors ... ok
+tests:test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+tests:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+tests:cargo test --target x86_64-unknown-linux-gnu -p sunlight-ui-chronos --features hosted -p sunlight-ui-terminal -p sunlight-tty -p pty_server -p sunlight-chronos -p chronos-core
+tests:     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/chronos_core-c63061b7bfdd27f3)
+tests:test arena::tests::allocation_free_resize_and_coalescing_are_bounded ... ok
+tests:test cpu::tests::eight_bit_register_halves_preserve_the_other_half ... ok
+tests:test arena::tests::ownership_and_double_free_are_rejected ... ok
+tests:test arena::tests::fragmentation_resize_failure_and_mcb_chain_preserve_ownership ... ok
+tests:test dos::tests::bios_reports_shift_sides_and_merged_ctrl_alt ... ok
+tests:test dos::tests::console_handle_enter_supplies_cr_lf_without_a_second_keypress ... ok
+tests:test dos::tests::console_handle_reads_block_until_a_guest_key_arrives ... ok
+tests:test dos::tests::date_and_time_are_guest_visible_but_not_settable ... ok
+tests:test dos::tests::directory_search_filters_effective_entries_and_exhausts ... ok
+tests:test dos::tests::absent_multiplex_executes_guest_iret_for_arbitrary_functions ... ok
+tests:test dos::tests::directory_search_rejects_bad_paths_and_dta_without_partial_write ... ok
+tests:test dos::tests::disk_space_rejects_unrepresentable_or_inconsistent_metadata ... ok
+tests:test dos::tests::enhanced_keyboard_read_consumes_in_order_and_waits_when_empty ... ok
+tests:test dos::tests::country_selection_errors_and_set_do_not_write_buffer ... ok
+tests:test dos::tests::country_info_layout_boundaries_and_preserved_registers ... ok
+tests:test dos::tests::extended_error_query_is_safe_and_reports_no_pending_error ... ok
+tests:test dos::tests::dos_byte_reads_share_extended_tail_without_exposing_it_to_bios ... ok
+tests:test dos::tests::ctrl_break_flag_is_guest_local_and_unknown_functions_are_rejected ... ok
+tests:test dos::tests::drive_selection_and_find_first_write_a_dta_result ... ok
+tests:test dos::tests::enhanced_keyboard_status_reports_and_preserves_the_next_event ... ok
+tests:test dos::tests::duplicated_stdout_can_be_redirected_and_restored ... ok
+tests:test dos::tests::dos_buffered_input_drains_typeahead_and_reserves_carriage_return ... ok
+tests:test dos::tests::disk_space_uses_dos_selectors_without_changing_drive_or_flags ... ok
+tests:test dos::tests::directory_search_isolated_across_exec_and_discarded_on_exit ... ok
+tests:test dos::tests::dos_byte_echo_status_and_flush ... ok
+tests:test dos::tests::parse_filename_builds_uppercase_fcb_and_reports_wildcards ... ok
+tests:test dos::tests::unsupported_lfn_multiplex_returns_a_dos_error_without_trapping ... ok
+tests:test dos::tests::file_services_use_handles_carry_and_guest_buffers ... ok
+tests:test dos::tests::video_state_save_writes_documented_header_and_bda ... ok
+tests:test dos::tests::video_state_save_restore_round_trips_text_mode_state ... ok
+tests:test dos::tests::video_state_restore_of_graphics_bda_switches_the_model ... ok
+tests:test dos::tests::guest_bda_and_bios_agree_on_modeled_keyboard_flags ... ok
+tests:test dos::tests::equipment_query_matches_bda_and_advertises_no_coprocessor ... ok
+tests:test dos::tests::video_state_buffers_must_fit_guest_ram_and_fail_without_partial_writes ... ok
+tests:test dos::tests::list_of_lists_exposes_a_bounded_terminating_sft_capacity_chain ... ok
+tests:test dos::tests::ioctl_reports_console_handles_as_character_devices ... ok
+tests:test dos::tests::translated_controls_preserve_fifo_and_bios_status_read_semantics ... ok
+tests:test font::tests::guest_reads_bitmap_and_cannot_write_rom_through_aliases ... ok
+tests:test dos::tests::video_state_size_query_reports_documented_blocks_and_preserves_state ... ok
+tests:test dos::tests::keypad_and_navigation_int16_matrix ... ok
+tests:test dos::tests::video_state_query_rejects_unmodeled_areas_and_reserved_bits ... ok
+tests:test dos::tests::video_state_repeated_save_restore_is_deterministic ... ok
+tests:test dos::tests::video_state_invalid_subfunction_and_save_restore_are_not_advertised ... ok
+tests:test font::tests::mode_changes_synchronize_bda_and_graphics_vector_repeatedly ... ok
+tests:test font::tests::rom_boundaries_do_not_reserve_adjacent_memory_or_dos_arena ... ok
+tests:test font::tests::ivt_selectors_follow_guest_relocated_vectors ... ok
+tests:test io::tests::dac_write_and_read_sequences_commit_atomically_and_wrap ... ok
+tests:test fs::tests::overlay_copy_up_tombstones_and_rename_preserve_base ... ok
+tests:test io::tests::resetting_indices_discards_incomplete_writes_and_read_write_state_is_independent ... ok
+tests:test io::tests::system_control_b_does_not_admit_neighbor_or_word_accesses ... ok
+tests:test fs::tests::rejects_root_escape_and_reserved_devices ... ok
+tests:test fs::tests::path_preserves_drive_relative_and_absolute_meaning ... ok
+tests:test io::tests::all_8086_in_out_forms_route_once_and_preserve_flags_and_dx ... ok
+tests:test io::tests::absent_coprocessor_latch_clear_is_narrow_and_does_not_touch_video ... ok
+tests:test fs::tests::aliases_are_case_insensitive_and_wildcards_are_deterministic ... ok
+tests:test io::tests::system_control_b_reads_back_only_controls ... ok
+tests:test font::tests::unavailable_font_selectors_trap_without_fabricating_pointers ... ok
+tests:test io::tests::unsupported_accesses_are_explicit_and_word_writes_are_prevalidated ... ok
+tests:test loader::tests::com_image_and_psp_are_initialized_at_the_conventional_offsets ... ok
+tests:test font::tests::guest_int_queries_all_supported_selectors_and_preserves_registers ... ok
+tests:test loader::tests::failed_mz_loads_restore_arena_and_metadata ... ok
+tests:test loader::tests::loader_keeps_bounded_com_tails_and_rejects_mz_as_com ... ok
+tests:test loader::tests::initial_stack_uses_granted_memory_and_oversized_requests_fail_cleanly ... ok
+tests:test loader::tests::mz_loader_places_psp_image_relocations_and_registers ... ok
+tests:test loader::tests::mz_loader_keeps_bounded_requests_available_for_children ... ok
+tests:test memory::tests::graphics_damage_is_clamped_to_the_visible_a0000_range ... ok
+tests:test loader::tests::mz_allocation_limits_and_high_loading_are_bounded ... ok
+tests:test loader::tests::psp_carries_parent_environment_and_default_handles ... ok
+tests:test memory::tests::segment_address_uses_twenty_bit_wrapping ... ok
+tests:test memory::tests::mode_clear_marks_all_rows_without_allocating_per_pixel_damage ... ok
+tests:test loader::tests::repeated_com_loads_keep_stack_and_environment_separate ... ok
+tests:test memory::tests::slices_are_bounded_and_wrap_safely ... ok
+tests:test memory::tests::unchanged_pixels_do_not_advance_generation_or_recreate_damage ... ok
+tests:test memory::tests::word_and_slice_damage_cover_crossed_rows_and_visible_end_safely ... ok
+tests:test mouse::tests::buttons_focus_and_resize_preserve_coherent_latest_state ... ok
+tests:test mouse::tests::focus_loss_releases_buttons_capture_without_moving ... ok
+tests:test mouse::tests::malformed_or_odd_viewports_cannot_divide_by_zero_or_overflow ... ok
+tests:test memory::tests::words_wrap_at_the_end_of_a_segment_and_memory ... ok
+tests:test mouse::tests::outside_motion_is_ignored_until_capture_then_clamped_on_every_edge ... ok
+tests:test mouse::tests::ranges_validate_clamp_and_allow_zero_width ... ok
+tests:test mouse::tests::separate_devices_are_isolated ... ok
+tests:test mouse::tests::text_cell_centers_map_to_the_same_guest_cells ... ok
+tests:test mouse::tests::reset_and_visibility_follow_documented_convention ... ok
+tests:test mouse::tests::viewport_edges_centers_scales_and_letterboxes_map_exactly ... ok
+tests:test mz::tests::parses_valid_header_and_last_page_sizes ... ok
+tests:test mz::tests::rejects_malformed_and_extended_formats ... ok
+tests:test mz::tests::validates_relocations_and_classifies_com ... ok
+tests:test runtime::tests::aam_base_zero_uses_divide_error_without_partial_state ... ok
+tests:test runtime::tests::accumulator_immediate_logic_instructions_are_available_on_the_8086_profile ... ok
+tests:test runtime::tests::arithmetic_flags_and_branches_are_not_approximated ... ok
+tests:test runtime::tests::bios_cursor_and_single_page_contract ... ok
+tests:test runtime::tests::attribute_mode_switch_reports_a_slice_change_and_keeps_page_and_cursor ... ok
+tests:test runtime::tests::bios_data_area_and_video_calls_share_the_b8000_model ... ok
+tests:test runtime::tests::bios_and_direct_guest_writes_use_the_shared_attribute_mode ... ok
+tests:test runtime::tests::bios_scroll_down_copies_backwards_and_clips_to_window ... ok
+tests:test runtime::tests::aam_honors_its_immediate_radix_and_byte_width ... ok
+tests:test runtime::tests::bios_text_write_preserves_cursor_and_does_not_scroll ... ok
+tests:test runtime::tests::blink_intensity_service_dispatches_through_guest_int_and_preserves_state ... ok
+tests:test runtime::tests::bios_system_hook_can_handle_or_chain_to_saved_predecessor ... ok
+tests:test runtime::tests::bios_system_fallback_uses_the_guest_frame_and_preserves_registers ... ok
+tests:test runtime::tests::dos_buffered_input_edits_and_completes_without_spinning ... ok
+tests:test runtime::tests::all_modrm_effective_address_forms_and_default_segments_work ... ok
+tests:test runtime::tests::bios_mode_switching_updates_internal_bda_and_cursor_state ... ok
+tests:test runtime::tests::dos_memory_interrupts_enforce_owner_and_report_growth_limit ... ok
+tests:test runtime::tests::dword_aliases_prefix_lifetime_and_dn_shift ... ok
+tests:test runtime::tests::cwd_sign_extends_ax_without_changing_flags_or_other_state ... ok
+tests:test runtime::tests::documented_bh_is_accepted_and_other_bl_values_leave_state_unchanged ... ok
+tests:test runtime::tests::environment_exposes_guest_comspec_and_shell_paths ... ok
+tests:test runtime::tests::cdq_sign_extends_eax_and_operand_override_is_consumed_once ... ok
+tests:test runtime::tests::dword_mov_unaligned_memory_and_nested_interrupt_aliases ... ok
+tests:test runtime::tests::final_dos_exit_releases_parent_after_child_recovery_and_retains_status ... ok
+tests:test runtime::tests::free_pascal_sunshell_interactive_mode_renders_the_cmd_prompt_before_waiting ... ok
+tests:test runtime::tests::far_control_flow_and_iret_restore_full_machine_state ... ok
+tests:test runtime::tests::guest_installs_queries_invokes_and_restores_multiplex_vector ... ok
+tests:test runtime::tests::hello_chronos_regression_exits_with_its_original_output ... ok
+tests:test runtime::tests::graphics_child_exit_without_mode_restore_falls_back_to_text_parent ... ok
+tests:test runtime::tests::free_pascal_sunshell_executes_help_after_one_enter_keypress ... ok
+tests:test runtime::tests::immediate_count_shift_executes_dn_instruction ... ok
+tests:test runtime::tests::conditional_loops_decrement_cx_preserve_flags_and_wrap_zero ... ok
+tests:test runtime::tests::installed_multiplex_handler_runs_in_guest_and_iret_restores_the_frame ... ok
+tests:test runtime::tests::bios_system_calls_reuse_the_stack_and_finish_within_the_slice_budget ... ok
+tests:test runtime::tests::immediate_shift_memory_displacement_override_and_wrap ... ok
+tests:test runtime::tests::incomplete_dac_entry_is_never_committed ... ok
+tests:test runtime::tests::double_shifts_use_full_source_and_mask_counts ... ok
+tests:test runtime::tests::int28_yields_the_slice_without_clobbering_registers ... ok
+tests:test runtime::tests::free_pascal_sunshell_mz_starts_and_executes_a_command_without_host_interception ... ok
+tests:test runtime::tests::inc_and_dec_byte_modrm_are_available_on_the_8086_profile ... ok
+tests:test runtime::tests::idiv_memory_prefixes_and_segment_limit ... ok
+tests:test runtime::tests::int33_core_functions_report_validate_clamp_and_remain_per_runtime ... ok
+tests:test runtime::tests::mode_switch_changes_interpretation_without_rewriting_b8000_bytes ... ok
+tests:test runtime::tests::interrupt_pointer_and_stack_wrap_within_private_megabyte ... ok
+tests:test runtime::tests::keyboard_translation_and_blocking_bios_input_work ... ok
+tests:test runtime::tests::interactive_guest_scripted_input_uses_guest_keyboard_and_exits ... ok
+tests:test runtime::tests::mov_segment_lea_stack_and_near_call_work ... ok
+tests:test runtime::tests::maximum_mz_child_releases_environment_and_process_on_repeated_exit ... ok
+tests:test runtime::tests::nested_guest_interrupts_and_far_call_chains_restore_stack_and_flags ... ok
+tests:test runtime::tests::multiplex_predecessor_accepts_far_call_and_tail_jump ... ok
+tests:test runtime::tests::group_two_instruction_matrix ... ok
+tests:test runtime::tests::multiplication_memory_widths_and_segment_boundary ... ok
+tests:test runtime::tests::multiply_divide_shifts_and_profile_gates_are_guest_visible ... ok
+tests:test runtime::tests::no_8087_escapes_are_ignored_so_real_mode_programs_can_probe_for_an_fpu ... ok
+tests:test runtime::tests::mz_child_exec_restores_parent_and_records_exit_code ... ok
+tests:test runtime::tests::palcycle_three_minute_equivalent_soak_has_no_growth_or_framebuffer_churn ... ignored, bounded three-minute-equivalent PALCYCLE soak
+tests:test runtime::tests::idiv_register_results_and_faults ... ok
+tests:test runtime::tests::palette_only_updates_reconvert_pixels_without_faking_framebuffer_damage ... ok
+tests:test runtime::tests::rep_stosw_is_sliced_and_writes_guest_video_memory ... ok
+tests:test runtime::tests::repe_cmpsw_stops_at_the_first_mismatch ... ok
+tests:test runtime::tests::repeated_mode13_selection_restores_default_dac_and_resets_sequences ... ok
+tests:test runtime::tests::repe_scasb_preserves_zero_flag_after_matching_a_bounded_sentinel_area ... ok
+tests:test runtime::tests::repne_scasb_stops_after_finding_a_matching_byte ... ok
+tests:test runtime::tests::multiplication_memory_immediates_profiles_and_prefixes ... ok
+tests:test runtime::tests::released_and_shrunk_allocations_cannot_leave_live_vectors ... ok
+tests:test runtime::tests::repeated_children_release_own_vectors_but_preserve_parent_handler ... ok
+tests:test runtime::tests::segment_override_wins_over_bp_default_segment ... ok
+tests:test runtime::tests::multiplication_full_product_boundary_tables ... ok
+tests:test runtime::tests::free_pascal_sunshell_runs_the_bundled_midterm_batch_through_dos_files ... ok
+tests:test runtime::tests::runtime_decodes_every_8086_in_out_form_with_correct_ip_and_register_policy ... ok
+tests:test runtime::tests::mouse_graphics_child_trap_releases_capture_cursor_and_restores_one_shell_prompt ... ok
+tests:test runtime::tests::software_fpu_interrupt_uses_the_authoritative_guest_ivt ... ok
+tests:test runtime::tests::palcycle_escape_restores_default_dac_and_text_mode ... ok
+tests:test runtime::tests::shell_recovers_from_a_trapped_graphics_child_and_remains_interactive ... ok
+tests:test runtime::tests::staged_prefixes_and_segment_limits_fail_without_operand_writes ... ok
+tests:test runtime::tests::sunpaint_mouse_unavailable_path_restores_text_and_exits_nonzero ... ok
+tests:test runtime::tests::rep_stosb_and_stosw_fill_authoritative_mode13_memory_cooperatively ... ok
+tests:test runtime::tests::shift_counts_and_profile_rules ... ok
+tests:test runtime::tests::teletype_cr_lf_and_backspace_keep_cursor_and_cells_in_sync ... ok
+tests:test runtime::tests::teletype_scrolls_after_the_bottom_right_cell ... ok
+tests:test runtime::tests::teletype_wraps_only_after_writing_the_rightmost_cell ... ok
+tests:test runtime::tests::sunlight_mines_bundle_loads_as_an_mz_guest ... ok
+tests:test runtime::tests::test_and_xchg_follow_guest_visible_register_and_flag_rules ... ok
+tests:test runtime::tests::text_mode_mouse_delivery_uses_guest_selected_ranges ... ok
+tests:test runtime::tests::teletype_places_characters_before_advancing_the_cursor ... ok
+tests:test runtime::tests::unsupported_bios_video_modes_are_explicit_and_do_not_change_state ... ok
+tests:test runtime::tests::trapped_graphics_child_restores_text_parent_generically ... ok
+tests:test dos::tests::country_case_mapping_is_far_callable_and_preserves_state ... ok
+tests:test runtime::tests::vga_decoder_service_respects_guest_int10_hook ... ok
+tests:test runtime::tests::vga_decoder_controls_guest_memory_and_dac_without_changing_display ... ok
+tests:test runtime::tests::unsupported_io_child_trap_restores_parent_and_carries_guest_identity ... ok
+tests:test runtime::tests::unsupported_video_requests_trap_without_changing_display ... ok
+tests:test runtime::tests::video_byte_writes_and_bios_cursor_are_coherent ... ok
+tests:test runtime::tests::video_mode_set_restores_the_blink_default_and_blink_scan_follows_mode ... ok
+tests:test runtime::tests::video_profile_bda_and_mode_queries_agree ... ok
+tests:test runtime::tests::xlat_address_and_operand_size_prefixes_follow_independent_rules ... ok
+tests:test runtime::tests::xlat_uses_segment_override_preserves_state_and_consumes_prefixes ... ok
+tests:test text_mode::tests::blink_mode_limits_background_to_three_bits_and_marks_blinking ... ok
+tests:test text_mode::tests::cp437_line_drawing_mapping_is_unchanged ... ok
+tests:test text_mode::tests::foreground_color_uses_the_low_nibble_in_both_modes ... ok
+tests:test text_mode::tests::intensity_mode_uses_bit_seven_as_the_fourth_background_bit ... ok
+tests:test runtime::tests::shell_command_path_runs_vgalab_and_escape_returns_one_clean_prompt ... ok
+tests:test video::tests::six_bit_dac_conversion_rounds_stably_and_preserves_endpoints ... ok
+tests:test video::tests::video_state_sizes_follow_the_documented_layout ... ok
+tests:test video::tests::palette_has_stable_classic_vga_colors ... ok
+tests:test runtime::tests::palcycle_guest_has_deterministic_palette_checkpoints_and_static_framebuffer ... ok
+tests:test video::tests::indexed_conversion_is_row_selective_and_bounds_checked ... ok
+tests:test runtime::tests::shell_runs_real_sunpaint_stroke_then_escape_and_dir_with_one_restored_prompt ... ok
+tests:test runtime::tests::xlat_uses_ds_by_default_and_last_segment_prefix_wins ... ok
+tests:test runtime::tests::sunpaint_focus_loss_and_high_frequency_motion_never_stick_input ... ok
+tests:test runtime::tests::shell_runs_palcycle_escape_then_ver_and_dir_with_one_restored_prompt ... ok
+tests:test runtime::tests::vgalab_guest_generates_the_static_image_and_waits_without_spinning ... ok
+tests:test runtime::tests::sunpaint_real_guest_paints_erases_selects_clears_and_exits ... ok
+tests:test runtime::tests::vgalab_completes_static_drawing_under_small_execution_slices ... ok
+tests:test runtime::tests::rotate_rings_and_arithmetic_shift_boundaries ... ok
+tests:test runtime::tests::immediate_group_two_memory_matches_registers ... ok
+tests:test runtime::tests::sunpaint_bounded_interaction_soak_has_no_stuck_state_or_arena_growth ... ok
+tests:test runtime::tests::dword_shift_matrix_flags_counts_and_memory ... ok
+tests:test runtime::tests::ega_configuration_guest_interrupt_preserves_state_and_memory ... ok
+tests:test result: ok. 205 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.14s
+tests:     Running unittests src/main.rs (target/x86_64-unknown-linux-gnu/debug/deps/pty_server-336f1c6aca35f1de)
+tests:test tests::endpoint_closure_retains_buffer_until_drain ... ok
+tests:test tests::geometry_rejects_invalid_values ... ok
+tests:test tests::bulk_pages_preserve_order_across_backpressure_and_wraparound ... ok
+tests:test tests::ring_is_bounded_and_preserves_order ... ok
+tests:test tests::bulk_rejects_wrong_authority_generation_and_oversized_pages ... ok
+tests:test tests::capacity_is_bounded ... ok
+tests:test tests::retry_after_lost_reply_does_not_consume_the_next_chunk ... ok
+tests:test tests::reused_pid_cannot_use_previous_role_authority ... ok
+tests:test tests::session_generation_exhaustion_never_wraps_to_stale_handle ... ok
+tests:test tests::sessions_keep_independent_authoritative_sizes ... ok
+tests:test tests::master_edges_and_reserved_classes ... ok
+tests:test tests::reused_slot_receives_a_new_generation ... ok
+tests:test tests::slave_input_readiness_preserves_fifo_and_checks_bound_role ... ok
+tests:test tests::slave_readiness_checks_authority_generation_space_and_closure ... ok
+tests:test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+tests:     Running unittests src/main.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_chronos-f7f35c31666a21e2)
+tests:test tests::dos_palette_keeps_a_navy_surface_and_distinct_dos_colors ... ok
+tests:test tests::decoded_enter_and_backspace_reach_the_guest_console ... ok
+tests:test tests::bundled_interactive_guest_waits_and_exits_from_guest_keyboard_input ... ok
+tests:test tests::decoded_enter_reaches_the_guest_console ... ok
+tests:test tests::dos_grid_uses_fixed_fira_code_cell_widths ... ok
+tests:test tests::attribute_mode_switch_requests_a_native_repaint_without_memory_change ... ok
+tests:test tests::idle_cursor_ticks_do_not_wake_a_blocked_guest ... ok
+tests:test tests::graphics_cache_converts_only_when_mode_framebuffer_or_palette_generation_changes ... ok
+tests:test tests::continuous_text_mode_pointer_events_cannot_starve_shell_or_keyboard ... ok
+tests:test tests::native_startup_burst_stops_at_the_first_cooperative_idle_hint ... ok
+tests:test tests::intensity_mode_paints_bit_seven_as_the_fourth_background_bit ... ok
+tests:test tests::raw_printable_key_events_do_not_duplicate_text_input ... ok
+tests:test tests::blink_phase_hides_the_glyph_without_changing_guest_attributes ... ok
+tests:test tests::graphics_view_selects_a0000_and_never_draws_the_text_cursor ... ok
+tests:test tests::final_exit_is_acknowledged_on_the_slice_that_consumes_input ... ok
+tests:test tests::physical_keypad_and_modifier_releases_reach_the_guest_once ... ok
+tests:test tests::modifier_updates_follow_make_break_and_focus_without_queuing_edges ... ok
+tests:test tests::palette_only_batch_reconverts_once_without_touching_a0000_generation ... ok
+tests:test tests::nearest_neighbor_renderer_preserves_logical_pixel_blocks ... ok
+tests:test tests::running_graphics_presentation_is_batched_and_static_waiting_is_not_polled ... ok
+tests:test tests::status_text_uses_the_precise_waiting_state ... ok
+tests:test tests::standalone_mines_completes_initial_frame_without_native_input ... ok
+tests:test tests::no_input_budget_continuations_advance_cs_ip_and_retirement ... ok
+tests:test tests::cursor_clips_at_edges_and_focus_loss_clears_guest_drag ... ok
+tests:test tests::viewport_uses_largest_integer_scale_and_centers_without_guest_mutation ... ok
+tests:test tests::guest_cursor_overlay_changes_native_pixels_not_guest_evidence ... ok
+tests:test tests::text_mode_mouse_state_does_not_request_invisible_frames ... ok
+tests:test tests::shift_focus_cleanup_and_fresh_edges_follow_physical_snapshots ... ok
+tests:test tests::overlapping_shift_edges_keep_guest_bios_and_bda_in_sync ... ok
+tests:test tests::title_header_status_and_letterbox_events_do_not_reach_guest_mouse ... ok
+tests:test tests::native_tick_loop_reaches_and_renders_the_bundled_shell_prompt ... ok
+tests:test tests::standalone_mines_right_click_and_restart_update_the_board ... ok
+tests:test tests::standalone_mines_held_button_reaches_int33_without_duplicate_edges ... ok
+tests:test tests::standalone_mines_escape_exits_cleanly ... ok
+tests:test tests::native_dir_output_is_coalesced_and_reaches_the_next_prompt ... ok
+tests:test tests::small_budget_mines_frame_continues_until_complete_without_input ... ok
+tests:test tests::native_surface_changes_from_guest_dac_outs_while_a0000_stays_static ... ok
+tests:test tests::native_shell_path_renders_vgalab_guest_pixels_then_returns_to_text ... ok
+tests:test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+tests:     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_tty-82887ce670c432b0)
+tests:test console::tests::empty_geometry_is_safe_and_scroll_offset_is_bounded ... ok
+tests:test console::tests::console_uses_shared_vt_semantics_across_chunk_boundaries ... ok
+tests:test console::tests::full_width_rows_do_not_scroll_until_the_next_printable_character ... ok
+tests:test console::tests::history_joins_the_first_live_row_without_skipping_lines ... ok
+tests:test console::tests::exit_markers_preserve_output_and_survive_scrollback ... ok
+tests:test grid::pilot_fragmented_clusters_and_double_cell_edits ... ok
+tests:test grid::tests::alternate_screen_enter_exit_restores_main_buffer ... ok
+tests:test grid::tests::clear_line_mode_two_clears_current_row ... ok
+tests:test grid::tests::clear_screen_resets_cells ... ok
+tests:test grid::tests::cursor_movement_updates_in_place ... ok
+tests:test grid::tests::incomplete_utf8_does_not_consume_escape_sequence ... ok
+tests:test grid::tests::newline_and_carriage_return_work ... ok
+tests:test grid::tests::plain_text_writes_cells ... ok
+tests:test grid::tests::resize_like_clear_screen_keeps_parser_sane ... ok
+tests:test grid::tests::resize_preserves_overlap_and_clamps_cursor ... ok
+tests:test grid::tests::resize_rejects_zero_without_mutating_grid ... ok
+tests:test grid::tests::sgr_color_reset_restores_defaults ... ok
+tests:test grid::tests::sgr_keeps_rgb_background_and_indexed_foreground ... ok
+tests:test grid::tests::unknown_escape_does_not_crash_or_print ... ok
+tests:test grid::tests::utf8_graphics_keep_cell_alignment_across_reads ... ok
+tests:test login::tests::bootstrap_user_slot_keeps_canonical_username ... ok
+tests:test login::tests::desktop_default_and_explicit_tty_preserve_authenticated_identity ... ok
+tests:test login::tests::guest_card_authenticates_with_canonical_username ... ok
+tests:test login::tests::guest_display_name_is_presentation_only ... ok
+tests:test login::tests::guest_uses_luggage_icon_only_for_user_account ... ok
+tests:test login::tests::incorrect_password_fails_normally_for_guest_card ... ok
+tests:test login::tests::password_reveal_respects_focus_lockout_and_cancel ... ok
+tests:test login::tests::pointer_dropdown_toggles_session_and_takes_focus ... ok
+tests:test login::tests::pointer_focuses_custom_username_and_password_fields_for_typing ... ok
+tests:test login::tests::pointer_power_actions_use_existing_login_results ... ok
+tests:test login::tests::pointer_selects_account_and_synchronizes_keyboard_focus ... ok
+tests:test login::tests::shift_tab_moves_backward_from_mouse_selected_focus ... ok
+tests:test pointer::tests::detach_releases_only_usb_and_reconnect_starts_neutral ... ok
+tests:test pointer::tests::each_source_can_click_independently ... ok
+tests:test pointer::tests::release_is_aggregated_across_interleaved_sources ... ok
+tests:test session::tests::default_is_sensible ... ok
+tests:test session::tests::parse_session_toml ... ok
+tests:test session_keys::tests::chord_repeats_and_release_never_reach_new_foreground ... ok
+tests:test session_keys::tests::desktop_typing_never_reaches_preserved_native_line_editor ... ok
+tests:test session_keys::tests::plain_function_keys_pass_through ... ok
+tests:test vt100::tests::clear_line_mode_two ... ok
+tests:test vt100::tests::clear_screen_mode_two ... ok
+tests:test vt100::tests::alt_screen_private_mode_is_reported ... ok
+tests:test vt100::tests::cursor_home ... ok
+tests:test vt100::tests::newline_and_cr ... ok
+tests:test session_keys::tests::pressing_ctrl_after_held_function_key_does_not_switch ... ok
+tests:test vt100::tests::cursor_up ... ok
+tests:test vt100::tests::sgr_keeps_multiple_params ... ok
+tests:test vt100::tests::plain_chars_pass_through ... ok
+tests:test grid::tests::repeated_resize_transitions_remain_bounded_and_consistent ... ok
+tests:test console::tests::long_running_alternate_screen_restores_shell_without_replaying_output ... ok
+tests:test result: ok. 51 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+tests:     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_ui_chronos-4c3a6042c1ee3c3b)
+tests:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+tests:     Running unittests src/demo.rs (target/x86_64-unknown-linux-gnu/debug/deps/chronos_view_demo-e90c7c1ef5bf64e1)
+tests:test qualification::profile ... ignored, run alone with --nocapture for Linux measurements
+tests:test qualification::wayland ... ignored, requires a Wayland compositor
+tests:test tests::navigator ... ok
+tests:test result: ok. 1 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.38s
+tests:     Running tests/view.rs (target/x86_64-unknown-linux-gnu/debug/deps/view-5cd9bea1852207db)
+tests:test clipping_padding_modes_and_invalid_bounds ... ok
+tests:test focus_switching_releases_both_modifier_sides ... ok
+tests:test blink_box_drawing_and_retained_updates ... ok
+tests:test mines_receives_the_same_logical_click_at_each_scale ... ok
+tests:test keyboard_isolation_and_release ... ok
+tests:test graphics_transition_and_mouse_mapping ... ok
+tests:test rapid_b800_and_hidden_guest_progress ... ok
+tests:test lifecycle_and_resize ... ok
+tests:test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+tests:     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_ui_terminal-f3177d554144efaa)
+tests:test font_pilot::tests::opaque_mask_blending_matches_canvas ... ok
+tests:test osc::tests::interrupted_foreground_restores_shell_before_prompt ... ok
+tests:test font_pilot::tests::all_fractional_blocks_fill_monotonically ... ok
+tests:test font_pilot::tests::masks_blend_and_reuse_on_both_backgrounds ... ok
+tests:test font_pilot::tests::supplementary_masks_fit_and_never_replace_primary_text ... ok
+tests:test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+tests:     Running tests/hosted.rs (target/x86_64-unknown-linux-gnu/debug/deps/hosted-0393e9cd81bd48c7)
+tests:test isolated_clipboard ... ignored, requires a disposable compositor and wl-clipboard
+tests:test profile ... ignored, run serialized for process metrics
+tests:test close_with_pending_output ... ok
+tests:test concurrent_output_resize_and_exit ... ok
+tests:test result: ok. 2 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.02s
+tests:     Running tests/terminal.rs (target/x86_64-unknown-linux-gnu/debug/deps/terminal-327727c542bdb47a)
+tests:test control_keys_and_paste ... ok
+tests:test function_keys_and_partial_writes_are_lossless ... ok
+tests:test oversized_osc_cannot_write_to_clipboard_or_inject_text ... ok
+tests:test routed_keys_selection_and_hidden_output ... ok
+tests:test bounded_and_atomic ... ok
+tests:test palette_cursor_and_both_themes ... ok
+tests:test viewport_remains_anchored_and_clipped ... ok
+tests:test margins_osc_utf8_and_history ... ok
+tests:test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+tests:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+tests:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+tests:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+tests:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+tests:cargo test --target x86_64-unknown-linux-gnu -p sunlight-terminal --features default-symbols
+tests:     Running unittests src/main.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_terminal-194782740cbded1a)
+tests:test chrome::tests::profile ... ignored, run serialized for Linux process metrics
+tests:test chrome::tests::ssh_stream ... ignored, requires the isolated, running SUNTERM-02 VM
+tests:test chrome::tests::wayland ... ignored, requires a Wayland compositor
+tests:test chrome::tests::settings ... ok
+tests:test chrome::tests::overflow_and_menu ... ok
+tests:test chrome::tests::failure_and_recovery ... ok
+tests:test chrome::tests::mixed_tabs ... ok
+tests:test chrome::tests::navigator_pointer_uses_only_the_visible_viewport ... ok
+tests:test chrome::tests::simultaneous_guests_and_termination ... ok
+tests:test result: ok. 6 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.72s
+tests:cargo test --target x86_64-unknown-linux-gnu -p sunlight-terminal --features default-symbols profile -- --ignored --nocapture
+tests:     Running unittests src/main.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_terminal-194782740cbded1a)
+tests:cycle=10 rss_kib_fd=(14628, 5)
+tests:cycle=20 rss_kib_fd=(14628, 5)
+tests:cycle=30 rss_kib_fd=(14628, 5)
+tests:cycle=40 rss_kib_fd=(14628, 5)
+tests:cycle=50 rss_kib_fd=(14628, 5)
+tests:cycle=60 rss_kib_fd=(14628, 5)
+tests:cycle=70 rss_kib_fd=(14628, 5)
+tests:cycle=80 rss_kib_fd=(14628, 5)
+tests:cycle=90 rss_kib_fd=(14628, 5)
+tests:cycle=100 rss_kib_fd=(14628, 5)
+tests:total 1.001078152s
+tests:test chrome::tests::profile ... ok
+tests:test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 1.00s
+wayland:     Running unittests src/main.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_terminal-194782740cbded1a)
+wayland:test chrome::tests::wayland ... ok
+wayland:test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.43s
+wayland:     Running tests/hosted.rs (target/x86_64-unknown-linux-gnu/debug/deps/hosted-7a23213565bb79b2)
+wayland:test isolated_clipboard ... ok
+wayland:test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.01s
+pty:     Running unittests src/main.rs (target/x86_64-unknown-linux-gnu/debug/deps/pty_server-cef3cb27a80a5ea5)
+pty:test tests::endpoint_closure_retains_buffer_until_drain ... ok
+pty:test tests::geometry_rejects_invalid_values ... ok
+pty:test tests::capacity_is_bounded ... ok
+pty:test tests::retry_after_lost_reply_does_not_consume_the_next_chunk ... ok
+pty:test tests::ring_is_bounded_and_preserves_order ... ok
+pty:test tests::reused_pid_cannot_use_previous_role_authority ... ok
+pty:test tests::bulk_rejects_wrong_authority_generation_and_oversized_pages ... ok
+pty:test tests::master_edges_and_reserved_classes ... ok
+pty:test tests::reused_slot_receives_a_new_generation ... ok
+pty:test tests::session_generation_exhaustion_never_wraps_to_stale_handle ... ok
+pty:test tests::bulk_pages_preserve_order_across_backpressure_and_wraparound ... ok
+pty:test tests::slave_readiness_checks_authority_generation_space_and_closure ... ok
+pty:test tests::sessions_keep_independent_authoritative_sizes ... ok
+pty:test tests::slave_input_readiness_preserves_fifo_and_checks_bound_role ... ok
+pty:test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+dn:test qualification::profile ... ignored, run alone with --nocapture for Linux measurements
+dn:test qualification::wayland ... ignored, requires a Wayland compositor
+dn:test tests::navigator ... ok
+dn:test result: ok. 1 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.21s
+dn-prof:view 192 session 32 runtime 4872 rss/fds (3432, 4)
+dn-prof:cycle 10 (6760, 4)
+dn-prof:cycle 20 (6760, 4)
+dn-prof:cycle 30 (6760, 4)
+dn-prof:cycle 40 (6760, 4)
+dn-prof:cycle 50 (6760, 4)
+dn-prof:cycle 60 (6760, 4)
+dn-prof:cycle 70 (6760, 4)
+dn-prof:cycle 80 (6760, 4)
+dn-prof:cycle 90 (6760, 4)
+dn-prof:cycle 100 (6760, 4)
+dn-prof:test qualification::profile ... ok
+dn-prof:test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 2.65s
+tv-prof:rss KiB and fd before (6588, 4)
+tv-prof:cycle 10 (6716, 4)
+tv-prof:cycle 20 (6716, 4)
+tv-prof:cycle 30 (6716, 4)
+tv-prof:cycle 40 (6716, 4)
+tv-prof:cycle 50 (6716, 4)
+tv-prof:cycle 60 (6716, 4)
+tv-prof:cycle 70 (6716, 4)
+tv-prof:cycle 80 (6716, 4)
+tv-prof:cycle 90 (6716, 4)
+tv-prof:cycle 100 (6716, 4)
+tv-prof:test profile ... ok
+tv-prof:test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.96s
+views:frames=9
+views:test chrome::tests::wayland ... ok
+views:test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.51s
+views:presented 13 demo frames
+views:test wayland_smoke ... ok
+views:test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 1.42s
+views:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+views:14 frames 4500 events
+views:test qualification::wayland ... ok
+views:test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.37s
+views:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+ssh-stream:test chrome::tests::ssh_stream ... ok
+ssh-stream:test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 1.07s
+app-final:    Finished `test` profile [optimized + debuginfo] target(s) in 0.17s
+app-final:test chrome::tests::profile ... ignored, run serialized for Linux process metrics
+app-final:test chrome::tests::ssh_stream ... ignored, requires the isolated, running SUNTERM-02 VM
+app-final:test chrome::tests::wayland ... ignored, requires a Wayland compositor
+app-final:test chrome::tests::settings ... ok
+app-final:test chrome::tests::overflow_and_menu ... ok
+app-final:test chrome::tests::failure_and_recovery ... ok
+app-final:test chrome::tests::mixed_tabs ... ok
+app-final:test chrome::tests::simultaneous_guests_and_termination ... ok
+app-final:test chrome::tests::navigator_pointer_uses_only_the_visible_viewport ... ok
+app-final:test result: ok. 6 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.76s
+prof-final:    Finished `test` profile [optimized + debuginfo] target(s) in 0.21s
+prof-final:cycle=10 rss_kib_fd=(14736, 5)
+prof-final:cycle=20 rss_kib_fd=(14736, 5)
+prof-final:cycle=30 rss_kib_fd=(14736, 5)
+prof-final:cycle=40 rss_kib_fd=(14736, 5)
+prof-final:cycle=50 rss_kib_fd=(14736, 5)
+prof-final:cycle=60 rss_kib_fd=(14736, 5)
+prof-final:cycle=70 rss_kib_fd=(14736, 5)
+prof-final:cycle=80 rss_kib_fd=(14736, 5)
+prof-final:cycle=90 rss_kib_fd=(14736, 5)
+prof-final:cycle=100 rss_kib_fd=(14736, 5)
+prof-final:total 1.443896127s
+prof-final:test chrome::tests::profile ... ok
+prof-final:test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 1.45s
+views-last:    Finished `test` profile [optimized + debuginfo] target(s) in 1.83s
+views-last:frames=11
+views-last:test chrome::tests::wayland ... ok
+views-last:test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.50s
+views-last:    Finished `test` profile [optimized + debuginfo] target(s) in 0.26s
+views-last:presented 13 demo frames
+views-last:test wayland_smoke ... ok
+views-last:test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 1.42s
+views-last:    Finished `test` profile [optimized + debuginfo] target(s) in 0.13s
+views-last:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+views-last:14 frames 4500 events
+views-last:test qualification::wayland ... ok
+views-last:test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.30s
+views-last:test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+check-final:    Finished `dev` profile [optimized + debuginfo] target(s) in 0.50s

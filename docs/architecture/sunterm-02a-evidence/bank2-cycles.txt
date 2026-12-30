@@ -1,0 +1,605 @@
+2026-12-29T21:50:34Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=70ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=20 bytes=5715 last_read_ms=2704760 ms=2705520
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=178 name='sshl133' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:50:39Z
+[SUNTERM02] chronos opened=110ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:50:42Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=60ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=2712610 ms=2713420
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_reaped pid=180 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+2026-12-29T21:50:47Z
+[SUNTERM02] chronos opened=50ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:50:49Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=2719620 ms=2720460
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=181 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:50:55Z
+[SUNTERM02] chronos opened=60ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:50:59Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=80ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=2729360 ms=2729820
+[SCHED] process_reaped pid=182 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:51:03Z
+[SUNTERM02] chronos opened=40ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:51:05Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=2 bytes=143 last_read_ms=2736220 ms=2736580
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=183 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:51:14Z
+[SUNTERM02] chronos opened=70ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:51:20Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=23 bytes=5715 last_read_ms=2750390 ms=2751720
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=184 name='sshl133' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:51:23Z
+[SUNTERM02] chronos opened=40ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:51:28Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=60ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=2 bytes=143 last_read_ms=2758520 ms=2759250
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=186 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:51:32Z
+[SUNTERM02] chronos opened=80ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:51:35Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=40ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=2765230 ms=2766180
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_reaped pid=187 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+2026-12-29T21:51:39Z
+[SUNTERM02] chronos opened=40ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:51:42Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=40ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=2772860 ms=2773240
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=188 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:51:47Z
+[SUNTERM02] chronos opened=60ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:51:51Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=70ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=2782590 ms=2783260
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=189 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:51:58Z
+[SUNTERM02] chronos opened=40ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:52:04Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=14 bytes=5715 last_read_ms=2794860 ms=2796010
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=190 name='sshl133' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:52:09Z
+[SUNTERM02] chronos opened=60ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:52:12Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=2803430 ms=2803880
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_reaped pid=192 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+2026-12-29T21:52:17Z
+[SUNTERM02] chronos opened=60ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:52:19Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=60ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=1 bytes=0 last_read_ms=2809970 ms=2811080
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=193 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:52:22Z
+[SUNTERM02] chronos opened=60ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:52:24Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=2 bytes=143 last_read_ms=2815430 ms=2815870
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_reaped pid=194 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+2026-12-29T21:52:29Z
+[SUNTERM02] chronos opened=60ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:52:32Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=80ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=2 bytes=143 last_read_ms=2823250 ms=2823890
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_reaped pid=196 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+2026-12-29T21:52:40Z
+[SUNTERM02] chronos opened=50ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:52:47Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=40ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=14 bytes=5715 last_read_ms=2836850 ms=2838330
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=197 name='sshl133' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:52:51Z
+[SUNTERM02] chronos opened=50ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:52:54Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=20ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=2 bytes=143 last_read_ms=2844950 ms=2845290
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=199 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:52:59Z
+[SUNTERM02] chronos opened=40ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:53:01Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=40ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=2 bytes=143 last_read_ms=2852420 ms=2852820
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=200 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:53:05Z
+[SUNTERM02] chronos opened=80ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:53:07Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=2858210 ms=2859500
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=201 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:53:12Z
+[SUNTERM02] chronos opened=60ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:53:15Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=60ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=2 bytes=143 last_read_ms=2865990 ms=2867270
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=202 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:53:25Z
+[SUNTERM02] chronos opened=40ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:53:30Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=18 bytes=5715 last_read_ms=2881580 ms=2881930
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=203 name='sshl133' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:53:35Z
+[SUNTERM02] chronos opened=70ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:53:38Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=80ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=2 bytes=143 last_read_ms=2889330 ms=2890040
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_reaped pid=205 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+2026-12-29T21:53:43Z
+[SUNTERM02] chronos opened=70ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:53:45Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=60ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=2896990 ms=2897650
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=206 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:53:50Z
+[SUNTERM02] chronos opened=40ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:53:53Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=60ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=2904580 ms=2905070
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_reaped pid=207 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+2026-12-29T21:53:58Z
+[SUNTERM02] chronos opened=40ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:54:01Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=2912730 ms=2913430
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=208 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:54:08Z
+[SUNTERM02] chronos opened=70ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:54:15Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=80ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=25 bytes=5715 last_read_ms=2925600 ms=2926720
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_reaped pid=209 name='sshl133' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+2026-12-29T21:54:20Z
+[SUNTERM02] chronos opened=30ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:54:23Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=110ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=2 bytes=143 last_read_ms=2934740 ms=2935430
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_reaped pid=211 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+2026-12-29T21:54:27Z
+[SUNTERM02] chronos opened=50ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:54:30Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=2941400 ms=2942120
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_reaped pid=212 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+2026-12-29T21:54:35Z
+[SUNTERM02] chronos opened=40ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:54:37Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=2948880 ms=2949290
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_reaped pid=213 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+2026-12-29T21:54:41Z
+[SUNTERM02] chronos opened=90ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:54:44Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=2956050 ms=2956230
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=214 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:54:53Z
+[SUNTERM02] chronos opened=50ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:54:58Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=21 bytes=5715 last_read_ms=2968960 ms=2970890
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_reaped pid=215 name='sshl133' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+2026-12-29T21:55:01Z
+[SUNTERM02] chronos opened=60ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:55:04Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=2975790 ms=2975970
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_reaped pid=217 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+2026-12-29T21:55:08Z
+[SUNTERM02] chronos opened=70ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:55:11Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=90ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=2982450 ms=2982980
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_reaped pid=218 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+2026-12-29T21:55:15Z
+[SUNTERM02] chronos opened=60ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:55:17Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=70ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=2 bytes=143 last_read_ms=2988580 ms=2989710
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_reaped pid=219 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+2026-12-29T21:55:20Z
+[SUNTERM02] chronos opened=60ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:55:24Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=60ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=2995680 ms=2996580
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_reaped pid=220 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+2026-12-29T21:55:31Z
+[SUNTERM02] chronos opened=90ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:55:36Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=100ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=18 bytes=5715 last_read_ms=3007590 ms=3008320
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=221 name='sshl133' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:55:39Z
+[SUNTERM02] chronos opened=30ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:55:42Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=40ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=2 bytes=143 last_read_ms=3013610 ms=3014010
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_reaped pid=224 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+2026-12-29T21:55:47Z
+[SUNTERM02] chronos opened=40ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:55:49Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=2 bytes=143 last_read_ms=3020940 ms=3021710
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=225 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:55:53Z
+[SUNTERM02] chronos opened=60ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:55:56Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=3027570 ms=3027750
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_reaped pid=226 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+2026-12-29T21:56:00Z
+[SUNTERM02] chronos opened=50ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:56:02Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=1 bytes=0 last_read_ms=3033500 ms=3034260
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=227 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:56:10Z
+[SUNTERM02] chronos opened=50ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:56:16Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=16 bytes=5715 last_read_ms=3046810 ms=3048160
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=228 name='sshl133' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:56:18Z
+[SUNTERM02] chronos opened=50ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:56:21Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=40ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=2 bytes=143 last_read_ms=3053000 ms=3053610
+[SCHED] process_reaped pid=230 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:56:24Z
+[SUNTERM02] chronos opened=80ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:56:27Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=3058230 ms=3059120
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_reaped pid=231 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+2026-12-29T21:56:30Z
+[SUNTERM02] chronos opened=60ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:56:33Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=3064580 ms=3065520
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=232 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:56:36Z
+[SUNTERM02] chronos opened=70ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:56:39Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=60ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=3070890 ms=3072060
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_reaped pid=233 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+2026-12-29T21:56:47Z
+[SUNTERM02] chronos opened=70ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:56:52Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=26 bytes=5715 last_read_ms=3084050 ms=3085350
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=234 name='sshl133' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:56:56Z
+[SUNTERM02] chronos opened=50ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:56:58Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=40ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=2 bytes=143 last_read_ms=3090540 ms=3091190
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_reaped pid=236 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+2026-12-29T21:57:01Z
+[SUNTERM02] chronos opened=60ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:57:05Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=70ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=3096580 ms=3097040
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_reaped pid=237 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+2026-12-29T21:57:08Z
+[SUNTERM02] chronos opened=50ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:57:12Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=90ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=1 bytes=0 last_read_ms=3103210 ms=3105230
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_reaped pid=238 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+2026-12-29T21:57:16Z
+[SUNTERM02] chronos opened=60ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:57:19Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=40ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=2 bytes=143 last_read_ms=3111610 ms=3112250
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=239 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:57:27Z
+[SUNTERM02] chronos opened=50ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:57:45Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=80ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=27 bytes=5715 last_read_ms=3136180 ms=3137740
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=240 name='sshl133' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:57:51Z
+[SUNTERM02] chronos opened=50ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:57:57Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=3147030 ms=3149620
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_reaped pid=242 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+2026-12-29T21:58:03Z
+[SUNTERM02] chronos opened=70ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:58:08Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=3158600 ms=3160830
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=243 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:58:14Z
+[SUNTERM02] chronos opened=50ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:58:19Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=110ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=3169480 ms=3172050
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=244 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:58:25Z
+[SUNTERM02] chronos opened=100ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098
+2026-12-29T21:58:30Z
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=40ms tabs=5 live=7466314
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=3179660 ms=3183230
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6508098
+[SCHED] process_reaped pid=245 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+2026-12-29T21:58:41Z
+[SUNTERM02] chronos opened=60ms tabs=5 live=7635630
+[SUNTERM02] closed tabs=4 live=6508098

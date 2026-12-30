@@ -1,0 +1,2 @@
+assertion `left == right` failed: DN did not request a visible INT 33h pointer
+test qualification::wayland ... FAILED

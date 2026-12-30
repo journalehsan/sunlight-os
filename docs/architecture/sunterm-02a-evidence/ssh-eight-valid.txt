@@ -1,0 +1,53 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+[36mWelcome to SunlightOS
+[0mType commands at the prompt below.
+
+user@sunlight:~$ wd[2Dpwd[K[2Dwd
+/home/user
+
+user@sunlight:~$ pwd
+/home/user
+
+user@sunlight:~$ pxwd[4Dpwd[K[2Dwd
+/home/user
+
+user@sunlight:~$ pwd 
+/home/user
+
+user@sunlight:~$ prompt set sunrise
+
+[1;33m*[0m [36muser@sunlight[0m [1;33m~[0m [32m+[0m [0m20:50[0m [1;33m>[0m sshl -c pwd > /tmp/term2a
+]9001;app_start;sshl]9001;app_done
+[1;33m*[0m [36muser@sunlight[0m [1;33m~[0m [32m+[0m [0m20:50[0m [1;33m>[0m wc -c /tmp/term2a
+]9001;app_start;wccat /t      11 /tmp/term2a
+]9001;app_done
+[1;33m*[0m [36muser@sunlight[0m [1;33m~[0m [32m+[0m [0m20:50[0m [1;33m>[0m cat /tmp/term2a
+]9001;app_start;catcat: cannot open /tcat
+]9001;app_done
+[1;33m*[0m [36muser@sunlight[0m [1;33m~[0m [31m!1[0m [0m20:50[0m [1;33m>[0m cat /tmp/term2a
+]9001;app_start;cat/home/user
+]9001;app_done
+[1;33m*[0m [36muser@sunlight[0m [1;33m~[0m [32m+[0m [0m20:50[0m [1;33m>[0m uptime
+ 20:51:49 up 0 day, 0:03, 1 user
+[1;33m*[0m [36muser@sunlight[0m [1;33m~[0m [32m+[0m [0m20:51[0m [1;33m>[0m uptime
+ 20:52:38 up 0 day, 0:04, 1 user
+[1;33m*[0m [36muser@sunlight[0m [1;33m~[0m [32m+[0m [0m20:52[0m [1;33m>[0m pwd
+/home/user
+
+[1;33m*[0m [36muser@sunlight[0m [1;33m~[0m [32m+[0m [0m20:53[0m [1;33m>[0m uptime
+ 20:54:43 up 0 day, 0:06, 1 user
+[1;33m*[0m [36muser@sunlight[0m [1;33m~[0m [32m+[0m [0m20:54[0m [1;33m>[0m pwd
+/home/user
+
+[1;33m*[0m [36muser@sunlight[0m [1;33m~[0m [32m+[0m [0m20:55[0m [1;33m>[0m uptime
+ 20:56:46 up 0 day, 0:08, 1 user
+[1;33m*[0m [36muser@sunlight[0m [1;33m~[0m [32m+[0m [0m20:56[0m [1;33m>[0m pwd
+/home/user
+
+[1;33m*[0m [36muser@sunlight[0m [1;33m~[0m [32m+[0m [0m21:00[0m [1;33m>[0m uptime
+ 21:01:21 up 0 day, 0:13, 1 user
+[1;33m*[0m [36muser@sunlight[0m [1;33m~[0m [32m+[0m [0m21:01[0m [1;33m>[0m exit
+exit
+Connection to 127.0.0.1 closed.

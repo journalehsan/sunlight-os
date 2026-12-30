@@ -1,0 +1,778 @@
+[ACPI] RSDP structure located at physical address: 0xffff80007fe63014
+[ACPI] Checksum verified completely. ACPI Revision: 2.0 (XSDT active)
+[ACPI] Found table: XSDT (Extended System Description Table) at 0x7fe620e8
+[ACPI] Found table: FACP at 0x7fe5e000
+[ACPI] Found table: APIC at 0x7fe5d000
+[ACPI] Found table: HPET at 0x7fe5c000
+[ACPI] Found table: MCFG at 0x7fe5b000
+[ACPI] Found table: WAET at 0x7fe5a000
+[ACPI] Found table: BGRT at 0x7fe59000
+[ACPI] PM1a_CNT_BLK port assigned: 0x604
+[ACPI] PM1b_CNT_BLK port assigned: 0x0
+[ACPI] Enabling ACPI mode via SMI_CMD port 0xb2... Done.
+[ACPI] _S5 Sleep Types: a=0x0, b=0x0
+[ACPI] Initialization complete. System is ACPI revision 2
+[ACPI] OK
+[ACPI] MADT: Local APIC base = 0xfee00000, flags = 0x1
+[ACPI] MADT:  Local APIC  proc_uid=  0  apic_id=  0  flags=0x1  [enabled]
+[ACPI] MADT:  Local APIC  proc_uid=  1  apic_id=  1  flags=0x1  [enabled]
+[ACPI] MADT:  I/O APIC    id=  0  addr=0xfec00000  gsi_base=0
+[ACPI] MADT:  IRQ override bus=0  src=  0  gsi=  2  flags=0x0
+[ACPI] MADT:  IRQ override bus=0  src=  5  gsi=  5  flags=0xd
+[ACPI] MADT:  IRQ override bus=0  src=  9  gsi=  9  flags=0xd
+[ACPI] MADT:  IRQ override bus=0  src= 10  gsi= 10  flags=0xd
+[ACPI] MADT:  IRQ override bus=0  src= 11  gsi= 11  flags=0xd
+[ACPI] MADT:  LAPIC NMI   proc_uid=255  lint=1  flags=0x0
+[ACPI] MADT: 2 logical processor(s) found, 2 usable
+[ACPI] MADT: 2 logical processor(s) detected (2 usable)
+[BOOT-SOURCE] media=0 installation=8e5d2848-c29e-48b4-85e2-861406ec1b15
+[ACPI] enabled fixed power button port=0x600
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[SSH2D] launched pid=44 generation=102 uid=1000 gid=1000 session=1 epoch=1
+[SSH2D] shell_launch_ms=100
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=1
+[SCHED] process_reaped pid=44 name='sshl' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[SSH2D] retired pid=44 status=0 sessions=0
+[DEV-APP] /bin/sunlight-terminal pid=51 sha256=df54a3ee5c9143fbd9b004d79a6716dd6fd409a8456c73cbd133d4dc3d5b6982
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[SUNTERM02] shell opened=60ms tabs=1 live=959616
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[SSH2D] launched pid=53 generation=116 uid=1000 gid=1000 session=3 epoch=1
+[SSH2D] shell_launch_ms=30
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=1
+[SCHED] process_reaped pid=53 name='sshl' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[SSH2D] retired pid=53 status=0 sessions=0
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=2 live=1926182
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=3 live=2893844
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] shell opened=40ms tabs=4 live=3852060
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=70ms tabs=5 live=4822522
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[SUNTERM02] shell opened=60ms tabs=6 live=5780738
+[PTY-INV] capacity=16 used=7 free=9 pending=0 closing=0
+[PTY-INV] capacity=16 used=7 free=9 pending=0 closing=0
+[SUNTERM02] shell opened=100ms tabs=7 live=6745600
+[PTY-INV] capacity=16 used=8 free=8 pending=0 closing=0
+[PTY-INV] capacity=16 used=8 free=8 pending=0 closing=0
+[SUNTERM02] shell opened=180ms tabs=8 live=7710462
+[PTY-INV] capacity=16 used=9 free=7 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=0 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=9 free=7 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SSH2D] launched pid=61 generation=132 uid=1000 gid=1000 session=4 epoch=1
+[SSH2D] shell_launch_ms=100
+[DEV-APP] /bin/sunlight-terminal pid=63 sha256=df54a3ee5c9143fbd9b004d79a6716dd6fd409a8456c73cbd133d4dc3d5b6982
+[PTY] local limit reached, close a local session and retry
+[PTY-INV] capacity=16 used=9 free=7 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] backend startup failed
+[SUNTERM02] shell opened=40ms tabs=1 live=1461
+[SCHED] process_reaped pid=64 name='sshl' user_frames=400 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=0 live=1400
+[SCHED] process_reaped pid=63 name='sunlight-terminal' user_frames=4591 page_tables=17 swap_blocks=0 ipc_cleared=0
+[PTY-MASTER] id=8 reads=21 bytes=5715 last_read_ms=145360 ms=157520
+[PTY-INV] capacity=16 used=8 free=8 pending=0 closing=0
+[SCHED] process_reaped pid=60 name='sshl136' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] closed tabs=7 live=6752246
+[PTY-MASTER] id=7 reads=5 bytes=143 last_read_ms=157890 ms=159200
+[PTY-INV] capacity=16 used=7 free=9 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SCHED] process_reaped pid=59 name='sshl135' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=6 live=5787384
+[PTY-MASTER] id=6 reads=6 bytes=143 last_read_ms=159750 ms=160130
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] closed tabs=5 live=4822522
+[SCHED] process_reaped pid=58 name='sshl134' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-MASTER] id=5 reads=7 bytes=143 last_read_ms=160690 ms=161660
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SCHED] process_reaped pid=57 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=3864306
+[PTY-MASTER] id=4 reads=7 bytes=143 last_read_ms=161840 ms=162830
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] closed tabs=3 live=2899444
+[SCHED] process_reaped pid=56 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-MASTER] id=3 reads=9 bytes=143 last_read_ms=163000 ms=164070
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] closed tabs=2 live=1941228
+[SCHED] process_reaped pid=55 name='sshl131' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=30ms tabs=3 live=2899444
+[SUNTERM02] navigator opened=1190ms tabs=4 live=6496617
+[SUNTERM02] switches=20 paint_ms=390\n
+[SUNTERM02] switches=40 paint_ms=690\n
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SSH2D] launched pid=69 generation=148 uid=1000 gid=1000 session=5 epoch=1
+[SSH2D] shell_launch_ms=80
+[SUNTERM02] switches=60 paint_ms=1020\n
+[SUNTERM02] switches=80 paint_ms=1370\n
+[SUNTERM02] switches=100 paint_ms=1720\n
+[SUNTERM02] switches=120 paint_ms=2110\n
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=1
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SCHED] process_reaped pid=69 name='sshl' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SSH2D] retired pid=69 status=0 sessions=1
+[SUNTERM02] switches=140 paint_ms=2470\n
+[SUNTERM02] switches=160 paint_ms=2850\n
+[SUNTERM02] switches=180 paint_ms=3190\n
+[SUNTERM02] switches=200 paint_ms=3570\n
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=50ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=27 bytes=5715 last_read_ms=439740 ms=441410
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SCHED] process_reaped pid=76 name='sshl132' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6501232
+[SUNTERM02] chronos opened=80ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=30ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=3 bytes=143 last_read_ms=446300 ms=446730
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] closed tabs=4 live=6501232
+[SCHED] process_reaped pid=78 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=110ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=90ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=2 bytes=143 last_read_ms=453380 ms=454690
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] closed tabs=4 live=6501232
+[SCHED] process_reaped pid=79 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=70ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=80ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=2 bytes=143 last_read_ms=460950 ms=461380
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SCHED] process_reaped pid=80 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6501232
+[SUNTERM02] chronos opened=60ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=50ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=2 bytes=143 last_read_ms=467580 ms=468370
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] closed tabs=4 live=6501232
+[SCHED] process_reaped pid=81 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=70ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=80ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=28 bytes=5715 last_read_ms=482460 ms=483860
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=82 name='sshl132' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] closed tabs=4 live=6501232
+[SUNTERM02] chronos opened=40ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=50ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=2 bytes=143 last_read_ms=488570 ms=489490
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SCHED] process_reaped pid=84 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SSH2D] launched pid=85 generation=180 uid=1000 gid=1000 session=6 epoch=1
+[SSH2D] shell_launch_ms=60
+[SUNTERM02] chronos opened=70ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=60ms tabs=5 live=7459448
+[PTY-MASTER] id=5 reads=2 bytes=143 last_read_ms=497120 ms=498410
+[SCHED] process_reaped pid=86 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] closed tabs=4 live=6501232
+[SUNTERM02] chronos opened=50ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=60ms tabs=5 live=7459448
+[PTY-MASTER] id=5 reads=3 bytes=143 last_read_ms=503090 ms=503520
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SCHED] process_reaped pid=88 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] closed tabs=4 live=6501232
+[SUNTERM02] chronos opened=140ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=60ms tabs=5 live=7459448
+[PTY-MASTER] id=5 reads=2 bytes=143 last_read_ms=509900 ms=510860
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SCHED] process_reaped pid=89 name='sshl133' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6501232
+[SUNTERM02] chronos opened=70ms tabs=5 live=7628764
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=1
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SCHED] process_reaped pid=85 name='sshl' user_frames=410 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SSH2D] retired pid=85 status=0 sessions=1
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=100ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=28 bytes=5715 last_read_ms=526830 ms=527510
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SCHED] process_reaped pid=90 name='sshl132' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6501232
+[SUNTERM02] chronos opened=50ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=50ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=2 bytes=143 last_read_ms=531270 ms=532080
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] closed tabs=4 live=6501232
+[SCHED] process_reaped pid=92 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=50ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=50ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=3 bytes=143 last_read_ms=536150 ms=537320
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] closed tabs=4 live=6501232
+[SCHED] process_reaped pid=93 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=50ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=70ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=3 bytes=143 last_read_ms=541640 ms=542610
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] closed tabs=4 live=6501232
+[SCHED] process_reaped pid=94 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=70ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=20ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=3 bytes=143 last_read_ms=548280 ms=548760
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=95 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] closed tabs=4 live=6501232
+[SUNTERM02] chronos opened=50ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=50ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=27 bytes=5715 last_read_ms=563870 ms=565400
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=96 name='sshl132' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] closed tabs=4 live=6501232
+[SUNTERM02] chronos opened=50ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=70ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=3 bytes=143 last_read_ms=569320 ms=570700
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SCHED] process_reaped pid=98 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6501232
+[SUNTERM02] chronos opened=90ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=40ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=3 bytes=143 last_read_ms=574230 ms=575310
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SCHED] process_reaped pid=99 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6501232
+[SUNTERM02] chronos opened=50ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=40ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=3 bytes=143 last_read_ms=580960 ms=581660
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SCHED] process_reaped pid=100 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6501232
+[SUNTERM02] chronos opened=50ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=20ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=2 bytes=143 last_read_ms=587000 ms=587610
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] closed tabs=4 live=6501232
+[SCHED] process_reaped pid=101 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=60ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=60ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=28 bytes=5715 last_read_ms=602240 ms=602660
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] closed tabs=4 live=6501232
+[SCHED] process_reaped pid=102 name='sshl132' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=40ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=30ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=2 bytes=143 last_read_ms=608060 ms=608790
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] closed tabs=4 live=6501232
+[SCHED] process_reaped pid=104 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=80ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=80ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=3 bytes=143 last_read_ms=615480 ms=616260
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] closed tabs=4 live=6501232
+[SCHED] process_reaped pid=105 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=50ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=80ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=3 bytes=143 last_read_ms=621640 ms=622390
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] closed tabs=4 live=6501232
+[SCHED] process_reaped pid=106 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=80ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=70ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=2 bytes=143 last_read_ms=626230 ms=627030
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] closed tabs=4 live=6501232
+[SCHED] process_reaped pid=107 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=60ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=60ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=28 bytes=5715 last_read_ms=642750 ms=643530
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=108 name='sshl132' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] closed tabs=4 live=6501232
+[SUNTERM02] chronos opened=40ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=60ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=3 bytes=143 last_read_ms=646760 ms=648300
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=110 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] closed tabs=4 live=6501232
+[SUNTERM02] chronos opened=80ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=50ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=3 bytes=143 last_read_ms=654130 ms=654860
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SCHED] process_reaped pid=111 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6501232
+[SUNTERM02] chronos opened=70ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=70ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=3 bytes=143 last_read_ms=661400 ms=661960
+[SCHED] process_reaped pid=112 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] closed tabs=4 live=6501232
+[SUNTERM02] chronos opened=40ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=40ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=2 bytes=143 last_read_ms=668870 ms=670120
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] closed tabs=4 live=6501232
+[SCHED] process_reaped pid=113 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=40ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=60ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=28 bytes=5715 last_read_ms=685240 ms=686030
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=114 name='sshl132' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] closed tabs=4 live=6501232
+[SUNTERM02] chronos opened=80ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=60ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=3 bytes=143 last_read_ms=691260 ms=692070
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=116 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] closed tabs=4 live=6501232
+[SUNTERM02] chronos opened=60ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=30ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=2 bytes=143 last_read_ms=696910 ms=697660
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SCHED] process_reaped pid=117 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6501232
+[SUNTERM02] chronos opened=100ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=60ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=3 bytes=143 last_read_ms=703620 ms=704540
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] closed tabs=4 live=6501232
+[SCHED] process_reaped pid=118 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=70ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=50ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=2 bytes=143 last_read_ms=709900 ms=711610
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] closed tabs=4 live=6501232
+[SCHED] process_reaped pid=119 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=40ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=60ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=27 bytes=5715 last_read_ms=726600 ms=727300
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] closed tabs=4 live=6501232
+[SCHED] process_reaped pid=120 name='sshl132' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=70ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=50ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=3 bytes=143 last_read_ms=734000 ms=734430
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SCHED] process_reaped pid=122 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6501232
+[SUNTERM02] chronos opened=50ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=60ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=3 bytes=143 last_read_ms=741800 ms=742690
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SCHED] process_reaped pid=123 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6501232
+[SUNTERM02] chronos opened=60ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=30ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=3 bytes=143 last_read_ms=747120 ms=747840
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=124 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] closed tabs=4 live=6501232
+[SUNTERM02] chronos opened=60ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=50ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=2 bytes=143 last_read_ms=754550 ms=755060
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SCHED] process_reaped pid=125 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6501232
+[SUNTERM02] chronos opened=40ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=80ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=28 bytes=5715 last_read_ms=801890 ms=802270
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] closed tabs=4 live=6501232
+[SCHED] process_reaped pid=126 name='sshl132' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=100ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=70ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=3 bytes=143 last_read_ms=809110 ms=809570
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] closed tabs=4 live=6501232
+[SCHED] process_reaped pid=128 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=50ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=50ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=3 bytes=143 last_read_ms=815370 ms=815780
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SCHED] process_reaped pid=129 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6501232
+[SUNTERM02] chronos opened=50ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=70ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=2 bytes=143 last_read_ms=821950 ms=822410
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] closed tabs=4 live=6501232
+[SCHED] process_reaped pid=130 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=80ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=50ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=3 bytes=143 last_read_ms=828230 ms=829000
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SCHED] process_reaped pid=131 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] closed tabs=4 live=6501232
+[SUNTERM02] chronos opened=60ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=80ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=27 bytes=5715 last_read_ms=846220 ms=846650
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SCHED] process_reaped pid=132 name='sshl132' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6501232
+[SUNTERM02] chronos opened=50ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] shell opened=30ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=3 bytes=143 last_read_ms=852910 ms=853440
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=false
+[SUNTERM02] closed tabs=4 live=6501232
+[SCHED] process_reaped pid=134 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=1
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=36:85 master=37:86 fg=61 cols=100 rows=30 closing=true
+[SCHED] process_reaped pid=61 name='sshl' user_frames=404 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[SSH2D] retired pid=61 status=0 sessions=0
+[SUNTERM02] chronos opened=60ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=3 bytes=143 last_read_ms=859060 ms=859830
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6501232
+[SCHED] process_reaped pid=135 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=40ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] shell opened=70ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=2 bytes=143 last_read_ms=865190 ms=865910
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6501232
+[SCHED] process_reaped pid=136 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] chronos opened=30ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] shell opened=60ms tabs=5 live=7459448
+[PTY-MASTER] id=4 reads=3 bytes=143 last_read_ms=870250 ms=871860
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[SCHED] process_reaped pid=137 name='sshl132' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=4 live=6501232
+[SUNTERM02] chronos opened=60ms tabs=5 live=7628764
+[SUNTERM02] closed tabs=4 live=6501232
+[PTY-MASTER] id=1 reads=75 bytes=354 last_read_ms=872200 ms=889310
+[SCHED] process_reaped pid=52 name='sshl129' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[PTY-MASTER] id=2 reads=59 bytes=143 last_read_ms=872200 ms=889330
+[SCHED] process_reaped pid=54 name='sshl130' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-MASTER] id=3 reads=61 bytes=241 last_read_ms=872200 ms=889350
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[SCHED] process_reaped pid=66 name='sshl131' user_frames=402 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=0 live=11200
+[SCHED] process_reaped pid=51 name='sunlight-terminal' user_frames=4596 page_tables=17 swap_blocks=0 ipc_cleared=0
+[ACPI] fixed power button acknowledged port=0x600
+[VFS-SHUTDOWN] before descriptions=0 refs=0
+[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] synchronized lease=1
+[VFS-SHUTDOWN] released lease=1
+[VFS-SHUTDOWN] service settlement complete
+[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+[ACPI] Shutdown: PM1a_CNT=0x604 SLP_TYPa=0x0
+[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+[DEV-RESOURCES] ticks=89295 fds=128 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=89295 used=282918912 private=108953600 shared=4104192 pt=1880064 fs=0 graphics=0 tasks=44 users=44 heap=6029776 reusable=10747440 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=89395 fds=114 pending=2 replies=0 deferred=1 sessions=0 receipts=0 grants=0
+[DEV-MEM] ticks=89395 used=243032064 private=69275648 shared=4104192 pt=1671168 fs=0 graphics=0 tasks=40 users=40 heap=5892240 reusable=10884976 ramfs=0 unknown=0

@@ -1,0 +1,21 @@
+{"app": "sunlight-terminal", "expected": "ad0159613b36c9f60e3d9f9f66a15248277f14d82449bc50e0028825413fda3a", "base": "ad0159613b36c9f60e3d9f9f66a15248277f14d82449bc50e0028825413fda3a", "deployed": "ad0159613b36c9f60e3d9f9f66a15248277f14d82449bc50e0028825413fda3a", "bank": 0, "running": {"50": "ad0159613b36c9f60e3d9f9f66a15248277f14d82449bc50e0028825413fda3a"}}
+VM running
+listener announced +0.00s
+running generation 4 matches staging
+desktop ready before probe: True
+SSH listener reachable; user prompt received
+SSH authenticated uid=1000 gid=1000
+authenticated shell +0.74s
+{"boot": {"pid": 11226, "source": "[BOOT-SOURCE] media=0 installation=8e5d2848-c29e-48b4-85e2-861406ec1b15", "images": ["disk.qcow2", "../ssh/state.raw", "/usr/share/edk2/x64/OVMF_CODE.4m.fd", "vars.fd"], "kvm": false}, "generation": 4, "build": "941d7efcb484ed21948c9f628b86a5043d2d9f4cf79df6fa4e47e77192f05952", "listener_reachable": true, "authenticated": true, "native_shell": true, "desktop_ready_at_probe": true, "post_desktop_ssh": true}
+[VFS-SHUTDOWN] released lease=1
+[VFS-SHUTDOWN] service settlement complete
+[SHUTDOWN] kernel_entry at_ms=552030
+[SHUTDOWN] storage_reply at_ms=552030 errno=0
+[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+[KHEALTH] v=1 phase=shutdown cpu=0 tick=55203 last_timer=55202 switches=400360 source=ticks event=lapic-periodic
+[KHEALTH] v=1 phase=shutdown cpu=1 tick=55204 last_timer=55203 switches=350846 source=ticks event=lapic-periodic
+[ACPI] Shutdown: PM1a_CNT=0x604 SLP_TYPa=0x0
+[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+[SHUTDOWN] acpi_s5 at_ms=552040

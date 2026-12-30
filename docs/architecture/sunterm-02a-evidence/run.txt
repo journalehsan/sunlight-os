@@ -1,0 +1,139 @@
+2026-12-29T20:51:24Z
+QEMU ticks 21001 686
+[DEV-RESOURCES] ticks=21226 fds=143 pending=5 replies=0 deferred=4 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=21226 used=310812672 private=134377472 shared=6287360 pt=2166784 fs=0 graphics=0 tasks=49 users=49 heap=5699832 reusable=11077384 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] navigator opened=1190ms tabs=4 live=6496617
+2026-12-29T20:51:54Z
+QEMU ticks 24952 721
+[DEV-RESOURCES] ticks=24266 fds=143 pending=7 replies=0 deferred=5 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=24266 used=310812672 private=134377472 shared=6287360 pt=2166784 fs=0 graphics=0 tasks=49 users=49 heap=5699928 reusable=11077288 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] navigator opened=1190ms tabs=4 live=6496617
+2026-12-29T20:52:24Z
+QEMU ticks 28837 767
+[DEV-RESOURCES] ticks=27261 fds=143 pending=7 replies=0 deferred=5 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=27261 used=310812672 private=134377472 shared=6287360 pt=2166784 fs=0 graphics=0 tasks=49 users=49 heap=5699928 reusable=11077288 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] navigator opened=1190ms tabs=4 live=6496617
+2026-12-29T20:52:54Z
+QEMU ticks 32723 830
+[DEV-RESOURCES] ticks=30362 fds=146 pending=11 replies=1 deferred=5 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=30362 used=312520704 private=136028160 shared=6295552 pt=2215936 fs=0 graphics=0 tasks=50 users=50 heap=5734400 reusable=11042816 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] switches=40 paint_ms=690\n
+2026-12-29T20:53:24Z
+QEMU ticks 36730 875
+[DEV-RESOURCES] ticks=33364 fds=146 pending=9 replies=1 deferred=5 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=33364 used=312528896 private=136036352 shared=6295552 pt=2215936 fs=0 graphics=0 tasks=50 users=50 heap=5744544 reusable=11032672 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] switches=80 paint_ms=1370\n
+2026-12-29T20:53:54Z
+QEMU ticks 40744 927
+[DEV-RESOURCES] ticks=36364 fds=143 pending=7 replies=0 deferred=5 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=36364 used=310812672 private=134377472 shared=6287360 pt=2166784 fs=0 graphics=0 tasks=49 users=49 heap=5712408 reusable=11064808 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] switches=120 paint_ms=2110\n
+2026-12-29T20:54:24Z
+QEMU ticks 44626 963
+[DEV-RESOURCES] ticks=39365 fds=143 pending=7 replies=0 deferred=4 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=39365 used=310812672 private=134377472 shared=6287360 pt=2166784 fs=0 graphics=0 tasks=49 users=49 heap=5712408 reusable=11064808 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] switches=160 paint_ms=2850\n
+2026-12-29T20:54:54Z
+QEMU ticks 48435 1022
+[DEV-RESOURCES] ticks=42466 fds=143 pending=7 replies=0 deferred=4 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=42466 used=310812672 private=134377472 shared=6287360 pt=2166784 fs=0 graphics=0 tasks=49 users=49 heap=5712312 reusable=11064904 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] switches=200 paint_ms=3570\n
+2026-12-29T20:55:24Z
+QEMU ticks 52321 1066
+[DEV-RESOURCES] ticks=45466 fds=146 pending=6 replies=0 deferred=6 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=45466 used=312516608 private=136024064 shared=6295552 pt=2215936 fs=0 graphics=0 tasks=50 users=50 heap=5757768 reusable=11019448 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6501232
+2026-12-29T20:55:54Z
+QEMU ticks 56298 1110
+[DEV-RESOURCES] ticks=48466 fds=143 pending=9 replies=1 deferred=5 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=48466 used=310812672 private=134377472 shared=6287360 pt=2166784 fs=0 graphics=0 tasks=49 users=49 heap=5764664 reusable=11012552 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] chronos opened=40ms tabs=5 live=7628764
+2026-12-29T20:56:24Z
+QEMU ticks 60370 1158
+[DEV-RESOURCES] ticks=51466 fds=146 pending=10 replies=1 deferred=5 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=51466 used=312553472 private=136060928 shared=6295552 pt=2215936 fs=0 graphics=0 tasks=50 users=50 heap=5851136 reusable=10926080 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] chronos opened=70ms tabs=5 live=7628764
+2026-12-29T20:56:54Z
+QEMU ticks 64316 1221
+[DEV-RESOURCES] ticks=54567 fds=143 pending=8 replies=1 deferred=4 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=54567 used=310812672 private=134377472 shared=6287360 pt=2166784 fs=0 graphics=0 tasks=49 users=49 heap=5837784 reusable=10939432 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] chronos opened=70ms tabs=5 live=7628764
+2026-12-29T20:57:24Z
+QEMU ticks 68293 1268
+[DEV-RESOURCES] ticks=57567 fds=143 pending=4 replies=0 deferred=4 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=57567 used=310812672 private=134377472 shared=6287360 pt=2166784 fs=0 graphics=0 tasks=49 users=49 heap=5879320 reusable=10897896 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6501232
+2026-12-29T20:57:54Z
+QEMU ticks 72294 1317
+[DEV-RESOURCES] ticks=60567 fds=143 pending=5 replies=0 deferred=4 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=60567 used=310812672 private=134377472 shared=6287360 pt=2166784 fs=0 graphics=0 tasks=49 users=49 heap=5923000 reusable=10854216 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6501232
+2026-12-29T20:58:24Z
+QEMU ticks 76276 1370
+[DEV-RESOURCES] ticks=63567 fds=143 pending=9 replies=1 deferred=5 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=63567 used=310812672 private=134377472 shared=6287360 pt=2166784 fs=0 graphics=0 tasks=49 users=49 heap=5954680 reusable=10822536 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=60ms tabs=5 live=7459448
+2026-12-29T20:58:54Z
+QEMU ticks 80268 1417
+[DEV-RESOURCES] ticks=66667 fds=143 pending=8 replies=1 deferred=4 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=66667 used=310812672 private=134377472 shared=6287360 pt=2166784 fs=0 graphics=0 tasks=49 users=49 heap=5996312 reusable=10780904 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6501232
+2026-12-29T20:59:24Z
+QEMU ticks 84251 1483
+[DEV-RESOURCES] ticks=69668 fds=146 pending=8 replies=0 deferred=5 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=69668 used=312516608 private=136024064 shared=6295552 pt=2215936 fs=0 graphics=0 tasks=50 users=50 heap=6072776 reusable=10704440 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=5 live=7459448
+2026-12-29T20:59:54Z
+QEMU ticks 88273 1527
+[DEV-RESOURCES] ticks=72668 fds=146 pending=9 replies=0 deferred=6 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=72668 used=312524800 private=136032256 shared=6295552 pt=2215936 fs=0 graphics=0 tasks=50 users=50 heap=6114408 reusable=10662808 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6501232
+2026-12-29T21:00:24Z
+QEMU ticks 92254 1590
+[DEV-RESOURCES] ticks=75669 fds=143 pending=8 replies=1 deferred=4 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=75669 used=310812672 private=134377472 shared=6287360 pt=2166784 fs=0 graphics=0 tasks=49 users=49 heap=6111064 reusable=10666152 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] chronos opened=40ms tabs=5 live=7628764
+2026-12-29T21:00:54Z
+QEMU ticks 96111 1638
+[DEV-RESOURCES] ticks=78694 fds=143 pending=5 replies=0 deferred=5 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=78694 used=310812672 private=134377472 shared=6287360 pt=2166784 fs=0 graphics=0 tasks=49 users=49 heap=6110968 reusable=10666248 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6501232
+2026-12-29T21:01:25Z
+QEMU ticks 100020 1701
+[DEV-RESOURCES] ticks=81795 fds=143 pending=9 replies=1 deferred=4 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=81795 used=310812672 private=134377472 shared=6287360 pt=2166784 fs=0 graphics=0 tasks=49 users=49 heap=6146952 reusable=10630264 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] chronos opened=50ms tabs=5 live=7628764
+2026-12-29T21:01:55Z
+QEMU ticks 104014 1748
+[DEV-RESOURCES] ticks=84795 fds=143 pending=9 replies=1 deferred=5 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=84795 used=310812672 private=134377472 shared=6287360 pt=2166784 fs=0 graphics=0 tasks=49 users=49 heap=6186264 reusable=10590952 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] chronos opened=50ms tabs=5 live=7628764
+2026-12-29T21:02:25Z
+QEMU ticks 107706 1794
+[DEV-RESOURCES] ticks=87795 fds=140 pending=8 replies=0 deferred=4 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=87795 used=309096448 private=132718592 shared=6279168 pt=2117632 fs=0 graphics=0 tasks=48 users=48 heap=6173008 reusable=10604208 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[SUNTERM02] closed tabs=4 live=6501232
+2026-12-29T21:02:55Z

@@ -1,0 +1,1 @@
+{"app": "sunlight-terminal", "expected": "feca017a335892c3d832c8f07e30aff5eeec482cf821f865407f0fcdecdbbf48", "base": "feca017a335892c3d832c8f07e30aff5eeec482cf821f865407f0fcdecdbbf48", "deployed": "feca017a335892c3d832c8f07e30aff5eeec482cf821f865407f0fcdecdbbf48", "bank": 0, "running": {"53": "feca017a335892c3d832c8f07e30aff5eeec482cf821f865407f0fcdecdbbf48"}}

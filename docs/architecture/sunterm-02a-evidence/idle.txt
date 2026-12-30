@@ -1,0 +1,6 @@
+1798577338.410494315
+6728 418
+[DEV-MEM] ticks=6453 used=317595648 private=140931072 shared=6320128 pt=2363392 fs=0 graphics=0 tasks=53 users=53 heap=5685304 reusable=11091912 ramfs=0 unknown=0
+1798577348.421122618
+7314 437
+[DEV-MEM] ticks=7553 used=317595648 private=140931072 shared=6320128 pt=2363392 fs=0 graphics=0 tasks=53 users=53 heap=5689576 reusable=11087640 ramfs=0 unknown=0

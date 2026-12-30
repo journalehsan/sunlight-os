@@ -1,0 +1,125 @@
+{
+  "expected": {
+    "version": "0.3.12438-alpha.3",
+    "revision": "f925f1423c847fd3dc0187861e0e6342810fff64",
+    "dirty": true,
+    "profile": "alpha-ssh",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "588c3b4b5b7d89a2ddba0a30894aa9aa0de211737dfdc1cc9372f4bcde68afb2",
+      "boot/sunlight-resources.bin": "2cbcadd09c6d28bfb3dbf588421e925745bd01651db89ca1cb9ecffd16610de7"
+    },
+    "id": "5d7722bfd816f1a82d810ac3c352009c2d49e78e552b43c4f717c9c12f500dfe"
+  },
+  "installed": {
+    "version": "0.3.12438-alpha.3",
+    "revision": "f925f1423c847fd3dc0187861e0e6342810fff64",
+    "dirty": true,
+    "profile": "alpha-ssh",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "588c3b4b5b7d89a2ddba0a30894aa9aa0de211737dfdc1cc9372f4bcde68afb2",
+      "boot/sunlight-resources.bin": "2cbcadd09c6d28bfb3dbf588421e925745bd01651db89ca1cb9ecffd16610de7"
+    },
+    "id": "5d7722bfd816f1a82d810ac3c352009c2d49e78e552b43c4f717c9c12f500dfe"
+  },
+  "generation": 1,
+  "running": null
+}
+[VFS-SHUTDOWN] service settlement complete
+[SHUTDOWN] kernel_entry at_ms=1086670
+[SHUTDOWN] storage_reply at_ms=1086670 errno=0
+[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+[KHEALTH] v=1 phase=shutdown cpu=0 tick=108667 last_timer=108666 switches=847399 source=ticks event=lapic-periodic
+[KHEALTH] v=1 phase=shutdown cpu=1 tick=108667 last_timer=108666 switches=697607 source=ticks event=lapic-periodic
+[ACPI] Shutdown: PM1a_CNT=0x604 SLP_TYPa=0x0
+[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+[SHUTDOWN] acpi_s5 at_ms=1086670
+[ACPI] ShutNo errors were found on the image.
+5569/262144 = 2.12% allocated, 0.07% fragmented, 0.00% compressed clusters
+Image end offset: 372703232
+VM running
+listener announced +15.24s
+running generation 1 matches staging
+desktop ready before probe: False
+SSH listener reachable; user prompt received
+SSH authenticated uid=1000 gid=1000
+authenticated shell +16.00s
+{"boot": {"pid": 271163, "source": "[BOOT-SOURCE] media=0 installation=8e5d2848-c29e-48b4-85e2-861406ec1b15", "images": ["disk.qcow2", "../ssh/state.raw", "/usr/share/edk2/x64/OVMF_CODE.4m.fd", "vars.fd"], "kvm": false}, "generation": 1, "build": "5d7722bfd816f1a82d810ac3c352009c2d49e78e552b43c4f717c9c12f500dfe", "listener_reachable": true, "authenticated": true, "native_shell": true, "desktop_ready_at_probe": false, "post_desktop_ssh": null}
+{"app": "sunlight-terminal", "expected": "2c7682f65470e4ef6e2b7023783df2b41c952b8318b35dd7e56ea833e00754b0", "base": "693398b8c2f56772ce74d2d21ed54d1106628b6f4306dfdab8aae975966a9fd5", "deployed": "2c7682f65470e4ef6e2b7023783df2b41c952b8318b35dd7e56ea833e00754b0", "bank": 2, "running": {"51": "2c7682f65470e4ef6e2b7023783df2b41c952b8318b35dd7e56ea833e00754b0"}}
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+PTY allocation request failed on channel 0
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=2 live=1924649
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[SUNTERM02] shell opened=60ms tabs=3 live=2891082
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=4 live=3854779
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=60ms tabs=5 live=4823948
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[SUNTERM02] shell opened=110ms tabs=6 live=5787645
+[PTY-INV] capacity=16 used=7 free=9 pending=0 closing=0
+[PTY-INV] capacity=16 used=7 free=9 pending=0 closing=0
+[SUNTERM02] shell opened=100ms tabs=7 live=6751342
+[PTY-INV] capacity=16 used=8 free=8 pending=0 closing=0
+[PTY-INV] capacity=16 used=8 free=8 pending=0 closing=0
+[SUNTERM02] shell opened=100ms tabs=8 live=7715039
+[DEV-MEM] ticks=21269 used=317460480 private=140840960 shared=6320128 pt=2363392 fs=0 graphics=0 tasks=53 users=53 heap=5679064 reusable=11098152 ramfs=0 unknown=0
+[DEV-MEM] ticks=21369 used=317460480 private=140840960 shared=6320128 pt=2363392 fs=0 graphics=0 tasks=53 users=53 heap=5679064 reusable=11098152 ramfs=0 unknown=0
+[DEV-MEM] ticks=21469 used=317460480 private=140840960 shared=6320128 pt=2363392 fs=0 graphics=0 tasks=53 users=53 heap=5679064 reusable=11098152 ramfs=0 unknown=0
+[SUNTERM02] closed tabs=7 live=6756823
+[DEV-MEM] ticks=21569 used=315756544 private=139194368 shared=6311936 pt=2314240 fs=0 graphics=0 tasks=52 users=52 heap=5644424 reusable=11132792 ramfs=0 unknown=0
+[DEV-MEM] ticks=21669 used=315777024 private=139214848 shared=6311936 pt=2314240 fs=0 graphics=0 tasks=52 users=52 heap=5652872 reusable=11124344 ramfs=0 unknown=0
+[SUNTERM02] navigator opened=770ms tabs=8 live=10347086
+[DEV-MEM] ticks=21769 used=315777024 private=139214848 shared=6311936 pt=2314240 fs=0 graphics=0 tasks=52 users=52 heap=5644424 reusable=11132792 ramfs=0 unknown=0
+[DEV-MEM] ticks=21869 used=315777024 private=139214848 shared=6311936 pt=2314240 fs=0 graphics=0 tasks=52 users=52 heap=5644424 reusable=11132792 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[SUNTERM02] closed tabs=0 live=10944
+[SCHED] process_reaped pid=51 name='sunlight-terminal' user_frames=4595 page_tables=17 swap_blocks=0 ipc_cleared=0
+mouse DosMouse { installed: true, button_count: 3, x: 319, y: 99, min_x: 0, max_x: 639, min_y: 0, max_y: 199, buttons: MouseButtons(0), visibility_counter: -1, cursor_visible: false, generation: 1, overlay_generation: 1, focused: true, pointer_inside: false, captured: false, int33_state_query_count: 0, int33_function_counts: [0, 0, 0, 0, 0, 0, 0, 0, 0], last_state_query: (0, 0, 0) }
+1798576332.361002257
+20542 669
+[DEV-MEM] ticks=33620 used=319668224 private=143007744 shared=6320128 pt=2404352 fs=0 graphics=0 tasks=54 users=54 heap=5736056 reusable=11041160 ramfs=0 unknown=0
+1798576342.367471276
+21176 687
+[DEV-MEM] ticks=34621 used=319668224 private=143007744 shared=6320128 pt=2404352 fs=0 graphics=0 tasks=54 users=54 heap=5736152 reusable=11041064 ramfs=0 unknown=0
+{"app": "sunlight-terminal", "expected": "6acce689293d48749882746bbf464ac3fbbf758691089e2cffbd64345d8408f5", "base": "693398b8c2f56772ce74d2d21ed54d1106628b6f4306dfdab8aae975966a9fd5", "deployed": "6acce689293d48749882746bbf464ac3fbbf758691089e2cffbd64345d8408f5", "bank": 1, "running": {"74": "6acce689293d48749882746bbf464ac3fbbf758691089e2cffbd64345d8408f5"}}
+1798576437.476147236
+28139 842
+[DEV-MEM] ticks=44121 used=319668224 private=143007744 shared=6320128 pt=2404352 fs=0 graphics=0 tasks=54 users=54 heap=5738104 reusable=11039112 ramfs=0 unknown=0
+1798576447.489494785
+28836 857
+[DEV-MEM] ticks=45174 used=319668224 private=143007744 shared=6320128 pt=2404352 fs=0 graphics=0 tasks=54 users=54 heap=5738200 reusable=11039016 ramfs=0 unknown=0
+[MASTER-SAMPLE] reads=0 ms=431880
+[MASTER-SAMPLE] reads=100 ms=436990
+[MASTER-SAMPLE] reads=200 ms=439150
+[MASTER-SAMPLE] reads=300 ms=440330
+[MASTER-SAMPLE] reads=400 ms=442150
+[MASTER-SAMPLE] reads=500 ms=443300
+[MASTER-SAMPLE] reads=600 ms=444540
+[MASTER-SAMPLE] reads=700 ms=445630
+[MASTER-SAMPLE] reads=800 ms=446780
+[MASTER-SAMPLE] reads=900 ms=447780
+[MASTER-SAMPLE] reads=1000 ms=448980
+[VFS-SHUTDOWN] service settlement complete
+[SHUTDOWN] kernel_entry at_ms=456140
+[SHUTDOWN] storage_reply at_ms=456140 errno=0
+[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+[KHEALTH] v=1 phase=shutdown cpu=0 tick=45614 last_timer=45613 switches=361055 source=ticks event=lapic-periodic
+[KHEALTH] v=1 phase=shutdown cpu=1 tick=45614 last_timer=45613 switches=316340 source=ticks event=lapic-periodic
+[ACPI] Shutdown: PM1a_CNT=0x604 SLP_TYPa=0x0
+[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+[SHUTDOWN] acpi_s5 at_ms=456140
+[ACPI] S

@@ -1,0 +1,53 @@
+VM running
+listener announced +21.19s
+running generation 3 matches staging
+desktop ready before probe: False
+SSH listener reachable; user prompt received
+SSH authenticated uid=1000 gid=1000
+authenticated shell +22.08s
+{"boot": {"pid": 590080, "source": "[BOOT-SOURCE] media=0 installation=8e5d2848-c29e-48b4-85e2-861406ec1b15", "images": ["disk.qcow2", "../ssh/state.raw", "/usr/share/edk2/x64/OVMF_CODE.4m.fd", "vars.fd"], "kvm": false}, "generation": 3, "build": "6bae655a0ec05d6d81bf1990455749772fc1bb9430bd51f17e75a42314607ca3", "listener_reachable": true, "authenticated": true, "native_shell": true, "desktop_ready_at_probe": false, "post_desktop_ssh": null}
+{
+  "expected": {
+    "version": "0.3.12438-alpha.3",
+    "revision": "0177a60fb6e0c0c788a5f1009183cd7e9dd56e77",
+    "dirty": true,
+    "profile": "alpha-ssh",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "9e28ef02ef53a4badd2e8114163fe667ee0bac0b6a08d2564ce1f35c2220f61f",
+      "boot/sunlight-resources.bin": "2cbcadd09c6d28bfb3dbf588421e925745bd01651db89ca1cb9ecffd16610de7"
+    },
+    "id": "6bae655a0ec05d6d81bf1990455749772fc1bb9430bd51f17e75a42314607ca3"
+  },
+  "installed": {
+    "version": "0.3.12438-alpha.3",
+    "revision": "0177a60fb6e0c0c788a5f1009183cd7e9dd56e77",
+    "dirty": true,
+    "profile": "alpha-ssh",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "9e28ef02ef53a4badd2e8114163fe667ee0bac0b6a08d2564ce1f35c2220f61f",
+      "boot/sunlight-resources.bin": "2cbcadd09c6d28bfb3dbf588421e925745bd01651db89ca1cb9ecffd16610de7"
+    },
+    "id": "6bae655a0ec05d6d81bf1990455749772fc1bb9430bd51f17e75a42314607ca3"
+  },
+  "generation": 3,
+  "running": {
+    "version": "0.3.12438-alpha.3",
+    "revision": "0177a60fb6e0c0c788a5f1009183cd7e9dd56e77",
+    "dirty": true,
+    "profile": "alpha-ssh",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "9e28ef02ef53a4badd2e8114163fe667ee0bac0b6a08d2564ce1f35c2220f61f",
+      "boot/sunlight-resources.bin": "2cbcadd09c6d28bfb3dbf588421e925745bd01651db89ca1cb9ecffd16610de7"
+    },
+    "id": "6bae655a0ec05d6d81bf1990455749772fc1bb9430bd51f17e75a42314607ca3"
+  }
+}
+{"app": "sunlight-terminal", "expected": "6434c7c89e518035682e23e724e1d2be66b2f112ab7d904fd17bf1c0f36f42ed", "base": "6434c7c89e518035682e23e724e1d2be66b2f112ab7d904fd17bf1c0f36f42ed", "deployed": "6434c7c89e518035682e23e724e1d2be66b2f112ab7d904fd17bf1c0f36f42ed", "bank": 0, "running": {"52": "6434c7c89e518035682e23e724e1d2be66b2f112ab7d904fd17bf1c0f36f42ed"}}
+VM running
+listener announced +0.00s
+running generation 3 matches staging
+desktop ready before probe: True
+SSH listener reachable; user prompt received
+SSH authenticated uid=1000 gid=1000
+authenticated shell +0.77s
+{"boot": {"pid": 590080, "source": "[BOOT-SOURCE] media=0 installation=8e5d2848-c29e-48b4-85e2-861406ec1b15", "images": ["disk.qcow2", "../ssh/state.raw", "/usr/share/edk2/x64/OVMF_CODE.4m.fd", "vars.fd"], "kvm": false}, "generation": 3, "build": "6bae655a0ec05d6d81bf1990455749772fc1bb9430bd51f17e75a42314607ca3", "listener_reachable": true, "authenticated": true, "native_shell": true, "desktop_ready_at_probe": true, "post_desktop_ssh": true}

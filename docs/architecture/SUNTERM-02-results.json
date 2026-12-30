@@ -2,6 +2,7 @@
   "milestone": "SUNTERM-02",
   "status": "PARTIAL",
   "release_ready": false,
+  "follow_up": "SUNTERM-02A-results.json",
   "date": "2026-12-29",
   "revision": "f925f1423c847fd3dc0187861e0e6342810fff64",
   "workspace_changes": true,

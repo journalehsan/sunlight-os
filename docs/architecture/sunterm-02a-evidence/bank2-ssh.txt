@@ -1,0 +1,254 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+[36mWelcome to SunlightOS
+[0mType commands at the prompt below.
+
+user@sunlight:~$ uptime
+ 21:49:58 up 0 day, 0:44, 1 user
+user@sunlight:~$ pwd
+/home/user
+
+user@sunlight:~$ uptime
+ 21:51:36 up 0 day, 0:46, 1 user
+user@sunlight:~$ ls /bin
+]9001;app_start;ls[97mvoice-recorder[0m        [97msunlight-scene[0m       [97mlsblk[0m               [97mstoragectl[0m
+[97mstorage-unprivileged[0m  [97mwiseowl-memorydbctl[0m  [97mwiseowl-memoryctl[0m   [97mwiseowl-indexctl[0m
+[97mwiseowl-brainctl[0m      [97mwiseowl[0m              [97msu1[0m                 [97msu2[0m
+[97mwelcome[0m               [97msshl[0m                 [97msh[0m                  [97mls[0m
+[97mcat[0m                   [97mcp[0m                   [97mmv[0m                  [97mrm[0m
+[97mmkdir[0m                 [97mrmdir[0m                [97mtouch[0m               [97mfind[0m
+[97mxargs[0m                 [97mgrep[0m                 [97mhead[0m                [97mtail[0m
+[97mwc[0m                    [97msort[0m                 [97muniq[0m                [97mtr[0m
+[97mpaste[0m                 [97mjoin[0m                 [97mprintf[0m              [97mtee[0m
+[97mnl[0m                    [97mod[0m                   [97msplit[0m               [97mcut[0m
+[97mfold[0m                  [97mexpand[0m               [97mfile[0m                [97mstat[0m
+[97mpwd[0m                   [97mdate[0m                 [97mwhoami[0m              [97mid[0m
+[97muname[0m                 [97mecho[0m                 [97mtrue[0m                [97mfalse[0m
+[97mbasename[0m              [97mdirname[0m              [97mcmp[0m                 [97mcksum[0m
+[97mnice[0m                  [97mrenice[0m               [97mfreezram[0m            [97mkill[0m
+[97mkillall[0m               [97mpkill[0m                [97mtop[0m                 [97mmemoryctl[0m
+[97msunlightctl[0m           [97mdevicectl[0m            [97msunlight-hwinfo[0m     [97mnetworkctl[0m
+[97mresolvectl[0m            [97mpowerctl[0m             [97mthermalctl[0m          [97maudioctl[0m
+[97mnicectl[0m               [97mcapabilityctl[0m        [97mrunas[0m               [97mmezzoctl[0m
+[97msunlight-sessionctl[0m   [97mfetch[0m                [97msunlight-sunsay[0m     [97mz[0m
+[97mdict[0m                  [97mhangman[0m              [97meyes[0m                [97msunlight-runner[0m
+[97msun-exec[0m              [97msun-open[0m             [97msunlight-terminal[0m   [97msunlight-chronos[0m
+[97msunlight-tasks[0m        [97msunbench[0m             [97mcalculator[0m          [97mwidget-gallery[0m
+[97msunlight-files[0m        [97mlight-lens[0m           [97mmelody-mina[0m         [97msunlight-edit[0m
+[97msunlight-text[0m         [97msunlight-writer[0m      [97msunlight-empires[0m    [97msilicon-echoes[0m
+[97msunlight-calendar[0m     [97msunlight-clock[0m       [97msunlight-reminders[0m  [97msunlight-devices[0m
+[97mrappid-rabbit[0m         [97msunlight-api-lab[0m     [97mcontrol-panel[0m       [97mcpufeat[0m
+[97mhello-linux[0m           [97mnote[0m                 [97msunlight-kvctl[0m      [97mcertificatectl[0m
+[97mcertificatectrl[0m       [97mcertificate-manager[0m  [97msunlight-clip[0m       [97msunlight-clipman[0m
+[97memoji-picker[0m          [97msunlight-docserv[0m     [97mgs[0m                  [97msunlight-docview[0m
+[97mmktemp[0m
+]9001;app_done
+user@sunlight:~$ uptime
+ 21:53:14 up 0 day, 0:47, 1 user
+user@sunlight:~$ pwd
+/home/user
+
+user@sunlight:~$ uptime
+ 21:54:52 up 0 day, 0:49, 1 user
+user@sunlight:~$ ls /bin
+]9001;app_start;ls[97mvoice-recorder[0m        [97msunlight-scene[0m       [97mlsblk[0m               [97mstoragectl[0m
+[97mstorage-unprivileged[0m  [97mwiseowl-memorydbctl[0m  [97mwiseowl-memoryctl[0m   [97mwiseowl-indexctl[0m
+[97mwiseowl-brainctl[0m      [97mwiseowl[0m              [97msu1[0m                 [97msu2[0m
+[97mwelcome[0m               [97msshl[0m                 [97msh[0m                  [97mls[0m
+[97mcat[0m                   [97mcp[0m                   [97mmv[0m                  [97mrm[0m
+[97mmkdir[0m                 [97mrmdir[0m                [97mtouch[0m               [97mfind[0m
+[97mxargs[0m                 [97mgrep[0m                 [97mhead[0m                [97mtail[0m
+[97mwc[0m                    [97msort[0m                 [97muniq[0m                [97mtr[0m
+[97mpaste[0m                 [97mjoin[0m                 [97mprintf[0m              [97mtee[0m
+[97mnl[0m                    [97mod[0m                   [97msplit[0m               [97mcut[0m
+[97mfold[0m                  [97mexpand[0m               [97mfile[0m                [97mstat[0m
+[97mpwd[0m                   [97mdate[0m                 [97mwhoami[0m              [97mid[0m
+[97muname[0m                 [97mecho[0m                 [97mtrue[0m                [97mfalse[0m
+[97mbasename[0m              [97mdirname[0m              [97mcmp[0m                 [97mcksum[0m
+[97mnice[0m                  [97mrenice[0m               [97mfreezram[0m            [97mkill[0m
+[97mkillall[0m               [97mpkill[0m                [97mtop[0m                 [97mmemoryctl[0m
+[97msunlightctl[0m           [97mdevicectl[0m            [97msunlight-hwinfo[0m     [97mnetworkctl[0m
+[97mresolvectl[0m            [97mpowerctl[0m             [97mthermalctl[0m          [97maudioctl[0m
+[97mnicectl[0m               [97mcapabilityctl[0m        [97mrunas[0m               [97mmezzoctl[0m
+[97msunlight-sessionctl[0m   [97mfetch[0m                [97msunlight-sunsay[0m     [97mz[0m
+[97mdict[0m                  [97mhangman[0m              [97meyes[0m                [97msunlight-runner[0m
+[97msun-exec[0m              [97msun-open[0m             [97msunlight-terminal[0m   [97msunlight-chronos[0m
+[97msunlight-tasks[0m        [97msunbench[0m             [97mcalculator[0m          [97mwidget-gallery[0m
+[97msunlight-files[0m        [97mlight-lens[0m           [97mmelody-mina[0m         [97msunlight-edit[0m
+[97msunlight-text[0m         [97msunlight-writer[0m      [97msunlight-empires[0m    [97msilicon-echoes[0m
+[97msunlight-calendar[0m     [97msunlight-clock[0m       [97msunlight-reminders[0m  [97msunlight-devices[0m
+[97mrappid-rabbit[0m         [97msunlight-api-lab[0m     [97mcontrol-panel[0m       [97mcpufeat[0m
+[97mhello-linux[0m           [97mnote[0m                 [97msunlight-kvctl[0m      [97mcertificatectl[0m
+[97mcertificatectrl[0m       [97mcertificate-manager[0m  [97msunlight-clip[0m       [97msunlight-clipman[0m
+[97memoji-picker[0m          [97msunlight-docserv[0m     [97mgs[0m                  [97msunlight-docview[0m
+[97mmktemp[0m
+]9001;app_done
+user@sunlight:~$ uptime
+ 21:56:30 up 0 day, 0:51, 1 user
+user@sunlight:~$ pwd
+/home/user
+
+user@sunlight:~$ uptime
+ 21:58:07 up 0 day, 0:52, 1 user
+user@sunlight:~$ ls /bin
+]9001;app_start;ls[97mvoice-recorder[0m        [97msunlight-scene[0m       [97mlsblk[0m               [97mstoragectl[0m
+[97mstorage-unprivileged[0m  [97mwiseowl-memorydbctl[0m  [97mwiseowl-memoryctl[0m   [97mwiseowl-indexctl[0m
+[97mwiseowl-brainctl[0m      [97mwiseowl[0m              [97msu1[0m                 [97msu2[0m
+[97mwelcome[0m               [97msshl[0m                 [97msh[0m                  [97mls[0m
+[97mcat[0m                   [97mcp[0m                   [97mmv[0m                  [97mrm[0m
+[97mmkdir[0m                 [97mrmdir[0m                [97mtouch[0m               [97mfind[0m
+[97mxargs[0m                 [97mgrep[0m                 [97mhead[0m                [97mtail[0m
+[97mwc[0m                    [97msort[0m                 [97muniq[0m                [97mtr[0m
+[97mpaste[0m                 [97mjoin[0m                 [97mprintf[0m              [97mtee[0m
+[97mnl[0m                    [97mod[0m                   [97msplit[0m               [97mcut[0m
+[97mfold[0m                  [97mexpand[0m               [97mfile[0m                [97mstat[0m
+[97mpwd[0m                   [97mdate[0m                 [97mwhoami[0m              [97mid[0m
+[97muname[0m                 [97mecho[0m                 [97mtrue[0m                [97mfalse[0m
+[97mbasename[0m              [97mdirname[0m              [97mcmp[0m                 [97mcksum[0m
+[97mnice[0m                  [97mrenice[0m               [97mfreezram[0m            [97mkill[0m
+[97mkillall[0m               [97mpkill[0m                [97mtop[0m                 [97mmemoryctl[0m
+[97msunlightctl[0m           [97mdevicectl[0m            [97msunlight-hwinfo[0m     [97mnetworkctl[0m
+[97mresolvectl[0m            [97mpowerctl[0m             [97mthermalctl[0m          [97maudioctl[0m
+[97mnicectl[0m               [97mcapabilityctl[0m        [97mrunas[0m               [97mmezzoctl[0m
+[97msunlight-sessionctl[0m   [97mfetch[0m                [97msunlight-sunsay[0m     [97mz[0m
+[97mdict[0m                  [97mhangman[0m              [97meyes[0m                [97msunlight-runner[0m
+[97msun-exec[0m              [97msun-open[0m             [97msunlight-terminal[0m   [97msunlight-chronos[0m
+[97msunlight-tasks[0m        [97msunbench[0m             [97mcalculator[0m          [97mwidget-gallery[0m
+[97msunlight-files[0m        [97mlight-lens[0m           [97mmelody-mina[0m         [97msunlight-edit[0m
+[97msunlight-text[0m         [97msunlight-writer[0m      [97msunlight-empires[0m    [97msilicon-echoes[0m
+[97msunlight-calendar[0m     [97msunlight-clock[0m       [97msunlight-reminders[0m  [97msunlight-devices[0m
+[97mrappid-rabbit[0m         [97msunlight-api-lab[0m     [97mcontrol-panel[0m       [97mcpufeat[0m
+[97mhello-linux[0m           [97mnote[0m                 [97msunlight-kvctl[0m      [97mcertificatectl[0m
+[97mcertificatectrl[0m       [97mcertificate-manager[0m  [97msunlight-clip[0m       [97msunlight-clipman[0m
+[97memoji-picker[0m          [97msunlight-docserv[0m     [97mgs[0m                  [97msunlight-docview[0m
+[97mmktemp[0m
+]9001;app_done
+user@sunlight:~$ uptime
+ 21:59:45 up 0 day, 0:54, 1 user
+user@sunlight:~$ pwd
+/home/user
+
+user@sunlight:~$ uptime
+ 22:01:23 up 0 day, 0:55, 1 user
+user@sunlight:~$ ls /bin
+]9001;app_start;ls[97mvoice-recorder[0m        [97msunlight-scene[0m       [97mlsblk[0m               [97mstoragectl[0m
+[97mstorage-unprivileged[0m  [97mwiseowl-memorydbctl[0m  [97mwiseowl-memoryctl[0m   [97mwiseowl-indexctl[0m
+[97mwiseowl-brainctl[0m      [97mwiseowl[0m              [97msu1[0m                 [97msu2[0m
+[97mwelcome[0m               [97msshl[0m                 [97msh[0m                  [97mls[0m
+[97mcat[0m                   [97mcp[0m                   [97mmv[0m                  [97mrm[0m
+[97mmkdir[0m                 [97mrmdir[0m                [97mtouch[0m               [97mfind[0m
+[97mxargs[0m                 [97mgrep[0m                 [97mhead[0m                [97mtail[0m
+[97mwc[0m                    [97msort[0m                 [97muniq[0m                [97mtr[0m
+[97mpaste[0m                 [97mjoin[0m                 [97mprintf[0m              [97mtee[0m
+[97mnl[0m                    [97mod[0m                   [97msplit[0m               [97mcut[0m
+[97mfold[0m                  [97mexpand[0m               [97mfile[0m                [97mstat[0m
+[97mpwd[0m                   [97mdate[0m                 [97mwhoami[0m              [97mid[0m
+[97muname[0m                 [97mecho[0m                 [97mtrue[0m                [97mfalse[0m
+[97mbasename[0m              [97mdirname[0m              [97mcmp[0m                 [97mcksum[0m
+[97mnice[0m                  [97mrenice[0m               [97mfreezram[0m            [97mkill[0m
+[97mkillall[0m               [97mpkill[0m                [97mtop[0m                 [97mmemoryctl[0m
+[97msunlightctl[0m           [97mdevicectl[0m            [97msunlight-hwinfo[0m     [97mnetworkctl[0m
+[97mresolvectl[0m            [97mpowerctl[0m             [97mthermalctl[0m          [97maudioctl[0m
+[97mnicectl[0m               [97mcapabilityctl[0m        [97mrunas[0m               [97mmezzoctl[0m
+[97msunlight-sessionctl[0m   [97mfetch[0m                [97msunlight-sunsay[0m     [97mz[0m
+[97mdict[0m                  [97mhangman[0m              [97meyes[0m                [97msunlight-runner[0m
+[97msun-exec[0m              [97msun-open[0m             [97msunlight-terminal[0m   [97msunlight-chronos[0m
+[97msunlight-tasks[0m        [97msunbench[0m             [97mcalculator[0m          [97mwidget-gallery[0m
+[97msunlight-files[0m        [97mlight-lens[0m           [97mmelody-mina[0m         [97msunlight-edit[0m
+[97msunlight-text[0m         [97msunlight-writer[0m      [97msunlight-empires[0m    [97msilicon-echoes[0m
+[97msunlight-calendar[0m     [97msunlight-clock[0m       [97msunlight-reminders[0m  [97msunlight-devices[0m
+[97mrappid-rabbit[0m         [97msunlight-api-lab[0m     [97mcontrol-panel[0m       [97mcpufeat[0m
+[97mhello-linux[0m           [97mnote[0m                 [97msunlight-kvctl[0m      [97mcertificatectl[0m
+[97mcertificatectrl[0m       [97mcertificate-manager[0m  [97msunlight-clip[0m       [97msunlight-clipman[0m
+[97memoji-picker[0m          [97msunlight-docserv[0m     [97mgs[0m                  [97msunlight-docview[0m
+[97mmktemp[0m
+]9001;app_done
+user@sunlight:~$ uptime
+ 22:03:00 up 0 day, 0:57, 1 user
+user@sunlight:~$ pwd
+/home/user
+
+user@sunlight:~$ uptime
+ 22:04:38 up 0 day, 0:59, 1 user
+user@sunlight:~$ ls /bin
+]9001;app_start;ls[97mvoice-recorder[0m        [97msunlight-scene[0m       [97mlsblk[0m               [97mstoragectl[0m
+[97mstorage-unprivileged[0m  [97mwiseowl-memorydbctl[0m  [97mwiseowl-memoryctl[0m   [97mwiseowl-indexctl[0m
+[97mwiseowl-brainctl[0m      [97mwiseowl[0m              [97msu1[0m                 [97msu2[0m
+[97mwelcome[0m               [97msshl[0m                 [97msh[0m                  [97mls[0m
+[97mcat[0m                   [97mcp[0m                   [97mmv[0m                  [97mrm[0m
+[97mmkdir[0m                 [97mrmdir[0m                [97mtouch[0m               [97mfind[0m
+[97mxargs[0m                 [97mgrep[0m                 [97mhead[0m                [97mtail[0m
+[97mwc[0m                    [97msort[0m                 [97muniq[0m                [97mtr[0m
+[97mpaste[0m                 [97mjoin[0m                 [97mprintf[0m              [97mtee[0m
+[97mnl[0m                    [97mod[0m                   [97msplit[0m               [97mcut[0m
+[97mfold[0m                  [97mexpand[0m               [97mfile[0m                [97mstat[0m
+[97mpwd[0m                   [97mdate[0m                 [97mwhoami[0m              [97mid[0m
+[97muname[0m                 [97mecho[0m                 [97mtrue[0m                [97mfalse[0m
+[97mbasename[0m              [97mdirname[0m              [97mcmp[0m                 [97mcksum[0m
+[97mnice[0m                  [97mrenice[0m               [97mfreezram[0m            [97mkill[0m
+[97mkillall[0m               [97mpkill[0m                [97mtop[0m                 [97mmemoryctl[0m
+[97msunlightctl[0m           [97mdevicectl[0m            [97msunlight-hwinfo[0m     [97mnetworkctl[0m
+[97mresolvectl[0m            [97mpowerctl[0m             [97mthermalctl[0m          [97maudioctl[0m
+[97mnicectl[0m               [97mcapabilityctl[0m        [97mrunas[0m               [97mmezzoctl[0m
+[97msunlight-sessionctl[0m   [97mfetch[0m                [97msunlight-sunsay[0m     [97mz[0m
+[97mdict[0m                  [97mhangman[0m              [97meyes[0m                [97msunlight-runner[0m
+[97msun-exec[0m              [97msun-open[0m             [97msunlight-terminal[0m   [97msunlight-chronos[0m
+[97msunlight-tasks[0m        [97msunbench[0m             [97mcalculator[0m          [97mwidget-gallery[0m
+[97msunlight-files[0m        [97mlight-lens[0m           [97mmelody-mina[0m         [97msunlight-edit[0m
+[97msunlight-text[0m         [97msunlight-writer[0m      [97msunlight-empires[0m    [97msilicon-echoes[0m
+[97msunlight-calendar[0m     [97msunlight-clock[0m       [97msunlight-reminders[0m  [97msunlight-devices[0m
+[97mrappid-rabbit[0m         [97msunlight-api-lab[0m     [97mcontrol-panel[0m       [97mcpufeat[0m
+[97mhello-linux[0m           [97mnote[0m                 [97msunlight-kvctl[0m      [97mcertificatectl[0m
+[97mcertificatectrl[0m       [97mcertificate-manager[0m  [97msunlight-clip[0m       [97msunlight-clipman[0m
+[97memoji-picker[0m          [97msunlight-docserv[0m     [97mgs[0m                  [97msunlight-docview[0m
+[97mmktemp[0m
+]9001;app_done
+user@sunlight:~$ uptime
+ 22:06:16 up 0 day, 1:00, 1 user
+user@sunlight:~$ pwd
+/home/user
+
+user@sunlight:~$ uptime
+ 22:07:56 up 0 day, 1:02, 1 user
+user@sunlight:~$ ls /bin
+]9001;app_start;ls[97mvoice-recorder[0m        [97msunlight-scene[0m       [97mlsblk[0m               [97mstoragectl[0m
+[97mstorage-unprivileged[0m  [97mwiseowl-memorydbctl[0m  [97mwiseowl-memoryctl[0m   [97mwiseowl-indexctl[0m
+[97mwiseowl-brainctl[0m      [97mwiseowl[0m              [97msu1[0m                 [97msu2[0m
+[97mwelcome[0m               [97msshl[0m                 [97msh[0m                  [97mls[0m
+[97mcat[0m                   [97mcp[0m                   [97mmv[0m                  [97mrm[0m
+[97mmkdir[0m                 [97mrmdir[0m                [97mtouch[0m               [97mfind[0m
+[97mxargs[0m                 [97mgrep[0m                 [97mhead[0m                [97mtail[0m
+[97mwc[0m                    [97msort[0m                 [97muniq[0m                [97mtr[0m
+[97mpaste[0m                 [97mjoin[0m                 [97mprintf[0m              [97mtee[0m
+[97mnl[0m                    [97mod[0m                   [97msplit[0m               [97mcut[0m
+[97mfold[0m                  [97mexpand[0m               [97mfile[0m                [97mstat[0m
+[97mpwd[0m                   [97mdate[0m                 [97mwhoami[0m              [97mid[0m
+[97muname[0m                 [97mecho[0m                 [97mtrue[0m                [97mfalse[0m
+[97mbasename[0m              [97mdirname[0m              [97mcmp[0m                 [97mcksum[0m
+[97mnice[0m                  [97mrenice[0m               [97mfreezram[0m            [97mkill[0m
+[97mkillall[0m               [97mpkill[0m                [97mtop[0m                 [97mmemoryctl[0m
+[97msunlightctl[0m           [97mdevicectl[0m            [97msunlight-hwinfo[0m     [97mnetworkctl[0m
+[97mresolvectl[0m            [97mpowerctl[0m             [97mthermalctl[0m          [97maudioctl[0m
+[97mnicectl[0m               [97mcapabilityctl[0m        [97mrunas[0m               [97mmezzoctl[0m
+[97msunlight-sessionctl[0m   [97mfetch[0m                [97msunlight-sunsay[0m     [97mz[0m
+[97mdict[0m                  [97mhangman[0m              [97meyes[0m                [97msunlight-runner[0m
+[97msun-exec[0m              [97msun-open[0m             [97msunlight-terminal[0m   [97msunlight-chronos[0m
+[97msunlight-tasks[0m        [97msunbench[0m             [97mcalculator[0m          [97mwidget-gallery[0m
+[97msunlight-files[0m        [97mlight-lens[0m           [97mmelody-mina[0m         [97msunlight-edit[0m
+[97msunlight-text[0m         [97msunlight-writer[0m      [97msunlight-empires[0m    [97msilicon-echoes[0m
+[97msunlight-calendar[0m     [97msunlight-clock[0m       [97msunlight-reminders[0m  [97msunlight-devices[0m
+[97mrappid-rabbit[0m         [97msunlight-api-lab[0m     [97mcontrol-panel[0m       [97mcpufeat[0m
+[97mhello-linux[0m           [97mnote[0m                 [97msunlight-kvctl[0m      [97mcertificatectl[0m
+[97mcertificatectrl[0m       [97mcertificate-manager[0m  [97msunlight-clip[0m       [97msunlight-clipman[0m
+[97memoji-picker[0m          [97msunlight-docserv[0m     [97mgs[0m                  [97msunlight-docview[0m
+[97mmktemp[0m
+]9001;app_done
+user@sunlight:~$ uptime
+ 22:09:35 up 0 day, 1:04, 1 user
+user@sunlight:~$ pwd
+/home/user
+
+user@sunlight:~$ exit
+exit
+Connection to 127.0.0.1 closed.

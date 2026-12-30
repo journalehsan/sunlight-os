@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "layout": 1,
+  "installation_uuid": "8e5d2848-c29e-48b4-85e2-861406ec1b15",
+  "installed_at": "2026-12-29T19:31:21.567859+00:00",
+  "profile": "alpha",
+  "build_iso_sha256": null,
+  "sha256": {
+    "boot/sunlight-kernel.elf": "74cc9b6df03405bfde9326463df215d7c46225c9d280611711b9da7d2a8d6688",
+    "EFI/BOOT/BOOTX64.EFI": "f089fce8536f9a85fa1c2e5b4dff9a772c4137b8a1161b3515ee8f3299edddaf",
+    "boot/limine/limine-bios.sys": "2ffe34d4bf8e6f3baf91f37912ff8aa914d73ef10a407fc3093f5f37bfda1b1d",
+    "boot/sunlight-resources.bin": "0d577c1676e23587b07b27b7f7b1956e3d7fcd3c6b5547cad4c24c1cc2179d2d",
+    "boot/limine/limine.conf": "4f210b1ee89bfdf7e11aa26f8085be17467ca1951f04562aad9195194c33ae57"
+  },
+  "bootloader": "Limine g5ed5674",
+  "build": {
+    "version": "0.3.12438-alpha.3",
+    "revision": "0177a60fb6e0c0c788a5f1009183cd7e9dd56e77",
+    "dirty": true,
+    "profile": "alpha-ssh",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "74cc9b6df03405bfde9326463df215d7c46225c9d280611711b9da7d2a8d6688",
+      "boot/sunlight-resources.bin": "0d577c1676e23587b07b27b7f7b1956e3d7fcd3c6b5547cad4c24c1cc2179d2d"
+    },
+    "id": "89f4f0aa84797badbb11336ccad3997a3d0c2bcc74237ccb0eced529135fcfe2"
+  },
+  "generation": 5
+}

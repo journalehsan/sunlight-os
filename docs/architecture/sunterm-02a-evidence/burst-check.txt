@@ -1,0 +1,4 @@
+batched-settled 936x20+26+334 tiled against leftmost 72x20
+0 (0)
+repeat-settled 936x20+26+334 tiled against leftmost 72x20
+0 (0)

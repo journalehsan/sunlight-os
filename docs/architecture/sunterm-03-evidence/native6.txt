@@ -1,0 +1,193 @@
+[DEV-BASE] sunlight-terminal 3d921954a2c49c5cbfc5f3e39bad5f2b39104914d49b8b63cf90578665871d7f
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=1
+[SCHED] process_reaped pid=44 name='sshl' user_frames=406 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[DEV-APP] /bin/sunlight-terminal pid=51 sha256=3d921954a2c49c5cbfc5f3e39bad5f2b39104914d49b8b63cf90578665871d7f
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=1 live=959688
+[SUNTERM02] chronos opened=370ms tabs=2 live=4628569
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[SUNTERM02] shell opened=110ms tabs=3 live=5600105
+[EXEC] snapshot=2754744 loader_capacity=2754744 path=/Applications/Btop.sunapp/Program/btop
+[SUNTERM03] first alternate canvas ms=1740
+[SUNTERM02] closed tabs=2 live=1948576
+[SUNTERM02] chronos opened=460ms tabs=3 live=5610159
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[SUNTERM02] shell opened=100ms tabs=4 live=6569495
+[EXEC] snapshot=2754744 loader_capacity=2754744 path=/Applications/Btop.sunapp/Program/btop
+[SUNTERM03] first alternate canvas ms=1990
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] shell opened=90ms tabs=5 live=7552779
+[EXEC] snapshot=2754744 loader_capacity=2754744 path=/Applications/Btop.sunapp/Program/btop
+[SUNTERM03] first alternate canvas ms=2060
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SUNTERM02] shell opened=90ms tabs=6 live=8512027
+[EXEC] snapshot=2754744 loader_capacity=2754744 path=/Applications/Btop.sunapp/Program/btop
+[SUNTERM03] first alternate canvas ms=1560
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=0
+[PTY-INV] capacity=16 used=6 free=10 pending=0 closing=1
+[SCHED] process_reaped pid=150 name='sshl' user_frames=406 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=5 free=11 pending=0 closing=0
+[SCHED] process_reaped pid=123 name='btop' user_frames=1387 page_tables=14 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=121 name='sshl133' user_frames=415 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-MASTER] id=5 reads=74 bytes=77692 last_read_ms=218570 ms=218590
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] closed tabs=5 live=7552739
+[PTY-MASTER] id=1 reads=17 bytes=527 last_read_ms=218450 ms=222630
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[SCHED] process_reaped pid=52 name='sshl129' user_frames=406 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-MASTER] id=2 reads=393 bytes=424750 last_read_ms=222550 ms=222640
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[SCHED] process_reaped pid=53 name='sshl130' user_frames=415 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-MASTER] id=3 reads=152 bytes=161639 last_read_ms=222290 ms=222660
+[SCHED] process_reaped pid=54 name='btop' user_frames=1428 page_tables=18 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[SCHED] process_reaped pid=92 name='sshl131' user_frames=415 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-MASTER] id=4 reads=90 bytes=98093 last_read_ms=222290 ms=222680
+[SCHED] process_reaped pid=94 name='btop' user_frames=1424 page_tables=16 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=113 name='sshl132' user_frames=415 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[SCHED] process_reaped pid=116 name='btop' user_frames=1423 page_tables=15 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=0 live=11776
+[SCHED] process_reaped pid=51 name='sunlight-terminal' user_frames=4646 page_tables=18 swap_blocks=0 ipc_cleared=0
+[DEV-APP] /bin/sunlight-terminal pid=173 sha256=3d921954a2c49c5cbfc5f3e39bad5f2b39104914d49b8b63cf90578665871d7f
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[SUNTERM02] shell opened=150ms tabs=1 live=960760
+[EXEC] snapshot=2754744 loader_capacity=2754744 path=/Applications/Btop.sunapp/Program/btop
+[SUNTERM03] first alternate canvas ms=1370
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[SUNTERM02] shell opened=70ms tabs=2 live=1939620
+[EXEC] snapshot=2754744 loader_capacity=2754744 path=/Applications/Btop.sunapp/Program/btop
+[SUNTERM03] first alternate canvas ms=1230
+[SCHED] process_reaped pid=186 name='btop' user_frames=1387 page_tables=14 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=185 name='sshl130' user_frames=415 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-MASTER] id=2 reads=55 bytes=51680 last_read_ms=299810 ms=299810
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[SUNTERM02] closed tabs=1 live=980332
+[SCHED] process_reaped pid=175 name='btop' user_frames=1388 page_tables=15 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=174 name='sshl129' user_frames=415 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-MASTER] id=1 reads=115 bytes=111884 last_read_ms=302990 ms=302990
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[SUNTERM02] closed tabs=0 live=2944
+[SCHED] process_reaped pid=173 name='sunlight-terminal' user_frames=4640 page_tables=18 swap_blocks=0 ipc_cleared=0
+[VFS-SHUTDOWN] before descriptions=0 refs=0
+[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] synchronized lease=1
+[VFS-SHUTDOWN] released lease=1
+[VFS-SHUTDOWN] service settlement complete
+[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+[SHUTDOWN] acpi_s5 at_ms=319650
+[DEV-RESOURCES] ticks=1024 fds=9 pending=0 replies=0 deferred=0 sessions=0 receipts=0 grants=0
+[DEV-MEM] ticks=1024 used=172789760 private=4288512 shared=0 pt=286720 fs=0 graphics=0 tasks=3 users=3 heap=248768 reusable=16528448 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=1124 fds=75 pending=4 replies=0 deferred=0 sessions=0 receipts=0 grants=0
+[DEV-MEM] ticks=1124 used=202629120 private=33271808 shared=4096 pt=1138688 fs=0 graphics=0 tasks=25 users=25 heap=3931352 reusable=12845864 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=1224 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=1224 used=240840704 private=70901760 shared=16384 pt=1708032 fs=0 graphics=0 tasks=41 users=41 heap=4782872 reusable=11994344 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=1324 fds=114 pending=1 replies=0 deferred=1 sessions=0 receipts=0 grants=0
+[DEV-MEM] ticks=1324 used=239116288 private=69234688 shared=8192 pt=1658880 fs=0 graphics=0 tasks=40 users=40 heap=4749712 reusable=12027504 ramfs=0 unknown=0
+launch[0] source=unknown Vortex Shell phase=display_connect_start timestamp_ms=27690 pid=45
+launch[0] source=unknown Vortex Shell phase=display_connect_done timestamp_ms=27690 pid=45
+launch[0] source=unknown Vortex Shell phase=window_create_request_sent timestamp_ms=27690 pid=45
+launch[0] source=unknown Vortex S phase=display_server_received_window_create timestamp_ms=27690 pid=45
+launch[0] source=unknown Vortex S phase=window_registered timestamp_ms=27700 pid=45
+launch[0] source=unknown Vortex Shell phase=window_registered timestamp_ms=27700 pid=45
+launch[0] source=unknown Vortex Shell phase=first_frame_or_first_draw timestamp_ms=27720 pid=45
+launch[0] source=unknown Vortex Shell phase=on_ready_start timestamp_ms=27880 pid=45
+launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=28010 pid=45
+launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=28010 pid=45
+[DEV-RESOURCES] ticks=2824 fds=129 pending=2 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=2824 used=279064576 private=104869888 shared=4104192 pt=1875968 fs=0 graphics=0 tasks=44 users=44 heap=5090576 reusable=11686640 ramfs=0 unknown=0
+launch[1] source=shortcut Run phase=display_connect_start timestamp_ms=31420 delta=20ms pid=49
+launch[1] source=shortcut Run phase=display_connect_done timestamp_ms=31420 delta=20ms pid=49
+launch[1] source=shortcut trace phase=launch_trace_registered timestamp_ms=31420 delta=20ms pid=49
+launch[1] source=shortcut Run phase=window_create_request_sent timestamp_ms=31420 delta=20ms pid=49
+launch[1] source=shortcut Run phase=display_server_received_window_create timestamp_ms=31420 delta=20ms pid=49
+launch[1] source=shortcut Run phase=window_registered timestamp_ms=31420 delta=20ms pid=49
+launch[1] source=shortcut Run phase=window_registered timestamp_ms=31420 delta=20ms pid=49
+launch[1] source=shortcut Run phase=first_frame_or_first_draw timestamp_ms=31420 delta=20ms pid=49
+launch[1] source=shortcut Run phase=on_ready_start timestamp_ms=31430 delta=30ms pid=49
+launch[1] source=shortcut Run phase=on_ready_done timestamp_ms=31450 delta=50ms pid=49
+launch[1] source=shortcut Run phase=window_visible_on_screen timestamp_ms=31570 delta=170ms pid=49
+[DEV-RESOURCES] ticks=3224 fds=134 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=3224 used=285327360 private=110383104 shared=4796416 pt=1933312 fs=0 graphics=0 tasks=46 users=46 heap=5203664 reusable=11573552 ramfs=0 unknown=0
+launch[34320] source=runner app=terminal phase=request_received timestamp_ms=34320 delta=0ms
+launch[34320] source=runner /bin/sunlight-terminal phase=app_resolved timestamp_ms=34330 delta=10ms
+launch[34320] source=runner /bin/sunlight-terminal phase=spawn_entered timestamp_ms=34340 delta=20ms
+launch[34320] source=runner /bin/sunlight-terminal phase=spawn_returned timestamp_ms=34390 delta=70ms pid=51
+launch[34320] source=runner /bin/sunlight-terminal phase=process_created timestamp_ms=34390 delta=70ms pid=51
+launch[34320] source=runner Sunlight Terminal phase=display_connect_start timestamp_ms=34400 delta=80ms pid=51
+launch[34320] source=runner Sunlight Terminal phase=display_connect_done timestamp_ms=34400 delta=80ms pid=51
+launch[34320] source=runner trace phase=launch_trace_registered timestamp_ms=34400 delta=80ms pid=51
+launch[34320] source=runner Sunlight Terminal phase=window_create_request_sent timestamp_ms=34400 delta=80ms pid=51
+launch[34320] source=runner Sunlight phase=display_server_received_window_create timestamp_ms=34400 delta=80ms pid=51
+launch[34320] source=runner Sunlight phase=window_registered timestamp_ms=34400 delta=80ms pid=51
+launch[34320] source=runner Sunlight Terminal phase=window_registered timestamp_ms=34400 delta=80ms pid=51
+launch[34320] source=runner Sunlight Terminal phase=first_frame_or_first_draw timestamp_ms=34400 delta=80ms pid=51
+launch[34320] source=runner Sunlight Terminal phase=on_ready_start timestamp_ms=34410 delta=90ms pid=51
+launch[34320] source=runner Sunlight Terminal phase=window_visible_on_screen timestamp_ms=34570 delta=250ms pid=51
+launch[34320] source=runner Sunlight Terminal phase=on_ready_done timestamp_ms=34730 delta=410ms pid=51
+[DEV-RESOURCES] ticks=10642 fds=137 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=10642 used=310685696 private=134119424 shared=6270976 pt=2080768 fs=0 graphics=0 tasks=47 users=47 heap=8156000 reusable=8621216 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=10742 fds=140 pending=3 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=10742 used=312881152 private=136269824 shared=6270976 pt=2125824 fs=0 graphics=0 tasks=48 users=48 heap=5437368 reusable=11339848 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=10842 fds=140 pending=4 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=10842 used=313782272 private=137170944 shared=6270976 pt=2125824 fs=0 graphics=0 tasks=49 users=49 heap=5494664 reusable=11282552 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=13347 fds=140 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=13347 used=313810944 private=137191424 shared=6270976 pt=2134016 fs=0 graphics=0 tasks=49 users=49 heap=5494568 reusable=11282648 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=17849 fds=143 pending=4 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=17849 used=318357504 private=141664256 shared=6279168 pt=2199552 fs=0 graphics=0 tasks=50 users=50 heap=8317512 reusable=8459704 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=17949 fds=146 pending=4 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=17949 used=320954368 private=144216064 shared=6279168 pt=2244608 fs=0 graphics=0 tasks=51 users=51 heap=5596184 reusable=11181032 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=18049 fds=146 pending=3 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=18049 used=321454080 private=144715776 shared=6279168 pt=2244608 fs=0 graphics=0 tasks=52 users=52 heap=5647184 reusable=11130032 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=19654 fds=149 pending=4 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=19654 used=326004736 private=149196800 shared=6287360 pt=2306048 fs=0 graphics=0 tasks=53 users=53 heap=8468080 reusable=8309136 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=19754 fds=152 pending=6 replies=1 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=19754 used=328531968 private=151678976 shared=6287360 pt=2351104 fs=0 graphics=0 tasks=54 users=54 heap=5742576 reusable=11034640 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=19854 fds=155 pending=3 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=19854 used=333631488 private=156704768 shared=6295552 pt=2416640 fs=0 graphics=0 tasks=56 users=56 heap=8618648 reusable=8158568 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=19954 fds=158 pending=5 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=19954 used=336154624 private=159186944 shared=6295552 pt=2457600 fs=0 graphics=0 tasks=57 users=57 heap=5897112 reusable=10880104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=20054 fds=158 pending=3 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=20054 used=336740352 private=159764480 shared=6295552 pt=2465792 fs=0 graphics=0 tasks=58 users=58 heap=5958560 reusable=10818656 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=21954 fds=152 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=21954 used=329142272 private=152276992 shared=6287360 pt=2363392 fs=0 graphics=0 tasks=55 users=55 heap=5851168 reusable=10926048 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=22354 fds=128 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=22354 used=283168768 private=108969984 shared=4104192 pt=1880064 fs=0 graphics=0 tasks=44 users=44 heap=5455520 reusable=11321696 ramfs=0 unknown=0
+launch[2] source=shell app=btop phase=launch_request_received timestamp_ms=272230 delta=0ms
+launch[2] source=shell app=btop phase=duplicate_launch_check_done timestamp_ms=272230 delta=0ms
+launch[2] source=shell app=btop phase=dock_state_launching timestamp_ms=272230 delta=0ms
+launch[2] source=shell app=btop phase=spawn_start timestamp_ms=272230 delta=0ms
+launch[2] source=shell app=btop phase=request_received timestamp_ms=272280 delta=0ms
+launch[2] source=shell app=btop phase=spawn_returned timestamp_ms=272440 delta=160ms pid=173
+launch[2] source=unknown trace phase=launch_trace_registered timestamp_ms=272440 delta=160ms pid=173
+launch[2] source=shell app=btop phase=process_created timestamp_ms=272460 delta=180ms pid=173
+launch[2] source=shell Sunlight Terminal phase=display_connect_start timestamp_ms=272460 delta=180ms pid=173
+launch[2] source=shell Sunlight Terminal phase=display_connect_done timestamp_ms=272460 delta=180ms pid=173
+launch[2] source=unknown trace phase=launch_trace_registered timestamp_ms=272460 delta=180ms pid=173
+launch[2] source=shell Sunlight Terminal phase=window_create_request_sent timestamp_ms=272460 delta=180ms pid=173
+launch[2] source=unknown Sunlight phase=display_server_received_window_create timestamp_ms=272460 delta=180ms pid=173
+launch[2] source=unknown Sunlight phase=window_registered timestamp_ms=272460 delta=180ms pid=173
+launch[2] source=shell Sunlight Terminal phase=window_registered timestamp_ms=272460 delta=180ms pid=173
+launch[2] source=shell Sunlight Terminal phase=first_frame_or_first_draw timestamp_ms=272460 delta=180ms pid=173
+launch[2] source=shell Sunlight Terminal phase=on_ready_start timestamp_ms=272610 delta=330ms pid=173
+launch[2] source=unknown Sunlight Terminal phase=window_visible_on_screen timestamp_ms=272790 delta=510ms pid=173
+launch[2] source=shell Sunlight Terminal phase=on_ready_done timestamp_ms=272790 delta=510ms pid=173
+launch[2] source=shell app=btop phase=dock_state_running timestamp_ms=273000 delta=770ms pid=173
+[DEV-RESOURCES] ticks=30385 fds=131 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=30385 used=304418816 private=127975424 shared=6254592 pt=1974272 fs=0 graphics=0 tasks=45 users=45 heap=5493720 reusable=11283496 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=31910 fds=128 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=31910 used=283168768 private=108969984 shared=4104192 pt=1880064 fs=0 graphics=0 tasks=44 users=44 heap=5454944 reusable=11322272 ramfs=0 unknown=0

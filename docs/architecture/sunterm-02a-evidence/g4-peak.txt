@@ -1,0 +1,16 @@
+[DEV-RESOURCES] ticks=21943 fds=176 pending=19 replies=0 deferred=15 sessions=8 receipts=0 grants=0
+[PTY-SLOT] id=1 gen=2 uid=0 creator=54:111 master=54:111 fg=55 cols=106 rows=25 closing=false
+[PTY-SLOT] id=2 gen=2 uid=0 creator=54:111 master=54:111 fg=57 cols=106 rows=25 closing=false
+[PTY-SLOT] id=3 gen=1 uid=0 creator=54:111 master=54:111 fg=58 cols=106 rows=25 closing=false
+[PTY-SLOT] id=4 gen=1 uid=0 creator=54:111 master=54:111 fg=59 cols=106 rows=25 closing=false
+[PTY-SLOT] id=5 gen=1 uid=0 creator=54:111 master=54:111 fg=60 cols=106 rows=25 closing=false
+[PTY-SLOT] id=6 gen=1 uid=0 creator=54:111 master=54:111 fg=61 cols=106 rows=25 closing=false
+[PTY-SLOT] id=7 gen=1 uid=0 creator=54:111 master=54:111 fg=62 cols=106 rows=25 closing=false
+[PTY-SLOT] id=8 gen=1 uid=0 creator=54:111 master=54:111 fg=63 cols=106 rows=25 closing=false
+[PTY-SLOT] id=9 gen=1 uid=1000 creator=38:87 master=41:90 fg=64 cols=100 rows=30 closing=false
+[PTY-SLOT] id=10 gen=1 uid=1000 creator=38:87 master=41:90 fg=65 cols=100 rows=30 closing=false
+[PTY-SLOT] id=11 gen=1 uid=1000 creator=38:87 master=41:90 fg=66 cols=100 rows=30 closing=false
+[PTY-SLOT] id=12 gen=1 uid=1000 creator=38:87 master=41:90 fg=67 cols=100 rows=30 closing=false
+[PTY-SLOT] id=13 gen=1 uid=1000 creator=38:87 master=41:90 fg=68 cols=100 rows=30 closing=false
+[PTY-SLOT] id=14 gen=1 uid=1000 creator=38:87 master=41:90 fg=69 cols=100 rows=30 closing=false
+[PTY-SLOT] id=15 gen=1 uid=1000 creator=38:87 master=41:90 fg=70 cols=100 rows=30 closing=false

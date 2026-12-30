@@ -1,0 +1,54 @@
+desktop
+2026-12-29T22:23:53Z
+[DEV-RESOURCES] ticks=3866 fds=128 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=3866 used=282923008 private=108957696 shared=4104192 pt=1880064 fs=0 graphics=0 tasks=44 users=44 heap=5113944 reusable=11663272 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+tty1
+2026-12-29T22:24:01Z
+[DEV-RESOURCES] ticks=4566 fds=131 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=4566 used=285126656 private=111120384 shared=4104192 pt=1921024 fs=0 graphics=0 tasks=45 users=45 heap=5166816 reusable=11610400 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+logout1
+2026-12-29T22:24:08Z
+[DEV-RESOURCES] ticks=5291 fds=128 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=5291 used=282923008 private=108957696 shared=4104192 pt=1880064 fs=0 graphics=0 tasks=44 users=44 heap=5132520 reusable=11644696 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+tty2
+2026-12-29T22:24:31Z
+[DEV-RESOURCES] ticks=7692 fds=128 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=7692 used=282923008 private=108957696 shared=4104192 pt=1880064 fs=0 graphics=0 tasks=44 users=44 heap=5137016 reusable=11640200 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+tty2-retry
+2026-12-29T22:25:06Z
+[DEV-RESOURCES] ticks=11118 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=11118 used=287334400 private=113287168 shared=4104192 pt=1961984 fs=0 graphics=0 tasks=46 users=46 heap=5223904 reusable=11553312 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+logout2
+2026-12-29T22:25:21Z
+[DEV-RESOURCES] ticks=12718 fds=128 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=12718 used=282923008 private=108957696 shared=4104192 pt=1880064 fs=0 graphics=0 tasks=44 users=44 heap=5155728 reusable=11621488 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+one
+2026-12-29T22:25:45Z
+[DEV-RESOURCES] ticks=15118 fds=137 pending=3 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=15118 used=307380224 private=131059712 shared=6270976 pt=2068480 fs=0 graphics=0 tasks=47 users=47 heap=5376808 reusable=11400408 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[SUNTERM02] shell opened=40ms tabs=1 live=959616
+eight
+2026-12-29T22:25:56Z
+[DEV-RESOURCES] ticks=16218 fds=155 pending=11 replies=0 deferred=9 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=16218 used=317599744 private=140935168 shared=6320128 pt=2363392 fs=0 graphics=0 tasks=53 users=53 heap=5689288 reusable=11087928 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=8 free=8 pending=0 closing=0
+[SUNTERM02] shell opened=90ms tabs=8 live=7714126
+settled
+2026-12-29T22:35:16Z
+[DEV-RESOURCES] ticks=72362 fds=128 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=72362 used=282923008 private=108957696 shared=4104192 pt=1880064 fs=0 graphics=0 tasks=44 users=44 heap=5611136 reusable=11166080 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[SUNTERM02] closed tabs=0 live=11200
+final
+2026-12-29T22:35:23Z
+[DEV-RESOURCES] ticks=73062 fds=128 pending=3 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=73062 used=282923008 private=108957696 shared=4104192 pt=1880064 fs=0 graphics=0 tasks=44 users=44 heap=5611232 reusable=11165984 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[SUNTERM02] closed tabs=0 live=11200

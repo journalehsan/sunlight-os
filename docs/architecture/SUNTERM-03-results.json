@@ -1,0 +1,165 @@
+{
+  "milestone": "SUNTERM-03",
+  "status": "PARTIAL",
+  "release_ready": false,
+  "date_local": "2026-12-30",
+  "revision": "0177a60fb6e0c0c788a5f1009183cd7e9dd56e77",
+  "dirty": true,
+  "evidence": "sunterm-03-evidence/",
+  "vm": {
+    "directory": ".sunterm-02-vm",
+    "installation": "8e5d2848-c29e-48b4-85e2-861406ec1b15",
+    "uuid": "027e2ea7-2a55-44ae-a3a2-34141f9a19cc",
+    "port": 22953,
+    "baseline_generation": 4,
+    "baseline_build": "941d7efcb484ed21948c9f628b86a5043d2d9f4cf79df6fa4e47e77192f05952",
+    "daily_or_unrelated_vm_accessed": false,
+    "final_generation": 6,
+    "state": "stopped",
+    "offline_image_check": "PASS"
+  },
+  "gates": {
+    "prerequisite_audit": "PASS",
+    "SUNTERM-02A_signoff": "PARTIAL",
+    "baseline_identity_and_screenshots": "PASS",
+    "package_inventory_and_notices": "PASS",
+    "hosted_dos_shell_launches_both_programs": "PASS",
+    "overlay_revision_roundtrip": "PASS",
+    "catalog_and_shortcuts": "PARTIAL",
+    "console_manifest_validation": "PASS",
+    "session_scoped_activation": "PASS",
+    "btop_icon": "PASS",
+    "prompt_width_and_ansi": "PASS",
+    "native_A_sunrise": "PARTIAL",
+    "native_B_btop": "PASS",
+    "native_C_chronos": "PARTIAL",
+    "native_D_workspace": "PASS",
+    "profile_restart": "PASS",
+    "tty": "PASS",
+    "ssh": "PASS",
+    "active_package_update": "BLOCKED",
+    "concurrent_activation": "PARTIAL",
+    "hosted_direct_cycles": "PASS",
+    "pty_readiness_and_capacity_unit": "PASS",
+    "peak_ssh_and_sustained_native_regression": "NOT_RUN",
+    "combined_dynamic_heap_libc_host_tests": "FAIL",
+    "standalone_libc_host_tests": "PASS",
+    "performance": "PARTIAL",
+    "isolation": "PASS",
+    "final_storage_settlement": "PASS",
+    "guest_file_restart": "PASS",
+    "simultaneous_guests": "PASS",
+    "menu_cold_and_warm": "PASS",
+    "native_cleanup": "PASS",
+    "post_desktop_ssh": "PASS",
+    "mines_after_fix": "PASS",
+    "native_editing_matrix": "PARTIAL",
+    "durable_home_reboot": "BLOCKED",
+    "mines_generation_5": "FAIL",
+    "cross_session_negative": "NOT_RUN",
+    "simultaneous_ipc_senders": "NOT_RUN",
+    "heap_stability": "PARTIAL"
+  },
+  "package_bytes": {
+    "before": {
+      "ChronosDosShell": 57012,
+      "DosNavigator": 1810630,
+      "SunlightMines": 4904,
+      "Btop": 2768813
+    },
+    "after": {
+      "ChronosDosShell": 1866711,
+      "Btop": 2778086
+    }
+  },
+  "hosted": {
+    "target": "x86_64-unknown-linux-gnu",
+    "direct_console_launch_cleanup_cycles": 100,
+    "direct_console_elapsed_ms": 176.789226,
+    "direct_console_rss_kib": [
+      3272,
+      3680
+    ],
+    "direct_console_fds": [
+      4,
+      4
+    ],
+    "terminal_profile_cycles": 100,
+    "profile_elapsed_ms": 653.257125,
+    "shell_first_canvas_ms": 7.514499,
+    "sunrise_snapshot_to_stream_samples": 10000,
+    "sunrise_snapshot_to_stream_mean_us": 3.8678874,
+    "broker_ssh_fixture_passed": 14,
+    "libc_independent_passed": 161,
+    "chronos_core_passed": 206,
+    "chronos_view_passed": 9,
+    "terminal_passed": 6,
+    "sunshell_passed": 41
+  },
+  "native": {
+    "5": {
+      "build": "89f4f0aa84797badbb11336ccad3997a3d0c2bcc74237ccb0eced529135fcfe2",
+      "terminal_sha256": "feca017a335892c3d832c8f07e30aff5eeec482cf821f865407f0fcdecdbbf48",
+      "btop_launch_cleanup_cycles": 4,
+      "reaped_btop_pids": [
+        55,
+        238,
+        228,
+        74
+      ],
+      "alternate_canvas_ms": [
+        1340,
+        1060,
+        1650,
+        2660
+      ],
+      "settled": true
+    },
+    "6": {
+      "build": "ae93e8afd3e4d3675a3255a8a5cdc8c3554ecef7f30c3ce76f685905005044e2",
+      "terminal_sha256": "3d921954a2c49c5cbfc5f3e39bad5f2b39104914d49b8b63cf90578665871d7f",
+      "btop_launch_cleanup_cycles": 6,
+      "reaped_btop_pids": [
+        123,
+        54,
+        94,
+        116,
+        186,
+        175
+      ],
+      "alternate_canvas_ms": [
+        1740,
+        1990,
+        2060,
+        1560,
+        1370,
+        1230
+      ],
+      "settled": true
+    },
+    "total_btop_cycles": 10,
+    "terminal_visible_ms": 250,
+    "shortcut_first_draw_ms": 300,
+    "cold_tab_ms": [
+      160,
+      150
+    ],
+    "warm_tab_ms": [
+      70,
+      90,
+      100,
+      110,
+      100,
+      90,
+      90,
+      70
+    ],
+    "idle_qemu_one_core_percent": 56.2,
+    "mixed_used_bytes": 313810944,
+    "final_used_bytes": 283168768,
+    "final_heap_bytes": 5454944,
+    "final_tasks": 44,
+    "final_fds": 128,
+    "final_pty_free": 16
+  }
+}

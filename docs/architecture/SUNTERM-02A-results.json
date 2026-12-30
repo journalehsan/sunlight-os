@@ -1,0 +1,314 @@
+{
+  "milestone": "SUNTERM-02A",
+  "status": "PARTIAL",
+  "release_ready": false,
+  "proceed_to_sunterm_03": false,
+  "date_local": "2026-12-30",
+  "evidence": "sunterm-02a-evidence/",
+  "base_revision": "0177a60fb6e0c0c788a5f1009183cd7e9dd56e77",
+  "dirty": true,
+  "version": "0.3.12438-alpha.3",
+  "vm": {
+    "directory": ".sunterm-02-vm",
+    "installation": "8e5d2848-c29e-48b4-85e2-861406ec1b15",
+    "vcpus": 2,
+    "ram_mib": 4096,
+    "acceleration": "TCG",
+    "display": "1280x800",
+    "ssh_port": 22953,
+    "profile": "alpha-ssh",
+    "protected_vm_accessed": false,
+    "final_generation": 4,
+    "state": "stopped",
+    "settlement_confirmed": true,
+    "image_errors": 0
+  },
+  "policy": {
+    "slots": 16,
+    "ssh_fixture": {
+      "local_global": 8,
+      "ssh_global": 8,
+      "per_user_quota_added": false,
+      "ssh_lease_minutes": 30
+    },
+    "ordinary_pool": 16,
+    "window_tabs": 8,
+    "guests_per_window": 2,
+    "pty_fifo_bytes_per_direction": 8192
+  },
+  "gates": {
+    "baseline": "PARTIAL",
+    "isolation": "PASS",
+    "guest_identity": "PASS",
+    "readiness": "PASS",
+    "bounded_buffers": "PASS",
+    "concurrent_delivery": "PARTIAL",
+    "remote_admission_at_one": "PASS",
+    "remote_admission_at_eight": "PASS",
+    "local_limit_reject_and_recover": "PASS",
+    "all_remote_slots_simultaneously": "BLOCKED",
+    "tty_parity": "PARTIAL",
+    "ssh_editing": "PASS",
+    "shell_typeahead": "PASS",
+    "redirected_execution": "PASS",
+    "navigator_native_fit": "PARTIAL",
+    "navigator_other_native_scales": "NOT_RUN",
+    "navigator_three_hosted_scales": "PASS",
+    "inactive_pointer_isolation_hosted": "PASS",
+    "native_ui": "PARTIAL",
+    "native_mixed": "PARTIAL",
+    "native_cycles": "PASS",
+    "native_resize": "PASS",
+    "native_switch": "PASS",
+    "native_pending_output_close": "PASS",
+    "native_inactive_close": "PASS",
+    "native_window_close": "PASS",
+    "native_backend_failure_recovery": "PASS",
+    "sustained": "PARTIAL",
+    "final_cleanup": "PASS",
+    "native_performance_comparison": "PARTIAL",
+    "hosted_100_cycles": "PASS",
+    "wayland": "PASS",
+    "hosted_clipboard": "PASS",
+    "hosted_ssh": "PASS",
+    "standalone_chronos_hosted": "PASS",
+    "standalone_chronos_native": "NOT_RUN",
+    "sunapp_launch": "NOT_RUN",
+    "final_shutdown": "PASS",
+    "native_clipboard": "PASS",
+    "native_reorder_bank2": "FAIL",
+    "native_resize_height": "PASS",
+    "native_resize_width": "PASS",
+    "native_tty_logout_generation3": "FAIL",
+    "native_input_burst": "PASS",
+    "native_maximize_restore": "PASS",
+    "native_guest_post_restore": "FAIL",
+    "kernel_heap_settlement": "PARTIAL",
+    "native_reorder_generation4": "PASS",
+    "native_tty_logout_generation4": "PASS",
+    "native_minimize_dock_restore": "PASS",
+    "native_selection_release": "PASS",
+    "native_pointer_menu": "NOT_RUN",
+    "generation4_full_stress_repeat": "NOT_RUN",
+    "idle_master_traffic": "PASS",
+    "no_latency_regression": "PARTIAL",
+    "native_output_integrity": "PARTIAL",
+    "native_tab_overflow": "NOT_RUN",
+    "native_inactive_guest_pointer": "PARTIAL",
+    "native_background_dos_updates": "PARTIAL",
+    "tty_long_wrapping": "PARTIAL",
+    "tty_prompt_shell_ownership": "PARTIAL",
+    "native_multi_guest": "PASS",
+    "native_post_restore_retest": "NOT_RUN",
+    "native_theme_coverage": "PARTIAL",
+    "native_script_suite": "NOT_RUN"
+  },
+  "measurements": {
+    "baseline": {
+      "generation": 1,
+      "eight_idle": {
+        "host_ticks": 652,
+        "elapsed_s": 10.006469019,
+        "qemu_percent_one_core": 65.16,
+        "guest_used_bytes": 319668224
+      },
+      "read_counter": {
+        "delta": 600,
+        "guest_ms": 6830,
+        "hz": 87.85
+      },
+      "terminal_live_bytes": [
+        959576,
+        3854779,
+        7715039
+      ],
+      "shell_open_ms_tabs_2_to_8": [
+        30,
+        60,
+        30,
+        60,
+        110,
+        100,
+        100
+      ]
+    },
+    "generation2": {
+      "cycles": {
+        "shell": 50,
+        "chronos": 50,
+        "rejections_counted": 0,
+        "post_close_live_bytes": 6501232
+      },
+      "switches": 200,
+      "paint_ms_total": 3570,
+      "pty_used_after": 0,
+      "tasks_after": 40
+    },
+    "generation3": {
+      "idle_eight": {
+        "host_ticks": 615,
+        "elapsed_s": 10.008558509,
+        "qemu_percent_one_core": 61.45,
+        "guest_used_bytes": 319803392,
+        "slot8_idle_read_count": 0,
+        "slot8_quiet_ms": 14300
+      },
+      "terminal_live_bytes": [
+        959616,
+        3858628,
+        7723572
+      ],
+      "guest_used_bytes_zero_one_four_eight": [
+        285126656,
+        307875840,
+        312987648,
+        319803392
+      ],
+      "shell_open_ms_tabs_2_to_8": [
+        30,
+        50,
+        70,
+        90,
+        80,
+        40,
+        120
+      ],
+      "resize_transitions": 205,
+      "ssh_numbered_output": {
+        "records": 1000,
+        "bytes": 31890,
+        "mismatch": 0,
+        "elapsed_ms": 8435
+      },
+      "navigator_open_ms": 1070,
+      "base_cycles": 100,
+      "base_switches": 200,
+      "base_paint_ms": 3870,
+      "base_sustained": {
+        "start_utc": "2026-12-29T21:09:46Z",
+        "wall_s": 1802,
+        "guest_ticks": 180772,
+        "host_cpu_percent": 133.48,
+        "guest_bytes": [
+          313012224,
+          317624320
+        ],
+        "tasks": [
+          50,
+          53
+        ],
+        "pty": [
+          4,
+          6
+        ]
+      },
+      "base_cleanup": {
+        "tasks": 45,
+        "fd": 131,
+        "pty": 0,
+        "heap_bytes": 6133176
+      },
+      "bank2": {
+        "sha256": "db6c109c18b99287ef7cf2f2587938d856db5ca2a8e33f53fc3e20ab37124a64",
+        "cycles": 110,
+        "excluded_empty": 3,
+        "counted": 107,
+        "local_shells_counted": 52,
+        "dos_shells_counted": 55,
+        "switches": 200,
+        "paint_ms": 3850,
+        "width_changes": 206,
+        "burst_pixel_mismatches": [
+          0,
+          0
+        ],
+        "sustained": {
+          "start_utc": "2026-12-29T21:50:03Z",
+          "wall_s": 1829,
+          "guest_ticks": 183609,
+          "host_cpu_percent": 127.52,
+          "guest_bytes": [
+            313516032,
+            317829120
+          ],
+          "tasks": [
+            51,
+            53
+          ],
+          "telemetry_samples": 1855
+        },
+        "cleanup": {
+          "tasks": 46,
+          "fd": 134,
+          "pty": 0,
+          "extra_tty_sessions": 1
+        }
+      },
+      "timing_bounds_ms": {
+        "base_prompt": [
+          711,
+          920
+        ],
+        "base_echo": [
+          448,
+          750
+        ],
+        "bank2_prompt": [
+          895,
+          1214
+        ],
+        "bank2_echo": [
+          324,
+          529
+        ]
+      }
+    },
+    "hosted": {
+      "terminal_100_cycles_seconds": 1.001078152,
+      "terminal_end_rss_kib": 14628,
+      "terminal_end_fd": 5,
+      "chronos_view_end_rss_kib": 6760,
+      "terminal_view_end_rss_kib": 6716
+    },
+    "generation4": {
+      "terminal_sha256": "ad0159613b36c9f60e3d9f9f66a15248277f14d82449bc50e0028825413fda3a",
+      "kernel_sha256": "034a294d138696f59f6446ca5d461edae885a8fb8774f278fcd904c4ab3632ab",
+      "peak": {
+        "local": 8,
+        "ssh": 7,
+        "free": 1,
+        "failed_account_lookups": 2
+      },
+      "idle_eight": {
+        "elapsed_s": 10.006671409,
+        "host_ticks": 669,
+        "qemu_percent_one_core": 66.86,
+        "guest_used_bytes": 317599744
+      },
+      "slot1_final_quiet_ms": 419760,
+      "desktop_before_and_after": {
+        "tasks": 44,
+        "fds": 128,
+        "sessions": 1,
+        "used_bytes": 282923008,
+        "pty_used": 0,
+        "pty_free": 16,
+        "heap_before": 5113944,
+        "heap_after": 5611232
+      },
+      "hosted": {
+        "cycles": 100,
+        "seconds": 0.876361,
+        "rss_kib": 14640,
+        "fds": 5
+      }
+    }
+  },
+  "build_ids": [
+    "5d7722bfd816f1a82d810ac3c352009c2d49e78e552b43c4f717c9c12f500dfe",
+    "36471332e4f00aabe18c5a30c87a1d0cb03050479ff125462445203c9bae2a1b",
+    "6bae655a0ec05d6d81bf1990455749772fc1bb9430bd51f17e75a42314607ca3",
+    "941d7efcb484ed21948c9f628b86a5043d2d9f4cf79df6fa4e47e77192f05952"
+  ],
+  "generation3_terminal_sha256": "6434c7c89e518035682e23e724e1d2be66b2f112ab7d904fd17bf1c0f36f42ed"
+}

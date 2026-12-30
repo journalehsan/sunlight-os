@@ -290,3 +290,14 @@ expose these mechanisms. They transfer no media data. A provider exit
 invalidates listeners in its Account session. A new broker announces
 readiness to listeners so they can rediscover the endpoint. Applications
 retain exclusive ownership of their media controllers.
+
+## Terminal activation
+
+[SUNTERM-03](SUNTERM-03.md) extends Display's existing authenticated
+bus peer observation for the embedded Terminal image. Only the kernel
+can associate the current IPC reply target with the executable stamp,
+process generation and live account session. Display owns the bounded
+window queue. Vortex requests activation through SunExec. Terminal and
+SunShell revalidate installed metadata and open a normal local PTY. No
+filesystem permissions, remote PTY admission or shell evaluation are
+conferred by a window activation.

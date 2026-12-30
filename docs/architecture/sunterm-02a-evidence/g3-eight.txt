@@ -1,0 +1,50 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+[36mWelcome to SunlightOS
+[0mType commands at the prompt below.
+
+user@sunlight:~$ top
+]9001;app_start;top[?1049h[?25l[?7l[0m[2J[H[1;1H[97m[40m  [93m[40mSUNLIGHT TOP[97m[40m [37m[40m21:07:58  up 00:02:21[97m[40m          55 tasks   0 running   4 ready   51 blocked        [92m[40m1s[97m[40m [2;1H[90m[40m----------------------------------------------------------------------------------------------------[3;1H[97m[40m [93m[40mCPU[97m[40m  N/A   2 cores                      [90m[40m|[97m[40m [93m[40mRAM[97m[40m  387.2 MiB / 3.8 GiB                    [37m[40m9.7% tracked[97m[40m [4;1H [37m[40mCPU0[97m[40m                               N/A  [90m[40m|[97m[40m [92m[40m#[96m[40m#[95m[40m##[91m[40m#[90m[40m###################################################[97m[40m [5;1H [37m[40mCPU1[97m[40m                               N/A  [90m[40m|[97m[40m [92m[40m#[97m[40m [37m[40mPrivate[97m[40m          83.6 MiB [96m[40m#[97m[40m [37m[40mShared[97m[40m           60.4 MiB  [6;1H                                         [90m[40m|[97m[40m [95m[40m#[97m[40m [37m[40mKernel[97m[40m          159.8 MiB [93m[40m#[97m[40m [37m[40mRAMFS[97m[40m                 0 B  [7;1H                                         [90m[40m|[97m[40m [91m[40m#[97m[40m [37m[40mOther[97m[40m            83.2 MiB [37m[40m#[97m[40m [37m[40mFree[97m[40m              3.4 GiB  [8;1H                                         [90m[40m|[97m[40m [37m[40mSwap 0 B   Pinned boot 80.6 MiB   exact[97m[40m                  [9;1H[90m[40m----------------------------------------------------------------------------------------------------[10;1H[97m[40m    [37m[40mPID[97m[40m   [37m[40mS[97m[40m   [93m[40mCPU%v[97m[40m   [37m[40mMEM%[97m[40m   [37m[40mPRIVATE[97m[40m    [37m[40mSHARED[97m[40m    [37m[40mMAPPED[97m[40m       [37m[40mTIME+[97m[40m  [37m[40mCOMMAND[97m[40m                       [11;1H[93m[100m>[97m[100m     [93m[100m1[97m[100m   [93m[100mB[97m[100m     [93m[100mN/A[97m[100m    [93m[100m0.0[97m[100m     [93m[100m68.0K[97m[100m         [93m[100m0[97m[100m     [93m[100m68.0K[97m[100m     [93m[100m0:02.37[97m[100m  [93m[100minit[97m[100m                          [12;1H[97m[40m      3   [37m[40mB[97m[40m     N/A   <0.1      2.3M     [37m[40m80.6M[97m[40m     [37m[40m82.9M[97m[40m     [37m[40m0:05.19[97m[40m  vfs_server                    [13;1H      4   [96m[40m+[97m[40m     N/A    0.3     14.1M      [37m[40m3.9M[97m[40m     [37m[40m18.0M[97m[40m     [37m[40m0:05.73[97m[40m  tty_server                    [14;1H      6   [37m[40mB[97m[40m     N/A    0.0     24.0K         [37m[40m0[97m[40m     [37m[40m24.0K[97m[40m     [37m[40m0:01.65[97m[40m  timer_server                  [15;1H      7   [37m[40mB[97m[40m     N/A    0.0     48.0K         [37m[40m0[97m[40m     [37m[40m48.0K[97m[40m     [37m[40m0:00.09[97m[40m  sunlight-kbd                  [16;1H      8   [37m[40mB[97m[40m     N/A    0.0     32.0K         [37m[40m0[97m[40m     [37m[40m32.0K[97m[40m     [37m[40m0:00.06[97m[40m  sunlight-mouse                [17;1H      9   [96m[40m+[97m[40m     N/A    0.0    160.0K     [37m[40m16.0K[97m[40m    [37m[40m176.0K[97m[40m     [37m[40m0:02.34[97m[40m  sunlight-usb-mouse            [18;1H     11   [37m[40mB[97m[40m     N/A   <0.1    504.0K         [37m[40m0[97m[40m    [37m[40m504.0K[97m[40m     [37m[40m0:00.01[97m[40m  deviced                       [19;1H     12   [96m[40m+[97m[40m     N/A   <0.1    780.0K         [37m[40m0[97m[40m    [37m[40m780.0K[97m[40m     [37m[40m0:02.60[97m[40m  sunlightd                     [20;1H     13   [37m[40mB[97m[40m     N/A    0.0     60.0K         [37m[40m0[97m[40m     [37m[40m60.0K[97m[40m     [37m[40m0:00.03[97m[40m  networkd                      [21;1H     14   [37m[40mB[97m[40m     N/A    0.0     44.0K         [37m[40m0[97m[40m     [37m[40m44.0K[97m[40m     [37m[40m0:00.00[97m[40m  resolved                      [22;1H     15   [37m[40mB[97m[40m     N/A    0.0     48.0K         [37m[40m0[97m[40m     [37m[40m48.0K[97m[40m     [37m[40m0:00.08[97m[40m  powerd                        [23;1H     16   [37m[40mB[97m[40m     N/A    0.0    364.0K         [37m[40m0[97m[40m    [37m[40m364.0K[97m[40m     [37m[40m0:00.07[97m[40m  timezone_service              [24;1H     17   [37m[40mB[97m[40m     N/A    0.0     44.0K         [37m[40m0[97m[40m     [37m[40m44.0K[97m[40m     [37m[40m0:00.07[97m[40m  thermald                      [25;1H     18   [37m[40mB[97m[40m     N/A   <0.1      1.3M     [37m[40m16.0K[97m[40m      [37m[40m1.3M[97m[40m     [37m[40m0:00.72[97m[40m  audiod                        [26;1H     19   [37m[40mB[97m[40m     N/A    0.0    212.0K     [37m[40m20.0K[97m[40m    [37m[40m232.0K[97m[40m     [37m[40m0:00.06[97m[40m  niced                         [27;1H     20   [37m[40mB[97m[40m     N/A    0.1      5.2M      [37m[40m5.9M[97m[40m     [37m[40m11.2M[97m[40m     [37m[40m0:30.08[97m[40m  sunlight-display              [28;1H     21   [37m[40mB[97m[40m     N/A    0.0     60.0K     [37m[40m20.0K[97m[40m     [37m[40m80.0K[97m[40m     [37m[40m0:00.04[97m[40m  gcd                           [29;1H     22   [37m[40mB[97m[40m     N/A    0.0     40.0K         [37m[40m0[97m[40m     [37m[40m40.0K[97m[40m     [37m[40m0:00.55[97m[40m  mezzo                         [30;1H [93m[40m?[97m[40m Help    [93m[40m/[97m[40m Search    [93m[40mf[97m[40m Filter    [93m[40mt[97m[40m Tree    [93m[40ms[97m[40m Sort    [93m[40mc[97m[40m CPU    [93m[40mm[97m[40m Memory    [93m[40mSpace[97m[40m Pause    [93m[40mq[97m[40m Quit   [0m[?7h[?1049l[?25h]9001;app_done
+user@sunlight:~$ pwd
+/home/user
+
+user@sunlight:~$ ls /bin
+]9001;app_start;ls[97mvoice-recorder[0m        [97msunlight-scene[0m       [97mlsblk[0m               [97mstoragectl[0m
+[97mstorage-unprivileged[0m  [97mwiseowl-memorydbctl[0m  [97mwiseowl-memoryctl[0m   [97mwiseowl-indexctl[0m
+[97mwiseowl-brainctl[0m      [97mwiseowl[0m              [97msu1[0m                 [97msu2[0m
+[97mwelcome[0m               [97msshl[0m                 [97msh[0m                  [97mls[0m
+[97mcat[0m                   [97mcp[0m                   [97mmv[0m                  [97mrm[0m
+[97mmkdir[0m                 [97mrmdir[0m                [97mtouch[0m               [97mfind[0m
+[97mxargs[0m                 [97mgrep[0m                 [97mhead[0m                [97mtail[0m
+[97mwc[0m                    [97msort[0m                 [97muniq[0m                [97mtr[0m
+[97mpaste[0m                 [97mjoin[0m                 [97mprintf[0m              [97mtee[0m
+[97mnl[0m                    [97mod[0m                   [97msplit[0m               [97mcut[0m
+[97mfold[0m                  [97mexpand[0m               [97mfile[0m                [97mstat[0m
+[97mpwd[0m                   [97mdate[0m                 [97mwhoami[0m              [97mid[0m
+[97muname[0m                 [97mecho[0m                 [97mtrue[0m                [97mfalse[0m
+[97mbasename[0m              [97mdirname[0m              [97mcmp[0m                 [97mcksum[0m
+[97mnice[0m                  [97mrenice[0m               [97mfreezram[0m            [97mkill[0m
+[97mkillall[0m               [97mpkill[0m                [97mtop[0m                 [97mmemoryctl[0m
+[97msunlightctl[0m           [97mdevicectl[0m            [97msunlight-hwinfo[0m     [97mnetworkctl[0m
+[97mresolvectl[0m            [97mpowerctl[0m             [97mthermalctl[0m          [97maudioctl[0m
+[97mnicectl[0m               [97mcapabilityctl[0m        [97mrunas[0m               [97mmezzoctl[0m
+[97msunlight-sessionctl[0m   [97mfetch[0m                [97msunlight-sunsay[0m     [97mz[0m
+[97mdict[0m                  [97mhangman[0m              [97meyes[0m                [97msunlight-runner[0m
+[97msun-exec[0m              [97msun-open[0m             [97msunlight-terminal[0m   [97msunlight-chronos[0m
+[97msunlight-tasks[0m        [97msunbench[0m             [97mcalculator[0m          [97mwidget-gallery[0m
+[97msunlight-files[0m        [97mlight-lens[0m           [97mmelody-mina[0m         [97msunlight-edit[0m
+[97msunlight-text[0m         [97msunlight-writer[0m      [97msunlight-empires[0m    [97msilicon-echoes[0m
+[97msunlight-calendar[0m     [97msunlight-clock[0m       [97msunlight-reminders[0m  [97msunlight-devices[0m
+[97mrappid-rabbit[0m         [97msunlight-api-lab[0m     [97mcontrol-panel[0m       [97mcpufeat[0m
+[97mhello-linux[0m           [97mnote[0m                 [97msunlight-kvctl[0m      [97mcertificatectl[0m
+[97mcertificatectrl[0m       [97mcertificate-manager[0m  [97msunlight-clip[0m       [97msunlight-clipman[0m
+[97memoji-picker[0m          [97msunlight-docserv[0m     [97mgs[0m                  [97msunlight-docview[0m
+[97mmktemp[0m
+]9001;app_done
+user@sunlight:~$ pwd
+/home/user
+
+user@sunlight:~$ exit
+exit
+Connection to 127.0.0.1 closed.

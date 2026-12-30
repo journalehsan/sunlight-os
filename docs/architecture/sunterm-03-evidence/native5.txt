@@ -1,0 +1,103 @@
+[DEV-BASE] sunlight-terminal feca017a335892c3d832c8f07e30aff5eeec482cf821f865407f0fcdecdbbf48
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=1
+[SCHED] process_reaped pid=44 name='sshl' user_frames=406 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=1
+[SCHED] process_reaped pid=49 name='sshl' user_frames=408 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=1
+[SCHED] process_reaped pid=52 name='sshl' user_frames=406 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+launch[1] source=shortcut app=/Applications/Btop.sunapp phase=request_received timestamp_ms=140450 delta=0ms
+[DEV-APP] /bin/sunlight-terminal pid=53 sha256=feca017a335892c3d832c8f07e30aff5eeec482cf821f865407f0fcdecdbbf48
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[SUNTERM02] shell opened=160ms tabs=1 live=960760
+[EXEC] snapshot=2754744 loader_capacity=2754744 path=/Applications/Btop.sunapp/Program/btop
+[SUNTERM03] first alternate canvas ms=1340
+[SCHED] process_reaped pid=55 name='btop' user_frames=1390 page_tables=15 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=54 name='sshl129' user_frames=415 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-MASTER] id=1 reads=82 bytes=105873 last_read_ms=163440 ms=163450
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[SUNTERM02] shell opened=40ms tabs=2 live=962246
+[SUNTERM02] closed tabs=1 live=967811
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[SUNTERM02] shell opened=30ms tabs=2 live=1927415
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=1
+[SCHED] process_reaped pid=72 name='sshl130' user_frames=406 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-MASTER] id=2 reads=5 bytes=285 last_read_ms=236080 ms=236080
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[SUNTERM02] closed tabs=1 live=969199
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[SUNTERM02] shell opened=70ms tabs=2 live=1928487
+[EXEC] snapshot=2754744 loader_capacity=2754744 path=/Applications/Btop.sunapp/Program/btop
+[SUNTERM03] first alternate canvas ms=1060
+[SUNTERM02] chronos opened=310ms tabs=3 live=5610308
+[SUNTERM02] closed tabs=2 live=1949531
+[SUNTERM02] chronos opened=300ms tabs=3 live=5610996
+[SUNTERM02] chronos opened=590ms tabs=4 live=9271825
+[SUNTERM02] closed tabs=3 live=5611048
+[SUNTERM02] closed tabs=2 live=1949531
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[SUNTERM02] shell opened=90ms tabs=3 live=2908819
+[EXEC] snapshot=2754744 loader_capacity=2754744 path=/Applications/Btop.sunapp/Program/btop
+[SUNTERM03] first alternate canvas ms=1650
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] shell opened=100ms tabs=4 live=3886207
+[EXEC] snapshot=2754744 loader_capacity=2754744 path=/Applications/Btop.sunapp/Program/btop
+[SUNTERM03] first alternate canvas ms=2660
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[PTY-MASTER] id=4 reads=261 bytes=319198 last_read_ms=638440 ms=638630
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[SUNTERM02] closed tabs=3 live=2926919
+[SCHED] process_reaped pid=234 name='sshl132' user_frames=415 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=238 name='btop' user_frames=1430 page_tables=16 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=3 free=13 pending=0 closing=0
+[SCHED] process_reaped pid=228 name='btop' user_frames=1399 page_tables=15 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=227 name='sshl131' user_frames=415 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-MASTER] id=3 reads=274 bytes=318219 last_read_ms=641210 ms=641210
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[SUNTERM02] closed tabs=2 live=1949531
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[SCHED] process_reaped pid=74 name='btop' user_frames=1410 page_tables=20 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=73 name='sshl130' user_frames=415 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-MASTER] id=2 reads=1213 bytes=1484172 last_read_ms=645560 ms=645560
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[SUNTERM02] closed tabs=1 live=972143
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-MASTER] id=1 reads=332 bytes=11111 last_read_ms=685200 ms=696070
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[SUNTERM02] closed tabs=0 live=5888
+[SCHED] process_reaped pid=69 name='sshl129' user_frames=414 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=53 name='sunlight-terminal' user_frames=4646 page_tables=18 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=356 name='sshl' user_frames=403 page_tables=10 swap_blocks=0 ipc_cleared=0
+[VFS-SHUTDOWN] before descriptions=0 refs=0
+[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] synchronized lease=1
+[VFS-SHUTDOWN] released lease=1
+[VFS-SHUTDOWN] service settlement complete
+[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+[SHUTDOWN] acpi_s5 at_ms=774440
+launch[1] source=shortcut app=/Applications/Btop.sunapp phase=request_received timestamp_ms=140450 delta=0ms
+launch[1] source=shortcut Sunlight Terminal phase=display_connect_start timestamp_ms=140610 delta=160ms pid=53
+launch[1] source=shortcut Sunlight Terminal phase=display_connect_done timestamp_ms=140660 delta=210ms pid=53
+launch[1] source=shortcut Sunlight Terminal phase=window_create_request_sent timestamp_ms=140710 delta=260ms pid=53
+launch[1] source=shortcut Sunlight Terminal phase=window_registered timestamp_ms=140750 delta=300ms pid=53
+launch[1] source=shortcut Sunlight Terminal phase=first_frame_or_first_draw timestamp_ms=140750 delta=300ms pid=53
+launch[1] source=shortcut Sunlight Terminal phase=on_ready_start timestamp_ms=140750 delta=300ms pid=53
+launch[1] source=shortcut Sunlight Terminal phase=on_ready_done timestamp_ms=141060 delta=610ms pid=53

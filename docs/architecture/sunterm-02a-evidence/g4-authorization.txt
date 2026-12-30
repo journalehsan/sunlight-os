@@ -1,0 +1,17 @@
+[SSH2B] account_lookup_ms=40 allowed=true retained_refs=0
+[GCD] terminate_session root_pid=50 signal=9 targeted=2 killed=1
+[SSH2B] account_lookup_ms=20 allowed=true retained_refs=0
+[SSH2B] account_lookup_ms=20 allowed=true retained_refs=0
+[SSH2B] account_lookup_ms=30 allowed=true retained_refs=0
+[SSH2B] account_lookup_ms=30 allowed=true retained_refs=0
+[SSH2B] account_lookup_ms=20 allowed=true retained_refs=0
+[SSH2B] account_lookup_ms=20 allowed=true retained_refs=0
+[SSH2B] account_lookup_ms=20 allowed=true retained_refs=0
+[SSH2B] account_lookup_ms=10 allowed=true retained_refs=0
+[SSH2B-UAC] account file unavailable
+[SSH2B] account_lookup_ms=0 allowed=false retained_refs=0
+[SSH2B-UAC] account file unavailable
+[SSH2B] account_lookup_ms=0 allowed=false retained_refs=0
+[SSH2B] account_lookup_ms=10 allowed=true retained_refs=0
+[SSH2B] account_lookup_ms=50 allowed=true retained_refs=0
+[SSH2B] account_lookup_ms=70 allowed=true retained_refs=0

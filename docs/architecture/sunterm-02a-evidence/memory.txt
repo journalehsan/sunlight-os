@@ -1,0 +1,35 @@
+zero
+2026-12-29T21:06:55Z
+[DEV-RESOURCES] ticks=7773 fds=131 pending=3 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=7773 used=285126656 private=111120384 shared=4104192 pt=1921024 fs=0 graphics=0 tasks=45 users=45 heap=5171256 reusable=11605960 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+one
+2026-12-29T21:07:04Z
+[DEV-RESOURCES] ticks=8699 fds=137 pending=2 replies=0 deferred=2 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=8699 used=307875840 private=131571712 shared=6262784 pt=2060288 fs=0 graphics=0 tasks=47 users=47 heap=5378232 reusable=11398984 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[SUNTERM02] shell opened=60ms tabs=1 live=959616
+four
+2026-12-29T21:07:22Z
+[DEV-RESOURCES] ticks=10499 fds=146 pending=6 replies=0 deferred=5 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=10499 used=312987648 private=136511488 shared=6287360 pt=2207744 fs=0 graphics=0 tasks=50 users=50 heap=5535392 reusable=11241824 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=4 free=12 pending=0 closing=0
+[SUNTERM02] shell opened=70ms tabs=4 live=3858628
+eight
+2026-12-29T21:07:28Z
+[DEV-RESOURCES] ticks=11099 fds=158 pending=12 replies=0 deferred=9 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=11099 used=319803392 private=143097856 shared=6320128 pt=2404352 fs=0 graphics=0 tasks=54 users=54 heap=5743184 reusable=11034032 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=8 free=8 pending=0 closing=0
+[SUNTERM02] shell opened=120ms tabs=8 live=7723572
+post-base
+2026-12-29T21:44:39Z
+[DEV-RESOURCES] ticks=234848 fds=131 pending=2 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=234848 used=285126656 private=111120384 shared=4104192 pt=1921024 fs=0 graphics=0 tasks=45 users=45 heap=6133176 reusable=10644040 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[SUNTERM02] closed tabs=0 live=11200
+g3-settled
+2026-12-29T22:21:07Z
+[DEV-RESOURCES] ticks=454448 fds=134 pending=1 replies=0 deferred=1 sessions=3 receipts=0 grants=0
+[DEV-MEM] ticks=454448 used=286818304 private=112771072 shared=4104192 pt=1961984 fs=0 graphics=0 tasks=46 users=46 heap=6202504 reusable=10574712 ramfs=0 unknown=0
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[SUNTERM02] closed tabs=0 live=11200

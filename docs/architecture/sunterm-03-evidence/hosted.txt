@@ -1,0 +1,51 @@
+sttests
+test dos::tests::console_handle_enter_supplies_cr_lf_without_a_second_keypress ... ok
+test dos::tests::console_handle_reads_block_until_a_guest_key_arrives ... ok
+test dos::tests::ioctl_reports_console_handles_as_character_devices ... ok
+test fs::overlay_survives_base_revision ... ok
+test result: ok. 206 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test sun_exec::bundle_inspection::literal_console_arguments ... ok
+test sun_exec::console::activation_carries_only_a_canonical_bundle ... ok
+test result: FAILED. 152 passed; 9 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+stlib
+test sun_exec::bundle_inspection::literal_console_arguments ... ok
+test sun_exec::console::activation_carries_only_a_canonical_bundle ... ok
+test result: ok. 161 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+stt
+test result: ok. 6 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.68s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test shell_runs_packaged_guests ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+stshell
+test shellenv::tests::snapshots_include_only_exports_and_do_not_mutate_the_parent ... ok
+100 style sweeps with width checks 12.265201ms
+10000 Sunrise generations, snapshot to stream 38.678874ms
+test result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+stpty
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+stview
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test direct_console_cycles ... ignored, serialized process and descriptor accounting
+test result: ok. 2 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test segmented_rgb_indexed_and_unicode_cursor ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+stprofile
+test chrome::tests::profile ... tabs=1 open=1.854911ms first_text_and_paint=7.514499ms rss_kib_fd=(5904, 5)
+cycle=10 rss_kib_fd=(14720, 5)
+cycle=20 rss_kib_fd=(14724, 5)
+cycle=30 rss_kib_fd=(14724, 5)
+cycle=40 rss_kib_fd=(14724, 5)
+cycle=50 rss_kib_fd=(14724, 5)
+cycle=60 rss_kib_fd=(14724, 5)
+cycle=70 rss_kib_fd=(14724, 5)
+cycle=80 rss_kib_fd=(14724, 5)
+cycle=90 rss_kib_fd=(14724, 5)
+cycle=100 rss_kib_fd=(14724, 5)
+total 653.257125ms
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.65s
+stcycles
+100 direct console PTYs 176.789226ms, (KiB, descriptors) (3272, 4) -> (3680, 4)
+test direct_console_cycles ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.18s
