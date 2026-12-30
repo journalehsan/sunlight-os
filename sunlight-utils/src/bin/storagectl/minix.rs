@@ -1,4 +1,4 @@
-//! Explicit disposable Live build only. Use normal process FDs throughout.
+//! Explicit disposable qualification build only. Use normal process FDs throughout.
 use super::{api, control, diagnostic, mount, word};
 use sunlight_ipc::monotonic_millis as now;
 use sunlight_libc::*;
@@ -130,6 +130,9 @@ pub(super) fn run(source: u64, mode: &[u8]) -> Result<(), i64> {
         b"metadata" => metadata(),
         b"multi" => multi(source),
         b"peer" => peer(),
+        b"overlap" => overlap(source, id),
+        b"holder" => holder(),
+        b"links" => links(),
         b"transfers" => transfers(),
         b"names" => names(),
         b"posix" => posix(1000),
@@ -422,6 +425,124 @@ fn metadata() -> Result<(), Errno> {
 
 const SHARED: &[u8] = b"/mnt/minix-test/shared03a";
 const ALIAS: &[u8] = b"/mnt/minix-test/alias03a";
+
+fn links() -> Result<(), Errno> {
+    const LINK: &[u8] = b"/mnt/minix-test/link03a";
+    const DIR: &[u8] = b"/mnt/minix-test/dir03a";
+    const NESTED: &[u8] = b"/mnt/minix-test/dir03a/alias03a";
+    let fd = open_with_flags_mode(SHARED, O_CREAT | O_EXCL | O_RDWR, 0o600)?;
+    write_all(fd, b"old")?;
+    close(fd)?;
+    symlink(SHARED, LINK)?;
+    symlink(b"link03a", ALIAS)?;
+    symlink(b".", DIR)?;
+    let mut text = [0; 64];
+    if stat(NESTED)?.size != 3
+        || readlink(NESTED, &mut text)? != 7
+        || &text[..7] != b"link03a"
+        || open_with_flags(ALIAS, O_NOFOLLOW).is_ok()
+        || rename_no_replace(SHARED, LINK) != Err(Errno::Exists)
+    {
+        return Err(Errno::Failed);
+    }
+    unlink(DIR)?;
+    unlink(LINK)?;
+    if stat(ALIAS).is_ok()
+        || lstat(ALIAS)?.timed.stat.file_type != 3
+        || rename_no_replace(SHARED, ALIAS) != Err(Errno::Exists)
+    {
+        return Err(Errno::Failed);
+    }
+    rename_no_replace(ALIAS, LINK)?;
+    if stat(LINK).is_ok() || open(LINK).is_ok() {
+        return Err(Errno::Failed);
+    }
+    unlink(LINK)?;
+    symlink(b"/tmp", LINK)?;
+    if stat(LINK).is_ok() {
+        return Err(Errno::Failed);
+    }
+    unlink(LINK)?;
+    if stat(SHARED)?.size != 3 {
+        return Err(Errno::Failed);
+    }
+    unlink(SHARED)?;
+    diagnostic(format_args!(
+        "[MINIX] absolute nested directory nofollow dangling collision loop escape unlink passed"
+    ));
+    dir_sync(ROOT)
+}
+
+// The fourth byte signals that the child holds the original description.
+// A three-byte replacement is published only after the parent's last close.
+fn holder() -> Result<(), Errno> {
+    let fd = open_with_flags(ALIAS, O_RDWR | O_NOFOLLOW)?;
+    let mut buf = [0; 4];
+    if read(fd, &mut buf)? != 3 || &buf[..3] != b"old" || fstat(fd)?.nlinks != 2 {
+        return Err(Errno::Failed);
+    }
+    write_all(fd, b"!")?;
+    let start = now();
+    while now() - start < 15000 {
+        let old = fstat(fd)?;
+        if old.size == 2 && old.nlinks == 0 && stat(SHARED).is_ok_and(|s| s.size == 3) {
+            lseek(fd, 0, 0)?;
+            if read(fd, &mut buf)? != 2 || &buf[..2] != b"ol" {
+                return Err(Errno::Failed);
+            }
+            write_all(fd, b"x")?;
+            diagnostic(format_args!(
+                "[MINIX] holder={} retiring sole orphan reference",
+                getpid()
+            ));
+            return Ok(());
+        }
+        yield_now();
+    }
+    Err(Errno::Failed)
+}
+
+fn overlap(source: u64, mount_id: u64) -> Result<(), Errno> {
+    let fd = open_with_flags_mode(SHARED, O_CREAT | O_EXCL | O_RDWR, 0o600)?;
+    write_all(fd, b"old")?;
+    link(SHARED, ALIAS)?;
+    let source = ::alloc::format!("{source}");
+    let child = spawn(
+        b"/bin/storagectl",
+        &[b"storagectl", b"minix", source.as_bytes(), b"holder"],
+        None,
+    )?;
+    let start = now();
+    while fstat(fd)?.size != 4 {
+        if now() - start >= 15000 {
+            return Err(Errno::Failed);
+        }
+        yield_now();
+    }
+    rename_no_replace(SHARED, TEMP)?;
+    unlink(ALIAS)?;
+    unlink(TEMP)?;
+    ftruncate(fd, 2)?;
+    close(fd)?;
+    if control(api::UNMOUNT, mount_id, 0) != Err(-16) {
+        return Err(Errno::Failed);
+    }
+    let replacement = open_with_flags_mode(SHARED, O_CREAT | O_EXCL | O_RDWR, 0o600)?;
+    write_all(replacement, b"new")?;
+    let code = waitpid(child)?;
+    lseek(replacement, 0, 0)?;
+    let mut buf = [0; 4];
+    if code != 0 || read(replacement, &mut buf)? != 3 || &buf[..3] != b"new" {
+        return Err(Errno::Failed);
+    }
+    close(replacement)?;
+    unlink(SHARED)?;
+    diagnostic(format_args!(
+        "[MINIX] child={child} rename unlink truncate busy replacement passed ms={}",
+        now() - start
+    ));
+    dir_sync(ROOT)
+}
 
 fn append_records(fd: Fd, writer: u8) -> Result<(), Errno> {
     for i in 0..500u16 {
