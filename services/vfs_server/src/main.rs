@@ -2,6 +2,8 @@
 #![no_main]
 
 extern crate alloc;
+#[cfg(feature = "minix-test")]
+mod minix_test;
 use alloc::vec::Vec;
 use sunlight_vfs_server::usb_volume;
 
@@ -36,6 +38,8 @@ const MOUNT_RAM: u32 = 0;
 #[panic_handler]
 fn panic(_info: &core::panic::PanicInfo) -> ! {
     debug_log("[VFS] service panic");
+    #[cfg(feature = "minix-test")]
+    debug_log(&alloc::format!("{_info}"));
     #[cfg(feature = "vfs-n1o-fat-test")]
     {
         debug_log("[VFS-N1O] ring3 panic");
@@ -232,6 +236,8 @@ pub extern "C" fn _start() -> ! {
         vfs.close(handle).unwrap();
     }
 
+    #[cfg(feature = "minix-test")]
+    minix_test::qualify(&mut vfs);
     let namespace = sunlight_vfs_server::directory::DirectoryNamespace::mount_owner(vfs)
         .expect("service mounted namespace ownership");
     let mut state = State {

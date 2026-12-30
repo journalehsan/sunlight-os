@@ -14,6 +14,14 @@ pub struct MinixFs {
 }
 
 impl<D: BlockDevice> Vfs<D> {
+    /// Match the exact mount incarnation before selecting lease-free teardown.
+    pub fn is_minix_mount(&self, id: u64) -> bool {
+        self.mounts
+            .iter()
+            .flatten()
+            .any(|m| u64::from(m.tag) + 1 == id && matches!(m.fs, FsNode::Minix(_)))
+    }
+
     /// Trusted namespace owner only. Never infer authorization from disk data.
     pub fn mount_minix(
         &mut self,

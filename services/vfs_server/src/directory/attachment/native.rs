@@ -828,6 +828,14 @@ impl RetainedStorage {
         let owner = namespace.attachment_owner().map_err(storage_errno)?;
         let mut work = {
             let mut owner = owner.lock();
+            // The immutable virtual disk has no hardware lease or DMA.
+            // Keep storage authorization, epoch validation and busy checks.
+            if owner.is_minix_mount(id) {
+                owner.unmount(id).map_err(|error| storage_errno(error.into()))?;
+                #[cfg(feature = "minix-test")]
+                sunlight_ipc::debug_log("[MINIX] storage unmounted, no open mount handles");
+                return Ok(());
+            }
             if shutdown {
                 owner.prepare_shutdown_with_unclean_withdrawal(id)
             } else if unsettled_shutdown_dma.is_none() {

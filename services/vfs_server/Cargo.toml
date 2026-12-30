@@ -738,6 +738,7 @@ sunlight-fat = { path = "../../sunlight-fat" }
 heapless = "0.8"
 
 [features]
+minix-test = []
 uac-gui-lifecycle-test = []
 vfs-consent = ["vfs-c2e-candidate"]
 vfs-persistent-kv = []

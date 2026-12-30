@@ -211,6 +211,8 @@ fn namespace() {
         vfs.mount_minix(ROOT, 42, image()).unwrap();
         let meta = vfs.metadata(HARD).unwrap();
         assert_eq!(meta.object_id, Some(6));
+        assert!(vfs.is_minix_mount(meta.mount_id));
+        assert!(!vfs.is_minix_mount(1));
         assert_eq!(meta.native.nlinks, 2);
         let h = vfs.open("/mnt/minix-test/link").unwrap();
         assert_eq!(vfs.metadata_handle(h).unwrap(), meta);
@@ -256,6 +258,8 @@ fn namespace() {
             vfs.chown(HARD, 0, 0),
             vfs.rename(HARD, "/mnt/minix-test/new"),
             vfs.mkdir("/mnt/minix-test/new", 0, 0, 0),
+            vfs.create_file_exclusive("/mnt/minix-test/new", 0, 0, 0)
+                .map(|_| ()),
             vfs.create_file("/mnt/minix-test/new", 0, 0, 0).map(|_| ()),
         ] {
             assert_eq!(r, Err(FsError::ReadOnlyFilesystem))
@@ -274,6 +278,7 @@ fn namespace() {
         assert_eq!(count, 320);
         vfs.close(h).unwrap();
         vfs.unmount(meta.mount_id).unwrap();
+        assert!(!vfs.is_minix_mount(meta.mount_id));
         assert_eq!(vfs.open_handle_count(), 0);
         assert_eq!(vfs.read(h, 0, &mut b), Err(FsError::BadHandle));
     }
