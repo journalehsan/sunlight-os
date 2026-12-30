@@ -1042,3 +1042,89 @@ fn barriers() {
     sample("unmount");
     check(&p);
 }
+
+#[test]
+#[ignore]
+fn directory_access() {
+    let image = small("access.img");
+    let mut v = namespace();
+    let mount = v.mount_minix_rw(ROOT, 42, disk(&image), clock).unwrap();
+    let root = v.open("/").unwrap();
+    let owner = Credential { uid: 101, gid: 103 };
+    let member = Credential { uid: 102, gid: 103 };
+    let other = Credential { uid: 104, gid: 105 };
+    let dir = format!("{ROOT}/shared");
+    let file = format!("{dir}/owned");
+    let target = format!("{dir}/new");
+    let private = format!("{ROOT}/private");
+    let locked = format!("{private}/new");
+    v.mkdir(&dir, owner.uid, owner.gid, 0o770).unwrap();
+    v.mkdir(&private, owner.uid, owner.gid, 0o700).unwrap();
+    let h = v
+        .create_file_exclusive(&file, owner.uid, owner.gid, 0o644)
+        .unwrap();
+    v.close(h).unwrap();
+    // Independently vary each class and bit. Unselected classes have full access.
+    for (user, shift) in [(owner, 6), (member, 3), (other, 0)] {
+        for bits in 0..8 {
+            v.chmod(&dir, (0o777 & !(7 << shift)) | bits << shift)
+                .unwrap();
+            let list = v.read_dir_beneath(root, root, &dir, user, &mut |_| true);
+            assert_eq!(
+                list,
+                if bits & 4 != 0 {
+                    Ok(())
+                } else {
+                    Err(PermissionDenied)
+                }
+            );
+            let search = v.stat_beneath(root, root, &file, user).map(|_| ());
+            assert_eq!(
+                search,
+                if bits & 1 != 0 {
+                    Ok(())
+                } else {
+                    Err(PermissionDenied)
+                }
+            );
+            let create = v.mkdir_beneath(root, root, &target, user, 0o700, |_, _| Ok(()));
+            if bits & 3 == 3 {
+                create.unwrap();
+                let stat = v.stat(&target).unwrap();
+                assert_eq!((stat.uid, stat.gid), (user.uid, user.gid));
+                v.rmdir_beneath(root, root, &target, user, |_, _| Ok(()))
+                    .unwrap();
+            } else {
+                assert_eq!(create, Err(PermissionDenied));
+                assert!(matches!(v.stat(&target), Err(NotFound)));
+            }
+        }
+    }
+    v.chmod(&dir, 0o770).unwrap();
+    assert_eq!(
+        v.link_beneath(root, root, &file, &target, member, |_, _, _| Ok(())),
+        Err(OperationNotPermitted)
+    );
+    assert_eq!(
+        v.rename_beneath(root, root, &file, &locked, member, false, |_, _, _| Ok(())),
+        Err(PermissionDenied)
+    );
+    assert_eq!(
+        v.rename_beneath(root, root, &file, &target, other, false, |_, _, _| Ok(())),
+        Err(PermissionDenied)
+    );
+    assert_eq!(
+        v.unlink_beneath(root, root, &file, other, |_, _| Ok(())),
+        Err(PermissionDenied)
+    );
+    assert_eq!(v.stat(&file).unwrap().nlinks, 1);
+    v.link_beneath(root, root, &file, &target, owner, |_, _, _| Ok(()))
+        .unwrap();
+    v.unlink_beneath(root, root, &target, member, |_, _| Ok(()))
+        .unwrap();
+    v.rename_beneath(root, root, &file, &target, member, false, |_, _, _| Ok(()))
+        .unwrap();
+    v.close(root).unwrap();
+    v.unmount(mount).unwrap();
+    check(&image);
+}
