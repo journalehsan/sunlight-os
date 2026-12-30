@@ -837,10 +837,7 @@ fn cmd_cp(args: &[&str]) -> i32 {
     }
     let src = args[args.len() - 2];
     let dst = args[args.len() - 1];
-    cp_file(src, dst, true)
-}
 
-fn cp_file(src: &str, dst: &str, show_progress: bool) -> i32 {
     let src_fd = match libc::open(src.as_bytes()) {
         Ok(fd) => fd,
         Err(_) => {
@@ -856,7 +853,13 @@ fn cp_file(src: &str, dst: &str, show_progress: bool) -> i32 {
         Err(_) => 0,
     };
 
-    let dst_fd = match libc::create(dst.as_bytes()) {
+    // Never stream into an existing file. A short source would leave a stale
+    // suffix, and an alias of the source must not be overwritten in place.
+    let dst_fd = match libc::open_with_flags_mode(
+        dst.as_bytes(),
+        libc::O_WRONLY | libc::O_CREAT | libc::O_EXCL,
+        0o644,
+    ) {
         Ok(fd) => fd,
         Err(error) => {
             let _ = libc::close(src_fd);
@@ -881,7 +884,7 @@ fn cp_file(src: &str, dst: &str, show_progress: bool) -> i32 {
                     break;
                 }
                 total_copied += n as u64;
-                if show_progress && file_size > 0 {
+                if file_size > 0 {
                     print_progress(total_copied, file_size);
                 }
             }
@@ -907,7 +910,7 @@ fn cp_file(src: &str, dst: &str, show_progress: bool) -> i32 {
         code = 1;
     }
 
-    if show_progress && file_size > 0 && total_copied != 0 {
+    if file_size > 0 && total_copied != 0 {
         let _ = write_all(b"\n");
     }
 
@@ -922,21 +925,16 @@ fn cmd_mv(args: &[&str]) -> i32 {
     let src = args[args.len() - 2];
     let dst = args[args.len() - 1];
 
-    // Try rename first (fast path, same mount).
-    if libc::rename(src.as_bytes(), dst.as_bytes()).is_ok() {
-        return 0;
-    }
-
-    // Fall back to copy + delete.
-    let code = cp_file(src, dst, true);
-    if code == 0 {
-        if let Err(error) = libc::unlink(src.as_bytes()) {
-            print2("mv: could not remove source ", src);
+    // A rename failure does not grant permission to overwrite the target.
+    // The CLI has no retained cross-volume publish-and-delete operation.
+    match libc::rename(src.as_bytes(), dst.as_bytes()) {
+        Ok(()) => 0,
+        Err(error) => {
+            print2("mv: cannot rename ", src);
             print_fs_error(error);
-            return 1;
+            1
         }
     }
-    code
 }
 
 // ---------------------------------------------------------------------------
