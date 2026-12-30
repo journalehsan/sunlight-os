@@ -373,6 +373,47 @@ mod tests {
     }
 
     #[test]
+    fn cancelled_stat_cannot_complete_a_reused_slot_or_change_a_terminal_result() {
+        let drops = Cell::new(0);
+        let mut table = Table::<_, 1>::new();
+        for round in 0..1000 {
+            let id = admit(&mut table, Resource(&drops));
+            let failure = match round % 5 {
+                0 => Failure::SubmissionFailed,
+                1 => Failure::Cancelled,
+                2 => Failure::TimedOut,
+                3 => Failure::CallerRetired,
+                _ => Failure::ServiceRetired,
+            };
+            match failure {
+                Failure::CallerRetired => assert_eq!(table.retire_caller(CALLER), 1),
+                Failure::ServiceRetired => assert_eq!(table.retire_service(SERVICE), 1),
+                _ => table.fail(id, failure).unwrap(),
+            }
+            assert!(table.complete(SERVICE, reply(id)).is_err());
+            assert_eq!(table.state(id), Some(State::Failed(failure)));
+            let retired = table.reap(id).unwrap();
+            assert!(table.reap_next().is_none());
+            let next = admit(&mut table, Resource(&drops));
+            assert!(next > id);
+            assert_eq!(
+                table.complete(SERVICE, reply(id)),
+                Err(RouteError::UnknownRequest)
+            );
+            assert_eq!(table.state(next), Some(State::Waiting));
+            let result = table.complete(SERVICE, reply(next)).unwrap();
+            assert!(matches!(result, State::Completed(_)));
+            assert!(table.fail(next, Failure::Cancelled).is_err());
+            assert_eq!(table.retire_caller(CALLER), 0);
+            assert_eq!(table.reap(next).unwrap().state, result);
+            assert!(table.is_empty());
+            assert_eq!(drops.get(), round * 2 + 1);
+            drop(retired);
+            assert_eq!(drops.get(), round * 2 + 2);
+        }
+    }
+
+    #[test]
     fn capacity_includes_terminal_entries_until_resources_are_reaped() {
         let drops = Cell::new(0);
         let mut table = Table::<_, 1>::new();
