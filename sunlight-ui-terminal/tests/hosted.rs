@@ -483,3 +483,31 @@ done
     }
     t.close().unwrap();
 }
+
+#[test]
+fn persian_filename_round_trip() {
+    use std::os::unix::ffi::OsStrExt;
+    let folder = std::env::temp_dir().join(format!("ui-text-{}", std::process::id()));
+    fs::create_dir(&folder).unwrap();
+    let name = "خورشید.txt";
+    let path = folder.join(name);
+    fs::write(&path, b"sun").unwrap();
+    let entry = fs::read_dir(&folder).unwrap().next().unwrap().unwrap();
+    assert_eq!(entry.file_name().as_bytes(), name.as_bytes());
+    let backend = LinuxPtyBackend::spawn(
+        Command::new("/bin/sh")
+            .args(["-c", "printf '%s' *"])
+            .current_dir(&folder),
+        SIZE,
+    )
+    .unwrap();
+    let mut term = Terminal::new(backend, SIZE).unwrap();
+    until(&mut term, |t| t.status() != Status::Running);
+    assert_eq!(line(term.core(), 0), name);
+    term.close().unwrap();
+    let renamed = folder.join("نور.txt");
+    fs::rename(path, &renamed).unwrap();
+    assert_eq!(fs::read(&renamed).unwrap(), b"sun");
+    fs::remove_file(renamed).unwrap();
+    fs::remove_dir(folder).unwrap();
+}

@@ -597,7 +597,9 @@ fn sunpkg_is_a_root_owned_public_utility() {
     assert!(!entry.is_dir);
     assert_eq!((entry.uid, entry.gid, entry.mode), (0, 0, mode::FILE_755));
     assert_eq!(entry.data, b"#!/sunlight/sunlight-utils\n");
-    assert!(INITRAMFS.iter().any(|entry| entry.path == "/usr/bin" && entry.is_dir));
+    assert!(INITRAMFS
+        .iter()
+        .any(|entry| entry.path == "/usr/bin" && entry.is_dir));
 }
 
 #[test]
@@ -796,4 +798,27 @@ fn timestamps_follow_tmpfs_mutations_and_clock_resolution() {
     assert_eq!(fs.fstat_handle(fd).unwrap().ctime_ns, now());
     assert_eq!(fs.stat("/new").unwrap().mtime_ns, now());
     fs.close(fd).unwrap();
+}
+
+#[test]
+fn persian_filename_round_trip() {
+    let mut fs = Tmpfs::new(&[]);
+    let path = "/خورشید.txt";
+    let new = "/نور.txt";
+    let handle = fs.create_file_exclusive(path, 0, 0, 0o600).unwrap();
+    assert_eq!(fs.write(handle, 0, b"sun"), Ok(3));
+    fs.close(handle).unwrap();
+    let mut names = alloc::vec::Vec::new();
+    fs.read_dir_raw("/", &mut |name, _, _| {
+        names.push(name.to_vec());
+        true
+    })
+    .unwrap();
+    assert_eq!(names, [path.as_bytes()[1..].to_vec()]);
+    fs.rename(path, new).unwrap();
+    let handle = fs.open(new).unwrap();
+    let mut contents = [0; 3];
+    assert_eq!(fs.read(handle, 0, &mut contents), Ok(3));
+    assert_eq!(&contents, b"sun");
+    fs.close(handle).unwrap();
 }

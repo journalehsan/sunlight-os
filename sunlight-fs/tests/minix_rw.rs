@@ -1208,3 +1208,29 @@ fn redirection_limits() {
     check(&image);
     check(&second);
 }
+
+#[test]
+#[ignore = "requires mkfs.minix, fsck.minix and disposable MINIX_OUTPUT"]
+fn persian_filename_round_trip() {
+    let p = small("ui-text.img");
+    let mut volume = Volume::mount_rw(disk(&p), clock).unwrap();
+    let name = "/خورشید.txt";
+    let ino = volume.create(name, 1, 1, 0o600, false).unwrap();
+    assert_eq!(volume.write(ino, 0, b"sun"), Ok(3));
+    let mut names = Vec::new();
+    volume
+        .list("/", &mut |entry, _| {
+            names.push(entry.as_bytes().to_vec());
+            true
+        })
+        .unwrap();
+    assert_eq!(names, [name.as_bytes()[1..].to_vec()]);
+    volume.rename(name, "/نور.txt", |_| false).unwrap();
+    drop(volume);
+    check(&p);
+    let mut reopened = Volume::mount(disk(&p)).unwrap();
+    assert_eq!(reopened.lookup("/نور.txt").unwrap().number, ino);
+    let mut bytes = [0; 3];
+    assert_eq!(reopened.read(ino, 0, &mut bytes), Ok(3));
+    assert_eq!(&bytes, b"sun");
+}

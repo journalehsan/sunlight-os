@@ -273,6 +273,29 @@ mod tests {
     }
 
     #[test]
+    fn persian_filename_round_trip() {
+        let mut image = FatImageBuilder::new(1).build();
+        let mut fat = Fat32::mount(MemDisk::new(&mut image)).unwrap();
+        let name = "/خورشید.txt".as_bytes();
+        let new = "/نور.txt".as_bytes();
+        fat.create_file_path(name).unwrap();
+        assert_eq!(fat.write_path(name, 0, b"sun").unwrap(), 3);
+        let mut names = Vec::new();
+        fat.read_dir_raw(b"/", &mut |entry, _, _| {
+            names.push(entry.to_vec());
+            true
+        })
+        .unwrap();
+        assert_eq!(names, [name[1..].to_vec()]);
+        fat.rename_path(name, new).unwrap();
+        assert!(fat.flush());
+        let mut fat = Fat32::mount(MemDisk::new(&mut image)).unwrap();
+        let mut bytes = [0; 3];
+        assert_eq!(fat.read_file(new, &mut bytes), Some(3));
+        assert_eq!(&bytes, b"sun");
+    }
+
+    #[test]
     fn read_dir_lists_formatted_names() {
         let mut builder = FatImageBuilder::new(1);
         builder.add_file(builder.root(), "HELLO.TXT", b"hi");
