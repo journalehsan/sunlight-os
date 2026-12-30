@@ -99,8 +99,12 @@ impl Composer {
                 let y = self.rect.y + 9 + (i - first) as i32 * h as i32;
                 f.draw(c, s, x, y, t.text);
                 if self.active && i == caret {
-                    let prefix: String = s.chars().take(self.buffer.cursor_col - *start).collect();
-                    c.vline(x + f.measure_w(&prefix) as i32, y, h, t.accent);
+                    let byte = s
+                        .char_indices()
+                        .nth(self.buffer.cursor_col - *start)
+                        .map_or(s.len(), |(i, _)| i);
+                    let dx = sunlight_ui::widgets::caret_x_at_byte(Some(f), s, byte);
+                    c.vline(x + dx as i32, y, h, t.accent);
                 }
             }
             self.editor().draw_context_menu(c, t);

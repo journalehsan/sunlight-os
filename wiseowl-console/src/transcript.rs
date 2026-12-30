@@ -59,17 +59,7 @@ impl Row {
     fn hit(&self, r: Rect, x: i32) -> usize {
         let f = self.font();
         let dx = (x - self.x(r)).max(0) as u32;
-        let rtl = direction_for_text(&self.text) == TextDirection::Rtl;
-        let d = if rtl {
-            f.measure_w(&self.text).saturating_sub(dx)
-        } else {
-            dx
-        };
-        self.text
-            .char_indices()
-            .map(|(i, _)| i)
-            .find(|i| f.measure_w(&self.text[..*i]) >= d)
-            .unwrap_or(self.text.len())
+        sunlight_ui::widgets::byte_offset_at_x(Some(f), &self.text, dx as i32)
     }
 }
 type Cursor = (usize, usize);
@@ -391,17 +381,7 @@ impl Transcript {
                 .unwrap_or_else(|| row.cells.last().unwrap());
             let text = &row.text[cell.range.clone()];
             let dx = (x - cell.left - cell.inset as i32).max(0) as u32;
-            let d = if direction_for_text(text) == TextDirection::Rtl {
-                BODY.measure_w(text).saturating_sub(dx)
-            } else {
-                dx
-            };
-            cell.range.start
-                + text
-                    .char_indices()
-                    .map(|(i, _)| i)
-                    .find(|i| BODY.measure_w(&text[..*i]) >= d)
-                    .unwrap_or(text.len())
+            cell.range.start + sunlight_ui::widgets::byte_offset_at_x(Some(&BODY), text, dx as i32)
         };
         let end = (i, hit);
         if !drag {
@@ -517,15 +497,14 @@ impl Transcript {
             if let Some((a, b)) = self.range().filter(|(a, b)| a.0 <= i && i <= b.0) {
                 let left = if i == a.0 { a.1 } else { 0 };
                 let right = if i == b.0 { b.1 } else { row.text.len() };
-                let w = f.measure_w(&row.text[left..right]);
-                let start = if direction_for_text(&row.text) == TextDirection::Rtl {
-                    f.measure_w(&row.text[right..])
-                } else {
-                    f.measure_w(&row.text[..left])
-                };
-                c.fill_rect(Rect::new(x + start as i32, y, w, LINE), t.chrome.selection);
+                f.selection_spans(&row.text, left..right, &mut |start, width| {
+                    c.fill_rect(Rect::new(x + start, y, width, LINE), t.chrome.selection);
+                });
             }
-            if row.style == Style::Body && row.text.contains('`') {
+            if row.style == Style::Body
+                && row.text.contains('`')
+                && f.editing_line(&row.text).is_none()
+            {
                 let mut at = x;
                 for (k, s) in row.text.split_inclusive('`').enumerate() {
                     f.draw_vcenter(c, s, at, y, LINE, if k % 2 == 1 { t.accent } else { ink });
@@ -600,19 +579,15 @@ impl Transcript {
                     cell.range.end
                 };
                 if start < end {
-                    let before = if direction_for_text(text) == TextDirection::Rtl {
-                        &row.text[end..cell.range.end]
-                    } else {
-                        &row.text[cell.range.start..start]
-                    };
-                    view.fill_rect(
-                        Rect::new(
-                            x + BODY.measure_w(before) as i32,
-                            0,
-                            BODY.measure_w(&row.text[start..end]),
-                            LINE,
-                        ),
-                        t.chrome.selection,
+                    BODY.selection_spans(
+                        text,
+                        start - cell.range.start..end - cell.range.start,
+                        &mut |offset, width| {
+                            view.fill_rect(
+                                Rect::new(x + offset, 0, width, LINE),
+                                t.chrome.selection,
+                            );
+                        },
                     );
                 }
             }
@@ -621,7 +596,7 @@ impl Transcript {
             } else {
                 t.text
             };
-            if cell.code.is_empty() || direction_for_text(text) == TextDirection::Rtl {
+            if cell.code.is_empty() || BODY.editing_line(text).is_some() {
                 BODY.draw_vcenter(&mut view, text, x, 0, LINE, ink);
             } else {
                 let mut start = cell.range.start;

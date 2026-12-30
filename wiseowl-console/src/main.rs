@@ -19,8 +19,6 @@ use sunlight_ui::{WindowConfig, WindowDecoration};
 mod activity;
 mod composer;
 mod conversation;
-#[cfg(target_os = "linux")]
-mod host_font;
 mod markdown_table;
 mod transcript;
 mod transport;

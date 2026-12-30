@@ -11,9 +11,6 @@ use sunlight_ui::{
     Canvas, Event, Point, Rect, Theme, VecText, WindowAction,
 };
 pub static FONT_UI_SMALL: VecFont = Typography::UI_SMALL;
-#[cfg(target_os = "linux")]
-pub static FONT_UI_MEDIUM: crate::host_font::BodyFont = crate::host_font::BodyFont;
-#[cfg(not(target_os = "linux"))]
 pub static FONT_UI_MEDIUM: VecFont = Typography::UI_MEDIUM;
 pub static FONT_UI_TITLE: VecFont = Typography::UI_TITLE;
 
