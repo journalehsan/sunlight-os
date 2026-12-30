@@ -121,6 +121,9 @@ fn exercise(count: usize) -> Result<(), Errno> {
     verify()
 }
 pub(super) fn run(source: u64, mode: &[u8]) -> Result<(), i64> {
+    if mode == b"denied" {
+        return denied(source);
+    }
     let id = mounted(source)?;
     diagnostic(format_args!("[MINIX] begin mount={id} source={source}"));
     let result = match mode {
@@ -425,6 +428,35 @@ fn metadata() -> Result<(), Errno> {
 
 const SHARED: &[u8] = b"/mnt/minix-test/shared03a";
 const ALIAS: &[u8] = b"/mnt/minix-test/alias03a";
+
+// This probe must run before the privileged LIST_MOUNTS check. Do not grant
+// a test caller any rights. The owner verifies the same extent afterwards.
+fn denied(source: u64) -> Result<(), i64> {
+    if getuid() != 1000 {
+        return Err(-1);
+    }
+    let mut buf = [0; 32];
+    let link = b"/mnt/minix-test/ref";
+    let negative = [
+        open(KEEP).map(|_| ()),
+        open(link).map(|_| ()),
+        lstat(link).map(|_| ()),
+        readlink(link, &mut buf).map(|_| ()),
+        chmod(KEEP, 0o600),
+        chown(KEEP, 1000, 1000),
+        mkdir(b"/mnt/minix-test/denied", 0o700),
+    ];
+    let attach = mount(source, ROOT);
+    let detach = control(api::UNMOUNT, source, 0);
+    diagnostic(format_args!(
+        "[MINIX] uid={} open follow lstat readlink chmod chown mkdir={negative:?} mount={attach:?} unmount={detach:?}",
+        getuid()
+    ));
+    if negative.iter().any(|r| *r != Err(Errno::Access)) || attach != Err(-1) || detach != Err(-1) {
+        return Err(-5);
+    }
+    Ok(())
+}
 
 fn links() -> Result<(), Errno> {
     const LINK: &[u8] = b"/mnt/minix-test/link03a";
