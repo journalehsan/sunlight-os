@@ -12,6 +12,8 @@ pub mod conhost;
 mod conhost_runtime;
 mod pane;
 mod prism;
+#[path = "storage/scoped.rs"]
+mod scoped;
 mod profile;
 #[cfg(target_os = "none")]
 mod storage;

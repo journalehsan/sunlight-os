@@ -16,12 +16,12 @@ impl Drop for File {
 }
 
 #[derive(Debug)]
-struct Native {
+pub(crate) struct Native {
     uid: u64,
     root: String,
 }
 
-fn owned(stat: fs::Stat, uid: u64, kind: u8) -> bool {
+pub(crate) fn owned(stat: fs::Stat, uid: u64, kind: u8) -> bool {
     u64::from(stat.uid) == uid && stat.file_type == kind && (kind == fs::FT_DIR || stat.nlinks == 1)
 }
 
@@ -44,7 +44,24 @@ fn open(path: &str, uid: u64, kind: u8, flags: u64) -> Result<File, DosError> {
 }
 
 impl Native {
+    pub(crate) fn scoped(root: &str) -> Option<Self> {
+        let uid = fs::getuid();
+        open(root, uid, fs::FT_DIR, 0).ok()?;
+        Some(Self {
+            uid,
+            root: root.into(),
+        })
+    }
+    pub(crate) fn resolve(&self, name: &str) -> Result<String, DosError> {
+        if name.split('/').any(|p| matches!(p, "." | "..")) {
+            return Err(Denied);
+        }
+        self.checked_path(name, false)
+    }
     fn path(&self, name: &str) -> Result<String, DosError> {
+        self.checked_path(name, true)
+    }
+    fn checked_path(&self, name: &str, dos: bool) -> Result<String, DosError> {
         if self.uid != fs::getuid() {
             return Err(Denied);
         }
@@ -53,7 +70,7 @@ impl Native {
         }
         if name
             .split('/')
-            .any(|p| p.is_empty() || p.starts_with('.') || p.contains(['\\', ':', '\0']))
+            .any(|p| p.is_empty() || (dos && p.starts_with('.')) || p.contains(['\\', ':', '\0']))
         {
             return Err(Denied);
         }
@@ -214,7 +231,7 @@ impl DirectoryBackend for Native {
     }
 }
 
-fn ensure(path: &str, uid: u64) -> Option<()> {
+pub(crate) fn ensure(path: &str, uid: u64) -> Option<()> {
     if matches!(fs::stat(path.as_bytes()), Err(fs::Errno::NoEntry)) {
         let _ = fs::mkdir(path.as_bytes(), 0o700);
     }

@@ -1,7 +1,7 @@
 //! Prism Shell client. Console operations and process services are injected.
 #![forbid(unsafe_code)]
-mod object;
 mod format;
+mod object;
 use alloc::{collections::BTreeMap, format, string::String, vec::Vec};
 use sunshell::{
     parser::{parse_line, AstNode},
@@ -63,30 +63,70 @@ fn variable(key: &str, fallback: &str) -> String {
     let value = sunlight_libc::env::getenv(key.as_bytes()).map(String::from);
     value.unwrap_or_else(|| fallback.into())
 }
-fn directory(cwd: &str, path: &str) -> Option<String> {
-    #[cfg(target_os = "linux")]
-    {
-        let p = std::path::Path::new(cwd).join(path).canonicalize().ok()?;
-        if !p.is_dir() {
-            return None;
+mod commands;
+use crate::scoped::Namespace;
+use alloc::string::ToString;
+use object::{PipelineObject, PropertyValue};
+fn output(api: &mut impl ConsoleApi, text: &str) {
+    api.write_console_w(&text.replace("\r\n", "\n").replace('\n', "\r\n"));
+}
+fn render(
+    api: &mut impl ConsoleApi,
+    cmd: &str,
+    result: Result<Vec<PipelineObject>, PipelineObject>,
+    property: Option<&str>,
+) -> bool {
+    let mut errors = Vec::new();
+    match result {
+        Err(e) => errors.push(e),
+        Ok(rows) => {
+            if let Some(key) = property {
+                for row in rows {
+                    let v = row.lookup(key, &mut errors);
+                    if v != PropertyValue::Null {
+                        output(api, &format!("{v}\n"))
+                    }
+                }
+            } else if rows
+                .first()
+                .is_some_and(|r| matches!(r.type_name, "String" | "PathInfo" | "Bool"))
+            {
+                for row in rows {
+                    if let Some(v) = row.get("Value").or_else(|| row.get("Path")) {
+                        output(api, &format!("{v}\n"))
+                    }
+                }
+            } else {
+                let table = format::table(&rows, api.columns());
+                output(api, &table)
+            }
         }
-        Some(p.to_str()?.into())
     }
-    #[cfg(target_os = "none")]
-    {
-        let _ = cwd;
-        if !path.is_empty() {
-            sunlight_libc::chdir(path.as_bytes()).ok()?
-        }
-        let mut buf = [0; sunlight_libc::MAX_PATH];
-        let n = sunlight_libc::getcwd(&mut buf).ok()?;
-        Some(core::str::from_utf8(&buf[..n]).ok()?.into())
+    for e in &errors {
+        let message = e
+            .get("Exception")
+            .map(ToString::to_string)
+            .unwrap_or_default()
+            .replace(char::is_control, " ");
+        output(api, &format!("{cmd}: {message}\n"));
     }
+    errors.is_empty()
 }
 pub fn run(api: &mut impl ConsoleApi, colors: &Palette) -> u8 {
+    match Namespace::session() {
+        Ok(ns) => run_with(api, colors, ns),
+        Err(_) => {
+            api.write_console_w("Prism: Storage unavailable.\r\n");
+            1
+        }
+    }
+}
+fn run_with(api: &mut impl ConsoleApi, colors: &Palette, ns: Namespace) -> u8 {
+    let mut success = true;
+    let mut last = 0;
     let mut status = 0;
     let mut env = Environment::new();
-    let mut cwd = directory(".", "").unwrap_or_else(|| "/".into());
+    let mut cwd = String::from("/");
     loop {
         api.begin_prompt();
         prompt(api, colors, &cwd, status);
@@ -99,9 +139,15 @@ pub fn run(api: &mut impl ConsoleApi, colors: &Palette) -> u8 {
         if line.trim().is_empty() {
             continue;
         }
-        let Some(AstNode::Command(cmd)) = parse_line(&line) else {
+        let line = line.trim();
+        let (source, prop) = line
+            .strip_prefix("(")
+            .and_then(|s| s.rsplit_once(")."))
+            .map_or((line, None), |(s, k)| (s, Some(k)));
+        let Some(AstNode::Command(cmd)) = parse_line(source) else {
             api.write_console_w("Invalid command\r\n");
             status = 2;
+            success = false;
             continue;
         };
         if !cmd.redirections.is_empty()
@@ -113,33 +159,55 @@ pub fn run(api: &mut impl ConsoleApi, colors: &Palette) -> u8 {
         {
             api.write_console_w("Unsupported syntax\r\n");
             status = 2;
+            success = false;
             continue;
         }
         let args: Vec<String> = cmd
             .argv
             .into_iter()
-            .map(|w| w.parts.into_iter().map(|p| p.text).collect())
+            .map(|w| {
+                w.parts
+                    .into_iter()
+                    .map(|p| {
+                        use sunshell::parser::Quote;
+                        if matches!(p.quote, Quote::Unquoted | Quote::Double) {
+                            if p.text == "$?" {
+                                return PropertyValue::Bool(success).to_string();
+                            }
+                            if p.text.eq_ignore_ascii_case("$LASTEXITCODE") {
+                                return last.to_string();
+                            }
+                        }
+                        p.text
+                    })
+                    .collect()
+            })
             .collect();
         let Some(name) = args.first() else { continue };
         let rest = args[1..].join(" ");
         let previous = status;
         status = 0;
+        if let Some(cmd) = commands::resolve(name) {
+            success = render(
+                api,
+                cmd,
+                commands::execute(&ns, &mut cwd, cmd, &args[1..]),
+                prop,
+            );
+            continue;
+        }
+        if prop.is_some() {
+            success = false;
+            api.write_console_w("Unsupported expression\r\n");
+            continue;
+        }
+        if line == "$?" || line.eq_ignore_ascii_case("$LASTEXITCODE") {
+            output(api, &format!("{name}\n"));
+            success = true;
+            continue;
+        }
         match name.to_ascii_lowercase().as_str() {
             "echo" => api.write_console_w(&format!("{rest}\r\n")),
-            "pwd" => api.write_console_w(&format!("{cwd}\r\n")),
-            "cd" => {
-                let path = if rest.is_empty() {
-                    variable("HOME", "/")
-                } else {
-                    rest
-                };
-                if let Some(dir) = directory(&cwd, &path) {
-                    cwd = dir
-                } else {
-                    api.write_console_w("Directory unavailable\r\n");
-                    status = 1
-                }
-            }
             "set" => {
                 if let Some((key, value)) = rest.split_once('=').filter(|(k, _)| !k.is_empty()) {
                     env.insert(key.into(), value.into());
@@ -165,12 +233,16 @@ pub fn run(api: &mut impl ConsoleApi, colors: &Palette) -> u8 {
                 }
             }
             _ => {
-                status = api.launch(&args, &cwd, &env);
+                status = ns
+                    .child_cwd(&cwd)
+                    .map_or(127, |dir| api.launch(&args, &dir, &env));
+                last = status;
                 if status == 127 {
                     api.write_console_w("Program unavailable\r\n")
                 }
             }
         }
+        success = status == 0;
     }
 }
 

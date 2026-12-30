@@ -1,6 +1,6 @@
 //! Single-writer numbered guest workspaces. Never concatenate DOS names
 //! with a host path. An abandoned lock requires explicit offline recovery.
-mod directory;
+pub(crate) mod directory;
 use super::*;
 use sunlight_libc as fs;
 use sunlight_ui_chronos::Session;

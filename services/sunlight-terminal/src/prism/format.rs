@@ -3,8 +3,12 @@ use alloc::{
     string::{String, ToString},
     vec::Vec,
 };
-use core::fmt::Write;
-use sunlight_tui::width::{cells, Align, Field};
+use sunlight_tui::width::{cells, prefix};
+
+// TerminalGrid advances per scalar, including both characters of lam-alef.
+fn visible(s: &str) -> usize {
+    s.chars().map(|c| cells(c.encode_utf8(&mut [0; 4]))).sum()
+}
 
 pub fn table(rows: &[PipelineObject], width: usize) -> String {
     let Some(first) = rows.first() else {
@@ -31,7 +35,7 @@ pub fn table(rows: &[PipelineObject], width: usize) -> String {
                         .map(ToString::to_string)
                         .unwrap_or_default()
                         .replace(char::is_control, "�");
-                    *w = (*w).max(cells(&s));
+                    *w = (*w).max(visible(&s));
                     s
                 })
                 .collect()
@@ -50,12 +54,23 @@ pub fn table(rows: &[PipelineObject], width: usize) -> String {
             if i > 0 {
                 out.push(' ')
             }
-            let align = if columns[i] == "Length" {
-                Align::Right
+            let truncated = visible(s) > *w;
+            let text = if truncated {
+                prefix(s, w.saturating_sub(1))
             } else {
-                Align::Left
+                s
             };
-            let _ = write!(out, "{}", Field(s, *w, align, "…"));
+            let suffix = if truncated && *w > 0 { "…" } else { "" };
+            let padding = " ".repeat(w.saturating_sub(visible(text) + cells(suffix)));
+            let right = columns[i] == "Length";
+            if right {
+                out.push_str(&padding)
+            }
+            out.push_str(text);
+            out.push_str(suffix);
+            if !right {
+                out.push_str(&padding)
+            }
         }
         out.truncate(out.trim_end_matches(' ').len());
         out.push('\n');
