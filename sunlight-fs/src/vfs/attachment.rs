@@ -221,7 +221,7 @@ impl<D: BlockDevice> Vfs<D> {
             .mounts
             .iter()
             .enumerate()
-            .any(|(slot, mount)| mount.is_none() && self.next_tags[slot] <= u16::from(u8::MAX))
+            .any(|(slot, mount)| mount.is_none() && self.next_tags[slot] <= super::MAX_MOUNT_TAG)
         {
             return Err(FsError::TooManyOpenFiles);
         }
@@ -235,7 +235,7 @@ impl<D: BlockDevice> Vfs<D> {
             .mounts
             .iter()
             .enumerate()
-            .position(|(slot, mount)| mount.is_none() && self.next_tags[slot] <= u16::from(u8::MAX))
+            .position(|(slot, mount)| mount.is_none() && self.next_tags[slot] <= super::MAX_MOUNT_TAG)
             .ok_or(FsError::TooManyOpenFiles)?;
         let id = u64::from(self.next_tags[slot]) + 1;
         self.mount_with_metadata(target, FsNode::Ram(fs), 0, false)?;

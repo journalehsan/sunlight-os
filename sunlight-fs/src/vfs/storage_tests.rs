@@ -885,8 +885,8 @@ fn busy_close_sync_failure_retry_and_exact_remount() {
 fn exhausted_mount_incarnations_retire_without_aliasing() {
     let (mut vfs, disk) = fixture();
     let mut oldest = None;
-    // Seven runtime slots, each with 32 nonwrapping incarnations.
-    for _ in 0..224 {
+    // Seven runtime slots, each with 64 nonwrapping incarnations.
+    for _ in 0..448 {
         mount(&mut vfs, &disk);
         let handle = vfs.open("/mnt/HELLO.TXT").unwrap();
         assert_eq!(
@@ -896,6 +896,7 @@ fn exhausted_mount_incarnations_retire_without_aliasing() {
         );
         if let Some(old) = oldest {
             assert_eq!(vfs.close(old), Err(FsError::BadHandle));
+            assert_eq!(vfs.close(FileHandle(handle.0 | (1 << 30))), Err(FsError::BadHandle));
         } else {
             oldest = Some(handle);
         }

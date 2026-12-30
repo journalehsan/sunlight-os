@@ -749,8 +749,7 @@ fn find_xargs_pipeline_utilities_have_path_visible_stubs() {
 #[test]
 fn exclusive_create_releases_inode_when_handle_generations_are_exhausted() {
     let mut fs = Tmpfs::new(&[]);
-    fs.generations
-        .fill((1 << (22 - crate::vfs::HANDLE_SLOT_BITS)) - 1);
+    fs.generations.fill(crate::vfs::HANDLE_GENERATION_MAX);
     let baseline = fs.usage();
 
     assert_eq!(

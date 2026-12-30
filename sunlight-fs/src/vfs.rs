@@ -23,28 +23,33 @@ pub const FAT_MAX_HANDLES: usize = 16;
 // Open handles are private backend capabilities, not indexes that callers may
 // safely retain after close.  Keep the slot in the low bits and tag each new
 // incarnation with a generation. The kernel fd table reserves two high bits
-// for handle kind. VFS uses 22 local bits plus 8 mount-incarnation bits,
-// leaving 16 local generation bits with six bits for backend slots.
-pub const HANDLE_SLOT_BITS: u32 = 6;
+// for handle kind. VFS uses 9 mount-incarnation bits, 16 generation
+// bits and 5 zero-based slot bits. Generation zero already excludes handle 0.
+pub const HANDLE_SLOT_BITS: u32 = 5;
+const LOCAL_BITS: u32 = HANDLE_SLOT_BITS + 16;
+const LOCAL_MASK: u32 = (1 << LOCAL_BITS) - 1;
+const MAX_MOUNT_TAG: u16 = (1 << (30 - LOCAL_BITS)) - 1;
+const _: () = assert!(crate::ramfs::RAMFS_MAX_HANDLES <= 1 << HANDLE_SLOT_BITS);
+const _: () = assert!(FAT_MAX_HANDLES <= 1 << HANDLE_SLOT_BITS);
 const HANDLE_SLOT_MASK: u32 = (1 << HANDLE_SLOT_BITS) - 1;
-const HANDLE_GENERATION_MAX: u32 = (1 << (22 - HANDLE_SLOT_BITS)) - 1;
+pub(crate) const HANDLE_GENERATION_MAX: u32 = u16::MAX as u32;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct FileHandle(pub u32);
 
 pub(crate) fn make_local_handle(slot: usize, generation: u32) -> FileHandle {
-    debug_assert!(slot < (HANDLE_SLOT_MASK as usize));
+    debug_assert!(slot <= HANDLE_SLOT_MASK as usize);
     debug_assert!((1..=HANDLE_GENERATION_MAX).contains(&generation));
-    FileHandle((generation << HANDLE_SLOT_BITS) | (slot as u32 + 1))
+    FileHandle((generation << HANDLE_SLOT_BITS) | slot as u32)
 }
 
 pub(crate) fn split_local_handle(handle: FileHandle) -> Result<(usize, u32), FsError> {
     let slot = handle.0 & HANDLE_SLOT_MASK;
     let generation = handle.0 >> HANDLE_SLOT_BITS;
-    if slot == 0 || generation == 0 {
+    if generation == 0 || generation > HANDLE_GENERATION_MAX {
         return Err(FsError::BadHandle);
     }
-    Ok(((slot - 1) as usize, generation))
+    Ok((slot as usize, generation))
 }
 
 /// Retire exhausted slots rather than resurrecting an older capability.
@@ -1340,7 +1345,7 @@ impl<D: BlockDevice> FileSystem for FsNode<D> {
 pub struct Mount<D: BlockDevice = NullDevice> {
     path: String,
     fs: FsNode<D>,
-    tag: u8,
+    tag: u16,
     source: u64,
     protected: bool,
     open_handles: usize,
@@ -1517,9 +1522,9 @@ impl<D: BlockDevice> Vfs<D> {
             .mounts
             .iter()
             .enumerate()
-            .position(|(i, m)| m.is_none() && self.next_tags[i] <= u8::MAX as u16)
+            .position(|(i, m)| m.is_none() && self.next_tags[i] <= MAX_MOUNT_TAG)
             .ok_or(FsError::TooManyOpenFiles)?;
-        let tag = self.next_tags[slot] as u8;
+        let tag = self.next_tags[slot];
         let mut mount_path = String::new();
         mount_path
             .try_reserve_exact(path.len())
@@ -2316,9 +2321,9 @@ impl<D: BlockDevice> Vfs<D> {
     }
 
     fn unpack_handle(&self, handle: FileHandle) -> Result<(usize, FileHandle), FsError> {
-        let tag = (handle.0 >> 22) as u8;
+        let tag = (handle.0 >> LOCAL_BITS) as u16;
         let index = (tag as usize) % MAX_MOUNTS;
-        let local = handle.0 & 0x003f_ffff;
+        let local = handle.0 & LOCAL_MASK;
         let mount = self.mounts[index].as_ref().ok_or(FsError::BadHandle)?;
         if local == 0 || mount.tag != tag {
             return Err(FsError::BadHandle);
@@ -2409,7 +2414,7 @@ impl<D: BlockDevice> Default for Vfs<D> {
 }
 
 fn pack_handle(mount_idx: usize, local: FileHandle) -> FileHandle {
-    FileHandle(((mount_idx as u32) << 22) | (local.0 & 0x003f_ffff))
+    FileHandle(((mount_idx as u32) << LOCAL_BITS) | (local.0 & LOCAL_MASK))
 }
 
 #[cfg(test)]
