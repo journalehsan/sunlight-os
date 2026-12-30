@@ -1,0 +1,51 @@
+{
+  "milestone": "PRISM-TEST-01",
+  "target": "x86_64-unknown-linux-gnu",
+  "golden_commit": "7674f72cc",
+  "cargo_deny": {"version": "0.22.3", "allow": ["MIT"], "advisories": "pass", "bans": "pass", "licenses": "pass", "sources": "pass"},
+  "console_conformance": {
+    "result": "pass",
+    "first_run": {"result": "fail", "reason": "not implemented: Console key adapter", "pre_interrupt_cmp_exit": 0},
+    "golden": "tools/prism-test/golden/dump.json",
+    "cmp": {"result": "pass", "bytes": 333, "before_exit": 0, "after_exit": 0, "before_vs_after_exit": 0},
+    "size": [80, 25],
+    "cursor_row_column": [5, 14],
+    "unicode_advance": 11,
+    "rectangle_cursor_unchanged": true,
+    "attributes": 7,
+    "window_top": 0,
+    "received_grid_matches": true,
+    "interrupt_events": 1,
+    "etx_cells": 0,
+    "poll": "Eof",
+    "exit_status": 42
+  },
+  "console_pressure": {
+    "result": "pass",
+    "first_run": {"result": "fail", "width": 112, "fresh_allocations": 4},
+    "golden": "tools/prism-test/golden/pressure.json",
+    "scroll": {
+      "result": "pass",
+      "lines_written": 1000,
+      "columns": 80,
+      "lines_scrolled": 976,
+      "max_lines": 10000,
+      "max_bytes": 3200000,
+      "retained_lines": 64,
+      "scrollback_bytes": 143360,
+      "rss_source": "/proc/self/smaps_rollup sampled after each line",
+      "rss_baseline_bytes": 2502656,
+      "rss_peak_bytes": 2850816,
+      "rss_growth_bytes": 348160,
+      "max_rss_growth_bytes": 3200000
+    },
+    "wrap": {"result": "pass", "width": 80, "cells": 400, "rows": 5, "cursor_row_column": [4, 79]},
+    "resize_assertions": {"frames_per_width": 8, "rows": 25, "all_cells_match": true, "cursor_in_range": true, "oldest_preserved": true, "fresh_allocations": 0, "realloc_allowed": true},
+    "resize": [
+      {"width": 112, "result": "pass", "border": true, "cursor_in_range": true, "oldest_preserved": true, "fresh_allocations": 0},
+      {"width": 178, "result": "pass", "border": true, "cursor_in_range": true, "oldest_preserved": true, "fresh_allocations": 0},
+      {"width": 132, "result": "pass", "border": true, "cursor_in_range": true, "oldest_preserved": true, "fresh_allocations": 0},
+      {"width": 160, "result": "pass", "border": true, "cursor_in_range": true, "oldest_preserved": true, "fresh_allocations": 0}
+    ]
+  }
+}

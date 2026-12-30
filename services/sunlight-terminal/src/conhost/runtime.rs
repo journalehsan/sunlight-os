@@ -1,4 +1,4 @@
-use super::{
+use crate::conhost::{
     pipe::{self, Service},
     Event, Host, Read,
 };

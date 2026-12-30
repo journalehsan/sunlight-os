@@ -329,3 +329,41 @@ impl Drop for ConsoleBackend {
         let _ = self.close();
     }
 }
+
+#[cfg(target_os = "linux")]
+impl Service {
+    pub fn run_process(self, command: &mut std::process::Command) -> std::io::Result<u8> {
+        let status = command.stdin(self.input).stdout(self.output).status()?;
+        status
+            .code()
+            .map(|code| code as u8)
+            .ok_or_else(|| std::io::Error::other("console process terminated by signal"))
+    }
+
+    pub fn from_stdio() -> std::io::Result<Self> {
+        use std::os::fd::AsFd;
+        Ok(Self {
+            input: std::io::stdin().as_fd().try_clone_to_owned()?.into(),
+            output: std::io::stdout().as_fd().try_clone_to_owned()?.into(),
+            record: [0; 5],
+            used: 0,
+            utf8: Default::default(),
+        })
+    }
+}
+
+/// Mask for either left or right Ctrl in a console key record.
+pub const CTRL_PRESSED: u32 = 0x000c;
+impl ConsoleBackend {
+    pub fn key_event(&mut self, unicode_char: char, control_state: u32) -> Result<(), Error> {
+        if unicode_char == '\x03' && control_state & CTRL_PRESSED != 0 {
+            return self.interrupt();
+        }
+        let mut buf = [0; 4];
+        let bytes = unicode_char.encode_utf8(&mut buf).as_bytes();
+        if self.pending.len() + bytes.len() * 5 > 40960 {
+            return Err(Error::Backpressure);
+        }
+        self.write_input(bytes).map(|_| ())
+    }
+}

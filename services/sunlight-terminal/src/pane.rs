@@ -90,7 +90,7 @@ impl Pane {
                     view.cursor_color = Some(palette.cursor);
                     use crate::conhost::pipe::ConsoleBackend;
                     #[cfg(target_os = "linux")]
-                    let mut backend = ConsoleBackend::spawn(crate::conhost::run)?;
+                    let mut backend = ConsoleBackend::spawn(crate::conhost_runtime::run)?;
                     #[cfg(target_os = "none")]
                     let mut backend = ConsoleBackend::spawn()?;
                     backend.resize(size.columns, size.rows)?;

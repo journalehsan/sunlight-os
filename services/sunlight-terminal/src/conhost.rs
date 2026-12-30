@@ -3,6 +3,7 @@
 use alloc::{collections::VecDeque, format, string::String};
 use sunlight_tui::width::cells;
 use sunlight_ui_terminal::{osc::OscParser, Error, Size, TerminalCore};
+#[path = "conhost/pipe.rs"]
 pub mod pipe;
 #[cfg(test)]
 mod tests;
@@ -66,6 +67,9 @@ impl<W: FnMut(&[u8])> Host<W> {
             echo: true,
             virtual_terminal_processing: false,
         })
+    }
+    pub fn screen(&self) -> &TerminalCore {
+        &self.grid
     }
     fn send(&mut self, bytes: &[u8]) {
         self.grid.feed(bytes);
@@ -235,6 +239,3 @@ impl<W: FnMut(&[u8])> Host<W> {
         Read::Pending
     }
 }
-
-mod runtime;
-pub use runtime::run;

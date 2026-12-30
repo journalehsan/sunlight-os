@@ -34,19 +34,9 @@ pub use paint::paint_cell;
 mod view;
 pub use view::*;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Error {
-    Transport,
-    Timeout,
-    Rejected,
-    Wait,
-    Closed,
-    Resize,
-    Backpressure,
-    Clipboard,
-    Launch,
-    Capacity,
-}
+mod contract;
+pub use contract::Error;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Status {
     Running,

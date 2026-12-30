@@ -8,6 +8,8 @@ use sunlight_ui::{
 };
 mod chrome;
 pub mod conhost;
+#[path = "conhost/runtime.rs"]
+mod conhost_runtime;
 mod pane;
 mod prism;
 mod profile;
@@ -510,7 +512,7 @@ pub extern "C" fn _start(argc: u64, argv: *const *const u8, env: *const *const u
         }
         let arg = unsafe { core::slice::from_raw_parts(ptr, n) };
         if arg == b"--prism-conhost" {
-            ProcessExit::exit(conhost::run(conhost::pipe::Service::native()).into())
+            ProcessExit::exit(conhost_runtime::run(conhost::pipe::Service::native()).into())
         }
         if arg == b"--profile=prism" {
             host.settings.default = PROFILES[3];
