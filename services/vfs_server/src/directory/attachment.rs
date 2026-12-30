@@ -258,7 +258,9 @@ impl<D: BlockDevice> DirectoryPair<D> {
                     16
                 })
                 .map_err(|_| FsError::NoMemory)?;
-            let fs_type = if volume.fat {
+            let fs_type = if volume.minix {
+                api::STATFS_MINIX3
+            } else if volume.fat {
                 api::STATFS_VFAT
             } else {
                 api::STATFS_TMPFS

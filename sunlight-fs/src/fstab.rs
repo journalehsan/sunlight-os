@@ -143,6 +143,13 @@ pub fn parse_fstab(text: &str) -> Result<FstabTable<'_>, FstabError> {
                 if device == "/dev/ram0" && mountpoint == "/" && options == "defaults" => {}
             "bootfs" if device == "/dev/sda1" && mountpoint == "/boot" && options == "defaults" => {
             }
+            // Manual qualification only. StorageCtl authenticates the exact
+            // partition UUID, target and private account on every admission.
+            "minix3"
+                if option_env!("SUNLIGHT_MINIX_RW") == Some("1")
+                    && parse_partuuid(device).is_some()
+                    && mountpoint == "/mnt/minix-test"
+                    && options == "rw,noauto,user-data=0" => {}
             "fat32" => {
                 if parse_partuuid(device).is_none() {
                     return Err(fail("fat32 source requires a nonzero GPT PARTUUID"));
@@ -194,7 +201,8 @@ pub fn parse_fstab(text: &str) -> Result<FstabTable<'_>, FstabError> {
                 return Err(fail("duplicate target"));
             }
             if old.device == device
-                || (fs_type == "fat32" && parse_partuuid(old.device) == parse_partuuid(device))
+                || (matches!(fs_type, "fat32" | "minix3")
+                    && parse_partuuid(old.device) == parse_partuuid(device))
             {
                 return Err(fail("duplicate source"));
             }

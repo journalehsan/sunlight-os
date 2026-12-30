@@ -1614,6 +1614,7 @@ impl<D: BlockDevice> Vfs<D> {
         let (index, _) = self.resolve_mount(path).ok()?;
         match &self.mounts[index].as_ref()?.fs {
             FsNode::Fat(fs) => fs.private_owner,
+            FsNode::Minix(fs) => fs.private_owner,
             _ => None,
         }
     }

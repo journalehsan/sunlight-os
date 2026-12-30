@@ -865,6 +865,11 @@ impl RetainedStorage {
             // Writable MINIX settles its lease after the final barrier.
             // Keep storage authorization, epoch validation and busy checks.
             if owner.is_minix_mount(id) {
+                if option_env!("SUNLIGHT_MINIX_RW")==Some("1") {
+                    let usage=owner.minix_usage(id);
+                    let heap=sunlight_libc::alloc::heap_stats().requested_user_bytes;
+                    sunlight_ipc::debug_log(&alloc::format!("[MINIX] teardown id={id} refs,inodes,zones={usage:?} handles={} heap={heap}",owner.open_handle_count()));
+                }
                 owner
                     .unmount(id)
                     .map_err(|error| storage_errno(error.into()))?;
@@ -1264,13 +1269,14 @@ impl RetainedStorage {
                             }
                             let mut fs = reservation.lock(namespace)?;
                             if matches!(&backend, Some(sunlight_fs::FsNode::Minix(_))) {
-                                if private_owner.is_some() || reservation.protected_boot {
+                                if private_owner != Some(0) || reservation.protected_boot {
                                     return Err(Error::Stale);
                                 }
                                 return Ok(fs.publish_minix_rw(
                                     &reservation.target,
                                     source,
                                     &mut backend,
+                                    private_owner,
                                 )?);
                             }
                             let id = fs.publish_retained_device_with_owner(

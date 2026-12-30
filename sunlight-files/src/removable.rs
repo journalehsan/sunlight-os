@@ -47,7 +47,9 @@ impl VolumeInfo {
         }
         let field = |offset| u32::from_le_bytes(record[offset..offset + 4].try_into().unwrap());
         Some(Self {
-            filesystem: if field(20) == wire::STATFS_VFAT {
+            filesystem: if field(20) == wire::STATFS_MINIX3 {
+                "MINIX v3"
+            } else if field(20) == wire::STATFS_VFAT {
                 "FAT32"
             } else {
                 "tmpfs"
@@ -411,6 +413,10 @@ impl FilesApp {
     pub(super) fn on_volume(&self) -> bool {
         self.state.view_mode == ViewMode::Directory
             && path_matches(self.state.current_path.as_str(), "/mnt")
+            && !self.media.containing(self.state.current_path.as_str()).is_some_and(|drive| {
+                !drive.protected && !drive.removable && drive.mount.is_some()
+                    && drive.info.is_some_and(|info| info.filesystem == "MINIX v3" && !info.read_only)
+            })
     }
 
     pub(super) fn current_removable(&self) -> Option<&Drive> {

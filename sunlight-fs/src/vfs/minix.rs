@@ -11,6 +11,7 @@ struct Open {
 
 pub struct MinixFs {
     volume: RefCell<Volume>,
+    pub(super) private_owner: Option<u32>,
     pub(super) settle: Option<Settlement>,
     slots: [(u32, Option<Open>); 16],
 }
@@ -23,6 +24,7 @@ impl<D: BlockDevice> Vfs<D> {
         settle: Option<Settlement>,
     ) -> Result<FsNode<D>, FsError> {
         Ok(FsNode::Minix(Box::new(MinixFs {
+            private_owner: None,
             volume: RefCell::new(Volume::mount_rw(device, clock)?),
             slots: core::array::from_fn(|_| (0, None)),
             settle,
@@ -33,13 +35,20 @@ impl<D: BlockDevice> Vfs<D> {
         path: &str,
         source: u64,
         backend: &mut Option<FsNode<D>>,
+        private_owner: Option<u32>,
     ) -> Result<u64, FsError> {
         if path != "/mnt/minix-test" || !matches!(backend,Some(FsNode::Minix(fs)) if fs.writable())
         {
             return Err(FsError::OperationNotPermitted);
         }
         self.validate_runtime_target(path, source)?;
-        let slot = self.install_mount(path, source, false, || backend.take().unwrap())?;
+        let slot = self.install_mount(path, source, false, || {
+            let Some(FsNode::Minix(mut fs)) = backend.take() else {
+                unreachable!()
+            };
+            fs.private_owner = private_owner;
+            FsNode::Minix(fs)
+        })?;
         Ok(u64::from(self.mounts[slot].as_ref().unwrap().tag) + 1)
     }
     pub fn mount_minix_rw(
@@ -51,7 +60,7 @@ impl<D: BlockDevice> Vfs<D> {
     ) -> Result<u64, FsError> {
         self.validate_runtime_target(path, source)?;
         let mut backend = Some(Self::prepare_minix_rw(device, clock, None)?);
-        self.publish_minix_rw(path, source, &mut backend)
+        self.publish_minix_rw(path, source, &mut backend, None)
     }
     pub fn minix_truncate_to(&mut self, h: FileHandle, size: usize) -> Result<(), FsError> {
         let (index, local) = self.unpack_handle(h)?;
@@ -61,6 +70,20 @@ impl<D: BlockDevice> Vfs<D> {
         };
         let id = fs.get(local)?.number;
         fs.volume.get_mut().truncate(id, size)
+    }
+    /// Open mount references and exact inode and zone use, under the VFS lock.
+    pub fn minix_usage(&mut self, id: u64) -> Result<(usize, u32, u32), FsError> {
+        let m = self
+            .mounts
+            .iter_mut()
+            .flatten()
+            .find(|m| u64::from(m.tag) + 1 == id)
+            .ok_or(FsError::NotFound)?;
+        let FsNode::Minix(fs) = &mut m.fs else {
+            return Err(FsError::Unsupported);
+        };
+        let (inodes, zones) = fs.volume.get_mut().allocation()?;
+        Ok((m.open_handles as usize, inodes, zones))
     }
     pub fn is_minix_mount(&self, id: u64) -> bool {
         self.mounts
@@ -81,6 +104,7 @@ impl<D: BlockDevice> Vfs<D> {
         }
         self.validate_runtime_target(path, source)?;
         let fs = MinixFs {
+            private_owner: None,
             volume: RefCell::new(Volume::mount(device)?),
             settle: None,
             slots: core::array::from_fn(|_| (0, None)),
@@ -110,6 +134,10 @@ fn metadata(node: Inode) -> FileStat {
     }
 }
 impl MinixFs {
+    #[cfg(any(not(target_os = "none"), feature = "attachment-transactions"))]
+    pub(super) fn capacity(&self) -> Result<(u32, u32, u32), FsError> {
+        self.volume.borrow_mut().capacity()
+    }
     pub(super) fn writable(&self) -> bool {
         self.volume.borrow().writable()
     }

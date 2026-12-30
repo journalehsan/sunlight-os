@@ -47,6 +47,34 @@ impl Volume {
     pub fn writable(&self) -> bool {
         self.writer.is_some()
     }
+    /// Exact data-zone accounting for bounded writable volumes.
+    pub fn allocation(&mut self) -> Result<(u32, u32)> {
+        if !self.writable() {
+            return Err(Unsupported);
+        }
+        let mut used = [0; 2];
+        for (total, (map, end)) in used
+            .iter_mut()
+            .zip([(2, self.inodes), (self.zmap, self.zones - self.first)])
+        {
+            let mut page = [0; 512];
+            for i in 0..=end {
+                if i % 4096 == 0 {
+                    page = self.sector(map + i / 8192, i / 4096 % 2)?
+                }
+                if i != 0 && bit(&page, i) {
+                    *total += 1
+                }
+            }
+        }
+        Ok((used[0], used[1]))
+    }
+    #[cfg(any(not(target_os = "none"), feature = "attachment-transactions"))]
+    pub(crate) fn capacity(&mut self) -> Result<(u32, u32, u32)> {
+        let (_, used) = self.allocation()?;
+        let total = self.zones - self.first;
+        Ok((1024, total, total - used))
+    }
     fn verify(&mut self) -> Result<()> {
         let mut refs = vec![0u16; self.inodes as usize + 1];
         let mut zones = vec![false; self.zones as usize];

@@ -40,6 +40,7 @@ pub struct AttachmentCapacity {
 }
 
 pub struct AttachmentVolume {
+    pub minix: bool,
     pub id: u64,
     pub fat: bool,
     pub read_only: bool,
@@ -132,6 +133,7 @@ impl<D: BlockDevice> Vfs<D> {
         let id = u64::from(mount.tag) + 1;
         match &mount.fs {
             FsNode::Ram(fs) => Ok(AttachmentVolume {
+                minix: false,
                 id,
                 fat: false,
                 read_only: false,
@@ -144,6 +146,7 @@ impl<D: BlockDevice> Vfs<D> {
                     && !fs.fat.media_uncertain() =>
             {
                 Ok(AttachmentVolume {
+                    minix: false,
                     id,
                     fat: true,
                     read_only: fs.fat.device().is_read_only(),
@@ -151,6 +154,14 @@ impl<D: BlockDevice> Vfs<D> {
                     capacity: fs.fat.capacity(),
                 })
             }
+            FsNode::Minix(fs) if fs.writable() => Ok(AttachmentVolume {
+                id,
+                minix: true,
+                fat: false,
+                read_only: false,
+                label: [0; 11],
+                capacity: Some(fs.capacity()?),
+            }),
             FsNode::Fat(_) | FsNode::Minix(_) => Err(FsError::Unsupported),
         }
     }
@@ -619,7 +630,7 @@ impl<D: BlockDevice> Vfs<D> {
             let protected = mount.protected;
             let fat = matches!(mount.fs, FsNode::Fat(_));
             let minix = matches!(mount.fs, FsNode::Minix(_));
-            let minix_rw=matches!(&mount.fs,FsNode::Minix(fs) if fs.writable());
+            let minix_rw = matches!(&mount.fs,FsNode::Minix(fs) if fs.writable());
             let supported =
                 minix || matches!(mount.fs, FsNode::Ram(_)) || mount.device_attachment.is_some();
             let stat = match self.stat_beneath(root, root, &mountpoint, caller) {
