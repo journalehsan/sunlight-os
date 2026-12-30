@@ -1445,6 +1445,79 @@ fn guarded_transfer_and_cancel() {
 
 #[test]
 #[ignore]
+fn guarded_fat_refusal_preserves_both_volumes() {
+    let path = small("fat-guard.img");
+    let mut image = sunlight_fat::testimg::FatImageBuilder::new(1);
+    image.add_file(image.root(), "ORIGINAL.TXT", b"fat original");
+    let mut fat_bytes = image.build();
+    let fat_before = fat_bytes.clone();
+    let minix_before;
+    {
+        let mut vfs = Vfs::new();
+        vfs.mount_tmpfs("/", Tmpfs::new(&[])).unwrap();
+        vfs.mkdir("/mnt", 0, 0, 0o755).unwrap();
+        vfs.mkdir(ROOT, 0, 0, 0o755).unwrap();
+        vfs.mkdir("/mnt/fat", 0, 0, 0o755).unwrap();
+        let mount = vfs.mount_minix_rw(ROOT, 42, disk(&path), clock).unwrap();
+        let fat = sunlight_fat::Fat32::mount(sunlight_block::MemDisk::new(&mut fat_bytes)).unwrap();
+        vfs.publish_prepared_device("/mnt/fat", FatFs::new_attachment(fat)).unwrap();
+        let root = vfs.open("/").unwrap();
+        let fat_root = vfs.open("/mnt/fat").unwrap();
+        let minix_root = vfs.open(ROOT).unwrap();
+        let fat_source = vfs.open("/mnt/fat/ORIGINAL.TXT").unwrap();
+        let minix_source = vfs.create_file_exclusive(FILE, 0, 0, 0o600).unwrap();
+        vfs.write(minix_source, 0, b"minix original").unwrap();
+        minix_before = fs::read(&path).unwrap();
+        let admin = Credential { uid: 0, gid: 0 };
+        let scope = (root, root);
+        let baseline = vfs.open_handle_count();
+
+        assert_eq!(
+            vfs.guarded_transfer_create(
+                scope, (fat_root, "/mnt/fat/STAGE.TXT"), admin, 0o600, false, |_, _| Ok(())
+            ),
+            Err(Unsupported)
+        );
+        assert_eq!(
+            vfs.guard_file_mutation(
+                scope, (minix_source, FILE), Some(("/mnt/fat/ORIGINAL.TXT", fat_root)),
+                admin, |_, _, _| Ok(())
+            ),
+            Err(AlreadyExists)
+        );
+        assert_eq!(
+            vfs.guard_file_mutation(
+                scope, (minix_source, FILE), Some(("/mnt/fat/ABSENT.TXT", fat_root)),
+                admin, |_, _, _| Ok(())
+            ),
+            Err(Unsupported)
+        );
+        assert_eq!(
+            vfs.guard_file_mutation(
+                scope, (fat_source, "/mnt/fat/ORIGINAL.TXT"), Some((FILE, minix_root)),
+                admin, |_, _, _| Ok(())
+            ),
+            Err(Unsupported)
+        );
+        assert_eq!(
+            vfs.guard_file_mutation(scope, (fat_source, "/mnt/fat/ORIGINAL.TXT"), None, admin, |_, _, _| Ok(())),
+            Err(Unsupported)
+        );
+        assert_eq!(vfs.stat("/mnt/fat/STAGE.TXT"), Err(NotFound));
+        assert_eq!(vfs.stat("/mnt/fat/ABSENT.TXT"), Err(NotFound));
+        assert_eq!(vfs.open_handle_count(), baseline);
+        for handle in [minix_source, fat_source, minix_root, fat_root, root] {
+            vfs.close(handle).unwrap();
+        }
+        vfs.unmount(mount).unwrap();
+    }
+    assert_eq!(fat_bytes, fat_before);
+    assert_eq!(fs::read(&path).unwrap(), minix_before);
+    check(&path);
+}
+
+#[test]
+#[ignore]
 fn rejected_publication_preserves_the_whole_volume() {
     let image = small("rejected.img");
     let mut v = namespace();

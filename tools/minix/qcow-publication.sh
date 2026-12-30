@@ -2,8 +2,8 @@
 # Reproduce pending qcow2 mapping publication independently of any installed disk.
 # No disk arguments, repair or guest writes. Retain the observations.
 set -euo pipefail
-if [[ $# -gt 1 || ( $# -eq 1 && $1 != --abort-probe ) ]]; then
-    echo "usage: $0 [--abort-probe]" >&2
+if [[ $# -gt 1 || ( $# -eq 1 && $1 != --abort-probe && $1 != --inflight-probe ) ]]; then
+    echo "usage: $0 [--abort-probe | --inflight-probe]" >&2
     exit 2
 fi
 cd "$(dirname "$0")/../.."
@@ -12,7 +12,37 @@ cd "$(mktemp -d "$PWD/target/qcow-probe.XXXXXXXX")"
 pwd
 qemu-img --version
 findmnt -no FSTYPE -T .
-if [[ $# -eq 1 ]]; then
+if [[ ${1:-} == --inflight-probe ]]; then
+    # Kill the disposable writer after the explicit flush has entered
+    # the block-layer coroutine. Check the stack before using the result.
+    for cache in writeback directsync; do
+        image=$cache-inflight.qcow2
+        qemu-img create -q -f qcow2 "$image" 4M
+        qemu-io -f qcow2 -c 'write -P 42 0 512' "$image"
+        qemu-img snapshot -c base "$image"
+        status=0
+        timeout 30 gdb -nx -batch -iex 'set debuginfod enabled off' \
+            -ex 'set confirm off' -ex 'set disable-randomization off' \
+            -ex 'tbreak blk_flush' -ex run -ex 'bt 4' \
+            -ex 'tbreak bdrv_co_flush' -ex continue -ex 'bt 8' -ex kill \
+            --args qemu-io -f qcow2 -t "$cache" -c 'write -P 43 0 512' -c flush "$image" \
+            >"$cache.stack" 2>&1 || status=$?
+        cat "$cache.stack"
+        test "$status" = 0
+        grep -Eq '^#0 .*in blk_flush ' "$cache.stack"
+        grep -Eq '^#0 .*in bdrv_co_flush ' "$cache.stack"
+        status=0
+        qemu-img check "$image" || status=$?
+        echo "$cache inflight check_status=$status"
+        for pattern in 42 43; do
+            status=0
+            qemu-io -r -f qcow2 -c "read -P $pattern 0 512" "$image" || status=$?
+            echo "read_pattern=$pattern status=$status"
+        done
+    done
+    exit 0
+fi
+if [[ ${1:-} == --abort-probe ]]; then
     # qemu-io abort simulates a host process exit without image close. Place
     # it between acknowledged commands to distinguish completed boundaries.
     ulimit -c 0

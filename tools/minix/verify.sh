@@ -3,7 +3,7 @@ set -euo pipefail
 image=$(realpath "$1")
 mode=${2:-}
 case "$mode" in
-    ''|desktop|posix|native3|native3a|native3b|gui3a|writecopy|writecopy03b) ;;
+    ''|allocation|desktop|posix|native3|native3a|native3b|gui3a|writecopy|writecopy03b) ;;
     *) echo "unknown MINIX verification mode" >&2; exit 2 ;;
 esac
 [[ -f $image && $image != *,* ]]
