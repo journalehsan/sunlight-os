@@ -24,6 +24,7 @@ pub struct AttachmentRow {
     pub source: u64,
     pub protected: bool,
     pub fat: bool,
+    pub minix: bool,
     pub mountpoint: String,
 }
 
@@ -149,7 +150,7 @@ impl<D: BlockDevice> Vfs<D> {
                     capacity: fs.fat.capacity(),
                 })
             }
-            FsNode::Fat(_) => Err(FsError::Unsupported),
+            FsNode::Fat(_) | FsNode::Minix(_) => Err(FsError::Unsupported),
         }
     }
 
@@ -613,7 +614,9 @@ impl<D: BlockDevice> Vfs<D> {
             let source = mount.source;
             let protected = mount.protected;
             let fat = matches!(mount.fs, FsNode::Fat(_));
-            let supported = matches!(mount.fs, FsNode::Ram(_)) || mount.device_attachment.is_some();
+            let minix = matches!(mount.fs, FsNode::Minix(_));
+            let supported =
+                minix || matches!(mount.fs, FsNode::Ram(_)) || mount.device_attachment.is_some();
             let stat = match self.stat_beneath(root, root, &mountpoint, caller) {
                 Ok(stat) => stat,
                 Err(FsError::PermissionDenied) => continue,
@@ -647,6 +650,7 @@ impl<D: BlockDevice> Vfs<D> {
                 source,
                 protected,
                 fat,
+                minix,
                 mountpoint,
             });
         }

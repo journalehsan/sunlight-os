@@ -610,6 +610,12 @@ impl<D: BlockDevice> Vfs<D> {
                 }
                 if options.write {
                     let (mount, local) = self.resolve_mount(resolved.as_str())?;
+                    if matches!(
+                        self.mounts[mount].as_ref().map(|m| &m.fs),
+                        Some(FsNode::Minix(_))
+                    ) {
+                        return Err(FsError::ReadOnlyFilesystem);
+                    }
                     if let Some(super::Mount {
                         fs: super::FsNode::Ram(fs),
                         ..
@@ -871,6 +877,7 @@ impl<D: BlockDevice> Vfs<D> {
     fn path_id(fs: &mut FsNode<D>, local: &str) -> Result<u64, FsError> {
         match fs {
             FsNode::Ram(fs) => fs.object_id(local)?.ok_or(FsError::Unsupported),
+            FsNode::Minix(fs) => fs.object_id(local)?.ok_or(FsError::Unsupported),
             FsNode::Fat(fs) if fs.stable_objects => fs.stable_id(local),
             _ => Err(FsError::Unsupported),
         }

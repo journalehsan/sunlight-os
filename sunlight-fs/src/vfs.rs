@@ -7,6 +7,7 @@ use sunlight_fat::{Fat32, FatError};
 mod storage_tests;
 
 mod lookup;
+mod minix;
 mod mountinfo;
 pub use lookup::{
     BackendCapabilities, LegacyCwd, Metadata, MetadataSource, ResolvedPath, RESOLVE_PATH_MAX,
@@ -1109,6 +1110,7 @@ impl<D: BlockDevice> FileSystem for FatFs<D> {
 pub enum FsNode<D: BlockDevice = NullDevice> {
     Ram(RamFs),
     Fat(FatFs<D>),
+    Minix(alloc::boxed::Box<minix::MinixFs>),
 }
 
 impl<D: BlockDevice> FileSystem for FsNode<D> {
@@ -1116,30 +1118,35 @@ impl<D: BlockDevice> FileSystem for FsNode<D> {
         match self {
             Self::Ram(fs) => fs.capabilities(),
             Self::Fat(fs) => fs.capabilities(),
+            Self::Minix(fs) => fs.capabilities(),
         }
     }
     fn path_capabilities(&self, path: &str) -> BackendCapabilities {
         match self {
             Self::Ram(fs) => fs.path_capabilities(path),
             Self::Fat(fs) => fs.path_capabilities(path),
+            Self::Minix(fs) => fs.path_capabilities(path),
         }
     }
     fn handle_capabilities(&self, handle: FileHandle) -> BackendCapabilities {
         match self {
             Self::Ram(fs) => fs.handle_capabilities(handle),
             Self::Fat(fs) => fs.handle_capabilities(handle),
+            Self::Minix(fs) => fs.handle_capabilities(handle),
         }
     }
     fn object_id(&self, path: &str) -> Result<Option<u64>, FsError> {
         match self {
             Self::Ram(fs) => fs.object_id(path),
             Self::Fat(fs) => fs.object_id(path),
+            Self::Minix(fs) => fs.object_id(path),
         }
     }
     fn handle_object_id(&self, handle: FileHandle) -> Result<Option<u64>, FsError> {
         match self {
             Self::Ram(fs) => fs.handle_object_id(handle),
             Self::Fat(fs) => fs.handle_object_id(handle),
+            Self::Minix(fs) => fs.handle_object_id(handle),
         }
     }
 
@@ -1147,6 +1154,7 @@ impl<D: BlockDevice> FileSystem for FsNode<D> {
         match self {
             Self::Ram(fs) => fs.open(path),
             Self::Fat(fs) => fs.open(path),
+            Self::Minix(fs) => fs.open(path),
         }
     }
 
@@ -1160,6 +1168,7 @@ impl<D: BlockDevice> FileSystem for FsNode<D> {
         match self {
             Self::Ram(fs) => fs.create_file(path, uid, gid, mode),
             Self::Fat(fs) => fs.create_file(path, uid, gid, mode),
+            Self::Minix(fs) => fs.create_file(path, uid, gid, mode),
         }
     }
 
@@ -1173,6 +1182,7 @@ impl<D: BlockDevice> FileSystem for FsNode<D> {
         match self {
             Self::Ram(fs) => fs.create_file_exclusive(path, uid, gid, mode),
             Self::Fat(fs) => fs.create_file_exclusive(path, uid, gid, mode),
+            Self::Minix(fs) => fs.create_file_exclusive(path, uid, gid, mode),
         }
     }
 
@@ -1185,6 +1195,7 @@ impl<D: BlockDevice> FileSystem for FsNode<D> {
         match self {
             Self::Ram(fs) => fs.read(handle, offset, buf),
             Self::Fat(fs) => fs.read(handle, offset, buf),
+            Self::Minix(fs) => fs.read(handle, offset, buf),
         }
     }
 
@@ -1192,6 +1203,7 @@ impl<D: BlockDevice> FileSystem for FsNode<D> {
         match self {
             Self::Ram(fs) => fs.write(handle, offset, buf),
             Self::Fat(fs) => fs.write(handle, offset, buf),
+            Self::Minix(fs) => fs.write(handle, offset, buf),
         }
     }
 
@@ -1199,6 +1211,7 @@ impl<D: BlockDevice> FileSystem for FsNode<D> {
         match self {
             Self::Ram(fs) => fs.reserve(handle, size),
             Self::Fat(fs) => fs.reserve(handle, size),
+            Self::Minix(fs) => fs.reserve(handle, size),
         }
     }
 
@@ -1206,6 +1219,7 @@ impl<D: BlockDevice> FileSystem for FsNode<D> {
         match self {
             Self::Ram(fs) => fs.truncate(handle),
             Self::Fat(fs) => fs.truncate(handle),
+            Self::Minix(fs) => fs.truncate(handle),
         }
     }
 
@@ -1213,6 +1227,7 @@ impl<D: BlockDevice> FileSystem for FsNode<D> {
         match self {
             Self::Ram(fs) => fs.close(handle),
             Self::Fat(fs) => fs.close(handle),
+            Self::Minix(fs) => fs.close(handle),
         }
     }
 
@@ -1220,6 +1235,7 @@ impl<D: BlockDevice> FileSystem for FsNode<D> {
         match self {
             Self::Ram(fs) => fs.sync_file(handle),
             Self::Fat(fs) => fs.sync_file(handle),
+            Self::Minix(fs) => fs.sync_file(handle),
         }
     }
 
@@ -1227,6 +1243,7 @@ impl<D: BlockDevice> FileSystem for FsNode<D> {
         match self {
             Self::Ram(fs) => fs.sync_dir(path),
             Self::Fat(fs) => fs.sync_dir(path),
+            Self::Minix(fs) => fs.sync_dir(path),
         }
     }
 
@@ -1234,6 +1251,7 @@ impl<D: BlockDevice> FileSystem for FsNode<D> {
         match self {
             Self::Ram(fs) => fs.fstat_handle(handle),
             Self::Fat(fs) => fs.fstat_handle(handle),
+            Self::Minix(fs) => fs.fstat_handle(handle),
         }
     }
 
@@ -1241,6 +1259,7 @@ impl<D: BlockDevice> FileSystem for FsNode<D> {
         match self {
             Self::Ram(fs) => fs.stat(path),
             Self::Fat(fs) => fs.stat(path),
+            Self::Minix(fs) => fs.stat(path),
         }
     }
 
@@ -1248,6 +1267,7 @@ impl<D: BlockDevice> FileSystem for FsNode<D> {
         match self {
             Self::Ram(fs) => fs.mkdir(path, uid, gid, mode),
             Self::Fat(fs) => fs.mkdir(path, uid, gid, mode),
+            Self::Minix(fs) => fs.mkdir(path, uid, gid, mode),
         }
     }
 
@@ -1255,6 +1275,7 @@ impl<D: BlockDevice> FileSystem for FsNode<D> {
         match self {
             Self::Ram(fs) => fs.chmod(path, mode),
             Self::Fat(fs) => fs.chmod(path, mode),
+            Self::Minix(fs) => fs.chmod(path, mode),
         }
     }
 
@@ -1262,6 +1283,7 @@ impl<D: BlockDevice> FileSystem for FsNode<D> {
         match self {
             Self::Ram(fs) => fs.chown(path, uid, gid),
             Self::Fat(fs) => fs.chown(path, uid, gid),
+            Self::Minix(fs) => fs.chown(path, uid, gid),
         }
     }
 
@@ -1269,6 +1291,7 @@ impl<D: BlockDevice> FileSystem for FsNode<D> {
         match self {
             Self::Ram(fs) => fs.unlink(path),
             Self::Fat(fs) => fs.unlink(path),
+            Self::Minix(fs) => fs.unlink(path),
         }
     }
 
@@ -1276,6 +1299,7 @@ impl<D: BlockDevice> FileSystem for FsNode<D> {
         match self {
             Self::Ram(fs) => fs.rmdir(path),
             Self::Fat(fs) => fs.rmdir(path),
+            Self::Minix(fs) => fs.rmdir(path),
         }
     }
 
@@ -1283,6 +1307,7 @@ impl<D: BlockDevice> FileSystem for FsNode<D> {
         match self {
             Self::Ram(fs) => fs.rename(old, new),
             Self::Fat(fs) => fs.rename(old, new),
+            Self::Minix(fs) => fs.rename(old, new),
         }
     }
 
@@ -1294,6 +1319,7 @@ impl<D: BlockDevice> FileSystem for FsNode<D> {
         match self {
             Self::Ram(fs) => fs.read_dir(path, f),
             Self::Fat(fs) => fs.read_dir(path, f),
+            Self::Minix(fs) => fs.read_dir(path, f),
         }
     }
 
@@ -1301,6 +1327,7 @@ impl<D: BlockDevice> FileSystem for FsNode<D> {
         match self {
             Self::Ram(fs) => fs.handle_path(handle, buf),
             Self::Fat(fs) => fs.handle_path(handle, buf),
+            Self::Minix(fs) => fs.handle_path(handle, buf),
         }
     }
 }
@@ -1612,7 +1639,7 @@ impl<D: BlockDevice> Vfs<D> {
         match &mount.fs {
             FsNode::Fat(fs) if !fs.poisoned => fs.fat.capacity().ok_or(FsError::Unsupported),
             FsNode::Fat(_) => Err(FsError::Io),
-            FsNode::Ram(_) => Err(FsError::Unsupported),
+            FsNode::Ram(_) | FsNode::Minix(_) => Err(FsError::Unsupported),
         }
     }
 
@@ -1889,6 +1916,7 @@ impl<D: BlockDevice> Vfs<D> {
         match &mut mount.fs {
             FsNode::Ram(fs) => fs.fstat_handle(local_handle).map(|_| ()),
             FsNode::Fat(fs) => fs.sync_file(local_handle),
+            FsNode::Minix(fs) => fs.sync_file(local_handle),
         }
     }
 
@@ -2062,7 +2090,7 @@ impl<D: BlockDevice> Vfs<D> {
             self.prepare_private_publication(old_path, new_path, uid, gid, mode, replace)?;
         match fs {
             FsNode::Ram(fs) => fs.rename_private_if(old_local, new_local, acknowledge),
-            FsNode::Fat(_) => Err(FsError::Unsupported),
+            FsNode::Fat(_) | FsNode::Minix(_) => Err(FsError::Unsupported),
         }
     }
 
@@ -2085,7 +2113,7 @@ impl<D: BlockDevice> Vfs<D> {
             FsNode::Ram(fs) => {
                 fs.publish_runtime_if(local_handle, source, destination, acknowledge)
             }
-            FsNode::Fat(_) => Err(FsError::Unsupported),
+            FsNode::Fat(_) | FsNode::Minix(_) => Err(FsError::Unsupported),
         }
     }
 
@@ -2100,7 +2128,7 @@ impl<D: BlockDevice> Vfs<D> {
         let (mount, local_handle) = self.unpack_handle(handle)?;
         match &self.mounts[mount].as_ref().ok_or(FsError::BadHandle)?.fs {
             FsNode::Ram(fs) => fs.sealed_file_page(local_handle, offset),
-            FsNode::Fat(_) => Err(FsError::Unsupported),
+            FsNode::Fat(_) | FsNode::Minix(_) => Err(FsError::Unsupported),
         }
     }
 
@@ -2121,7 +2149,7 @@ impl<D: BlockDevice> Vfs<D> {
                 mount.open_handles += 1;
                 Ok(pack_handle(mount.tag as usize, retained))
             }
-            FsNode::Fat(_) => Err(FsError::Unsupported),
+            FsNode::Fat(_) | FsNode::Minix(_) => Err(FsError::Unsupported),
         }
     }
 
@@ -2132,7 +2160,7 @@ impl<D: BlockDevice> Vfs<D> {
                 let (bytes, inodes) = fs.usage();
                 Some((inodes, bytes / sunlight_mm::PAGE_SIZE, fs.metadata_frames()))
             }
-            FsNode::Fat(_) => None,
+            FsNode::Fat(_) | FsNode::Minix(_) => None,
         }
     }
 
@@ -2150,7 +2178,7 @@ impl<D: BlockDevice> Vfs<D> {
         }
         match &mut self.mounts[mount].as_mut().ok_or(FsError::BadHandle)?.fs {
             FsNode::Ram(fs) => fs.retire_runtime(local_handle, name, acknowledge),
-            FsNode::Fat(_) => Err(FsError::Unsupported),
+            FsNode::Fat(_) | FsNode::Minix(_) => Err(FsError::Unsupported),
         }
     }
 
@@ -2205,6 +2233,7 @@ impl<D: BlockDevice> Vfs<D> {
                 }
             }),
             FsNode::Fat(fs) => fs.read_dir_handle(local, &mut skip, visit),
+            FsNode::Minix(fs) => fs.list_handle(local, skip, visit),
         }
     }
 
@@ -2230,6 +2259,7 @@ impl<D: BlockDevice> Vfs<D> {
         match &mut self.mounts[index].as_mut().ok_or(FsError::NotFound)?.fs {
             FsNode::Ram(fs) => fs.read_dir_raw(local, visit),
             FsNode::Fat(fs) => fs.read_dir_raw(local, visit),
+            FsNode::Minix(fs) => fs.raw(local, visit),
         }
     }
 

@@ -56,7 +56,11 @@ impl<D: BlockDevice> Vfs<D> {
             };
             write!(output, "{id} {parent} {major}:{minor} / ").map_err(format_error)?;
             escape(&mut output, &row.mountpoint).map_err(format_error)?;
-            if row.fat {
+            if row.minix {
+                output
+                    .write_str(" ro - minix minix ro\n")
+                    .map_err(format_error)?;
+            } else if row.fat {
                 writeln!(output, " rw - vfat helios-block:{minor} rw").map_err(format_error)?;
             } else {
                 output
@@ -95,6 +99,7 @@ impl<D: BlockDevice> Vfs<D> {
                 None => return Err(FsError::Unsupported),
             };
             let (major, minor, fs_type) = match &mount.fs {
+                FsNode::Minix(_) => (0, id, "minix"),
                 FsNode::Ram(_) => (0, if mount.path == "/" { 0 } else { id }, "tmpfs"),
                 FsNode::Fat(_)
                     if (1..(1 << 20)).contains(&mount.source) && registered_block(mount.source) =>
@@ -106,13 +111,14 @@ impl<D: BlockDevice> Vfs<D> {
             let format_error = |_| FsError::NoMemory;
             write!(output, "{id} {parent_id} {major}:{minor} / ").map_err(format_error)?;
             escape(&mut output, &mount.path).map_err(format_error)?;
-            write!(output, " rw - {fs_type} ").map_err(format_error)?;
+            let access = if fs_type == "minix" { "ro" } else { "rw" };
+            write!(output, " {access} - {fs_type} ").map_err(format_error)?;
             if major == 0 {
-                output.write_str("tmpfs").map_err(format_error)?;
+                output.write_str(fs_type).map_err(format_error)?;
             } else {
                 write!(output, "helios-block:{minor}").map_err(format_error)?;
             }
-            output.write_str(" rw\n").map_err(format_error)?;
+            writeln!(output, " {access}").map_err(format_error)?;
         }
         Ok(output.text)
     }
