@@ -128,6 +128,10 @@ pub(super) fn run(source: u64, mode: &[u8]) -> Result<(), i64> {
         b"unicode" => unicode(),
         b"bench" => bench(),
         b"metadata" => metadata(),
+        b"multi" => multi(source),
+        b"peer" => peer(),
+        b"transfers" => transfers(),
+        b"names" => names(),
         b"posix" => posix(1000),
         b"mixed" => {
             let start = now();
@@ -374,6 +378,18 @@ fn metadata() -> Result<(), Errno> {
     const REF: &[u8] = b"/mnt/minix-test/metadata-ref";
     let fd = open_with_flags_mode(TEMP, O_RDWR | O_CREAT | O_EXCL, 0o600)?;
     symlink(b"scratch", REF)?;
+    let mut target = [0xff; 8];
+    let leaf = lstat(REF)?.timed.stat;
+    if leaf.file_type != 3
+        || leaf.size != 7
+        || leaf.nlinks != 1
+        || readlink(REF, &mut target)? != 7
+        || &target != b"scratch\xff"
+        || readlink(REF, &mut target[..3])? != 3
+    {
+        return Err(Errno::Failed);
+    }
+    diagnostic(format_args!("[MINIX] lstat readlink short-buffer passed"));
     let start = now();
     let mut seed = 0x03au32;
     for _ in 0..1000 {
@@ -402,4 +418,189 @@ fn metadata() -> Result<(), Errno> {
         now() - start
     ));
     Ok(())
+}
+
+const SHARED: &[u8] = b"/mnt/minix-test/shared03a";
+const ALIAS: &[u8] = b"/mnt/minix-test/alias03a";
+
+fn append_records(fd: Fd, writer: u8) -> Result<(), Errno> {
+    for i in 0..500u16 {
+        let [a, b] = i.to_le_bytes();
+        if write(fd, &[writer, a, b, 0xff])? != 4 {
+            return Err(Errno::Failed);
+        }
+    }
+    Ok(())
+}
+
+fn peer() -> Result<(), Errno> {
+    let fd = open_with_flags(ALIAS, O_RDWR | O_NOFOLLOW | O_APPEND)?;
+    let mut marker = [0; 4];
+    if read(fd, &mut marker)? != 4 || &marker != b"M03A" || fstat(fd)?.nlinks != 2 {
+        return Err(Errno::Failed);
+    }
+    append_records(fd, 1)?;
+    diagnostic(format_args!(
+        "[MINIX] peer={} records=500 exiting with open fd",
+        getpid()
+    ));
+    // Exercise process retirement of this description.
+    Ok(())
+}
+
+fn multi(source: u64) -> Result<(), Errno> {
+    let start = now();
+    let h = open_with_flags_mode(SHARED, O_RDWR | O_CREAT | O_EXCL | O_APPEND, 0o600)?;
+    write_all(h, b"M03A")?;
+    link(SHARED, ALIAS)?;
+    let reader = open(SHARED)?;
+    let alias = dup(reader)?;
+    let id = ::alloc::format!("{source}");
+    let child = spawn(
+        b"/bin/storagectl",
+        &[b"storagectl", b"minix", id.as_bytes(), b"peer"],
+        None,
+    )?;
+    let written = append_records(h, 0);
+    let code = waitpid(child)?;
+    written?;
+    if code != 0 || fstat(reader)?.size != 4004 {
+        return Err(Errno::Failed);
+    }
+    unlink(ALIAS)?;
+    unlink(SHARED)?;
+    if fstat(reader)?.nlinks != 0 {
+        return Err(Errno::Failed);
+    }
+    let mut row = [0; 4];
+    if read(reader, &mut row)? != 4 || &row != b"M03A" {
+        return Err(Errno::Failed);
+    }
+    let mut next = [0u16; 2];
+    for _ in 0..1000 {
+        if read(alias, &mut row)? != 4 || row[0] > 1 || row[3] != 0xff {
+            return Err(Errno::Failed);
+        }
+        let seq = &mut next[row[0] as usize];
+        if u16::from_le_bytes([row[1], row[2]]) != *seq {
+            return Err(Errno::Failed);
+        }
+        *seq += 1;
+    }
+    if next != [500, 500] {
+        return Err(Errno::Failed);
+    }
+    close(reader)?;
+    close(alias)?;
+    close(h)?;
+    dir_sync(ROOT)?;
+    diagnostic(format_args!(
+        "[MINIX] parent={} child={child} verified=1000 ms={}",
+        getpid(),
+        now() - start
+    ));
+    Ok(())
+}
+
+fn transfers() -> Result<(), Errno> {
+    use sha2::{Digest, Sha256};
+    let start = now();
+    let flags = 0x1_0000 | O_NOFOLLOW | O_CLOEXEC;
+    let tmp = open_v1(c"/tmp", flags, 0)?;
+    let mx = open_v1(c"/mnt/minix-test", flags, 0)?;
+    let ram = &b"/tmp/copy03a"[..];
+    let disk = &b"/mnt/minix-test/copy03a"[..];
+    let mut data = [0u8; 1536];
+    let mut buf = [0u8; 1536];
+    for i in 0..1100usize {
+        let (src, parent, stage, dest) = if i % 2 == 0 {
+            (ram, mx, &b"/mnt/minix-test/stage03a"[..], disk)
+        } else {
+            (disk, tmp, &b"/tmp/stage03a"[..], ram)
+        };
+        let len = [0, 3, 1536][i % 3];
+        for (j, byte) in data.iter_mut().enumerate() {
+            *byte = (i + j * 31) as u8;
+        }
+        let source = open_with_flags_mode(src, O_CREAT | O_EXCL | O_RDWR, 0o600)?;
+        write_all(source, &data[..len])?;
+        file_finish(source)?;
+        lseek(source, 0, 0)?;
+        if read(source, &mut buf)? != len || buf[..len] != data[..len] {
+            return Err(Errno::Failed);
+        }
+        let digest = Sha256::digest(&buf[..len]);
+        let out = guarded_file_create(parent, stage, 0o600, false)?;
+        if i % 11 == 0 {
+            write_all(out, &buf[..len / 2])?;
+            guarded_file_mutation(out, stage, None)?;
+            close(out)?;
+            if stat(dest).is_ok() {
+                return Err(Errno::Failed);
+            }
+        } else {
+            write_all(out, &buf[..len])?;
+            file_finish(out)?;
+            guarded_file_mutation(out, stage, Some((parent, dest)))?;
+            close(out)?;
+            let published = open_with_flags(dest, O_NOFOLLOW)?;
+            buf.fill(0);
+            if read(published, &mut buf)? != len
+                || buf[..len] != data[..len]
+                || Sha256::digest(&buf[..len]) != digest
+            {
+                return Err(Errno::Failed);
+            }
+            guarded_file_mutation(published, dest, None)?;
+            close(published)?;
+        }
+        if stat(stage).is_ok() || fstat(source)?.size != len as u64 {
+            return Err(Errno::Failed);
+        }
+        guarded_file_mutation(source, src, None)?;
+        close(source)?;
+    }
+    close(tmp)?;
+    close(mx)?;
+    dir_sync(ROOT)?;
+    diagnostic(format_args!(
+        "[MINIX] copied=1000 cancelled=100 ms={}",
+        now() - start
+    ));
+    Ok(())
+}
+
+fn names() -> Result<(), Errno> {
+    let fixtures = [
+        "سلام.txt",
+        "العربية.txt",
+        "متن English ۱۲۳.txt",
+        "سَلام.txt",
+        "می‌روم (۱).txt",
+    ];
+    for base in ["/mnt/minix-test", "/tmp"] {
+        let dir = ::alloc::format!("{base}/names03a");
+        mkdir(dir.as_bytes(), 0o700)?;
+        let temp = ::alloc::format!("{dir}/temp");
+        for name in fixtures {
+            let path = ::alloc::format!("{dir}/{name}");
+            let fd = open_with_flags_mode(temp.as_bytes(), O_CREAT | O_EXCL | O_WRONLY, 0o600)?;
+            write_all(fd, name.as_bytes())?;
+            file_finish(fd)?;
+            close(fd)?;
+            rename_no_replace(temp.as_bytes(), path.as_bytes())?;
+            let fd = open_with_flags(path.as_bytes(), O_NOFOLLOW)?;
+            let mut contents = [0; 60];
+            let n = read(fd, &mut contents)?;
+            close(fd)?;
+            if &contents[..n] != name.as_bytes() {
+                return Err(Errno::Failed);
+            }
+        }
+        diagnostic(format_args!(
+            "[MINIX] {base} renamed and reopened {} UTF-8 names",
+            fixtures.len()
+        ));
+    }
+    dir_sync(ROOT)
 }
