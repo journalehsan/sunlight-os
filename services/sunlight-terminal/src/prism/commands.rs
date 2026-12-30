@@ -111,15 +111,30 @@ impl<'a> Params<'a> {
                 .split_whitespace()
                 .find(|n| n.eq_ignore_ascii_case(key))
             {
+                if inline.is_none() {
+                    if let Some(next) = iter
+                        .as_slice()
+                        .first()
+                        .and_then(|s| s.strip_prefix('-'))
+                        .filter(|s| s.starts_with(|c: char| c.is_ascii_alphabetic()))
+                    {
+                        let key = next.split(':').next().unwrap_or_default();
+                        if !values
+                            .split_whitespace()
+                            .chain(switches.split_whitespace())
+                            .any(|n| n.eq_ignore_ascii_case(key))
+                        {
+                            return Err(unknown(key));
+                        }
+                        return Err(missing(name));
+                    }
+                }
                 let val = inline
                     .or_else(|| iter.next().map(String::as_str))
                     .ok_or_else(|| missing(name))?;
                 (name, val)
             } else {
-                return Err(invalid(
-                    key,
-                    &format!("A parameter cannot be found that matches parameter name '{key}'."),
-                ));
+                return Err(unknown(key));
             };
             if p.has(name) {
                 return Err(invalid(name, "Duplicate parameter."));
@@ -149,6 +164,12 @@ impl<'a> Params<'a> {
     fn require(&self, n: &str) -> Result<&'a str> {
         self.get(n).ok_or_else(|| missing(n))
     }
+}
+fn unknown(key: &str) -> Object {
+    invalid(
+        key,
+        &format!("A parameter cannot be found that matches parameter name '{key}'."),
+    )
 }
 fn missing(name: &str) -> Object {
     invalid(
@@ -293,11 +314,21 @@ pub fn execute(
             parent
         })]);
     }
+    if !p.has("LiteralPath") && parts(raw).0.contains(['*', '?']) {
+        return Err(invalid(
+            raw,
+            "Only final-segment * and ? wildcards are supported.",
+        ));
+    }
     let path = normalize(cwd, raw)?;
-    let paths = expand(ns, &path, p.has("LiteralPath"));
+    let paths = expand(ns, &path, p.has("LiteralPath") || !raw.contains(['*', '?']));
     if cmd == "Test-Path" {
         let found = match paths {
-            Ok(paths) => match ns.info(&paths[0]) {
+            Ok(paths) => match ns.info(
+                paths
+                    .first()
+                    .ok_or_else(|| error(&path, Failure::Missing))?,
+            ) {
                 Ok(_) => true,
                 Err(Failure::Missing) => false,
                 Err(e) => return Err(error(&path, e)),

@@ -34,3 +34,17 @@ fn mixed() {
         "\nName\n----\na\nb\n\n"
     );
 }
+
+#[test]
+fn directory_and_negative_time() {
+    let rows = [Object::item("/dir", true, 0, -1, false)];
+    assert_eq!(
+        table(&rows, 80),
+        "\nName LastWriteTime\n---- -------------\ndir  1969-12-31 23:59\n\n"
+    );
+    for width in 0..40 {
+        assert!(table(&rows, width)
+            .lines()
+            .all(|s| sunlight_tui::width::cells(s) <= width));
+    }
+}

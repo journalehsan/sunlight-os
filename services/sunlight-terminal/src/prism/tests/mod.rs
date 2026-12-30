@@ -29,6 +29,7 @@ impl Fixture {
             lines: lines.iter().rev().map(|s| s.to_string()).collect(),
             out: String::new(),
             prompt: false,
+            interactive: false,
         };
         let status = run_with(
             &mut console,
@@ -47,8 +48,12 @@ struct Console {
     lines: Vec<String>,
     out: String,
     prompt: bool,
+    interactive: bool,
 }
 impl ConsoleApi for Console {
+    fn interactive(&self) -> bool {
+        self.interactive
+    }
     fn write_console_w(&mut self, text: &str) {
         if !self.prompt {
             self.out.push_str(text)

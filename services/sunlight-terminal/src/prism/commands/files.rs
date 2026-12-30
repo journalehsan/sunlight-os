@@ -11,7 +11,11 @@ fn item(path: &str, i: &Info) -> Object {
 // Breadth-first traversal bounds the work and keeps parents before children.
 // Reverse the plan for removal. Never descend through a filtered-out file.
 fn walk(ns: &Namespace, path: &str, recurse: bool) -> Result<Vec<(String, Info)>> {
-    let mut nodes = vec![(String::from(path), ns.info(path).map_err(|e| error(path, e))?)];
+    let mut path_bytes = path.len();
+    let mut nodes = vec![(
+        String::from(path),
+        ns.info(path).map_err(|e| error(path, e))?,
+    )];
     let mut index = 0;
     while index < nodes.len() {
         if index > 0 && !recurse {
@@ -25,6 +29,10 @@ fn walk(ns: &Namespace, path: &str, recurse: bool) -> Result<Vec<(String, Info)>
             }
             for name in names {
                 let child = join(&parent, &name);
+                path_bytes += child.len();
+                if path_bytes > 1024 * 1024 {
+                    return Err(error(path, Failure::Limit));
+                }
                 let info = ns.info(&child).map_err(|e| error(&child, e))?;
                 nodes.push((child, info));
             }
@@ -38,8 +46,16 @@ fn children(ns: &Namespace, path: &str, p: &Params, out: &mut Vec<Object>) -> Re
     if filter.contains('/') || filter.contains("**") {
         return Err(invalid(filter, "Unsupported filter."));
     }
-    let nodes = walk(ns, path, p.has("Recurse"))?;
-    let is_dir = nodes[0].1.directory;
+    let glob = p.get("Path").is_some_and(|s| s.contains(['*', '?']));
+    let nodes = if glob && !p.has("Recurse") {
+        vec![(
+            String::from(path),
+            ns.info(path).map_err(|e| error(path, e))?,
+        )]
+    } else {
+        walk(ns, path, p.has("Recurse"))?
+    };
+    let is_dir = !glob && nodes.first().is_some_and(|n| n.1.directory);
     for (child, i) in nodes.into_iter().skip(usize::from(is_dir)) {
         if p.has("File") && i.directory
             || p.has("Directory") && !i.directory
@@ -63,8 +79,17 @@ fn children(ns: &Namespace, path: &str, p: &Params, out: &mut Vec<Object>) -> Re
     }
     Ok(())
 }
-fn content(ns: &Namespace, path: &str, p: &Params, out: &mut Vec<Object>) -> Result<()> {
+fn content(
+    ns: &Namespace,
+    path: &str,
+    p: &Params,
+    out: &mut Vec<Object>,
+    remaining: &mut usize,
+) -> Result<()> {
     let bytes = ns.read(path).map_err(|e| error(path, e))?;
+    *remaining = remaining
+        .checked_sub(bytes.len())
+        .ok_or_else(|| error(path, Failure::Limit))?;
     let text = core::str::from_utf8(&bytes).map_err(|_| invalid(path, "Invalid UTF-8."))?;
     if p.has("Raw") {
         out.push(string(text));
@@ -143,9 +168,13 @@ pub(super) fn execute(
     api: &mut impl ConsoleApi,
 ) -> Result<Vec<Object>> {
     let mut out = Vec::new();
+    let mut remaining: usize = 1024 * 1024;
     for path in paths {
         let path = path.as_str();
         let fail = |e| error(path, e);
+        if out.len() >= 8192 {
+            return Err(fail(Failure::Limit));
+        }
         match cmd {
             "Get-Item" => out.push(item(path, &ns.info(path).map_err(fail)?)),
             "Get-ChildItem" => children(ns, path, p, &mut out)?,
@@ -163,7 +192,7 @@ pub(super) fn execute(
                 .map_err(fail)?;
                 out.push(item(path, &ns.info(path).map_err(fail)?))
             }
-            "Get-Content" => content(ns, path, p, &mut out)?,
+            "Get-Content" => content(ns, path, p, &mut out, &mut remaining)?,
             "Set-Content" | "Add-Content" => {
                 if p.get("Encoding")
                     .is_some_and(|s| !s.eq_ignore_ascii_case("utf8"))
@@ -194,10 +223,11 @@ pub(super) fn execute(
                 }
                 if p.has("Recurse") {
                     for (child, _) in walk(ns, path, true)?.into_iter().rev() {
-                        ns.remove(&child).map_err(|e| error(&child, e))?
+                        ns.remove(&child, p.has("Force"))
+                            .map_err(|e| error(&child, e))?
                     }
                 } else {
-                    ns.remove(path).map_err(fail)?
+                    ns.remove(path, p.has("Force")).map_err(fail)?
                 }
             }
             _ => return Err(invalid(cmd, "Unavailable command.")),

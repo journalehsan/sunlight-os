@@ -25,12 +25,15 @@ impl From<io::Error> for Failure {
 #[cfg(test)]
 pub fn session_root() -> Result<String> {
     let path = std::env::temp_dir().join(format!(
-        "prism-host-{}-{:?}",
+        "prism-host-{}-{:?}-{:?}",
         std::process::id(),
-        std::thread::current().id()
+        std::thread::current().id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_err(|_| Io)?
+            .as_nanos()
     ));
     fs::DirBuilder::new().mode(0o700).create(&path)?;
-    fs::create_dir(path.join("tmp"))?;
     path.into_os_string().into_string().map_err(|_| Denied)
 }
 #[cfg(not(test))]
@@ -43,7 +46,7 @@ pub fn session_root() -> Result<String> {
     fs::DirBuilder::new()
         .recursive(true)
         .mode(0o700)
-        .create(root.join("tmp"))?;
+        .create(&root)?;
     root.into_os_string().into_string().map_err(|_| Denied)
 }
 fn directory(p: &std::path::Path) -> Result<File> {

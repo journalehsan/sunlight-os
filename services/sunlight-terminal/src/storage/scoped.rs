@@ -30,14 +30,23 @@ pub struct Namespace {
 }
 impl Namespace {
     pub fn open(root: &str, access: DriveAccess) -> Result<Self> {
-        Ok(Self {
-            root: platform::Root::open(root)?,
-            access,
-        })
+        let root = platform::Root::open(root)?;
+        let access = if root.resolve("")?.info()?.readonly {
+            DriveAccess::ReadOnly
+        } else {
+            access
+        };
+        Ok(Self { root, access })
     }
     pub fn session() -> Result<Self> {
         let root = platform::session_root()?;
-        Self::open(&root, DriveAccess::ReadWrite)
+        let ns = Self::open(&root, DriveAccess::ReadWrite)?;
+        if ns.access.ensure_writable().is_ok() && matches!(ns.info("/tmp"), Err(Failure::Missing)) {
+            if ns.mkdir("/tmp").is_err() && !ns.info("/tmp")?.directory {
+                return Err(Failure::Denied);
+            }
+        }
+        Ok(ns)
     }
     fn resolve(&self, path: &str) -> Result<platform::Path> {
         let relative = path.strip_prefix('/').ok_or(Failure::Denied)?;
@@ -107,9 +116,13 @@ impl Namespace {
     pub fn mkdir(&self, path: &str) -> Result<()> {
         self.writable(path)?.mkdir()
     }
-    pub fn remove(&self, path: &str) -> Result<()> {
+    pub fn remove(&self, path: &str, force: bool) -> Result<()> {
         let file = self.writable(path)?;
-        file.remove(file.info()?.directory)
+        let info = file.info()?;
+        if info.readonly && !force {
+            return Err(Failure::Denied);
+        }
+        file.remove(info.directory)
     }
     pub fn rename(&self, path: &str, dest: &str, force: bool) -> Result<()> {
         let source = self.writable(path)?;

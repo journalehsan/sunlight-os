@@ -31,3 +31,33 @@ fn no_escape() {
         "False\nGet-Content: Access denied.\nFalse\n"
     );
 }
+
+#[test]
+fn recursive_denial_preserves_tree() {
+    let f = Fixture::new();
+    std::fs::create_dir(f.0.join("src")).unwrap();
+    std::fs::write(f.0.join("src/a"), b"keep").unwrap();
+    let (out, _) = f.session(
+        &[
+            "Copy-Item src dest -Recurse",
+            "Remove-Item src -Force -Recurse",
+            "cat src/a",
+            "Test-Path dest",
+        ],
+        DriveAccess::ReadOnly,
+    );
+    assert_eq!(
+        out,
+        "Copy-Item: Access denied.\nRemove-Item: Access denied.\nkeep\nFalse\n"
+    );
+}
+#[test]
+fn readonly_mount_attenuates_session() {
+    use std::os::unix::fs::PermissionsExt;
+    let f = Fixture::new();
+    std::fs::write(f.0.join("a"), "keep").unwrap();
+    std::fs::set_permissions(&f.0, std::fs::Permissions::from_mode(0o500)).unwrap();
+    let out = f.run(&["Set-Content a bad", "cat a"]);
+    std::fs::set_permissions(&f.0, std::fs::Permissions::from_mode(0o700)).unwrap();
+    assert_eq!(out, "Set-Content: Access denied.\nkeep\n");
+}

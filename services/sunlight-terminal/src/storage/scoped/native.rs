@@ -22,7 +22,7 @@ pub fn session_root() -> Result<String> {
         return Err(Denied);
     }
     let root = format!("{home}/Documents/Prism");
-    for d in [&format!("{home}/Documents"), &root, &format!("{root}/tmp")] {
+    for d in [&format!("{home}/Documents"), &root] {
         ensure(d, uid).ok_or(Denied)?;
     }
     Ok(root)
