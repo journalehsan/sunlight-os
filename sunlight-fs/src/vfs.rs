@@ -1896,9 +1896,12 @@ impl<D: BlockDevice> Vfs<D> {
     pub fn close(&mut self, handle: FileHandle) -> Result<(), FsError> {
         let (mount_idx, local_handle) = self.unpack_handle(handle)?;
         let mount = self.mounts[mount_idx].as_mut().ok_or(FsError::BadHandle)?;
-        mount.fs.close(local_handle)?;
-        mount.open_handles -= 1;
-        Ok(())
+        let result = mount.fs.close(local_handle);
+        // MINIX consumes the slot before attempting final orphan reclamation.
+        if result.is_ok() || (matches!(mount.fs, FsNode::Minix(_)) && result == Err(FsError::Io)) {
+            mount.open_handles -= 1;
+        }
+        result
     }
 
     pub fn sync_file(&mut self, handle: FileHandle) -> Result<(), FsError> {

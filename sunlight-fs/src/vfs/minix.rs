@@ -141,20 +141,19 @@ impl MinixFs {
     pub(super) fn writable(&self) -> bool {
         self.volume.borrow().writable()
     }
-    fn denied(&self) -> FsError {
-        if self.writable() {
-            FsError::Unsupported
-        } else {
-            FsError::ReadOnlyFilesystem
-        }
-    }
     fn remove(&mut self, path: &str, dir: bool) -> Result<(), FsError> {
         let slots = &self.slots;
         self.volume.get_mut().remove(path, dir, |id| {
             slots
                 .iter()
                 .any(|(_, s)| s.as_ref().is_some_and(|o| o.number == id))
-        })
+        })?;
+        for entry in self.slots.iter_mut().filter_map(|s| s.1.as_mut()) {
+            if entry.path == path {
+                entry.path.clear()
+            }
+        }
+        Ok(())
     }
     fn get(&self, handle: FileHandle) -> Result<&Open, FsError> {
         let (slot, generation) = split_local_handle(handle)?;
@@ -232,8 +231,15 @@ impl FileSystem for MinixFs {
         Err(FsError::TooManyOpenFiles)
     }
     fn close(&mut self, h: FileHandle) -> Result<(), FsError> {
-        self.get(h)?;
+        let id = self.get(h)?.number;
         self.slots[split_local_handle(h)?.0].1 = None;
+        if !self
+            .slots
+            .iter()
+            .any(|s| s.1.as_ref().is_some_and(|o| o.number == id))
+        {
+            self.volume.get_mut().last_close(id)?;
+        }
         Ok(())
     }
     fn read(&mut self, h: FileHandle, offset: usize, out: &mut [u8]) -> Result<usize, FsError> {
@@ -251,6 +257,9 @@ impl FileSystem for MinixFs {
     }
     fn handle_path(&self, h: FileHandle, out: &mut [u8]) -> Result<usize, FsError> {
         let path = self.get(h)?.path.as_bytes();
+        if path.is_empty() {
+            return Err(FsError::NotFound);
+        }
         out.get_mut(..path.len())
             .ok_or(FsError::BufferTooSmall)?
             .copy_from_slice(path);
@@ -327,13 +336,37 @@ impl FileSystem for MinixFs {
     fn rmdir(&mut self, path: &str) -> Result<(), FsError> {
         self.remove(path, true)
     }
-    fn chmod(&mut self, _path: &str, _mode: u16) -> Result<(), FsError> {
-        Err(self.denied())
+    fn chmod(&mut self, path: &str, mode: u16) -> Result<(), FsError> {
+        self.volume.get_mut().chmod(path, mode)
     }
-    fn chown(&mut self, _path: &str, _uid: u32, _gid: u32) -> Result<(), FsError> {
-        Err(self.denied())
+    fn chown(&mut self, path: &str, uid: u32, gid: u32) -> Result<(), FsError> {
+        self.volume.get_mut().chown(path, uid, gid)
     }
-    fn rename(&mut self, _old: &str, _new: &str) -> Result<(), FsError> {
-        Err(self.denied())
+    fn rename(&mut self, old: &str, new: &str) -> Result<(), FsError> {
+        let slots = &mut self.slots;
+        for entry in slots.iter().filter_map(|s| s.1.as_ref()) {
+            if let Some(tail) = crate::path::strip_mount(&entry.path, old) {
+                if entry.path != old
+                    && (new.len() + tail.len() > 255
+                        || new.matches('/').count() + tail.matches('/').count() > 32)
+                {
+                    return Err(FsError::NameTooLong);
+                }
+            }
+        }
+        if self.volume.get_mut().rename(old, new, |id| {
+            slots
+                .iter()
+                .any(|s| s.1.as_ref().is_some_and(|o| o.number == id))
+        })? {
+            for entry in slots.iter_mut().filter_map(|s| s.1.as_mut()) {
+                if entry.path == new {
+                    entry.path.clear()
+                } else if crate::path::strip_mount(&entry.path, old).is_some() {
+                    entry.path.replace_range(..old.len(), new);
+                }
+            }
+        }
+        Ok(())
     }
 }

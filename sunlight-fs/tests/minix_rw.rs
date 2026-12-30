@@ -103,10 +103,10 @@ fn reference() {
     let mut b = [0; 17];
     assert_eq!(v.read(h, 0, &mut b), Ok(17));
     assert_eq!(&b, b"Hello, MINIX v3!\n");
-    assert_eq!(v.unlink("/mnt/minix-test/nested/deep/hello.txt"), Err(Busy));
+    v.unlink("/mnt/minix-test/hard").unwrap();
+    assert_eq!(v.metadata_handle(h).unwrap().native.nlinks, 1);
     assert_eq!(v.write(h, 7, b"SunOS"), Ok(5));
     v.close(h).unwrap();
-    v.unlink("/mnt/minix-test/hard").unwrap();
     let stat = v.stat("/mnt/minix-test/nested/deep/hello.txt").unwrap();
     assert_eq!(
         (stat.uid, stat.gid, stat.nlinks, stat.mtime_ns),

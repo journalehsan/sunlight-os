@@ -6,6 +6,7 @@ type Sector = [u8; 512];
 pub(super) struct Writer {
     pub(super) failed: bool,
     pub(super) pending: Vec<(u32, Box<Sector>)>,
+    orphans: BTreeSet<u32>,
     clock: fn() -> u64,
 }
 
@@ -37,6 +38,7 @@ impl Volume {
         }
         fs.verify()?;
         fs.writer = Some(Writer {
+            orphans: BTreeSet::new(),
             failed: false,
             pending: Vec::new(),
             clock,
@@ -284,7 +286,7 @@ impl Volume {
         let mut b = self.sector(z, h)?;
         let p = &mut b[(i % 8 * 64) as usize..][..64];
         p.fill(0);
-        if n.links != 0 {
+        if n.mode != 0 {
             for (s, v) in p.chunks_exact_mut(2).zip([n.mode, n.links, n.uid, n.gid]) {
                 s.copy_from_slice(&v.to_le_bytes())
             }
@@ -533,46 +535,252 @@ impl Volume {
             Ok(id)
         })
     }
+    pub fn pending_unlink(&self, id: u32) -> bool {
+        self.writer
+            .as_ref()
+            .is_some_and(|w| w.orphans.contains(&id))
+    }
+
+    fn reclaim(&mut self, mut node: Inode) -> Result<()> {
+        node.mode = 0;
+        self.shrink(&mut node, 0)?;
+        self.release(2, &mut [node.number])
+    }
+
+    /// The namespace owner has retired the last handle. Even a preflight
+    /// read failure now requires offline inspection of a zero-link inode.
+    pub fn last_close(&mut self, id: u32) -> Result<()> {
+        if !self.pending_unlink(id) {
+            return Ok(());
+        }
+        self.change(|fs, _| {
+            let node = fs.inode(id)?;
+            if node.links != 0 || node.kind != Kind::Regular {
+                return Err(Io);
+            }
+            fs.reclaim(node)
+        })
+        .map_err(|_| self.fence())?;
+        self.writer.as_mut().unwrap().orphans.remove(&id);
+        Ok(())
+    }
+
+    fn drop_name(&mut self, mut node: Inode, open: bool, now: u32) -> Result<Option<u32>> {
+        node.ctime = now;
+        if node.kind == Kind::Directory {
+            node.links = 0;
+        } else {
+            node.links = node.links.checked_sub(1).ok_or(Io)?;
+        }
+        if node.links != 0 {
+            self.save(&node)?;
+        } else if open {
+            if node.kind != Kind::Regular {
+                return Err(Busy);
+            }
+            self.save(&node)?;
+            return Ok(Some(node.number));
+        } else {
+            self.reclaim(node)?;
+        }
+        Ok(None)
+    }
+
+    fn empty_directory(&mut self, node: &Inode, parent: u32) -> Result<()> {
+        let mut empty = true;
+        self.entries(node, parent, &mut |_, _| {
+            empty = false;
+            false
+        })?;
+        if !empty {
+            return Err(NotEmpty);
+        }
+        if node.links != 2 {
+            return Err(Io);
+        }
+        Ok(())
+    }
+
+    fn update_parent(&mut self, mut dir: Inode, now: u32) -> Result<()> {
+        dir.mtime = now;
+        dir.ctime = now;
+        self.save(&dir)
+    }
+
     pub fn remove(
         &mut self,
         path: &str,
         directory: bool,
         busy: impl FnOnce(u32) -> bool,
     ) -> Result<()> {
-        self.change(|fs, now| {
+        let orphan = self.change(|fs, now| {
             let (mut parent, _, pos, node) = fs.slot(path)?;
-            let mut node = node.ok_or(NotFound)?;
-            if node.number == 1 || busy(node.number) {
+            let node = node.ok_or(NotFound)?;
+            let open = busy(node.number);
+            if node.number == 1 || open && node.kind == Kind::Directory {
                 return Err(Busy);
             }
             match node.kind {
                 Kind::Directory if directory => {
-                    let mut empty = true;
-                    fs.entries(&node, parent.number, &mut |_, _| {
-                        empty = false;
-                        false
-                    })?;
-                    if !empty {
-                        return Err(NotEmpty);
-                    }
-                    parent.links -= 1;
-                    node.links = 0;
+                    fs.empty_directory(&node, parent.number)?;
+                    parent.links = parent.links.checked_sub(1).ok_or(Io)?;
                 }
                 Kind::Directory => return Err(IsDir),
                 _ if directory => return Err(NotDir),
-                Kind::Regular => node.links -= 1,
+                Kind::Regular | Kind::Symlink => (),
                 _ => return Err(Unsupported),
             }
             fs.patch(&mut parent, pos, &[0; 64])?;
-            parent.mtime = now;
-            parent.ctime = now;
-            fs.save(&parent)?;
-            node.ctime = now;
-            if node.links != 0 {
-                return fs.save(&node);
+            fs.update_parent(parent, now)?;
+            fs.drop_name(node, open, now)
+        })?;
+        self.writer.as_mut().unwrap().orphans.extend(orphan);
+        Ok(())
+    }
+
+    /// Returns false for an alias-to-self rename. Both paths are canonical,
+    /// and writable admission forbids directory aliases and redirecting parents.
+    pub fn rename(&mut self, old: &str, new: &str, busy: impl FnOnce(u32) -> bool) -> Result<bool> {
+        let (changed, orphan) = self.change(|fs, now| {
+            let (mut from, _, src, node) = fs.slot(old)?;
+            let mut node = node.ok_or(NotFound)?;
+            let (mut to, name, dst, victim) = fs.slot(new)?;
+            let directory = node.kind == Kind::Directory;
+            if directory && crate::path::strip_mount(new, old).is_some() && old != new {
+                return Err(InvalidPath);
             }
-            fs.shrink(&mut node, 0)?;
-            fs.release(2, &mut [node.number])
+            let mut open = false;
+            if let Some(target) = victim {
+                if target.number == node.number {
+                    return Ok((false, None));
+                }
+                open = busy(target.number);
+                if target.kind == Kind::Directory {
+                    if !directory {
+                        return Err(IsDir);
+                    }
+                    if open {
+                        return Err(Busy);
+                    }
+                    fs.empty_directory(&target, to.number)?;
+                    to.links = to.links.checked_sub(1).ok_or(Io)?;
+                } else if directory {
+                    return Err(NotDir);
+                }
+            }
+            let moved = from.number != to.number;
+            if !moved && victim.is_none() {
+                fs.patch(&mut to, src, &record(node.number, name))?;
+            } else {
+                if dst >= MAX_ENTRIES * 64 {
+                    return Err(NoSpace);
+                }
+                fs.patch(&mut to, dst, &record(node.number, name))?;
+                if moved && directory {
+                    to.links = to.links.checked_add(1).ok_or(NoSpace)?;
+                    from.links = from.links.checked_sub(1).ok_or(Io)?;
+                    fs.patch(&mut node, 64, &record(to.number, ".."))?;
+                }
+                fs.patch(&mut from, src, &[0; 64])?;
+                if moved {
+                    fs.update_parent(from, now)?
+                }
+            }
+            fs.update_parent(to, now)?;
+            node.ctime = now;
+            fs.save(&node)?;
+            let orphan = match victim {
+                Some(v) => fs.drop_name(v, open, now)?,
+                None => None,
+            };
+            Ok((true, orphan))
+        })?;
+        self.writer.as_mut().unwrap().orphans.extend(orphan);
+        Ok(changed)
+    }
+
+    pub fn link(&mut self, old: &str, new: &str) -> Result<()> {
+        self.change(|fs, now| {
+            let mut node = fs.slot(old)?.3.ok_or(NotFound)?;
+            if node.kind != Kind::Regular {
+                return Err(OperationNotPermitted);
+            }
+            let (mut dir, name, pos, existing) = fs.slot(new)?;
+            if existing.is_some() {
+                return Err(AlreadyExists);
+            }
+            if pos >= MAX_ENTRIES * 64 {
+                return Err(NoSpace);
+            }
+            node.links = node.links.checked_add(1).ok_or(NoSpace)?;
+            node.ctime = now;
+            fs.save(&node)?;
+            fs.patch(&mut dir, pos, &record(node.number, name))?;
+            fs.update_parent(dir, now)
+        })
+    }
+
+    pub fn symlink(&mut self, target: &str, path: &str, uid: u32, gid: u32) -> Result<()> {
+        self.change(|fs, now| {
+            if target.is_empty() || target.as_bytes().contains(&0) {
+                return Err(InvalidPath);
+            }
+            if target.len() > 255 {
+                return Err(NameTooLong);
+            }
+            let (mut dir, name, pos, existing) = fs.slot(path)?;
+            if existing.is_some() {
+                return Err(AlreadyExists);
+            }
+            if pos >= MAX_ENTRIES * 64 {
+                return Err(NoSpace);
+            }
+            let mut node = Inode {
+                number: fs.allocate(2)?,
+                uid: uid.try_into().map_err(|_| Unsupported)?,
+                gid: gid.try_into().map_err(|_| Unsupported)?,
+                kind: Kind::Symlink,
+                mode: 0o120777,
+                links: 1,
+                size: 0,
+                atime: now,
+                mtime: now,
+                ctime: now,
+                pointers: [0; 10],
+            };
+            fs.patch(&mut node, 0, target.as_bytes())?;
+            fs.save(&node)?;
+            fs.patch(&mut dir, pos, &record(node.number, name))?;
+            fs.update_parent(dir, now)
+        })
+    }
+
+    pub fn lookup_leaf(&mut self, path: &str) -> Result<Inode> {
+        if path == "/" {
+            self.inode(1)
+        } else {
+            self.slot(path)?.3.ok_or(NotFound)
+        }
+    }
+
+    pub fn chmod(&mut self, path: &str, mode: u16) -> Result<()> {
+        self.change(|fs, now| {
+            if mode & !0o777 != 0 {
+                return Err(OperationNotPermitted);
+            }
+            let mut node = fs.lookup(path)?;
+            node.mode = node.mode & !0o777 | mode;
+            node.ctime = now;
+            fs.save(&node)
+        })
+    }
+    pub fn chown(&mut self, path: &str, uid: u32, gid: u32) -> Result<()> {
+        self.change(|fs, now| {
+            let mut node = fs.lookup(path)?;
+            node.uid = uid.try_into().map_err(|_| Unsupported)?;
+            node.gid = gid.try_into().map_err(|_| Unsupported)?;
+            node.ctime = now;
+            fs.save(&node)
         })
     }
 }

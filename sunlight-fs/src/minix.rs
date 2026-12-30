@@ -153,7 +153,7 @@ impl Volume {
             0o010000 | 0o020000 | 0o060000 | 0o140000 => Kind::Special,
             _ => return Err(Io),
         };
-        if links == 0 || size > self.maximum {
+        if (links == 0 && !self.pending_unlink(number)) || size > self.maximum {
             return Err(Io);
         }
         let pointers = core::array::from_fn(|i| long(b, 24 + i * 4));
