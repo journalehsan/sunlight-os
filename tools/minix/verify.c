@@ -1,5 +1,6 @@
 // Linux initramfs PID 1, read-only VirtIO disk containing just the volume.
 #define _GNU_SOURCE
+#include <errno.h>
 #include <sys/mount.h>
 #include <sys/syscall.h>
 #include <sys/stat.h>
@@ -9,7 +10,7 @@
 #include <stdio.h>
 #include <string.h>
 #define require(x) do { if (!(x)) { perror(#x); reboot(RB_POWER_OFF); return 1; } } while(0)
-int main(void) {
+int main(int argc, char **argv) {
     setbuf(stdout, NULL);
     require(!mount("devtmpfs", "/dev", "devtmpfs", 0, NULL));
     int mod = open("/minix.ko", O_RDONLY);
@@ -19,12 +20,26 @@ int main(void) {
     struct stat s;
     char data[32];
     int fd = open("keep.txt", O_RDONLY);
-    if (fd >= 0) {
-        require(!fstat(fd, &s));
+    int desktop = argc == 2 && !strcmp(argv[1], "desktop");
+    if (desktop || fd >= 0) {
+        require(fd >= 0 && !fstat(fd, &s));
         require(read(fd, data, sizeof(data)) == 18 && !memcmp(data,"Sunlight MINIX 02\n",18));
         require(s.st_uid == 0 && s.st_gid == 0 && (s.st_mode & 0777) == 0644);
         printf("native keep.txt size=%ld mode=%o uid=%u gid=%u\n",s.st_size,s.st_mode,s.st_uid,s.st_gid);
-    } else {
+    }
+    if (desktop) {
+        close(fd);
+        fd = open("خورشید.txt", O_RDONLY);
+        require(fd >= 0 && read(fd, data, sizeof(data)) == 8 && !memcmp(data,"Unicode\n",8));
+        close(fd);
+        fd = open("New Folder/New Text File.txt", O_RDONLY);
+        require(fd >= 0 && !fstat(fd, &s));
+        require(read(fd, data, sizeof(data)) == 12 && !memcmp(data,"first second",12));
+        require(s.st_uid == 0 && s.st_gid == 0 && (s.st_mode & 0777) == 0644);
+        require(access("New Folder/New Text File 2.txt", F_OK) == -1 && errno == ENOENT);
+        require(access("denied", F_OK) == -1 && errno == ENOENT);
+        printf("desktop keep.txt and خورشید.txt OK, document size=%ld mode=%o uid=%u gid=%u\n",s.st_size,s.st_mode,s.st_uid,s.st_gid);
+    } else if (fd < 0) {
         fd = open("nested/deep/hello.txt", O_RDONLY);
         require(fd >= 0 && !fstat(fd, &s));
         require(s.st_nlink == 1 && s.st_uid == 123 && s.st_gid == 456);
