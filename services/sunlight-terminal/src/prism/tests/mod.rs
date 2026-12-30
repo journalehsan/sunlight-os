@@ -77,3 +77,4 @@ impl ConsoleApi for Console {
         23
     }
 }
+mod golden;
