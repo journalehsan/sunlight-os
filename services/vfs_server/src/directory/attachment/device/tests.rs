@@ -820,7 +820,7 @@ fn removable_policy_follows_the_attachment_through_last_close() {
         files.write(peer, alias, b"x"),
         Err(FsError::PermissionDenied)
     );
-    assert_eq!(files.truncate(peer, alias), Err(FsError::PermissionDenied));
+    assert_eq!(files.truncate(peer, alias, 0), Err(FsError::PermissionDenied));
     assert_eq!(files.seek(peer, alias, Seek::Current(0)), Ok(9));
     assert_eq!(files.stat(peer, alias).unwrap().size, 9);
     assert!(matches!(pair.stat(FILE, ROOT), Err(FsError::NotFound)));

@@ -376,3 +376,5 @@ mod tests {
 pub const SYS_STAT_V2: u64 = 205;
 pub const SYS_FSTAT_V2: u64 = 206;
 pub const SYS_FTRUNCATE: u64 = 207;
+pub const SYS_LINK: u64 = 208;
+pub const SYS_SYMLINK: u64 = 209;

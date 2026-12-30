@@ -343,6 +343,22 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
             api::RMDIR => fs.rmdir_beneath(self.root, cwd, paths, caller, |fs, path| {
                 authorize(fs, path, FsOperation::Delete)
             }),
+            api::LINK | api::SYMLINK => {
+                if self.downloads_cwd || anchor.is_some() {
+                    return Err(FsError::Unsupported);
+                }
+                let (old, new) = paths.split_once('\0').ok_or(FsError::InvalidPath)?;
+                if request.op == api::LINK {
+                    fs.link_beneath(self.root, cwd, old, new, caller, |fs, source, dest| {
+                        authorize(fs, source, FsOperation::Write)?;
+                        authorize(fs, dest, FsOperation::Create)
+                    })
+                } else {
+                    fs.symlink_beneath(self.root, cwd, old, new, caller, |fs, dest| {
+                        authorize(fs, dest, FsOperation::Create)
+                    })
+                }
+            }
             api::RENAME => {
                 let (old, new) = paths.split_once('\0').ok_or(FsError::InvalidPath)?;
                 let target = target_anchor.unwrap_or(cwd);

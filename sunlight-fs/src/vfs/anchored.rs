@@ -165,8 +165,8 @@ impl<D: BlockDevice> Vfs<D> {
     ) -> Result<(), FsError> {
         let resolved = self.mutation_leaf(root, cwd, path, caller)?;
         authorize(self, resolved.as_str())?;
-        let metadata = self.lookup_metadata(resolved.as_str())?;
-        if metadata.stat.file_type == FileType::Directory {
+        let metadata = self.mutation_kind(resolved.as_str())?;
+        if metadata == FileType::Directory {
             return Err(FsError::IsDir);
         }
         if path.ends_with('/') {
@@ -333,15 +333,13 @@ impl<D: BlockDevice> Vfs<D> {
         let source = source.as_str();
         let target = target.as_str();
         authorize(self, source, target)?;
-        let metadata = self.lookup_metadata(source)?;
-        if (old.ends_with('/') || new.ends_with('/'))
-            && metadata.stat.file_type != FileType::Directory
-        {
+        let metadata = self.mutation_kind(source)?;
+        if (old.ends_with('/') || new.ends_with('/')) && metadata != FileType::Directory {
             return Err(FsError::NotDir);
         }
         if new.ends_with('/') {
-            match self.lookup_metadata(target) {
-                Ok(entry) if entry.stat.file_type != FileType::Directory => {
+            match self.mutation_kind(target) {
+                Ok(entry) if entry != FileType::Directory => {
                     return Err(FsError::NotDir);
                 }
                 Ok(_) | Err(FsError::NotFound) => {}
@@ -353,6 +351,96 @@ impl<D: BlockDevice> Vfs<D> {
         } else {
             self.rename(source, target)
         }
+    }
+
+    /// Hard links require ownership of a regular source, in addition to
+    /// search and destination mutation authority. Never follow the source leaf.
+    pub fn link_beneath(
+        &mut self,
+        root: FileHandle,
+        cwd: FileHandle,
+        old: &str,
+        new: &str,
+        caller: Credential,
+        authorize: impl FnOnce(&mut Self, &str, &str) -> Result<(), FsError>,
+    ) -> Result<(), FsError> {
+        if old.ends_with('/') || new.ends_with('/') {
+            return Err(FsError::InvalidPath);
+        }
+        let (parent, leaf) = old
+            .rsplit_once('/')
+            .map(|(p, l)| (if p.is_empty() { "/" } else { p }, l))
+            .unwrap_or((".", old));
+        let (mut source, metadata) = self.resolve_beneath(root, cwd, parent, caller)?;
+        if metadata.stat.file_type != FileType::Directory {
+            return Err(FsError::NotDir);
+        }
+        if !check_permission(&metadata.stat, &caller, PermCheck::Execute) {
+            return Err(FsError::PermissionDenied);
+        }
+        if source.as_str() != "/" {
+            source.append("/")?
+        }
+        source.append(leaf)?;
+        let source = source.as_str();
+        self.check_private_user_data(source, caller)?;
+        let target = self.mutation_leaf(root, cwd, new, caller)?;
+        let target = target.as_str();
+        authorize(self, source, target)?;
+        self.check_service_reservation(target)?;
+        let (index, src) = self.resolve_mount(source)?;
+        let (dst_index, dst) = self.resolve_mount_for_create(target)?;
+        if index != dst_index {
+            return Err(FsError::Unsupported);
+        }
+        let FsNode::Minix(fs) = &mut self.mounts[index].as_mut().unwrap().fs else {
+            return Err(FsError::Unsupported);
+        };
+        let volume = fs.volume.get_mut();
+        let node = volume.lookup_leaf(src)?;
+        if caller.uid != 0 && caller.uid != u32::from(node.uid) {
+            return Err(FsError::OperationNotPermitted);
+        }
+        volume.link(src, dst)
+    }
+
+    pub fn symlink_beneath(
+        &mut self,
+        root: FileHandle,
+        cwd: FileHandle,
+        target: &str,
+        path: &str,
+        caller: Credential,
+        authorize: impl FnOnce(&mut Self, &str) -> Result<(), FsError>,
+    ) -> Result<(), FsError> {
+        if path.ends_with('/') {
+            return Err(FsError::InvalidPath);
+        }
+        let dest = self.mutation_leaf(root, cwd, path, caller)?;
+        let dest = dest.as_str();
+        authorize(self, dest)?;
+        self.check_service_reservation(dest)?;
+        let (index, local) = self.resolve_mount_for_create(dest)?;
+        let FsNode::Minix(fs) = &mut self.mounts[index].as_mut().unwrap().fs else {
+            return Err(FsError::Unsupported);
+        };
+        fs.volume
+            .get_mut()
+            .symlink(target, local, caller.uid, caller.gid)
+    }
+
+    fn mutation_kind(&mut self, path: &str) -> Result<FileType, FsError> {
+        let (index, local) = self.resolve_mount(path)?;
+        if let FsNode::Minix(fs) = &mut self.mounts[index].as_mut().unwrap().fs {
+            return Ok(
+                if fs.volume.get_mut().lookup_leaf(local)?.kind == crate::minix::Kind::Directory {
+                    FileType::Directory
+                } else {
+                    FileType::File
+                },
+            );
+        }
+        self.lookup_metadata(path).map(|m| m.stat.file_type)
     }
 
     fn mutation_leaf(
@@ -392,6 +480,7 @@ impl<D: BlockDevice> Vfs<D> {
             resolved.append("/")?;
         }
         resolved.append(leaf)?;
+        self.check_private_user_data(resolved.as_str(), caller)?;
         Ok(resolved)
     }
 
@@ -800,30 +889,96 @@ impl<D: BlockDevice> Vfs<D> {
             return Err(FsError::PermissionDenied);
         }
         self.check_private_user_data(current.as_str(), caller)?;
-        for component in path.split('/').filter(|part| !part.is_empty()) {
-            let start = component.as_ptr() as usize - path.as_ptr() as usize;
-            let parent = stat_parent(self, current.as_str(), &path[start..])?;
-            if parent.file_type != FileType::Directory {
-                return Err(FsError::NotDir);
+        // Expand under the same retained anchors and namespace lock. A
+        // redirect may not carry the original grant to another mount.
+        let mut pending = None::<alloc::string::String>;
+        let mut confined: Option<usize> = None;
+        let mut hops = 0;
+        'expand: loop {
+            let path = pending.as_deref().unwrap_or(path);
+            for component in path.split('/').filter(|part| !part.is_empty()) {
+                let start = component.as_ptr() as usize - path.as_ptr() as usize;
+                let parent = stat_parent(self, current.as_str(), &path[start..])?;
+                if parent.file_type != FileType::Directory {
+                    return Err(FsError::NotDir);
+                }
+                if !check_permission(&parent, &caller, PermCheck::Execute) {
+                    return Err(FsError::PermissionDenied);
+                }
+                match component {
+                    "." => {}
+                    ".." => {
+                        if current.as_str() != root_path.as_str() {
+                            current.pop_parent();
+                            if let Some(id) = confined {
+                                if self.resolve_mount(current.as_str())?.0 != id {
+                                    return Err(FsError::PermissionDenied);
+                                }
+                            }
+                        }
+                    }
+                    name => {
+                        if current.as_str() != "/" {
+                            current.append("/")?;
+                        }
+                        current.append(name)?;
+                        self.check_private_user_data(current.as_str(), caller)?;
+                        if let Some(id) = confined {
+                            let prefix = self.mounts[id].as_ref().unwrap().path.as_str();
+                            if !beneath(prefix, current.as_str())
+                                && !beneath(current.as_str(), prefix)
+                            {
+                                return Err(FsError::PermissionDenied);
+                            }
+                        }
+                        self.canonicalize_fat(&mut current)?;
+                        let (mount, local) = self.resolve_mount(current.as_str())?;
+                        if let FsNode::Minix(fs) = &mut self.mounts[mount].as_mut().unwrap().fs {
+                            let volume = fs.volume.get_mut();
+                            let link = match volume.lookup_leaf(local) {
+                                Ok(node) if node.kind == crate::minix::Kind::Symlink => Some(node),
+                                Ok(_) | Err(FsError::NotFound) => None,
+                                Err(e) => return Err(e),
+                            };
+                            if let Some(node) = link {
+                                hops += 1;
+                                if hops > 8 {
+                                    return Err(FsError::InvalidPath);
+                                }
+                                let mut bytes = [0; 255];
+                                let len = volume.read_link(node.number, &mut bytes)?;
+                                let target = core::str::from_utf8(&bytes[..len])
+                                    .map_err(|_| FsError::InvalidPath)?;
+                                let suffix = &path[start + name.len()..];
+                                if target.len() + suffix.len() > LOOKUP_PATH_MAX {
+                                    return Err(FsError::NameTooLong);
+                                }
+                                let mut next = alloc::string::String::new();
+                                next.try_reserve_exact(target.len() + suffix.len())
+                                    .map_err(|_| FsError::NoMemory)?;
+                                next.push_str(target);
+                                next.push_str(suffix);
+                                if target.starts_with('/') {
+                                    current = root_path.clone();
+                                } else {
+                                    current.pop_parent();
+                                }
+                                pending = Some(next);
+                                if confined.is_some_and(|id| id != mount) {
+                                    return Err(FsError::PermissionDenied);
+                                }
+                                confined = Some(mount);
+                                continue 'expand;
+                            }
+                        }
+                    }
+                }
             }
-            if !check_permission(&parent, &caller, PermCheck::Execute) {
+            break;
+        }
+        if let Some(mount) = confined {
+            if self.resolve_mount(current.as_str())?.0 != mount {
                 return Err(FsError::PermissionDenied);
-            }
-            match component {
-                "." => {}
-                ".." => {
-                    if current.as_str() != root_path.as_str() {
-                        current.pop_parent();
-                    }
-                }
-                name => {
-                    if current.as_str() != "/" {
-                        current.append("/")?;
-                    }
-                    current.append(name)?;
-                    self.check_private_user_data(current.as_str(), caller)?;
-                    self.canonicalize_fat(&mut current)?;
-                }
             }
         }
         Ok(current)

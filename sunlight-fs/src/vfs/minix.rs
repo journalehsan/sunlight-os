@@ -10,7 +10,7 @@ struct Open {
 }
 
 pub struct MinixFs {
-    volume: RefCell<Volume>,
+    pub(super) volume: RefCell<Volume>,
     pub(super) private_owner: Option<u32>,
     pub(super) settle: Option<Settlement>,
     slots: [(u32, Option<Open>); 16],

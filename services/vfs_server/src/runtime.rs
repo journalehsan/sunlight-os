@@ -941,6 +941,8 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
             | api::UNLINK
             | api::RMDIR
             | api::RENAME
+            | api::LINK
+            | api::SYMLINK
             | api::CHMOD
             | api::DIR_SYNC
             | api::GUARDED_MUTATION => {

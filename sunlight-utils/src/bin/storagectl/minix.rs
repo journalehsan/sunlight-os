@@ -262,6 +262,16 @@ fn posix(count: usize) -> Result<(), Errno> {
         if atime == 0 || fstat_v2(reader)?.atime_ns != atime {
             return Err(Errno::Failed);
         }
+        link(TEMP, OTHER)?;
+        if fstat(reader)?.nlinks != 2 {
+            return Err(Errno::Failed);
+        }
+        unlink(OTHER)?;
+        symlink(b"scratch", OTHER)?;
+        if stat(OTHER)?.size != 3 {
+            return Err(Errno::Failed);
+        }
+        unlink(OTHER)?;
         rename(TEMP, OTHER)?;
         unlink(OTHER)?;
         let fresh = open_with_flags_mode(TEMP, O_RDWR | O_CREAT | O_EXCL, 0o600)?;

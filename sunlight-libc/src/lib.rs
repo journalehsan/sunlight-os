@@ -866,11 +866,23 @@ pub fn unlink(path: &[u8]) -> Result<(), Errno> {
 }
 
 pub fn rename(old: &[u8], new: &[u8]) -> Result<(), Errno> {
+    two_paths(sys::SYS_RENAME, old, new)
+}
+
+pub fn link(old: &[u8], new: &[u8]) -> Result<(), Errno> {
+    two_paths(sys::SYS_LINK, old, new)
+}
+
+pub fn symlink(target: &[u8], new: &[u8]) -> Result<(), Errno> {
+    two_paths(sys::SYS_SYMLINK, target, new)
+}
+
+fn two_paths(op: u64, old: &[u8], new: &[u8]) -> Result<(), Errno> {
     let mut old_buf = [0u8; MAX_PATH];
     let mut new_buf = [0u8; MAX_PATH];
     let old_ptr = cstr(&mut old_buf, old)?;
     let new_ptr = cstr(&mut new_buf, new)?;
-    let ret = unsafe { sys::syscall2(sys::SYS_RENAME, old_ptr as u64, new_ptr as u64) };
+    let ret = unsafe { sys::syscall2(op, old_ptr as u64, new_ptr as u64) };
     sys::check(ret).map(|_| ())
 }
 

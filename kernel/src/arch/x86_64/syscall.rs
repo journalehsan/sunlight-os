@@ -1213,6 +1213,18 @@ pub extern "C" fn syscall_dispatch(frame: &mut SyscallFrame, user_rsp: u64) -> u
         205 if !linux_compat => sys_stat_path(frame, 48),
         206 if !linux_compat => sys_fstat_with_times(frame, 48),
         207 if !linux_compat => sys_native_ftruncate(frame),
+        #[cfg(feature = "vfs_c2e_candidate")]
+        208 | 209 if !linux_compat => {
+            use ::sunlight_ipc::vfs_rpc::file_transport as api;
+            let source = (-100, frame.rdi);
+            let dest = Some((-100, frame.rsi));
+            if namespace_mutation_routed(source, dest) {
+                let op = if num == 208 { api::LINK } else { api::SYMLINK };
+                service_namespace_mutation(frame, op, 0, source, dest)
+            } else {
+                ERR_EOPNOTSUPP
+            }
+        }
         49 => sys_fcntl(frame),
         50 => sys_mmap(frame),
         51 => sys_munmap(frame),
@@ -10018,7 +10030,7 @@ fn service_namespace_mutation(
     use ::sunlight_ipc::vfs_rpc::file_transport as api;
     let linux = current_is_linux();
     let error = |errno| {
-        if linux || matches!(op, api::MKDIR | api::RMDIR | api::UNLINK) || errno == 16 {
+        if linux || matches!(op, api::MKDIR | api::RMDIR | api::UNLINK | api::LINK | api::SYMLINK) || errno == 16 {
             service_errno_raw(errno, linux)
         } else {
             u64::MAX
@@ -10105,7 +10117,7 @@ fn submit_service_mutation_at(
     use ::sunlight_ipc::vfs_rpc::file_transport as api;
     let linux = current_is_linux();
     let error = |errno| {
-        if linux || matches!(op, api::MKDIR | api::RMDIR | api::UNLINK) || errno == 16 {
+        if linux || matches!(op, api::MKDIR | api::RMDIR | api::UNLINK | api::LINK | api::SYMLINK) || errno == 16 {
             service_errno_raw(errno, linux)
         } else {
             u64::MAX

@@ -58,6 +58,8 @@ pub const RMDIR: u64 = 37;
 pub const DIR_SYNC: u64 = 38;
 pub const VOLUME_INFO: u64 = 39;
 pub const GUARDED_MUTATION: u64 = 40;
+pub const LINK: u64 = 41;
+pub const SYMLINK: u64 = 42;
 pub const VOLUME_INFO_BYTES: usize = 32;
 pub const MEMORYDB_MUTATION: u64 = 4;
 pub const OPEN_MEMORYDB: u64 = 2048;
@@ -199,7 +201,7 @@ pub const RENAME_DISTINCT_DIRS: u64 = 2;
 pub fn namespace_mutation(op: u64) -> bool {
     matches!(
         op,
-        MKDIR | UNLINK | RMDIR | RENAME | CHMOD | DIR_SYNC | GUARDED_MUTATION
+        MKDIR | UNLINK | RMDIR | RENAME | LINK | SYMLINK | CHMOD | DIR_SYNC | GUARDED_MUTATION
     )
 }
 
@@ -239,7 +241,9 @@ fn valid_statfs(payload: &[u8]) -> bool {
     }
     let mut word = || u32::from_le_bytes(words.next().unwrap().try_into().unwrap());
     let (unit, blocks, free, kind) = (word(), word(), word(), word());
-    unit.is_power_of_two() && free <= blocks && matches!(kind, STATFS_VFAT | STATFS_TMPFS | STATFS_MINIX3)
+    unit.is_power_of_two()
+        && free <= blocks
+        && matches!(kind, STATFS_VFAT | STATFS_TMPFS | STATFS_MINIX3)
 }
 
 pub fn mount_mutation(op: u64) -> bool {
@@ -578,7 +582,7 @@ fn validate(request: &Request<'_>) -> Result<(), ProtocolError> {
                 return Err(ProtocolError::Encoding);
             }
         }
-        MKDIR | UNLINK | RMDIR | RENAME | CHMOD | DIR_SYNC => {
+        MKDIR | UNLINK | RMDIR | RENAME | LINK | SYMLINK | CHMOD | DIR_SYNC => {
             let path = core::str::from_utf8(request.payload).map_err(|_| ProtocolError::Path)?;
             let valid_path = |part: &str| !part.is_empty() && !part.as_bytes().contains(&0);
             let distinct = request.arg1 & RENAME_DISTINCT_DIRS != 0;
@@ -586,6 +590,13 @@ fn validate(request: &Request<'_>) -> Result<(), ProtocolError> {
                 DIR_SYNC => request.token == 0 && request.arg0 == 0 && valid_path(path),
                 MKDIR => request.arg0 <= 0o777 && valid_path(path),
                 CHMOD => request.token == 0 && request.arg0 <= 0o7777 && valid_path(path),
+                LINK | SYMLINK => {
+                    request.token == 0
+                        && request.arg0 == 0
+                        && path
+                            .split_once('\0')
+                            .is_some_and(|(source, dest)| valid_path(source) && valid_path(dest))
+                }
                 UNLINK | RMDIR => request.arg0 == 0 && valid_path(path),
                 _ => {
                     (if distinct {
@@ -1057,7 +1068,7 @@ fn validate_reply(reply: &Reply<'_>) -> Result<(), ProtocolError> {
                 && crate::storage::local_mount_id(reply.registration.epoch, reply.result1)
                     .is_some() => {}
         MOUNTINFO | STATFS | VOLUME_INFO => return Err(ProtocolError::Encoding),
-        MKDIR | UNLINK | RMDIR | RENAME | CHMOD | DIR_SYNC | GUARDED_MUTATION => {
+        MKDIR | UNLINK | RMDIR | RENAME | LINK | SYMLINK | CHMOD | DIR_SYNC | GUARDED_MUTATION => {
             if reply.result0 != 0 || reply.result1 != 0 || reply.length != 0 {
                 return Err(ProtocolError::Encoding);
             }
