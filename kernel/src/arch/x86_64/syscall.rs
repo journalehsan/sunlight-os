@@ -1209,7 +1209,10 @@ pub extern "C" fn syscall_dispatch(frame: &mut SyscallFrame, user_rsp: u64) -> u
         46 => sys_dup2(frame),
         47 => sys_pipe(frame),
         48 => sys_fstat(frame),
-        191 if !linux_compat => sys_fstat_with_times(frame, true),
+        191 if !linux_compat => sys_fstat_with_times(frame, 40),
+        205 if !linux_compat => sys_stat_path(frame, 48),
+        206 if !linux_compat => sys_fstat_with_times(frame, 48),
+        207 if !linux_compat => sys_native_ftruncate(frame),
         49 => sys_fcntl(frame),
         50 => sys_mmap(frame),
         51 => sys_munmap(frame),
@@ -1228,8 +1231,8 @@ pub extern "C" fn syscall_dispatch(frame: &mut SyscallFrame, user_rsp: u64) -> u
         150 => sys_file_reserve(frame),
         153 => sys_file_sync(frame),
         154 => sys_dir_sync(frame),
-        61 => sys_stat_path(frame, false),
-        190 if !linux_compat => sys_stat_path(frame, true),
+        61 => sys_stat_path(frame, 24),
+        190 if !linux_compat => sys_stat_path(frame, 40),
         62 => sys_mkdir(frame),
         63 => sys_chdir(frame),
         64 => sys_getcwd(frame),
@@ -13391,7 +13394,7 @@ fn sys_readdir(frame: &mut SyscallFrame, _offset: usize, extended: bool) -> u64 
 /// rdi = pathname (user-space pointer)
 /// rsi = output buffer (24 bytes, repr(C)): size u64, uid u32, gid u32,
 ///       mode u16, file_type u8 (1=file, 2=dir), pad u8, nlinks u32.
-fn sys_stat_path(frame: &mut SyscallFrame, timestamps: bool) -> u64 {
+fn sys_stat_path(frame: &mut SyscallFrame, record_size: usize) -> u64 {
 
     let path_bytes = match read_file_path(frame.rdi) {
         Ok(bytes) => bytes,
@@ -13408,7 +13411,7 @@ fn sys_stat_path(frame: &mut SyscallFrame, timestamps: bool) -> u64 {
             if !has_host_key_admin() || !downloads_route_valid(&absolute) {
                 return ERR_EACCES;
             }
-            return sys_service_stat_with_times(frame, &absolute, false, timestamps);
+            return sys_service_stat_with_times(frame, &absolute, false, record_size);
         }
     }
 
@@ -13423,7 +13426,7 @@ fn sys_stat_path(frame: &mut SyscallFrame, timestamps: bool) -> u64 {
         if path.is_empty() {
             return ERR_EINVAL;
         }
-        return sys_service_stat_with_times(frame, path, false, timestamps);
+        return sys_service_stat_with_times(frame, path, false, record_size);
     }
 
     #[cfg(feature = "vfs_c2e_candidate")]
@@ -13433,7 +13436,7 @@ fn sys_stat_path(frame: &mut SyscallFrame, timestamps: bool) -> u64 {
             if !downloads_route_valid(&absolute) {
                 return ERR_EINVAL;
             }
-            return sys_service_stat_with_times(frame, &absolute, false, timestamps);
+            return sys_service_stat_with_times(frame, &absolute, false, record_size);
         }
     }
 
@@ -13441,11 +13444,11 @@ fn sys_stat_path(frame: &mut SyscallFrame, timestamps: bool) -> u64 {
 }
 
 fn sys_service_stat(frame: &mut SyscallFrame, path: &str, linux: bool) -> u64 {
-    sys_service_stat_with_times(frame, path, linux, false)
+    sys_service_stat_with_times(frame, path, linux, 24)
 }
 
 fn sys_service_stat_with_times(
-    frame: &mut SyscallFrame, path: &str, linux: bool, timestamps: bool,
+    frame: &mut SyscallFrame, path: &str, linux: bool, record_size: usize,
 ) -> u64 {
     let result = {
         let mut sched = crate::sched::SCHEDULER.lock();
@@ -13476,10 +13479,10 @@ fn sys_service_stat_with_times(
                     record = bytes;
                     144
                 })
-            } else if timestamps {
+            } else if record_size > 24 {
                 completion.native_timed_bytes().map(|bytes| {
-                    record[..40].copy_from_slice(&bytes);
-                    40
+                    record[..48].copy_from_slice(&bytes);
+                    record_size
                 })
             } else {
                 completion.native_bytes().map(|bytes| {
@@ -13735,6 +13738,25 @@ fn sys_file_reserve(_frame: &mut SyscallFrame) -> u64 {
 /// Syscall: FileSync (153) — force an open VFS file to stable media.
 fn sys_file_sync(frame: &mut SyscallFrame) -> u64 {
     sync_service_file(frame, false, false)
+}
+
+fn sys_native_ftruncate(frame: &mut SyscallFrame) -> u64 {
+    use crate::process::fd_table::CapRights;
+    let length = frame.rsi;
+    if length > i64::MAX as u64 {
+        return ERR_EINVAL;
+    }
+    let Some((token, authority, rights)) = service_fd(frame.rdi as i32) else {
+        return service_errno_raw(9, false);
+    };
+    if !rights.contains(CapRights::new(CapRights::WRITE)) {
+        return service_errno_raw(9, false);
+    }
+    service_file(frame, crate::ipc::FileOperation::Truncate { token, length },
+        Some(authority), None, |_, completion| match completion.errno {
+            0 => 0,
+            errno => service_errno_raw(errno, false),
+        })
 }
 
 fn sync_service_file(frame: &mut SyscallFrame, linux: bool, allow_volatile: bool) -> u64 {
@@ -14736,10 +14758,10 @@ fn linux_null_stat(buf: u64) -> u64 {
 }
 
 fn sys_fstat(frame: &mut SyscallFrame) -> u64 {
-    sys_fstat_with_times(frame, false)
+    sys_fstat_with_times(frame, 24)
 }
 
-fn sys_fstat_with_times(frame: &mut SyscallFrame, timestamps: bool) -> u64 {
+fn sys_fstat_with_times(frame: &mut SyscallFrame, record_size: usize) -> u64 {
     let fd = frame.rdi as i32;
     let buf_ptr = frame.rsi;
 
@@ -14779,7 +14801,7 @@ fn sys_fstat_with_times(frame: &mut SyscallFrame, timestamps: bool) -> u64 {
                         Err(error) => error,
                     }
                 } else {
-                    let length = if timestamps { api::NATIVE_TIMED_BYTES } else { api::NATIVE_STAT_BYTES };
+                    let length = record_size;
                     match copy_to_user(frame.rsi, &completion.payload[..length]) {
                         Ok(()) => 0,
                         Err(error) => error,

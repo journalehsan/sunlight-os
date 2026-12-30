@@ -1883,6 +1883,15 @@ impl<D: BlockDevice> Vfs<D> {
             .reserve(local_handle, size)
     }
 
+    /// Nonzero lengths require a backend with exact resize support.
+    pub fn truncate_to(&mut self, handle: FileHandle, length: usize) -> Result<(), FsError> {
+        if length == 0 {
+            self.truncate(handle)
+        } else {
+            self.minix_truncate_to(handle, length)
+        }
+    }
+
     pub fn truncate(&mut self, handle: FileHandle) -> Result<(), FsError> {
         let (mount_idx, local_handle) = self.unpack_handle(handle)?;
         self.mounts

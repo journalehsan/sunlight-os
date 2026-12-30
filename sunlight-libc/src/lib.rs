@@ -784,6 +784,39 @@ pub fn dir_sync(path: &[u8]) -> Result<(), Errno> {
     sys::check(ret).map(|_| ())
 }
 
+/// Native timestamp extension. The original 24 and 40 byte APIs are unchanged.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct StatV2 {
+    pub timed: TimedStat,
+    pub atime_ns: u64,
+}
+
+fn stat_v2_call(op: u64, arg: u64) -> Result<StatV2, Errno> {
+    let mut out = StatV2 { timed: TimedStat::zeroed(), atime_ns: 0 };
+    let result = unsafe { sys::syscall2(op, arg, &mut out as *mut StatV2 as u64) };
+    sys::check(result).map(|_| out)
+}
+
+pub fn stat_v2(path: &[u8]) -> Result<StatV2, Errno> {
+    let mut buf = [0; MAX_PATH];
+    stat_v2_call(sys::SYS_STAT_V2, cstr(&mut buf, path)? as u64)
+}
+
+pub fn fstat_v2(fd: Fd) -> Result<StatV2, Errno> {
+    stat_v2_call(sys::SYS_FSTAT_V2, fd.0 as u64)
+}
+
+pub fn ftruncate(fd: Fd, length: u64) -> Result<(), Errno> {
+    let result = unsafe { sys::syscall2(sys::SYS_FTRUNCATE, fd.0 as u64, length) };
+    sys::check(result).map(|_| ())
+}
+
+pub fn truncate(path: &[u8], length: u64) -> Result<(), Errno> {
+    let fd = open_with_flags(path, O_WRONLY)?;
+    ftruncate(fd, length).and(close(fd))
+}
+
 pub fn stat_timed(path: &[u8]) -> Result<TimedStat, Errno> {
     let mut path_buf = [0u8; MAX_PATH];
     let path_ptr = cstr(&mut path_buf, path)?;

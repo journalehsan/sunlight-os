@@ -297,11 +297,11 @@ impl StatCompletion {
     pub(crate) fn native_bytes(&mut self) -> Result<[u8; 24], u64> {
         native_record(&self.bytes().map_err(native_error)?)
     }
-    pub(crate) fn native_timed_bytes(&mut self) -> Result<[u8; 40], u64> {
+    pub(crate) fn native_timed_bytes(&mut self) -> Result<[u8; 48], u64> {
         let bytes = self.bytes().map_err(native_error)?;
-        let mut record = [0; 40];
+        let mut record = [0; 48];
         record[..24].copy_from_slice(&native_record(&bytes)?);
-        record[24..].copy_from_slice(&bytes[56..72]);
+        record[24..].copy_from_slice(&bytes[56..80]);
         Ok(record)
     }
     pub(crate) fn linux_bytes(&mut self) -> Result<[u8; 144], u64> {

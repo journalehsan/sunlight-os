@@ -499,7 +499,7 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
     ) -> Result<(), Error> {
         self.file_entry_mut(registration)?
             .files
-            .truncate(caller, token)
+            .truncate(caller, token, 0)
             .map_err(Error::Filesystem)
     }
     pub fn duplicate_file(
@@ -1283,7 +1283,12 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
                 Ok(()) => reply(0, 0, 0, &[]),
                 Err(error) => failed(&error),
             },
-            api::TRUNCATE => match self.truncate_file(authenticated, request.caller, request.token)
+            api::TRUNCATE => match self
+                .file_entry_mut(authenticated)
+                .ok()?
+                .files
+                .truncate(request.caller, request.token, request.arg0 as usize)
+                .map_err(Error::Filesystem)
             {
                 Ok(()) => reply(0, 0, 0, &[]),
                 Err(error) => failed(&error),

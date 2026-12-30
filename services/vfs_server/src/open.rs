@@ -760,7 +760,7 @@ impl<const N: usize, Device: BlockDevice> Table<N, Device> {
         };
         result
     }
-    pub(crate) fn truncate(&self, owner: Caller, token: u64) -> Result<(), FsError> {
+    pub(crate) fn truncate(&self, owner: Caller, token: u64, length: usize) -> Result<(), FsError> {
         let d = self.description(owner, token)?.lock();
         if d.file.directory {
             return Err(FsError::IsDir);
@@ -772,7 +772,7 @@ impl<const N: usize, Device: BlockDevice> Table<N, Device> {
         if !d.access.write() {
             return Err(FsError::PermissionDenied);
         }
-        let result = d.file.filesystem.lock().truncate(d.file.handle);
+        let result = d.file.filesystem.lock().truncate_to(d.file.handle, length);
         result
     }
     pub(crate) fn seek(&self, owner: Caller, token: u64, seek: Seek) -> Result<usize, FsError> {

@@ -204,6 +204,7 @@ pub(crate) enum FileOperation<'a> {
     },
     Truncate {
         token: u64,
+        length: u64,
     },
     Sync {
         token: u64,
@@ -261,7 +262,7 @@ impl FileOperation<'_> {
             | Self::Writev { token, .. }
             | Self::Seek { token, .. }
             | Self::Stat { token }
-            | Self::Truncate { token }
+            | Self::Truncate { token, .. }
             | Self::Sync { token, .. }
             | Self::Close { token }
             | Self::Dup { token } => token,
@@ -771,7 +772,7 @@ impl Runtime {
                         receipt.request_id(), receipt.generation())))
             }
             FileOperation::Stat { token } => (api::STAT, *token, 0, 0, &[][..], None),
-            FileOperation::Truncate { token } => (api::TRUNCATE, *token, 0, 0, &[][..], None),
+            FileOperation::Truncate { token, length } => (api::TRUNCATE, *token, *length, 0, &[][..], None),
             FileOperation::Sync { token, allow_volatile } => (
                 api::SYNC, *token, if *allow_volatile { api::SYNC_ALLOW_VOLATILE } else { 0 },
                 0, &[][..], None,

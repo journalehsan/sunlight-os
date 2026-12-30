@@ -372,3 +372,7 @@ mod tests {
         assert_eq!(check(ENOMEM_RAW), Err(Errno::NoMemory));
     }
 }
+
+pub const SYS_STAT_V2: u64 = 205;
+pub const SYS_FSTAT_V2: u64 = 206;
+pub const SYS_FTRUNCATE: u64 = 207;

@@ -127,6 +127,7 @@ pub(super) fn run(source: u64, mode: &[u8]) -> Result<(), i64> {
         b"check" => verify(),
         b"unicode" => unicode(),
         b"bench" => bench(),
+        b"posix" => posix(1000),
         b"quick" => exercise(1),
         b"stress" => exercise(1000),
         b"long" => {
@@ -246,5 +247,48 @@ fn bench() -> Result<(), Errno> {
         totals[6] += now() - start;
     }
     diagnostic(format_args!("[MINIX] seqKiB=512 write_ms={write} read_ms={sequential} n=256 fd={first:?} random_read,random_write,sync,create,open_read_close,delete,list_ms={totals:?}"));
+    dir_sync(ROOT)
+}
+
+fn posix(count: usize) -> Result<(), Errno> {
+    const OTHER: &[u8] = b"/mnt/minix-test/other";
+    let start = now();
+    for i in 0..count {
+        let f = open_with_flags_mode(TEMP, O_RDWR | O_CREAT | O_EXCL, 0o600)?;
+        write_all(f, b"old")?;
+        let reader = open(TEMP)?;
+        let alias = dup(f)?;
+        let atime = stat_v2(TEMP)?.atime_ns;
+        if atime == 0 || fstat_v2(reader)?.atime_ns != atime {
+            return Err(Errno::Failed);
+        }
+        rename(TEMP, OTHER)?;
+        unlink(OTHER)?;
+        let fresh = open_with_flags_mode(TEMP, O_RDWR | O_CREAT | O_EXCL, 0o600)?;
+        write_all(fresh, b"new")?;
+        close(f)?;
+        write_all(alias, b"!")?;
+        let mut bytes = [0; 4];
+        if read(reader, &mut bytes)? != 4 || &bytes != b"old!" || fstat(reader)?.nlinks != 0 {
+            return Err(Errno::Failed);
+        }
+        close(reader)?;
+        close(alias)?;
+        ftruncate(fresh, 2)?;
+        truncate(TEMP, 4)?;
+        lseek(fresh, 0, 0)?;
+        if read(fresh, &mut bytes)? != 4 || bytes != *b"ne\0\0" {
+            return Err(Errno::Failed);
+        }
+        close(fresh)?;
+        unlink(TEMP)?;
+        if i == 0 || i % 100 == 99 {
+            diagnostic(format_args!(
+                "[MINIX] posix={} atime={atime} ms={}",
+                i + 1,
+                now() - start
+            ));
+        }
+    }
     dir_sync(ROOT)
 }

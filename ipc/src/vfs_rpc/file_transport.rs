@@ -843,6 +843,7 @@ fn validate(request: &Request<'_>) -> Result<(), ProtocolError> {
         STAT | TRUNCATE | CLOSE | DUP | SYNC => {
             if request.token == 0
                 || (request.arg0 != 0
+                    && !(request.op == TRUNCATE && request.arg0 <= i64::MAX as u64)
                     && !(request.op == SYNC && request.arg0 == SYNC_ALLOW_VOLATILE))
                 || request.arg1 != 0
                 || request.length != 0
