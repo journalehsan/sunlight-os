@@ -501,3 +501,87 @@ fn prism_profile_builtins_child_interrupt_and_exit() {
         |h| matches!(&h.tabs[1].pane,Pane::End(msg) if msg=="Process exited with status 7"),
     );
 }
+
+#[test]
+fn prism_m1_tab() {
+    use crate::transport::Transport;
+    let mut h = Host::new(Settings {
+        pixels: None,
+        ..Settings::default()
+    });
+    h.on_ready();
+    h.open(MENU[1]);
+    let grid = |h: &Host| {
+        let Pane::Shell { term, view, .. } = &h.tabs[1].pane else {
+            panic!()
+        };
+        assert_eq!(view.palette.unwrap()[0], 0xff0b1533);
+        let g = term.core();
+        let Transport::Console(b) = term.backend() else {
+            panic!()
+        };
+        let cells = (0..g.rows)
+            .flat_map(|r| (0..g.cols).map(move |c| g.cell(r, c)))
+            .collect::<Vec<_>>();
+        (cells, g.cursor(), b.worker_id(), g.history_lines(), g.cols)
+    };
+    wait(&mut h, |h| screen(&h.tabs[1]).contains("> "));
+    assert_eq!(h.tabs[1].title(), "Prism Shell");
+    assert_eq!(h.tabs[1].title_revision(), 1);
+    for c in "echo marker\r".chars() {
+        h.update(Event::Key(c));
+    }
+    wait(&mut h, |h| screen(&h.tabs[1]).matches("> ").count() == 2);
+    let before = grid(&h);
+    assert_eq!(
+        before.0[before.4..before.4 + 6]
+            .iter()
+            .map(|c| c.ch)
+            .collect::<String>(),
+        "marker"
+    );
+    for down in [true, false] {
+        h.update(Event::key_press(0x2e, down, false, true, false, false));
+    }
+    wait(&mut h, |h| {
+        let Pane::Shell { term, .. } = &h.tabs[1].pane else {
+            panic!()
+        };
+        matches!(term.backend(), Transport::Console(b) if b.interrupts()==1)
+    });
+    assert_eq!(grid(&h), before);
+    for cols in [112, 132, 160] {
+        paint(&mut h, 4 + 9 * cols, 560);
+        wait(&mut h, |h| {
+            let Pane::Shell { term, .. } = &h.tabs[1].pane else {
+                panic!()
+            };
+            matches!(term.backend(),Transport::Console(b) if b.prompt_width()==cols as u16)
+        });
+        let (cells, (row, col), _, _, width) = grid(&h);
+        assert_eq!(width, cols as usize);
+        assert_eq!(row, 2);
+        assert!(col >= 2 && col < width);
+        assert_eq!(cells[row * width + col - 2].ch, '>');
+        assert_eq!(&cells[width..width + 6], &before.0[before.4..before.4 + 6]);
+    }
+    for c in "echo history\r".repeat(36).chars() {
+        h.update(Event::Key(c));
+    }
+    wait(&mut h, |h| {
+        grid(h).3 + grid(h).1 .0 as u64 == 74 && screen(&h.tabs[1]).trim_end().ends_with('>')
+    });
+    let saved = grid(&h);
+    assert!(saved.3 > 0);
+    h.desktop_shortcut(DesktopShortcut::CloseTab);
+    assert_eq!(h.tabs.len(), 1);
+    h.desktop_shortcut(DesktopShortcut::ReopenTab);
+    assert_eq!(grid(&h), saved);
+    for c in "exit 7\r".chars() {
+        h.update(Event::Key(c));
+    }
+    wait(
+        &mut h,
+        |h| matches!(&h.tabs[1].pane,Pane::End(msg) if msg=="Process exited with status 7"),
+    );
+}

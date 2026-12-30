@@ -105,3 +105,30 @@ fn editing_echo_unicode_controls_and_vt() {
     assert_eq!(h.grid.cell(2, 0).ch, 'O');
     assert!(!h.grid.bracketed_paste());
 }
+
+#[test]
+fn prism_m1_input_records() {
+    let backend = pipe::ConsoleBackend::spawn(|mut service| {
+        let mut host = Host::new(80, 24, |_| {}).unwrap();
+        for ch in "A界\x08\n\t".chars() {
+            host.enqueue(service.next_event(true).unwrap().unwrap())
+                .unwrap();
+            assert_eq!(host.read_console_input_w(), Some(Event::Key(ch)));
+        }
+        7
+    })
+    .unwrap();
+    let mut view = TerminalView::new(None);
+    view.set_focus(true);
+    let mut t = Terminal::new(backend, Size::new(80, 24, 0, 0)).unwrap();
+    for ch in "A界\x08\n\t".chars() {
+        view.update(sunlight_ui::Event::Key(ch), &mut t).unwrap();
+    }
+    let end = std::time::Instant::now() + std::time::Duration::from_secs(2);
+    while t.status() == Status::Running {
+        t.pump().unwrap();
+        assert!(std::time::Instant::now() < end);
+        std::thread::yield_now();
+    }
+    assert_eq!(t.status(), Status::Exited(Some(7)));
+}
