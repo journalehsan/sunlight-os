@@ -1,0 +1,45 @@
+Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/rappid_rabbit-924da3f5b3a3c577)
+test result: ok. 193 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+Running unittests src/main.rs (target/x86_64-unknown-linux-gnu/debug/deps/rappid_rabbit-e30c292e0e2ddeb6)
+test media::tests::active_and_paused_pictures_settle_after_removal_reload_and_drop ... ignored, requires the isolated gallery server on loopback port 8765
+test media::tests::observations_from_live_http_playback_reach_only_the_owning_fixture ... ignored, requires the isolated gallery server on loopback port 8765
+test result: ok. 71 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.33s
+Running tests/account_fixture.rs (target/x86_64-unknown-linux-gnu/debug/deps/account_fixture-42deecbd35c24c33)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+Running tests/background_images.rs (target/x86_64-unknown-linux-gnu/debug/deps/background_images-9c7b6defb0bcba2c)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+Running tests/classic_css.rs (target/x86_64-unknown-linux-gnu/debug/deps/classic_css-27ab43f945471367)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+Running tests/classic_layout.rs (target/x86_64-unknown-linux-gnu/debug/deps/classic_layout-373cdce61f584ece)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+Running tests/content_shield.rs (target/x86_64-unknown-linux-gnu/debug/deps/content_shield-57392c6f2251964f)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+Running tests/js_dom_fixture.rs (target/x86_64-unknown-linux-gnu/debug/deps/js_dom_fixture-350a6763c4ca7ed7)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+Running tests/layout_fidelity.rs (target/x86_64-unknown-linux-gnu/debug/deps/layout_fidelity-7aa76cd861aa2dbb)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+Running tests/progressive_images.rs (target/x86_64-unknown-linux-gnu/debug/deps/progressive_images-c4c0114417505c5c)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+Running tests/release_fixture.rs (target/x86_64-unknown-linux-gnu/debug/deps/release_fixture-7b0ae447271ac79c)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+Running tests/script_head.rs (target/x86_64-unknown-linux-gnu/debug/deps/script_head-1ded07a13f0dee14)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests/task_fixture.rs (target/x86_64-unknown-linux-gnu/debug/deps/task_fixture-2788d4a9ab56cd13)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+Running tests/web_images.rs (target/x86_64-unknown-linux-gnu/debug/deps/web_images-ebed878ae80121c2)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+Running unittests src/main.rs (target/x86_64-unknown-linux-gnu/debug/deps/wiseowl-eb617cea432d615d)
+test transport::host_tests::live_guidance_held_out ... ignored, requires isolated OWL-GUIDANCE-01 daemons
+test transport::host_tests::live_guidance_lifecycle ... ignored, requires the isolated OWL-GUIDANCE-01 stack
+test transport::host_tests::live_guidance_provider ... ignored, requires an isolated OWL-GUIDANCE-01 loopback profile
+test transport::host_tests::live_guidance_real_provider ... ignored, requires an explicitly configured local model and isolated Wise Owl daemons
+test transport::host_tests::live_linux_chat ... ignored, requires isolated OWL-HOST-01 daemons
+test transport::host_tests::live_personal_memory_commands ... ignored, requires an isolated host Wise Owl stack with MemoryDB
+test transport::host_tests::live_personal_memory_ordinary_chat_does_not_persist ... ignored, requires an isolated host Wise Owl stack with MemoryDB
+test transport::host_tests::live_personal_memory_restart_step ... ignored, requires an isolated host Wise Owl stack with MemoryDB
+test transport::host_tests::live_refinement_conversation ... ignored, requires isolated OWL-REFINEMENT-01 daemons
+test transport::host_tests::live_synthesis_missing_index ... ignored, requires an isolated synthesis stack with Index stopped
+test transport::host_tests::live_synthesis_workload ... ignored, requires isolated OWL-SYNTHESIS-01 daemons
+test result: ok. 23 passed; 0 failed; 11 ignored; 0 measured; 0 filtered out; finished in 0.56s
+Doc-tests rappid_rabbit
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

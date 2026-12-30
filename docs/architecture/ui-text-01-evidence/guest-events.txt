@@ -1,0 +1,24 @@
+[BOOT-SOURCE] media=0 installation=8e5d2848-c29e-48b4-85e2-861406ec1b15
+[DEV-BUILD] 0.3.12458-alpha.3 794cc3d6f04128e3d85824d418f69419560c7b0cd7735c8765b7c45e4855c3b4 profile=alpha-ssh
+[FSTAB] mounted PARTUUID=966353ea-2dde-4302-8dd8-046ffbbc8b2c /home/user runtime=3
+[FSTAB] mounted PARTUUID=966353ea-2dde-4302-8dd8-046ffbbc8b2c /home/user runtime=3
+[WISEOWL-DB] identity storage unavailable: Io; startup suspended until restart
+[APP_LIFECYCLE] app_last_window_closed pid=54 name=Sunlight Terminal policy=ExitOnLastWindowClosed
+[SCHED] process_mark_finished pid=54 name='sunlight-terminal' reason=exit code=0
+[APP_LIFECYCLE] app_last_window_closed pid=77 name=Sunlight System Settings policy=ExitOnLastWindowClosed
+[SCHED] process_mark_finished pid=77 name='control-panel' reason=exit code=0
+[APP_LIFECYCLE] app_last_window_closed pid=74 name=Sunlight Edit policy=ExitOnLastWindowClosed
+[SCHED] process_mark_finished pid=74 name='sunlight-edit' reason=exit code=0
+[APP_LIFECYCLE] app_last_window_closed pid=80 name=Sunlight Edit policy=ExitOnLastWindowClosed
+[SCHED] process_mark_finished pid=80 name='sunlight-edit' reason=exit code=0
+[APP_LIFECYCLE] app_last_window_closed pid=72 name=Sunlight Files policy=ExitOnLastWindowClosed
+[SCHED] process_mark_finished pid=73 name='sunlight-files' reason=exit code=0
+[SCHED] process_mark_finished pid=72 name='sunlight-files' reason=exit code=0
+[SCHED] process_mark_finished pid=84 name='rappid-rabbit' reason=exit code=0
+[APP_LIFECYCLE] app_last_window_closed pid=83 name=Rappid Rabbit policy=ExitOnLastWindowClosed
+[SCHED] process_mark_finished pid=83 name='rappid-rabbit' reason=exit code=0
+[APP_LIFECYCLE] app_last_window_closed pid=87 name=Wise Owl policy=ExitOnLastWindowClosed
+[SCHED] process_mark_finished pid=87 name='wiseowl' reason=exit code=0
+[APP_LIFECYCLE] app_last_window_closed pid=90 name=Sunlight Files policy=ExitOnLastWindowClosed
+[SCHED] process_mark_finished pid=91 name='sunlight-files' reason=exit code=0
+[SCHED] process_mark_finished pid=90 name='sunlight-files' reason=exit code=0

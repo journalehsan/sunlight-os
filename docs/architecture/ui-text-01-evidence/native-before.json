@@ -1,0 +1,29 @@
+{
+  "expected": null,
+  "installed": {
+    "version": "0.3.12438-alpha.3",
+    "revision": "96ed7dde842a757a1625bf8e2b3f885c7be96aa3",
+    "dirty": true,
+    "profile": "alpha-ssh",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "108cbb047d22e5599257be5ad630a13e80d8a5009b150629b862fe0c640f5eaa",
+      "boot/sunlight-resources.bin": "815f07bb25c960b5748cdf9420a67e2b7d9cb53de9d431da11a1e87bd9903172"
+    },
+    "home": "966353ea-2dde-4302-8dd8-046ffbbc8b2c",
+    "id": "5d0dd1734e5b93b075ee58fdcabae7d708a3857f8532a5ae66987ffed690e717"
+  },
+  "generation": 8,
+  "running": {
+    "version": "0.3.12438-alpha.3",
+    "revision": "96ed7dde842a757a1625bf8e2b3f885c7be96aa3",
+    "dirty": true,
+    "profile": "alpha-ssh",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "108cbb047d22e5599257be5ad630a13e80d8a5009b150629b862fe0c640f5eaa",
+      "boot/sunlight-resources.bin": "815f07bb25c960b5748cdf9420a67e2b7d9cb53de9d431da11a1e87bd9903172"
+    },
+    "home": "966353ea-2dde-4302-8dd8-046ffbbc8b2c",
+    "id": "5d0dd1734e5b93b075ee58fdcabae7d708a3857f8532a5ae66987ffed690e717"
+  },
+  "staging_error": "[Errno 2] No such file or directory: '../staging.json'"
+}

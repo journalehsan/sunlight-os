@@ -1,0 +1,953 @@
+{
+ "counts": [
+  "font types",
+  "text draw or measure spellings including sun_font",
+  "VecText measurement or layout methods",
+  "direct glyph spellings"
+ ],
+ "scope": "Lexical inventory of tracked Rust files excluding docs and vendor, includes test code. Zero counts do not rule out adapters. These are source locators only.",
+ "files": {
+  "certificatectl/src/manager.rs": [
+   2,
+   1,
+   0,
+   0
+  ],
+  "kernel/src/panic.rs": [
+   0,
+   0,
+   0,
+   2
+  ],
+  "melody-mina/src/main.rs": [
+   28,
+   24,
+   0,
+   0
+  ],
+  "rappid-rabbit/examples/js_dom_smoke.rs": [
+   0,
+   1,
+   0,
+   0
+  ],
+  "rappid-rabbit/src/account_fixture.rs": [
+   7,
+   0,
+   1,
+   0
+  ],
+  "rappid-rabbit/src/browser_ui.rs": [
+   1,
+   0,
+   5,
+   0
+  ],
+  "rappid-rabbit/src/chrome.rs": [
+   0,
+   0,
+   3,
+   0
+  ],
+  "rappid-rabbit/src/developer_tools/dom_inspector.rs": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "rappid-rabbit/src/document_canvas.rs": [
+   22,
+   0,
+   8,
+   0
+  ],
+  "rappid-rabbit/src/main.rs": [
+   1,
+   1,
+   0,
+   0
+  ],
+  "rappid-rabbit/src/media.rs": [
+   1,
+   0,
+   4,
+   0
+  ],
+  "rappid-rabbit/src/pdf.rs": [
+   0,
+   3,
+   0,
+   0
+  ],
+  "rappid-rabbit/src/render.rs": [
+   3,
+   0,
+   1,
+   0
+  ],
+  "rappid-rabbit/tests/js_dom_fixture.rs": [
+   0,
+   1,
+   0,
+   0
+  ],
+  "services/audio_mixer.rs": [
+   10,
+   1,
+   1,
+   0
+  ],
+  "services/sunlight-clock/src/main.rs": [
+   4,
+   3,
+   0,
+   0
+  ],
+  "services/sunlight-control-panel/src/about.rs": [
+   23,
+   20,
+   0,
+   0
+  ],
+  "services/sunlight-control-panel/src/accounts.rs": [
+   5,
+   2,
+   0,
+   0
+  ],
+  "services/sunlight-control-panel/src/bing.rs": [
+   3,
+   0,
+   0,
+   0
+  ],
+  "services/sunlight-control-panel/src/date_time.rs": [
+   23,
+   23,
+   0,
+   0
+  ],
+  "services/sunlight-control-panel/src/keyboard.rs": [
+   24,
+   1,
+   1,
+   0
+  ],
+  "services/sunlight-control-panel/src/main.rs": [
+   40,
+   5,
+   0,
+   0
+  ],
+  "services/sunlight-control-panel/src/navigation.rs": [
+   8,
+   1,
+   1,
+   0
+  ],
+  "services/sunlight-control-panel/src/network.rs": [
+   17,
+   7,
+   0,
+   0
+  ],
+  "services/sunlight-control-panel/src/online_accounts.rs": [
+   5,
+   2,
+   0,
+   0
+  ],
+  "services/sunlight-control-panel/src/power_thermal.rs": [
+   25,
+   23,
+   0,
+   0
+  ],
+  "services/sunlight-control-panel/src/session.rs": [
+   16,
+   14,
+   0,
+   0
+  ],
+  "services/sunlight-control-panel/src/sound.rs": [
+   34,
+   18,
+   0,
+   0
+  ],
+  "services/sunlight-dialogd/src/color_picker.rs": [
+   2,
+   1,
+   0,
+   0
+  ],
+  "services/sunlight-dialogd/src/main.rs": [
+   26,
+   0,
+   0,
+   0
+  ],
+  "services/sunlight-display/src/authorization.rs": [
+   7,
+   5,
+   0,
+   0
+  ],
+  "services/sunlight-display/src/main.rs": [
+   8,
+   9,
+   0,
+   0
+  ],
+  "services/sunlight-runner/src/main.rs": [
+   19,
+   1,
+   0,
+   0
+  ],
+  "services/sunlight-tasks/src/dashboard/mod.rs": [
+   11,
+   0,
+   4,
+   0
+  ],
+  "services/sunlight-tasks/src/main.rs": [
+   12,
+   0,
+   25,
+   0
+  ],
+  "services/sunlight-terminal/src/chrome.rs": [
+   2,
+   2,
+   0,
+   0
+  ],
+  "services/sunlight-terminal/src/chrome/tests.rs": [
+   1,
+   1,
+   0,
+   0
+  ],
+  "services/sunlight-terminal/src/main.rs": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "services/sunlight-uac/src/bin/account_prompt/mod.rs": [
+   4,
+   1,
+   0,
+   0
+  ],
+  "services/sunlight-vortex-shell/src/language.rs": [
+   1,
+   1,
+   0,
+   0
+  ],
+  "services/sunlight-vortex-shell/src/lock_presenter.rs": [
+   13,
+   13,
+   0,
+   0
+  ],
+  "services/sunlight-vortex-shell/src/main.rs": [
+   68,
+   60,
+   0,
+   0
+  ],
+  "services/sunlight-vortex-shell/src/media.rs": [
+   17,
+   7,
+   0,
+   0
+  ],
+  "services/sunlight-vortex-shell/src/search_palette.rs": [
+   4,
+   0,
+   0,
+   0
+  ],
+  "services/sunlight-vortex-shell/src/sidebar.rs": [
+   34,
+   37,
+   0,
+   0
+  ],
+  "services/sunlight-vortex-shell/src/start_menu.rs": [
+   20,
+   15,
+   0,
+   0
+  ],
+  "services/sunlight-vortex-shell/src/workspace_switcher.rs": [
+   0,
+   3,
+   0,
+   0
+  ],
+  "solar-basic/examples/form-designer/main.rs": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "solar-basic/examples/form-designer/view.rs": [
+   1,
+   0,
+   7,
+   0
+  ],
+  "sun-font/src/advanced.rs": [
+   2,
+   0,
+   0,
+   0
+  ],
+  "sun-font/src/advanced/desktop.rs": [
+   13,
+   0,
+   1,
+   0
+  ],
+  "sun-font/src/advanced/widget.rs": [
+   9,
+   0,
+   4,
+   0
+  ],
+  "sun-font/src/bin/demo.rs": [
+   9,
+   1,
+   0,
+   0
+  ],
+  "sun-font/src/bin/fontmem.rs": [
+   3,
+   0,
+   0,
+   0
+  ],
+  "sun-font/src/bin/probe.rs": [
+   2,
+   3,
+   0,
+   0
+  ],
+  "sun-font/src/bin/richdemo.rs": [
+   10,
+   0,
+   0,
+   0
+  ],
+  "sun-font/src/lib.rs": [
+   125,
+   29,
+   6,
+   0
+  ],
+  "sun-font/tests/advanced.rs": [
+   1,
+   0,
+   1,
+   0
+  ],
+  "sun-font/tests/rich_label.rs": [
+   11,
+   0,
+   3,
+   0
+  ],
+  "sunlight-api-lab/src/main.rs": [
+   11,
+   5,
+   0,
+   0
+  ],
+  "sunlight-api-lab/src/text_area.rs": [
+   3,
+   3,
+   2,
+   0
+  ],
+  "sunlight-bench/src/dashboard.rs": [
+   5,
+   0,
+   4,
+   0
+  ],
+  "sunlight-bench/src/main.rs": [
+   11,
+   0,
+   0,
+   0
+  ],
+  "sunlight-calculator/src/main.rs": [
+   10,
+   4,
+   0,
+   0
+  ],
+  "sunlight-calendar/src/main.rs": [
+   40,
+   35,
+   0,
+   0
+  ],
+  "sunlight-chronos/src/main.rs": [
+   7,
+   12,
+   0,
+   0
+  ],
+  "sunlight-clipman/src/main.rs": [
+   5,
+   13,
+   0,
+   0
+  ],
+  "sunlight-devices/src/main.rs": [
+   17,
+   12,
+   0,
+   0
+  ],
+  "sunlight-docview/src/ui.rs": [
+   12,
+   0,
+   7,
+   0
+  ],
+  "sunlight-downloads/src/ui.rs": [
+   1,
+   3,
+   0,
+   0
+  ],
+  "sunlight-edit/src/chrome.rs": [
+   12,
+   3,
+   1,
+   0
+  ],
+  "sunlight-edit/src/main.rs": [
+   18,
+   7,
+   0,
+   0
+  ],
+  "sunlight-edit/src/typography.rs": [
+   5,
+   0,
+   17,
+   0
+  ],
+  "sunlight-emoji-picker/src/main.rs": [
+   6,
+   1,
+   0,
+   0
+  ],
+  "sunlight-empires/src/render.rs": [
+   2,
+   1,
+   0,
+   0
+  ],
+  "sunlight-files/src/main.rs": [
+   91,
+   4,
+   1,
+   0
+  ],
+  "sunlight-files/src/removable.rs": [
+   3,
+   0,
+   2,
+   0
+  ],
+  "sunlight-files/src/sidebar.rs": [
+   7,
+   5,
+   0,
+   0
+  ],
+  "sunlight-files/src/toolbar.rs": [
+   12,
+   5,
+   0,
+   0
+  ],
+  "sunlight-icons/src/viewer.rs": [
+   7,
+   0,
+   4,
+   0
+  ],
+  "sunlight-light-lens/src/annotations.rs": [
+   1,
+   2,
+   0,
+   0
+  ],
+  "sunlight-light-lens/src/editing_ui.rs": [
+   9,
+   0,
+   0,
+   0
+  ],
+  "sunlight-light-lens/src/main.rs": [
+   24,
+   0,
+   0,
+   0
+  ],
+  "sunlight-light-lens/src/workspace.rs": [
+   2,
+   0,
+   0,
+   0
+  ],
+  "sunlight-reminders/src/main.rs": [
+   26,
+   18,
+   0,
+   0
+  ],
+  "sunlight-scene/src/main.rs": [
+   2,
+   1,
+   0,
+   0
+  ],
+  "sunlight-silicon-echoes/src/main.rs": [
+   61,
+   38,
+   0,
+   0
+  ],
+  "sunlight-silicon-echoes/src/scenery.rs": [
+   4,
+   5,
+   0,
+   0
+  ],
+  "sunlight-tui/src/chrome.rs": [
+   0,
+   13,
+   0,
+   0
+  ],
+  "sunlight-tui/src/font.rs": [
+   0,
+   0,
+   0,
+   8
+  ],
+  "sunlight-tui/src/fontatlas.rs": [
+   0,
+   2,
+   0,
+   3
+  ],
+  "sunlight-tui/src/lib.rs": [
+   0,
+   21,
+   0,
+   2
+  ],
+  "sunlight-tui/src/modes/silent.rs": [
+   0,
+   2,
+   0,
+   0
+  ],
+  "sunlight-ui-chronos/src/demo.rs": [
+   0,
+   2,
+   0,
+   0
+  ],
+  "sunlight-ui-media/examples/demo/main.rs": [
+   0,
+   1,
+   0,
+   0
+  ],
+  "sunlight-ui-media/src/widgets.rs": [
+   0,
+   3,
+   0,
+   0
+  ],
+  "sunlight-ui-terminal/examples/multilingual.rs": [
+   8,
+   0,
+   0,
+   0
+  ],
+  "sunlight-ui-terminal/src/demo.rs": [
+   5,
+   1,
+   0,
+   0
+  ],
+  "sunlight-ui-terminal/src/paint.rs": [
+   3,
+   2,
+   0,
+   0
+  ],
+  "sunlight-ui-wayland/src/lib.rs": [
+   0,
+   4,
+   0,
+   0
+  ],
+  "sunlight-ui/font/label.rs": [
+   20,
+   1,
+   11,
+   0
+  ],
+  "sunlight-ui/font/mod.rs": [
+   3,
+   0,
+   7,
+   0
+  ],
+  "sunlight-ui/horizon.rs": [
+   0,
+   2,
+   0,
+   2
+  ],
+  "sunlight-ui/lib.rs": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "sunlight-ui/paint.rs": [
+   0,
+   11,
+   0,
+   5
+  ],
+  "sunlight-ui/transfer_view.rs": [
+   19,
+   9,
+   0,
+   0
+  ],
+  "sunlight-ui/widgets/button.rs": [
+   3,
+   1,
+   2,
+   0
+  ],
+  "sunlight-ui/widgets/calendar.rs": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sunlight-ui/widgets/certificate_panel.rs": [
+   3,
+   5,
+   3,
+   0
+  ],
+  "sunlight-ui/widgets/checkbox.rs": [
+   3,
+   1,
+   1,
+   0
+  ],
+  "sunlight-ui/widgets/conversation_bubble.rs": [
+   3,
+   4,
+   1,
+   0
+  ],
+  "sunlight-ui/widgets/digital_number.rs": [
+   0,
+   0,
+   0,
+   3
+  ],
+  "sunlight-ui/widgets/disclosure.rs": [
+   9,
+   9,
+   2,
+   0
+  ],
+  "sunlight-ui/widgets/document_canvas.rs": [
+   34,
+   33,
+   8,
+   0
+  ],
+  "sunlight-ui/widgets/document_editor.rs": [
+   9,
+   0,
+   0,
+   0
+  ],
+  "sunlight-ui/widgets/drive_card.rs": [
+   3,
+   15,
+   3,
+   0
+  ],
+  "sunlight-ui/widgets/editor_document.rs": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sunlight-ui/widgets/editor_scheme.rs": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sunlight-ui/widgets/icon_button.rs": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sunlight-ui/widgets/label.rs": [
+   3,
+   1,
+   1,
+   0
+  ],
+  "sunlight-ui/widgets/owl_avatar.rs": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sunlight-ui/widgets/panel.rs": [
+   7,
+   3,
+   4,
+   0
+  ],
+  "sunlight-ui/widgets/pro_app.rs": [
+   14,
+   22,
+   2,
+   0
+  ],
+  "sunlight-ui/widgets/rich_document.rs": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sunlight-ui/widgets/rich_label.rs": [
+   4,
+   0,
+   3,
+   0
+  ],
+  "sunlight-ui/widgets/search_palette.rs": [
+   6,
+   7,
+   7,
+   0
+  ],
+  "sunlight-ui/widgets/secret_input.rs": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sunlight-ui/widgets/section.rs": [
+   3,
+   1,
+   1,
+   0
+  ],
+  "sunlight-ui/widgets/sidebar.rs": [
+   2,
+   7,
+   2,
+   0
+  ],
+  "sunlight-ui/widgets/sidebar_item.rs": [
+   3,
+   4,
+   1,
+   0
+  ],
+  "sunlight-ui/widgets/slider.rs": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sunlight-ui/widgets/solar_clock.rs": [
+   0,
+   1,
+   0,
+   0
+  ],
+  "sunlight-ui/widgets/status.rs": [
+   1,
+   4,
+   3,
+   0
+  ],
+  "sunlight-ui/widgets/syntax.rs": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sunlight-ui/widgets/tabbar.rs": [
+   1,
+   1,
+   2,
+   0
+  ],
+  "sunlight-ui/widgets/table.rs": [
+   3,
+   4,
+   4,
+   0
+  ],
+  "sunlight-ui/widgets/text_buffer.rs": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sunlight-ui/widgets/text_context_menu.rs": [
+   4,
+   2,
+   7,
+   0
+  ],
+  "sunlight-ui/widgets/text_editor.rs": [
+   3,
+   6,
+   5,
+   0
+  ],
+  "sunlight-ui/widgets/text_input.rs": [
+   4,
+   3,
+   11,
+   0
+  ],
+  "sunlight-ui/widgets/text_view.rs": [
+   3,
+   1,
+   0,
+   0
+  ],
+  "sunlight-ui/widgets/toolbar.rs": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sunlight-ui/widgets/tree_view.rs": [
+   6,
+   5,
+   2,
+   0
+  ],
+  "sunlight-ui/widgets/workspace_switcher.rs": [
+   0,
+   7,
+   0,
+   0
+  ],
+  "sunlight-ui/widgets/world_map.rs": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sunlight-voice-recorder/src/main.rs": [
+   8,
+   5,
+   0,
+   0
+  ],
+  "sunlight-welcome/src/main.rs": [
+   16,
+   11,
+   0,
+   0
+  ],
+  "sunlight-widget-gallery/src/main.rs": [
+   9,
+   0,
+   0,
+   0
+  ],
+  "sunlight-writer/src/main.rs": [
+   30,
+   0,
+   0,
+   0
+  ],
+  "tools/display_latency_05/src/main.rs": [
+   0,
+   2,
+   0,
+   0
+  ],
+  "tools/golden-fish-test/src/visual.rs": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "tools/time_hr06b/clock.rs": [
+   0,
+   3,
+   0,
+   0
+  ],
+  "wiseowl-console/src/activity.rs": [
+   1,
+   0,
+   2,
+   0
+  ],
+  "wiseowl-console/src/composer.rs": [
+   1,
+   0,
+   1,
+   0
+  ],
+  "wiseowl-console/src/conversation.rs": [
+   1,
+   0,
+   3,
+   0
+  ],
+  "wiseowl-console/src/transcript.rs": [
+   3,
+   0,
+   16,
+   0
+  ],
+  "wiseowl-console/src/ui.rs": [
+   9,
+   0,
+   3,
+   0
+  ]
+ }
+}

@@ -1,0 +1,70 @@
+registration 311.982µs
+first shape 360.364µs
+cumulative pass 0 516.543µs
+cumulative pass 1 526.245µs
+1.605694ms 1 lines=Stats { hits: 1, misses: 1, bytes: 3480 } masks=Stats { hits: 42, misses: 28, bytes: 2635 }
+VmHWM:	    5736 kB VmRSS:	    5736 kB
+test multilingual_workload has been running for over 60 seconds
+60.004411707s 12687 lines=Stats { hits: 12687, misses: 12687, bytes: 127776 } masks=Stats { hits: 544823, misses: 365061, bytes: 6416 }
+VmHWM:	    6136 kB VmRSS:	    6136 kB
+120.003727537s 25358 lines=Stats { hits: 25358, misses: 25358, bytes: 130632 } masks=Stats { hits: 1088956, misses: 729660, bytes: 6637 }
+VmHWM:	    6140 kB VmRSS:	    6140 kB
+180.001974948s 37316 lines=Stats { hits: 37316, misses: 37316, bytes: 130743 } masks=Stats { hits: 1602481, misses: 1073751, bytes: 7432 }
+VmHWM:	    6140 kB VmRSS:	    6140 kB
+240.001116458s 47553 lines=Stats { hits: 47553, misses: 47553, bytes: 127776 } masks=Stats { hits: 2042097, misses: 1368319, bytes: 6399 }
+VmHWM:	    6140 kB VmRSS:	    6140 kB
+300.00305291s 59757 lines=Stats { hits: 59757, misses: 59757, bytes: 127776 } masks=Stats { hits: 2566181, misses: 1719483, bytes: 7006 }
+VmHWM:	    6140 kB VmRSS:	    6140 kB
+360.00123307s 69710 lines=Stats { hits: 69710, misses: 69710, bytes: 127776 } masks=Stats { hits: 2993601, misses: 2005879, bytes: 6760 }
+VmHWM:	    6140 kB VmRSS:	    6140 kB
+420.00368803s 80945 lines=Stats { hits: 80945, misses: 80945, bytes: 129204 } masks=Stats { hits: 3476070, misses: 2329160, bytes: 6576 }
+VmHWM:	    6140 kB VmRSS:	    6140 kB
+480.001374952s 91995 lines=Stats { hits: 91995, misses: 91995, bytes: 127776 } masks=Stats { hits: 3950599, misses: 2647121, bytes: 7141 }
+VmHWM:	    6140 kB VmRSS:	    6140 kB
+540.005499148s 103349 lines=Stats { hits: 103349, misses: 103349, bytes: 127776 } masks=Stats { hits: 4438180, misses: 2973828, bytes: 7132 }
+VmHWM:	    6140 kB VmRSS:	    6140 kB
+600.011584651s 110231 lines=Stats { hits: 110231, misses: 110231, bytes: 129717 } masks=Stats { hits: 4733718, misses: 3171854, bytes: 6410 }
+VmHWM:	    6136 kB VmRSS:	    6136 kB
+660.006898762s 117100 lines=Stats { hits: 117100, misses: 117100, bytes: 130632 } masks=Stats { hits: 5028695, misses: 3369505, bytes: 6715 }
+VmHWM:	    5880 kB VmRSS:	    4704 kB
+720.000036939s 124046 lines=Stats { hits: 124046, misses: 124046, bytes: 127152 } masks=Stats { hits: 5326981, misses: 3569373, bytes: 7206 }
+VmHWM:	    5880 kB VmRSS:	    4444 kB
+780.000764917s 133094 lines=Stats { hits: 133094, misses: 133094, bytes: 130230 } masks=Stats { hits: 5715539, misses: 3829729, bytes: 6439 }
+VmHWM:	    5880 kB VmRSS:	    4448 kB
+840.004223037s 144421 lines=Stats { hits: 144421, misses: 144421, bytes: 128178 } masks=Stats { hits: 6201960, misses: 4155658, bytes: 6594 }
+VmHWM:	    5880 kB VmRSS:	    4448 kB
+900.003414444s 156247 lines=Stats { hits: 156247, misses: 156247, bytes: 127776 } masks=Stats { hits: 6709815, misses: 4495949, bytes: 7809 }
+VmHWM:	    5880 kB VmRSS:	    4452 kB
+960.003486466s 168383 lines=Stats { hits: 168383, misses: 168383, bytes: 127776 } masks=Stats { hits: 7230978, misses: 4845158, bytes: 7038 }
+VmHWM:	    5880 kB VmRSS:	    4452 kB
+1020.002059105s 180626 lines=Stats { hits: 180626, misses: 180626, bytes: 130743 } masks=Stats { hits: 7756740, misses: 5197448, bytes: 6859 }
+VmHWM:	    5880 kB VmRSS:	    4452 kB
+1080.001999086s 193155 lines=Stats { hits: 193155, misses: 193155, bytes: 127665 } masks=Stats { hits: 8294778, misses: 5557962, bytes: 6681 }
+VmHWM:	    5880 kB VmRSS:	    4452 kB
+1140.001611478s 205775 lines=Stats { hits: 205775, misses: 205775, bytes: 130632 } masks=Stats { hits: 8836724, misses: 5921096, bytes: 6349 }
+VmHWM:	    5880 kB VmRSS:	    4452 kB
+1200.002793634s 218053 lines=Stats { hits: 218053, misses: 218053, bytes: 130632 } masks=Stats { hits: 9363986, misses: 6274390, bytes: 6282 }
+VmHWM:	    5880 kB VmRSS:	    4452 kB
+1260.004821515s 230343 lines=Stats { hits: 230343, misses: 230343, bytes: 130632 } masks=Stats { hits: 9891764, misses: 6628032, bytes: 7040 }
+VmHWM:	    5880 kB VmRSS:	    4452 kB
+1320.005056014s 242327 lines=Stats { hits: 242327, misses: 242327, bytes: 129717 } masks=Stats { hits: 10406405, misses: 6972871, bytes: 6958 }
+VmHWM:	    5880 kB VmRSS:	    4452 kB
+1380.000150635s 254438 lines=Stats { hits: 254438, misses: 254438, bytes: 127776 } masks=Stats { hits: 10926496, misses: 7321360, bytes: 6363 }
+VmHWM:	    5880 kB VmRSS:	    4452 kB
+1440.001846112s 266821 lines=Stats { hits: 266821, misses: 266821, bytes: 130230 } masks=Stats { hits: 11458268, misses: 7677678, bytes: 6267 }
+VmHWM:	    5880 kB VmRSS:	    4452 kB
+1500.000622978s 279057 lines=Stats { hits: 279057, misses: 279057, bytes: 130632 } masks=Stats { hits: 11983723, misses: 8029761, bytes: 6392 }
+VmHWM:	    5880 kB VmRSS:	    4452 kB
+1560.005379203s 291203 lines=Stats { hits: 291203, misses: 291203, bytes: 130632 } masks=Stats { hits: 12505317, misses: 8379259, bytes: 6398 }
+VmHWM:	    5880 kB VmRSS:	    4452 kB
+1620.0027721s 303588 lines=Stats { hits: 303588, misses: 303588, bytes: 127776 } masks=Stats { hits: 13037179, misses: 8735637, bytes: 7027 }
+VmHWM:	    5880 kB VmRSS:	    4452 kB
+1680.001215372s 315772 lines=Stats { hits: 315772, misses: 315772, bytes: 127665 } masks=Stats { hits: 13560401, misses: 9086223, bytes: 6379 }
+VmHWM:	    5880 kB VmRSS:	    4452 kB
+1740.003031999s 327752 lines=Stats { hits: 327752, misses: 327752, bytes: 130632 } masks=Stats { hits: 14074863, misses: 9430941, bytes: 6973 }
+VmHWM:	    5880 kB VmRSS:	    4452 kB
+1800.005343905s 339863 lines=Stats { hits: 339863, misses: 339863, bytes: 127776 } masks=Stats { hits: 14594960, misses: 9779436, bytes: 7340 }
+VmHWM:	    5880 kB VmRSS:	    4452 kB
+test multilingual_workload ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 1800.01s

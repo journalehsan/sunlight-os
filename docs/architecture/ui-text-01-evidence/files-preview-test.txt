@@ -1,0 +1,2 @@
+test preview_preserves_unicode_and_bounds_invalid_input ... ok
+test result: ok. 40 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.14s

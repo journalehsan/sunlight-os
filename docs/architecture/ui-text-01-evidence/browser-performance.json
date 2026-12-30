@@ -1,0 +1,558 @@
+{
+ "ui-after-bench1": {
+  "status": "PASS",
+  "time_us": {
+   "actual_png_encode_and_write": {
+    "median": 712.0,
+    "p95": 1087,
+    "samples": 50
+   },
+   "cpu_paint": {
+    "median": 869.5,
+    "p95": 1302,
+    "samples": 50
+   },
+   "diff_png_encode_and_write": {
+    "median": 445.5,
+    "p95": 697,
+    "samples": 50
+   },
+   "document_load": {
+    "median": 47.0,
+    "p95": 72,
+    "samples": 50
+   },
+   "engine_fixture_total": {
+    "median": 24943.5,
+    "p95": 28895,
+    "samples": 50
+   },
+   "fixture_completion_turn": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "fixture_eval_dom_and_controls_flush": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "fixture_input_turn": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "html_parse_and_dom_build": {
+    "median": 103.0,
+    "p95": 128,
+    "samples": 50
+   },
+   "image_decode": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "initial_layout": {
+    "median": 2524.0,
+    "p95": 3596,
+    "samples": 50
+   },
+   "initial_retained_scene_build": {
+    "median": 134.0,
+    "p95": 186,
+    "samples": 50
+   },
+   "initial_style_resolution": {
+    "median": 1494.5,
+    "p95": 1774,
+    "samples": 50
+   },
+   "loopback_http": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "pixel_compare": {
+    "median": 13318.5,
+    "p95": 14672,
+    "samples": 50
+   },
+   "pixel_conversion": {
+    "median": 1364.0,
+    "p95": 1989,
+    "samples": 50
+   },
+   "reference_png_read_and_decode": {
+    "median": 1732.0,
+    "p95": 3598,
+    "samples": 50
+   },
+   "resource_read": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "stylesheet_parsing": {
+    "median": 68.5,
+    "p95": 88,
+    "samples": 50
+   },
+   "sunjs_evaluate": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "sunjs_execute_and_checkpoint": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "sunjs_lex": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "sunjs_parse": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "viewport_update": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "worker_wall": {
+    "median": 27518.5,
+    "p95": 31620,
+    "samples": 50
+   }
+  },
+  "worker": {
+   "browser_document_pipeline": "0.3.12458-alpha.3",
+   "executable_sha256": "832aaa12e014809207981515f10214e37bf6cbfee3a63b61f3f102f129f6b24b",
+   "harness": "0.3.12458-alpha.3",
+   "parser": "0.3.12458-alpha.3",
+   "profile": "release",
+   "repository_revision": "39dc922a4b878f4d51f5eb2bbb2ef31d86d49f32",
+   "scene_format": 1
+  }
+ },
+ "ui-after-bench2": {
+  "status": "PASS",
+  "time_us": {
+   "actual_png_encode_and_write": {
+    "median": 709.5,
+    "p95": 1182,
+    "samples": 50
+   },
+   "cpu_paint": {
+    "median": 851.5,
+    "p95": 1245,
+    "samples": 50
+   },
+   "diff_png_encode_and_write": {
+    "median": 465.5,
+    "p95": 873,
+    "samples": 50
+   },
+   "document_load": {
+    "median": 49.5,
+    "p95": 62,
+    "samples": 50
+   },
+   "engine_fixture_total": {
+    "median": 25141.0,
+    "p95": 30951,
+    "samples": 50
+   },
+   "fixture_completion_turn": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "fixture_eval_dom_and_controls_flush": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "fixture_input_turn": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "html_parse_and_dom_build": {
+    "median": 105.0,
+    "p95": 124,
+    "samples": 50
+   },
+   "image_decode": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "initial_layout": {
+    "median": 3199.5,
+    "p95": 3702,
+    "samples": 50
+   },
+   "initial_retained_scene_build": {
+    "median": 131.5,
+    "p95": 169,
+    "samples": 50
+   },
+   "initial_style_resolution": {
+    "median": 1622.0,
+    "p95": 1819,
+    "samples": 50
+   },
+   "loopback_http": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "pixel_compare": {
+    "median": 13346.5,
+    "p95": 14547,
+    "samples": 50
+   },
+   "pixel_conversion": {
+    "median": 1356.0,
+    "p95": 1937,
+    "samples": 50
+   },
+   "reference_png_read_and_decode": {
+    "median": 1743.0,
+    "p95": 3933,
+    "samples": 50
+   },
+   "resource_read": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "stylesheet_parsing": {
+    "median": 75.0,
+    "p95": 94,
+    "samples": 50
+   },
+   "sunjs_evaluate": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "sunjs_execute_and_checkpoint": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "sunjs_lex": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "sunjs_parse": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "viewport_update": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "worker_wall": {
+    "median": 27570.0,
+    "p95": 33405,
+    "samples": 50
+   }
+  },
+  "worker": {
+   "browser_document_pipeline": "0.3.12458-alpha.3",
+   "executable_sha256": "832aaa12e014809207981515f10214e37bf6cbfee3a63b61f3f102f129f6b24b",
+   "harness": "0.3.12458-alpha.3",
+   "parser": "0.3.12458-alpha.3",
+   "profile": "release",
+   "repository_revision": "39dc922a4b878f4d51f5eb2bbb2ef31d86d49f32",
+   "scene_format": 1
+  }
+ },
+ "ui-before-bench": {
+  "status": "PASS",
+  "time_us": {
+   "actual_png_encode_and_write": {
+    "median": 3368.0,
+    "p95": 5438,
+    "samples": 50
+   },
+   "cpu_paint": {
+    "median": 1400.0,
+    "p95": 3473,
+    "samples": 50
+   },
+   "diff_png_encode_and_write": {
+    "median": 1689.0,
+    "p95": 4672,
+    "samples": 50
+   },
+   "document_load": {
+    "median": 88.0,
+    "p95": 1219,
+    "samples": 50
+   },
+   "engine_fixture_total": {
+    "median": 86949.5,
+    "p95": 143106,
+    "samples": 50
+   },
+   "fixture_completion_turn": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "fixture_eval_dom_and_controls_flush": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "fixture_input_turn": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "html_parse_and_dom_build": {
+    "median": 187.5,
+    "p95": 1869,
+    "samples": 50
+   },
+   "image_decode": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "initial_layout": {
+    "median": 3577.0,
+    "p95": 8461,
+    "samples": 50
+   },
+   "initial_retained_scene_build": {
+    "median": 294.5,
+    "p95": 1947,
+    "samples": 50
+   },
+   "initial_style_resolution": {
+    "median": 5329.0,
+    "p95": 9406,
+    "samples": 50
+   },
+   "loopback_http": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "pixel_compare": {
+    "median": 43764.0,
+    "p95": 69081,
+    "samples": 50
+   },
+   "pixel_conversion": {
+    "median": 7173.0,
+    "p95": 11736,
+    "samples": 50
+   },
+   "reference_png_read_and_decode": {
+    "median": 8993.0,
+    "p95": 14894,
+    "samples": 50
+   },
+   "resource_read": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "stylesheet_parsing": {
+    "median": 131.0,
+    "p95": 2268,
+    "samples": 50
+   },
+   "sunjs_evaluate": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "sunjs_execute_and_checkpoint": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "sunjs_lex": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "sunjs_parse": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "viewport_update": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "worker_wall": {
+    "median": 93750.0,
+    "p95": 148702,
+    "samples": 50
+   }
+  },
+  "worker": {
+   "browser_document_pipeline": "0.3.12458-alpha.3",
+   "executable_sha256": "dac61c27ea680c10edc078624cbca48af3309792c91e0e227cba25751d5e81aa",
+   "harness": "0.3.12458-alpha.3",
+   "parser": "0.3.12458-alpha.3",
+   "profile": "release",
+   "repository_revision": "7e862a4286547383b3d1c4af661da9b223bea195",
+   "scene_format": 1
+  }
+ },
+ "ui-before-bench2": {
+  "status": "PASS",
+  "time_us": {
+   "actual_png_encode_and_write": {
+    "median": 950.0,
+    "p95": 1129,
+    "samples": 50
+   },
+   "cpu_paint": {
+    "median": 509.5,
+    "p95": 596,
+    "samples": 50
+   },
+   "diff_png_encode_and_write": {
+    "median": 464.5,
+    "p95": 718,
+    "samples": 50
+   },
+   "document_load": {
+    "median": 48.0,
+    "p95": 58,
+    "samples": 50
+   },
+   "engine_fixture_total": {
+    "median": 23721.5,
+    "p95": 26366,
+    "samples": 50
+   },
+   "fixture_completion_turn": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "fixture_eval_dom_and_controls_flush": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "fixture_input_turn": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "html_parse_and_dom_build": {
+    "median": 98.0,
+    "p95": 116,
+    "samples": 50
+   },
+   "image_decode": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "initial_layout": {
+    "median": 899.5,
+    "p95": 1010,
+    "samples": 50
+   },
+   "initial_retained_scene_build": {
+    "median": 146.5,
+    "p95": 164,
+    "samples": 50
+   },
+   "initial_style_resolution": {
+    "median": 1465.0,
+    "p95": 1655,
+    "samples": 50
+   },
+   "loopback_http": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "pixel_compare": {
+    "median": 13314.5,
+    "p95": 14016,
+    "samples": 50
+   },
+   "pixel_conversion": {
+    "median": 1735.5,
+    "p95": 1933,
+    "samples": 50
+   },
+   "reference_png_read_and_decode": {
+    "median": 1979.0,
+    "p95": 3695,
+    "samples": 50
+   },
+   "resource_read": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "stylesheet_parsing": {
+    "median": 66.5,
+    "p95": 89,
+    "samples": 50
+   },
+   "sunjs_evaluate": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "sunjs_execute_and_checkpoint": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "sunjs_lex": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "sunjs_parse": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "viewport_update": {
+    "median": 0.0,
+    "p95": 0,
+    "samples": 50
+   },
+   "worker_wall": {
+    "median": 26064.5,
+    "p95": 29063,
+    "samples": 50
+   }
+  },
+  "worker": {
+   "browser_document_pipeline": "0.3.12458-alpha.3",
+   "executable_sha256": "dac61c27ea680c10edc078624cbca48af3309792c91e0e227cba25751d5e81aa",
+   "harness": "0.3.12458-alpha.3",
+   "parser": "0.3.12458-alpha.3",
+   "profile": "release",
+   "repository_revision": "7e862a4286547383b3d1c4af661da9b223bea195",
+   "scene_format": 1
+  }
+ }
+}

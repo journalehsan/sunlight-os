@@ -1,0 +1,22 @@
+
+running 2 tests
+test direct_console_cycles ... 100 direct console PTYs 189.91527ms, (KiB, descriptors) (3656, 4) -> (4256, 4)
+ok
+test profile ... input echo to canvas us p50=740 p95=897
+4MiB parser us=149076 history=64 cell=28 termcell=12 view=336 terminal=968 backend=600
+100 rapid frames us=346309
+rss KiB and fd before (7356, 4)
+active (7992, 5)
+cycle 10 (7484, 4)
+cycle 20 (7484, 4)
+cycle 30 (7484, 4)
+cycle 40 (7484, 4)
+cycle 50 (7484, 4)
+cycle 60 (7484, 4)
+cycle 70 (7484, 4)
+cycle 80 (7484, 4)
+cycle 90 (7484, 4)
+cycle 100 (7484, 4)
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 1.07s

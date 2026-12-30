@@ -1,0 +1,8 @@
+[    785.045][rs] -> xdg_toplevel@8.set_title(Some("Multilingual text"))
+[    785.091][rs] -> wl_surface@6.commit()
+[    789.016][rs] -> xdg_surface@7.ack_configure(59462)
+[    794.749][rs] -> wl_surface@6.attach(wl_buffer@13, 0, 0)
+[    794.775][rs] -> wl_surface@6.commit()
+[    803.714][rs] -> xdg_surface@7.ack_configure(59463)
+[    810.127][rs] -> wl_surface@6.attach(wl_buffer@14, 0, 0)
+[    810.161][rs] -> wl_surface@6.commit()

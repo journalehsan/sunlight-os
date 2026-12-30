@@ -1,0 +1,7 @@
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+regular Horizon SVG: Err(SvgUnavailable)
+test result: FAILED. 291 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+    Checking sunlight-ui-terminal v0.3.12458-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/sunlight-ui-terminal)
+    Finished `dev` profile [optimized + debuginfo] target(s) in 2.56s

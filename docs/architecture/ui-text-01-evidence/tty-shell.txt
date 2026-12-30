@@ -1,0 +1,1 @@
+[TTY]  cmd: ls /tmp -> \x1b[38;2;239;241;244mc1e9-native-file\x1b[0m  \x1b[38;2;239;241;244mc1e9-linux-file\x1b[0m  \x1b[38;2;112;201;237mvfs-pins/\x1b[0m  \x1b[38;2;239;241;244m\xd8\xae\xd9\x88\xd8\xb1\xd8\xb4\xdb\x8c\xd8\xaf.txt\x1b[0m\n

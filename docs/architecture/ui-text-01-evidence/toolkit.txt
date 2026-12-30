@@ -1,0 +1,52 @@
+Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sun_font-aeba8124e1523a2e)
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests/advanced.rs (target/x86_64-unknown-linux-gnu/debug/deps/advanced-4f2584d2b0c6ad9b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.84s
+Running tests/rich_label.rs (target/x86_64-unknown-linux-gnu/debug/deps/rich_label-9c5c1e6a29101627)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_tty-2299d0bb29907602)
+test result: ok. 51 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_tui-37c56a065c76012d)
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+Running unittests lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_ui-38a4664d894ce6cc)
+test widgets::editor_document::tests::isolated_clipboard ... ignored, requires a disposable compositor and wl-clipboard
+test result: ok. 313 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.04s
+Running tests/document_images.rs (target/x86_64-unknown-linux-gnu/debug/deps/document_images-eb50c6c5c89c8e56)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests/theme_svg.rs (target/x86_64-unknown-linux-gnu/debug/deps/theme_svg-33a16524294e538f)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_ui_chronos-2f24ef3148bedb70)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running unittests src/demo.rs (target/x86_64-unknown-linux-gnu/debug/deps/chronos_view_demo-246e1e2c5a46ffbe)
+test qualification::profile ... ignored, run alone with --nocapture for Linux measurements
+test qualification::wayland ... ignored, requires a Wayland compositor
+test result: ok. 1 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.21s
+Running tests/view.rs (target/x86_64-unknown-linux-gnu/debug/deps/view-b56691c022fc48ad)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_ui_terminal-7fed08c84b901d88)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+Running tests/backend.rs (target/x86_64-unknown-linux-gnu/debug/deps/backend-344b97410266ebfb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+Running tests/hosted.rs (target/x86_64-unknown-linux-gnu/debug/deps/hosted-4b210911005d7212)
+test direct_console_cycles ... ignored, serialized process and descriptor accounting
+test isolated_clipboard ... ignored, requires a disposable compositor and wl-clipboard
+test packaged_btop_proc_and_memory ... ignored, requires bubblewrap with user namespaces and the packaged x86_64 btop
+test profile ... ignored, run serialized for process metrics
+test wayland_smoke ... ignored, requires a Wayland compositor
+test persian_filename_round_trip ... ok
+test result: ok. 5 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 0.03s
+Running tests/terminal.rs (target/x86_64-unknown-linux-gnu/debug/deps/terminal-71b7ef0090dc1493)
+test persian_filename_is_shaped_without_rewriting_pty_cells ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Doc-tests sun_font
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+Doc-tests sunlight_tty
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Doc-tests sunlight_tui
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Doc-tests sunlight_ui
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.81s
+Doc-tests sunlight_ui_chronos
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Doc-tests sunlight_ui_terminal
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

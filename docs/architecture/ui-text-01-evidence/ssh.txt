@@ -1,0 +1,43 @@
+SSH PTY, guest user. ANSI, OSC and redundant line breaks removed.
+ls Documents
+Welcome to SunlightOS.txt  SunlightOS_PDF_Reader_Test.pdf
+Why SunlightOS Exists.txt  Chronos/
+Exchange/                  خورشید.txt
+user@sunlight:~$
+cat Documents/خورشید.txt
+UI-TEXT-01
+user@sunlight:~$
+ls /tmp
+c1e9-native-file  c1e9-linux-file  vfs-pins/
+user@sunlight:~$
+echo UI-TEXT-01 > /tmp/خورشید.txt
+user@sunlight:~$
+ls /tmp
+c1e9-native-file  c1e9-linux-file  vfs-pins/  خورشید.txt
+user@sunlight:~$
+cat /tmp/خورشید.txt
+UI-TEXT-01
+user@sunlight:~$
+mv /tmp/خورشید.txt /tmp/گزارش.txt
+user@sunlight:~$
+cat /tmp/گزارش.txt
+UI-TEXT-01
+user@sunlight:~$
+mv /tmp/گزارش.txt /tmp/خورشید.txt
+user@sunlight:~$
+ls /tmp
+c1e9-native-file  c1e9-linux-file  vfs-pins/  خورشید.txt
+user@sunlight:~$
+exit
+exit
+Connection to 127.0.0.1 closed.
+
+
+After Editor save and copy/paste
+cat Documents/خورشید.txt
+سلام خورشید Report 42
+سلام خورشید Report 42
+user@sunlight:~$
+exit
+exit
+Connection to 127.0.0.1 closed.

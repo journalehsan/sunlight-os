@@ -1,0 +1,43 @@
+fbd43d11d511aa5ec6e45c77cb741683e20825311997ac44d59ead7f840bde6b  ../target/x86_64-unknown-linux-gnu/debug/deps/hosted-a6f3d22250be0991
+
+running 1 test
+input echo to canvas us p50=1166 p95=1263
+4MiB parser us=123952 history=64 cell=28 termcell=12 view=336 terminal=968 backend=600
+100 rapid frames us=157881
+rss KiB and fd before (6108, 4)
+active (6748, 5)
+cycle 10 (6236, 4)
+cycle 20 (6236, 4)
+cycle 30 (6236, 4)
+cycle 40 (6236, 4)
+cycle 50 (6236, 4)
+cycle 60 (6236, 4)
+cycle 70 (6236, 4)
+cycle 80 (6236, 4)
+cycle 90 (6236, 4)
+cycle 100 (6236, 4)
+test profile ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.54s
+
+2c9706711746107c6d2890cccbc3444116616056da157697a207982ede698dfa  ../target/x86_64-unknown-linux-gnu/debug/deps/hosted-4b210911005d7212
+
+running 1 test
+input echo to canvas us p50=673 p95=1058
+4MiB parser us=116049 history=64 cell=28 termcell=12 view=336 terminal=968 backend=600
+100 rapid frames us=149938
+rss KiB and fd before (7524, 4)
+active (8164, 5)
+cycle 10 (7652, 4)
+cycle 20 (7652, 4)
+cycle 30 (7652, 4)
+cycle 40 (7652, 4)
+cycle 50 (7652, 4)
+cycle 60 (7652, 4)
+cycle 70 (7652, 4)
+cycle 80 (7652, 4)
+cycle 90 (7652, 4)
+cycle 100 (7652, 4)
+test profile ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.51s

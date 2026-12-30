@@ -1,0 +1,735 @@
+{
+  "milestone": "UI-TEXT-01",
+  "status": "PARTIAL",
+  "source": "39dc922a4",
+  "reference": "7e862a428",
+  "matrix_legend": "See UI-TEXT-01.md for shared font selection, fallback, RTL and feature constraints. Package inventory includes tools and services. Status tracks multilingual coverage, not compilation.",
+  "gates": {
+    "architecture": "PARTIAL",
+    "audit": "PARTIAL",
+    "all_widgets": "PARTIAL",
+    "all_apps": "PARTIAL",
+    "measurement_parity": "PARTIAL",
+    "persian_arabic_hosted": "PASS",
+    "persian_arabic_native": "PARTIAL",
+    "grapheme_fixtures": "PASS",
+    "ligature_carets": "PASS",
+    "mixed_direction": "PARTIAL",
+    "interactive_editing": "PARTIAL",
+    "clipboard": "PARTIAL",
+    "ime": "NOT_RUN",
+    "password": "PARTIAL",
+    "unicode_fallback": "PARTIAL",
+    "cjk": "BLOCKED",
+    "emoji": "PARTIAL",
+    "math": "PARTIAL",
+    "terminal_view": "PARTIAL",
+    "tty_console": "PARTIAL",
+    "ansi_vt_hosted": "PASS",
+    "btop_hosted": "PASS",
+    "sunrise_powerline": "PARTIAL",
+    "cp437": "PARTIAL",
+    "ssh": "PASS",
+    "terminal_bidi_addressing": "PARTIAL",
+    "browser_integration": "PARTIAL",
+    "browser_supported_suite": "PASS",
+    "browser_fixed_regression": "PASS",
+    "browser_firefox_parity": "FAIL",
+    "browser_form_selection": "PARTIAL",
+    "css_unicode_bidi": "FAIL",
+    "denied_resource": "PASS",
+    "hosted_fs_roundtrip": "PASS",
+    "minix_native": "BLOCKED",
+    "fat32_native": "PARTIAL",
+    "tmpfs_native": "PARTIAL",
+    "native_filename_acceptance": "BLOCKED",
+    "cpu_gallery": "PARTIAL",
+    "wayland_gallery_present": "PASS",
+    "native_gallery": "NOT_RUN",
+    "high_dpi": "NOT_RUN",
+    "accelerated_presentation": "NOT_RUN",
+    "themes": "PARTIAL",
+    "native_build": "PASS",
+    "native_identity": "PASS",
+    "native_graphical_evidence": "PASS",
+    "bounded_lru_test": "PASS",
+    "1000_layout": "PASS",
+    "1000_edits": "PASS",
+    "100_widget_lifetimes": "PASS",
+    "100_terminal_resizes": "PASS",
+    "100_terminal_sessions": "PASS",
+    "100_browser_navigation_runs": "PASS",
+    "30_minute_render": "PASS",
+    "performance": "PARTIAL",
+    "large_directory_benchmark": "NOT_RUN",
+    "large_document_benchmark": "NOT_RUN",
+    "protected_vm_isolation": "PASS",
+    "legacy_removal": "NOT_RUN",
+    "native_persian_input_smoke": "PASS",
+    "native_arabic_input": "NOT_RUN",
+    "files_preview": "PASS",
+    "native_editor_save_reopen": "PASS",
+    "native_browser_document": "NOT_RUN",
+    "native_owl_conversation": "BLOCKED",
+    "files_rename_dialog": "NOT_RUN",
+    "native_files_grid_and_list": "PASS",
+    "native_files_properties": "PASS",
+    "native_btop": "NOT_RUN",
+    "native_dos": "NOT_RUN",
+    "toolkit_without_svg": "FAIL",
+    "toolkit_with_svg": "PASS",
+    "terminal_without_fira_compile": "PASS",
+    "font_minimal_tests": "PASS"
+  },
+  "widgets": {
+    "Widget or surface": {
+      "path": "Before → current",
+      "metrics_and_interaction": "Measurement and editing scope",
+      "hosted": "H",
+      "native": "N"
+    },
+    "Label": {
+      "path": "V → M",
+      "metrics_and_interaction": "supplied bounds, font line height",
+      "hosted": "PARTIAL",
+      "native": "NOT_RUN"
+    },
+    "Button": {
+      "path": "V → M",
+      "metrics_and_interaction": "center by role width",
+      "hosted": "PARTIAL",
+      "native": "NOT_RUN"
+    },
+    "Checkbox": {
+      "path": "V → M",
+      "metrics_and_interaction": "label after fixed control",
+      "hosted": "PARTIAL",
+      "native": "NOT_RUN"
+    },
+    "TextInput": {
+      "path": "V/S → M/S",
+      "metrics_and_interaction": "shaped selection, hit, visual arrows, logical grapheme delete, clipboard, limited scrolling",
+      "hosted": "PARTIAL",
+      "native": "PARTIAL"
+    },
+    "TextArea equivalent TextEditor": {
+      "path": "V → M",
+      "metrics_and_interaction": "line stops and selection, logical buffer, wrapped navigation and syntax spans incomplete",
+      "hosted": "PARTIAL",
+      "native": "NOT_RUN"
+    },
+    "PasswordInput equivalent SecretInput and UAC": {
+      "path": "scalar masks → grapheme masks",
+      "metrics_and_interaction": "fixed mask advance, tail erase, no plaintext layout, clipboard or selection",
+      "hosted": "PARTIAL",
+      "native": "NOT_RUN"
+    },
+    "SearchField, SearchResultRow and SearchPalettePanel": {
+      "path": "V → M",
+      "metrics_and_interaction": "shared cursor geometry on supplied font, bitmap prefix fallback",
+      "hosted": "PARTIAL",
+      "native": "NOT_RUN"
+    },
+    "RichLabel": {
+      "path": "S → S",
+      "metrics_and_interaction": "prepared paragraph rows, whitespace wrap, alignment and clipping",
+      "hosted": "PASS",
+      "native": "NOT_RUN"
+    },
+    "TextView": {
+      "path": "V → M",
+      "metrics_and_interaction": "grapheme prefix fitting per line, read only",
+      "hosted": "PARTIAL",
+      "native": "NOT_RUN"
+    },
+    "ConversationBubble": {
+      "path": "V → M",
+      "metrics_and_interaction": "supplied bounds and lines, read only",
+      "hosted": "PARTIAL",
+      "native": "NOT_RUN"
+    },
+    "TableView equivalent Table": {
+      "path": "V → M",
+      "metrics_and_interaction": "measured clipped cell, right alignment, row events",
+      "hosted": "PARTIAL",
+      "native": "NOT_RUN"
+    },
+    "TreeView": {
+      "path": "V → M",
+      "metrics_and_interaction": "measured prefix after indentation, row hits",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "TabBar": {
+      "path": "B → B or M",
+      "metrics_and_interaction": "fixed tab, supplied font centering",
+      "hosted": "PARTIAL",
+      "native": "NOT_RUN"
+    },
+    "StatusBar": {
+      "path": "B → B or M",
+      "metrics_and_interaction": "measured anchor positions",
+      "hosted": "PARTIAL",
+      "native": "NOT_RUN"
+    },
+    "Panel, StatusBadge and Histogram": {
+      "path": "V/B → M/B",
+      "metrics_and_interaction": "fixed panels, badge labels, graph is geometry",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "ProgressBar text": {
+      "path": "B → B or M",
+      "metrics_and_interaction": "centered percentage",
+      "hosted": "PARTIAL",
+      "native": "NOT_RUN"
+    },
+    "TextContextMenu": {
+      "path": "V → M",
+      "metrics_and_interaction": "shortcut width, command hit boxes",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "TwoPaneAppMenu, PremiumHeader, RibbonBar, HeaderChip and HeaderActionButton": {
+      "path": "V/B → M/B",
+      "metrics_and_interaction": "fixed slots and commands",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "Toolbar": {
+      "path": "B → B",
+      "metrics_and_interaction": "constructs buttons without font",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "SidebarItem, SidebarGroupHeader": {
+      "path": "V → M",
+      "metrics_and_interaction": "fixed icon margin and row",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "SegmentedTabs, WidgetCard, UnitToggle and ArticleListItem": {
+      "path": "V/B → M/B",
+      "metrics_and_interaction": "fixed cards, several direct bitmap titles",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "Section, DisclosureGroup, PropertyGrid and PropertyRow": {
+      "path": "V → M",
+      "metrics_and_interaction": "fixed rows and measured columns",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "DriveCard": {
+      "path": "V → M",
+      "metrics_and_interaction": "bounded measured labels",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "CertificatePanel": {
+      "path": "V → M",
+      "metrics_and_interaction": "fixed rows and optional font",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "WorkspaceSwitcherPanel, WorkspaceCard and overflow badge": {
+      "path": "B → B",
+      "metrics_and_interaction": "fixed bitmap",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "DocumentCanvas": {
+      "path": "V → M",
+      "metrics_and_interaction": "family buckets, scene boxes, grapheme clipping, limited selection",
+      "hosted": "PARTIAL",
+      "native": "NOT_RUN"
+    },
+    "DocumentEditor and RichDocument": {
+      "path": "V → M where supplied",
+      "metrics_and_interaction": "rich style spans and byte ranges, cross-style bidi hit mapping incomplete",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "Calendar cell styles": {
+      "path": "client roles → M where supplied",
+      "metrics_and_interaction": "Calendar and Vortex own day and month text",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "SolarClock, DigitalNumber": {
+      "path": "B or custom → unchanged",
+      "metrics_and_interaction": "dedicated digits, no paragraph editing",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "Window title, server decorations": {
+      "path": "V → M",
+      "metrics_and_interaction": "Display draw_title, UiMedium ink bounds, fixed 64-byte title transport",
+      "hosted": "NOT_RUN",
+      "native": "PARTIAL"
+    },
+    "Client decorations and tooltips": {
+      "path": "application V/B → mixed",
+      "metrics_and_interaction": "consumer controls title and clipping",
+      "hosted": "NOT_RUN",
+      "native": "PARTIAL"
+    },
+    "File dialogs, lists, breadcrumb, rename and context menus": {
+      "path": "Files/dialogd V/B → mixed",
+      "metrics_and_interaction": "measured roles, selection and editing per consumer",
+      "hosted": "PARTIAL",
+      "native": "PARTIAL"
+    },
+    "Notifications, Smart Bar and Start": {
+      "path": "V/B → mixed",
+      "metrics_and_interaction": "Vortex Start uses measured labels, other truncation needs review",
+      "hosted": "PARTIAL",
+      "native": "PARTIAL"
+    },
+    "RadioButton, ComboBox, Dropdown, ListView": {
+      "path": "application controls → mixed",
+      "metrics_and_interaction": "no distinct generic widget found, menus and rows owned by clients",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "Markdown, inline code and code blocks": {
+      "path": "Owl host adapter/native roles → M",
+      "metrics_and_interaction": "transcript selection spans, wrapping and styled segment joins incomplete",
+      "hosted": "PARTIAL",
+      "native": "PARTIAL"
+    },
+    "TerminalView": {
+      "path": "Fira cells → grid",
+      "metrics_and_interaction": "fixed addressing, constrained shaping, logical copy",
+      "hosted": "PARTIAL",
+      "native": "PARTIAL"
+    },
+    "TTY": {
+      "path": "bitmap → shell grid",
+      "metrics_and_interaction": "prompt and foreground remain specialized",
+      "hosted": "PARTIAL",
+      "native": "PARTIAL"
+    }
+  },
+  "packages": {
+    "certificatectl": {
+      "route": "No new desktop catalog declared. Legacy or delegated path.",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "kernel": {
+      "route": "Protected boot and fallback glyphs",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "melody-mina": {
+      "route": "No new desktop catalog declared. Legacy or delegated path.",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "rappid-rabbit": {
+      "route": "Role calls eligible for desktop shaping. Direct bitmap calls remain separate.",
+      "hosted": "PARTIAL",
+      "native": "PARTIAL"
+    },
+    "services/helios-wayland-fixture": {
+      "route": "No new desktop catalog declared. Legacy or delegated path.",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "services/sunlight-clock": {
+      "route": "Role calls eligible for desktop shaping. Direct bitmap calls remain separate.",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "services/sunlight-control-panel": {
+      "route": "Role calls eligible for desktop shaping. Direct bitmap calls remain separate.",
+      "hosted": "PARTIAL",
+      "native": "PARTIAL"
+    },
+    "services/sunlight-dialogd": {
+      "route": "Role calls eligible for desktop shaping. Direct bitmap calls remain separate.",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "services/sunlight-display": {
+      "route": "Role calls eligible for desktop shaping. Direct bitmap calls remain separate.",
+      "hosted": "NOT_RUN",
+      "native": "PARTIAL"
+    },
+    "services/sunlight-runner": {
+      "route": "Role calls eligible for desktop shaping. Direct bitmap calls remain separate.",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "services/sunlight-tasks": {
+      "route": "Role status bar, NoAlloc",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "services/sunlight-terminal": {
+      "route": "Role calls eligible for desktop shaping. Direct bitmap calls remain separate.",
+      "hosted": "PARTIAL",
+      "native": "PARTIAL"
+    },
+    "services/sunlight-thumbd": {
+      "route": "No new desktop catalog declared. Legacy or delegated path.",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "services/sunlight-uac": {
+      "route": "SecretInput masks only",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "services/sunlight-vortex-shell": {
+      "route": "Role calls eligible for desktop shaping. Direct bitmap calls remain separate.",
+      "hosted": "PARTIAL",
+      "native": "PARTIAL"
+    },
+    "services/tty_server": {
+      "route": "Opt-in shell grid",
+      "hosted": "NOT_RUN",
+      "native": "PARTIAL"
+    },
+    "solar-basic": {
+      "route": "No new desktop catalog declared. Legacy or delegated path.",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "sun-font": {
+      "route": "Provides static, advanced, desktop and grid features",
+      "hosted": "PARTIAL",
+      "native": "PARTIAL"
+    },
+    "sunlight-api-lab": {
+      "route": "Role tab bars only",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "sunlight-bench": {
+      "route": "No new desktop catalog declared. Legacy or delegated path.",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "sunlight-calculator": {
+      "route": "Conditional advanced-text feature only",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "sunlight-calendar": {
+      "route": "Role calls eligible for desktop shaping. Direct bitmap calls remain separate.",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "sunlight-chronos": {
+      "route": "DOS CP437 retained, UI chrome separate",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "sunlight-clipman": {
+      "route": "Role calls eligible for desktop shaping. Direct bitmap calls remain separate.",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "sunlight-devices": {
+      "route": "Role calls eligible for desktop shaping. Direct bitmap calls remain separate.",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "sunlight-docview": {
+      "route": "Role calls eligible for desktop shaping. Direct bitmap calls remain separate.",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "sunlight-downloads": {
+      "route": "No new desktop catalog declared. Legacy or delegated path.",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "sunlight-edit": {
+      "route": "Role calls eligible for desktop shaping. Direct bitmap calls remain separate.",
+      "hosted": "PARTIAL",
+      "native": "PARTIAL"
+    },
+    "sunlight-emoji-picker": {
+      "route": "No new desktop catalog declared. Legacy or delegated path.",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "sunlight-empires": {
+      "route": "No new desktop catalog declared. Legacy or delegated path.",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "sunlight-files": {
+      "route": "Role calls eligible for desktop shaping. Direct bitmap calls remain separate.",
+      "hosted": "PARTIAL",
+      "native": "PARTIAL"
+    },
+    "sunlight-icons": {
+      "route": "No new desktop catalog declared. Legacy or delegated path.",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "sunlight-light-lens": {
+      "route": "Role calls eligible for desktop shaping. Direct bitmap calls remain separate.",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "sunlight-media": {
+      "route": "No new desktop catalog declared. Legacy or delegated path.",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "sunlight-reminders": {
+      "route": "Role calls eligible for desktop shaping. Direct bitmap calls remain separate.",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "sunlight-scene": {
+      "route": "No new desktop catalog declared. Legacy or delegated path.",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "sunlight-silicon-echoes": {
+      "route": "No new desktop catalog declared. Legacy or delegated path.",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "sunlight-tui": {
+      "route": "Opt-in shell grid",
+      "hosted": "PARTIAL",
+      "native": "PARTIAL"
+    },
+    "sunlight-ui-chronos": {
+      "route": "Specialized DOS pixels",
+      "hosted": "PARTIAL",
+      "native": "NOT_RUN"
+    },
+    "sunlight-ui-media": {
+      "route": "No new desktop catalog declared. Legacy or delegated path.",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "sunlight-ui-terminal": {
+      "route": "Fira plus grid. Desktop roles in gallery.",
+      "hosted": "PARTIAL",
+      "native": "PARTIAL"
+    },
+    "sunlight-ui-wayland": {
+      "route": "No new desktop catalog declared. Legacy or delegated path.",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "sunlight-ui": {
+      "route": "VecText injection, no catalog dependency",
+      "hosted": "PARTIAL",
+      "native": "PARTIAL"
+    },
+    "sunlight-voice-recorder": {
+      "route": "Role calls eligible for desktop shaping. Direct bitmap calls remain separate.",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "sunlight-welcome": {
+      "route": "Role calls eligible for desktop shaping. Direct bitmap calls remain separate.",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "sunlight-widget-gallery": {
+      "route": "NoAlloc, separate hosted example",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "sunlight-writer": {
+      "route": "Role status bar only",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "tools/display_latency_05": {
+      "route": "No new desktop catalog declared. Legacy or delegated path.",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "tools/golden-fish-test": {
+      "route": "Rabbit document adapters",
+      "hosted": "PARTIAL",
+      "native": "NOT_RUN"
+    },
+    "tools/hayro-native-probe": {
+      "route": "No new desktop catalog declared. Legacy or delegated path.",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "tools/hayro-prototype": {
+      "route": "No new desktop catalog declared. Legacy or delegated path.",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "tools/time_hr06b": {
+      "route": "No new desktop catalog declared. Legacy or delegated path.",
+      "hosted": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    "wiseowl-console": {
+      "route": "Role calls eligible for desktop shaping. Direct bitmap calls remain separate.",
+      "hosted": "PARTIAL",
+      "native": "PARTIAL"
+    }
+  },
+  "hosted": {
+    "gf_supported": 19,
+    "existing_png_equal": 72,
+    "fixed_viewports": 14,
+    "browser_navigation_processes": 100,
+    "terminal_sessions": 100,
+    "terminal_resizes": 1000,
+    "widget_lifetimes": 100,
+    "edit_events": 3000,
+    "filename": "خورشید.txt",
+    "filename_hex": "d8aed988d8b1d8b4db8cd8af2e747874",
+    "storage": [
+      "MINIX v3 disposable",
+      "FAT32 memory disk",
+      "tmpfs",
+      "Linux PTY"
+    ],
+    "terminal_echo_us": {
+      "p50": 740,
+      "p95": 897
+    },
+    "terminal_frames_100_us": 346309,
+    "browser_bench": "ui-text-01-evidence/browser-performance.json",
+    "endurance_debug": {
+      "seconds": 1800,
+      "iterations": 339863,
+      "sampled_peak_line_bytes": 130743,
+      "sampled_peak_mask_bytes": 7809,
+      "rss_kib": [
+        5736,
+        6140,
+        4452
+      ]
+    },
+    "endurance_release": {
+      "seconds": 1800,
+      "iterations": 358153,
+      "sampled_peak_line_bytes": 130509,
+      "sampled_peak_mask_bytes": 7802,
+      "rss_kib": [
+        4940,
+        5336,
+        3860
+      ],
+      "initial_us": {
+        "registration": 200.444,
+        "shape": 280.065,
+        "shape_masks": 362.714,
+        "cached_increment": 5.045
+      }
+    },
+    "fixtures": [
+      {
+        "id": "css-cascade-flex",
+        "status": "PASS"
+      },
+      {
+        "id": "html-malformed",
+        "status": "PASS"
+      },
+      {
+        "id": "sunjs-counter-callback-turns",
+        "status": "PASS"
+      },
+      {
+        "id": "sunjs-computation",
+        "status": "PASS"
+      },
+      {
+        "id": "sunjs-dynamic-dom",
+        "status": "PASS"
+      },
+      {
+        "id": "sunjs-exception-and-fuel",
+        "status": "PASS"
+      },
+      {
+        "id": "sunjs-events-mutation",
+        "status": "PASS"
+      },
+      {
+        "id": "sunjs-promise-checkpoint",
+        "status": "PASS"
+      },
+      {
+        "id": "sunjs-task-filters",
+        "status": "PASS"
+      },
+      {
+        "id": "sunjs-var-scope",
+        "status": "PASS"
+      },
+      {
+        "id": "css-flex-axes-and-sizing",
+        "status": "PASS"
+      },
+      {
+        "id": "layout-resize-position-overflow",
+        "status": "PASS"
+      },
+      {
+        "id": "multilingual-resource-boundary",
+        "status": "PASS"
+      },
+      {
+        "id": "multilingual-document",
+        "status": "PASS"
+      },
+      {
+        "id": "paint-clipping-text-and-local-image",
+        "status": "PASS"
+      },
+      {
+        "id": "resource-denial-and-missing",
+        "status": "PASS"
+      },
+      {
+        "id": "webapi-controlled-session-authority",
+        "status": "PASS"
+      },
+      {
+        "id": "webapi-dom-collections",
+        "status": "PASS"
+      },
+      {
+        "id": "webapi-capture-and-delegation",
+        "status": "PASS"
+      }
+    ],
+    "endurance_rss_order": [
+      "first",
+      "maximum_sample",
+      "last"
+    ]
+  },
+  "independent_files": "690d31d7d",
+  "native": {
+    "installed_generation": 9,
+    "identity": "ui-text-01-evidence/native-version.json",
+    "files_override": "ui-text-01-evidence/files-redeployed.json",
+    "profile": "alpha-ssh",
+    "input": "ISIRI 9147 via Control Panel, Alt+Shift",
+    "logical_lines": [
+      "سلام خورشید Report 42",
+      "سلام خورشید Report 42"
+    ],
+    "state_after": "stopped",
+    "input_surfaces": [
+      "Editor mixed document",
+      "Rabbit address field",
+      "Vortex search",
+      "Wise Owl composer paste"
+    ]
+  }
+}
