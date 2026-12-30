@@ -1,0 +1,49 @@
+[MINIX] verified disposable VirtIO extent and barrier
+[TTY]  cmd: storagectl mount 4 /mnt/minix-test -> <empty>
+[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] sustained cycles=1000 ms=16860
+[MINIX] sustained cycles=2000 ms=37550
+[MINIX] sustained cycles=3000 ms=60030
+[MINIX] sustained cycles=4000 ms=82780
+[MINIX] sustained cycles=5000 ms=108610
+[MINIX] sustained cycles=6000 ms=129620
+[MINIX] sustained cycles=7000 ms=151120
+[MINIX] sustained cycles=8000 ms=172420
+[MINIX] sustained cycles=9000 ms=194320
+[MINIX] sustained cycles=10000 ms=215500
+[MINIX] sustained cycles=11000 ms=235810
+[MINIX] sustained cycles=12000 ms=272120
+[MINIX] sustained cycles=13000 ms=295260
+[MINIX] sustained cycles=14000 ms=323520
+[MINIX] sustained cycles=15000 ms=359460
+[MINIX] sustained cycles=16000 ms=387450
+[MINIX] sustained cycles=17000 ms=419680
+[MINIX] sustained cycles=18000 ms=450560
+[MINIX] sustained cycles=19000 ms=478500
+[MINIX] sustained cycles=20000 ms=505050
+[SCHED] process_reaped pid=52 name='sunlight-edit' user_frames=685 page_tables=11 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=51 name='sunlight-files' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=50 name='sunlight-files' user_frames=5587 page_tables=20 swap_blocks=0 ipc_cleared=0
+[MINIX] sustained cycles=21000 ms=533110
+[MINIX] sustained cycles=22000 ms=558570
+[MINIX] sustained cycles=23000 ms=603490
+[MINIX] sustained cycles=24000 ms=634120
+[MINIX] sustained cycles=25000 ms=665400
+[MINIX] sustained cycles=26000 ms=688860
+[MINIX] sustained cycles=27000 ms=709060
+[MINIX] sustained cycles=28000 ms=731860
+[MINIX] sustained cycles=29000 ms=766700
+[MINIX] sustained cycles=30000 ms=808430
+[MINIX] sustained cycles=31000 ms=846150
+[MINIX] sustained cycles=32000 ms=882270
+[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+[MINIX] result=Ok(())
+[TTY]  cmd: storagectl minix 4 long -> [MINIX] begin mount=9223372041149743107 source=4\n[MINIX] sustained cycles=1000 ms=16860\n[MINIX] sustained cycles=2000 ms=37550\n[MINIX] sustained cycles=3000 ms=60030\n[MINIX] sustained cycles=4000 ms=82780\n[MINIX]
+[TTY]  exit: storagectl minix 4 long -> 0
+[MINIX] begin mount=9223372041149743107 source=4
+[VFS-N1O] settled lease=1 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] result=Ok(())
+[TTY]  cmd: storagectl minix 4 detach -> [MINIX] begin mount=9223372041149743107 source=4\n[MINIX] result=Ok(())\n
+[TTY]  exit: storagectl minix 4 detach -> 0
+[SHUTDOWN] acpi_s5 at_ms=937190

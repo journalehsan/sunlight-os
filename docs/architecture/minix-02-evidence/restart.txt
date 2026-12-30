@@ -1,0 +1,14 @@
+[MINIX] verified disposable VirtIO extent and barrier
+[TTY]  cmd: storagectl mount 4 /mnt/minix-test -> <empty>
+[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+[MINIX] result=Ok(())
+[TTY]  cmd: storagectl minix 4 check -> [MINIX] begin mount=9223372041149743107 source=4\n[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644\n[MINIX] result=Ok(())\n
+[TTY]  exit: storagectl minix 4 check -> 0
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[TTY]  cmd: storagectl minix 4 detach -> [MINIX] begin mount=9223372041149743107 source=4\n[MINIX] result=Ok(())\n
+[TTY]  exit: storagectl minix 4 detach -> 0
+[TTY]  cmd: shutdown -> Requesting orderly shutdown
+[SHUTDOWN] acpi_s5 at_ms=97060

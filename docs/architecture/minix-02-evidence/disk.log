@@ -1,0 +1,51 @@
+/home/ehsantor/Projects/sunlightos-kernel/target/minix02.eodFMf3I
+1024 inodes
+8192 blocks
+Firstdatazone=68 (68)
+Zonesize=1024
+Maxsize=2147483647
+
+Forcing filesystem check on volume.img.
+Checking that no-one is using this disk right now ... OK
+
+Disk guard.raw: 12 MiB, 12582912 bytes, 24576 sectors
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+
+>>> Script header accepted.
+>>> Created a new DOS (MBR) disklabel with disk identifier 0x839c5c1d.
+guard.raw1: Created a new partition 1 of type 'Linux' and of size 8 MiB.
+guard.raw2: Done.
+
+New situation:
+Disklabel type: dos
+Disk identifier: 0x839c5c1d
+
+Device     Boot Start   End Sectors Size Id Type
+guard.raw1       2048 18431   16384   8M 83 Linux
+
+The partition table has been altered.
+Checking that no-one is using this disk right now ... OK
+
+Disk test.raw: 12 MiB, 12582912 bytes, 24576 sectors
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+
+>>> Script header accepted.
+>>> Created a new GPT disklabel (GUID: ABC7AEE2-F55C-41A0-9255-B7008A60EF91).
+test.raw1: Created a new partition 1 of type 'Microsoft basic data' and of size 8 MiB.
+test.raw2: Done.
+
+New situation:
+Disklabel type: gpt
+Disk identifier: ABC7AEE2-F55C-41A0-9255-B7008A60EF91
+
+Device     Start   End Sectors Size Type
+test.raw1   2048 18431   16384   8M Microsoft basic data
+
+The partition table has been altered.
+2c359a3b27848e09e21cc2756f13d593ed870ad73f5a8ec59e1487f140e61a7a  guard.raw
+0df23512a07a967491fc5014d8684cc9840ed5f12e39a6d663484b43592ff780  test.raw
+3580cae5ab41754e22f24369e1d49ee36100dbad3e6a7708051280b8d1797a94  volume.img

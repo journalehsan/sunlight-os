@@ -1,0 +1,42 @@
+2c359a3b27848e09e21cc2756f13d593ed870ad73f5a8ec59e1487f140e61a7a  target/minix02.eodFMf3I/guard.raw
+85431bc3aacb90a299b81a64c89b64ecd16b16b358d724c8f3d94fe59465ac50  target/minix02.eodFMf3I/test.raw
+172567f9672b4c9b8f5e17c5eb70003b9d63372a0cee671bc5354b83a2c300c8  target/minix02.eodFMf3I/offline7.img
+Forcing filesystem check on target/minix02.eodFMf3I/offline7.img.
+
+     5 inodes used (0%)
+    73 zones used (0%)
+
+     3 regular files
+     2 directories
+     0 character device files
+     0 block device files
+     0 links
+     0 symbolic links
+------
+     5 files
+fsck_status=0
+011000 01 00 00 00 2e 00 00 00 00 00 00 00 00 00 00 00  >................<
+011010 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  >................<
+*
+011040 01 00 00 00 2e 2e 00 00 00 00 00 00 00 00 00 00  >................<
+011050 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  >................<
+*
+011080 02 00 00 00 6b 65 65 70 2e 74 78 74 00 00 00 00  >....keep.txt....<
+011090 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  >................<
+*
+0110c0 03 00 00 00 d8 ae d9 88 d8 b1 d8 b4 db 8c d8 af  >................<
+0110d0 2e 74 78 74 00 00 00 00 00 00 00 00 00 00 00 00  >.txt............<
+0110e0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  >................<
+*
+011100 04 00 00 00 4e 65 77 20 46 6f 6c 64 65 72 00 00  >....New Folder..<
+011110 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  >................<
+*
+011200
+3f60d63706fce5f82c424f9f8b173cd31c8cd2b8a6c8d65e105e2b024cabcc80  -
+2011 blocks
+native keep.txt size=18 mode=100644 uid=0 gid=0
+desktop keep.txt and خورشید.txt OK, document size=12 mode=100644 uid=0 gid=0
+MINIX_INTEROP_OK
+[    2.078351] reboot: Power down
+Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix02.eodFMf3I/offline7.img.
+/home/ehsantor/Projects/sunlightos-kernel/target/minix02.eodFMf3I/offline7.img: OK

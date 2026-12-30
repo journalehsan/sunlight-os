@@ -1,0 +1,260 @@
+operation	failure	nth	lba	result	mount	fsck	reopen	diagnostic
+create	Read	1	4	Err(Io)	unchanged	0	true	-
+create	Read	2	8	Err(Io)	unchanged	0	true	-
+create	Read	3	6	Err(Io)	unchanged	0	true	-
+create	Read	4	10	Err(Io)	unchanged	0	true	-
+create	Read	5	4	Err(Io)	unchanged	0	true	-
+create	Read	6	8	Err(Io)	unchanged	0	true	-
+create	Read	7	10	Err(Io)	unchanged	0	true	-
+create	Before	1	4	Err(Io)	fenced	0	true	-
+create	Before	2	8	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.
+create	Before	3	10	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.
+create	Before	4	8	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.
+create	After	1	4	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.
+create	After	2	8	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.
+create	After	3	10	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.
+create	After	4	8	Err(Io)	fenced	0	true	-
+create	Short	1	4	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.
+create	Short	2	8	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.
+create	Short	3	10	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.
+create	Short	4	8	Err(Io)	fenced	0	true	-
+create	Flush	1	0	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.
+create	Flush	2	0	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.
+create	Flush	3	0	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.
+create	Flush	4	0	Err(Io)	fenced	0	true	-
+mkdir	Read	1	4	Err(Io)	unchanged	0	true	-
+mkdir	Read	2	8	Err(Io)	unchanged	0	true	-
+mkdir	Read	3	6	Err(Io)	unchanged	0	true	-
+mkdir	Read	4	10	Err(Io)	unchanged	0	true	-
+mkdir	Read	5	4	Err(Io)	unchanged	0	true	-
+mkdir	Read	6	6	Err(Io)	unchanged	0	true	-
+mkdir	Read	7	8	Err(Io)	unchanged	0	true	-
+mkdir	Read	8	10	Err(Io)	unchanged	0	true	-
+mkdir	Before	1	4	Err(Io)	fenced	0	true	-
+mkdir	Before	2	6	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.
+mkdir	Before	3	22	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.
+mkdir	Before	4	23	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.
+mkdir	Before	5	22	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.
+mkdir	Before	6	22	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.
+mkdir	Before	7	8	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.
+mkdir	Before	8	10	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.
+mkdir	Before	9	8	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.
+mkdir	After	1	4	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.
+mkdir	After	2	6	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.
+mkdir	After	3	22	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.
+mkdir	After	4	23	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.
+mkdir	After	5	22	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.
+mkdir	After	6	22	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.
+mkdir	After	7	8	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.
+mkdir	After	8	10	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.
+mkdir	After	9	8	Err(Io)	fenced	0	true	-
+mkdir	Short	1	4	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.
+mkdir	Short	2	6	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.
+mkdir	Short	3	22	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.
+mkdir	Short	4	23	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.
+mkdir	Short	5	22	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.
+mkdir	Short	6	22	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.
+mkdir	Short	7	8	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.
+mkdir	Short	8	10	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.
+mkdir	Short	9	8	Err(Io)	fenced	0	true	-
+mkdir	Flush	1	0	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap.
+mkdir	Flush	2	0	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.
+mkdir	Flush	3	0	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.
+mkdir	Flush	4	0	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.
+mkdir	Flush	5	0	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.
+mkdir	Flush	6	0	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.
+mkdir	Flush	7	0	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.
+mkdir	Flush	8	0	Err(Io)	fenced	4	false	Inode 4 not used, marked used in the bitmap. Zone 11: marked in use, no file uses it.
+mkdir	Flush	9	0	Err(Io)	fenced	0	true	-
+direct	Read	1	4	Err(Io)	unchanged	0	true	-
+direct	Read	2	8	Err(Io)	unchanged	0	true	-
+direct	Read	3	6	Err(Io)	unchanged	0	true	-
+direct	Read	4	6	Err(Io)	unchanged	0	true	-
+direct	Read	5	8	Err(Io)	unchanged	0	true	-
+direct	Before	1	6	Err(Io)	fenced	0	true	-
+direct	Before	2	22	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.
+direct	Before	3	23	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.
+direct	Before	4	22	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.
+direct	Before	5	8	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.
+direct	After	1	6	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.
+direct	After	2	22	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.
+direct	After	3	23	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.
+direct	After	4	22	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.
+direct	After	5	8	Err(Io)	fenced	0	true	-
+direct	Short	1	6	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.
+direct	Short	2	22	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.
+direct	Short	3	23	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.
+direct	Short	4	22	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.
+direct	Short	5	8	Err(Io)	fenced	0	true	-
+direct	Flush	1	0	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.
+direct	Flush	2	0	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.
+direct	Flush	3	0	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.
+direct	Flush	4	0	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.
+direct	Flush	5	0	Err(Io)	fenced	0	true	-
+indirect	Read	1	4	Err(Io)	unchanged	0	true	-
+indirect	Read	2	8	Err(Io)	unchanged	0	true	-
+indirect	Read	3	6	Err(Io)	unchanged	0	true	-
+indirect	Read	4	14	Err(Io)	unchanged	0	true	-
+indirect	Read	5	6	Err(Io)	unchanged	0	true	-
+indirect	Read	6	16	Err(Io)	unchanged	0	true	-
+indirect	Read	7	6	Err(Io)	unchanged	0	true	-
+indirect	Read	8	18	Err(Io)	unchanged	0	true	-
+indirect	Read	9	6	Err(Io)	unchanged	0	true	-
+indirect	Read	10	20	Err(Io)	unchanged	0	true	-
+indirect	Read	11	21	Err(Io)	unchanged	0	true	-
+indirect	Read	12	14	Err(Io)	unchanged	0	true	-
+indirect	Read	13	6	Err(Io)	unchanged	0	true	-
+indirect	Read	14	8	Err(Io)	unchanged	0	true	-
+indirect	Before	1	20	Err(Io)	fenced	0	true	-
+indirect	Before	2	21	Err(Io)	fenced	0	true	-
+indirect	Before	3	6	Err(Io)	fenced	0	true	-
+indirect	Before	4	22	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.
+indirect	Before	5	23	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.
+indirect	Before	6	6	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.
+indirect	Before	7	24	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it.
+indirect	Before	8	25	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it.
+indirect	Before	9	6	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it.
+indirect	Before	10	26	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.
+indirect	Before	11	27	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.
+indirect	Before	12	24	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.
+indirect	Before	13	22	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.
+indirect	Before	14	14	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.
+indirect	Before	15	26	Err(Io)	fenced	0	false	-
+indirect	Before	16	8	Err(Io)	fenced	0	false	-
+indirect	After	1	20	Err(Io)	fenced	0	true	-
+indirect	After	2	21	Err(Io)	fenced	0	true	-
+indirect	After	3	6	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.
+indirect	After	4	22	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.
+indirect	After	5	23	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.
+indirect	After	6	6	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it.
+indirect	After	7	24	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it.
+indirect	After	8	25	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it.
+indirect	After	9	6	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.
+indirect	After	10	26	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.
+indirect	After	11	27	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.
+indirect	After	12	24	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.
+indirect	After	13	22	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.
+indirect	After	14	14	Err(Io)	fenced	0	false	-
+indirect	After	15	26	Err(Io)	fenced	0	false	-
+indirect	After	16	8	Err(Io)	fenced	0	true	-
+indirect	Short	1	20	Err(Io)	fenced	0	true	-
+indirect	Short	2	21	Err(Io)	fenced	0	true	-
+indirect	Short	3	6	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.
+indirect	Short	4	22	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.
+indirect	Short	5	23	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.
+indirect	Short	6	6	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it.
+indirect	Short	7	24	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it.
+indirect	Short	8	25	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it.
+indirect	Short	9	6	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.
+indirect	Short	10	26	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.
+indirect	Short	11	27	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.
+indirect	Short	12	24	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.
+indirect	Short	13	22	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.
+indirect	Short	14	14	Err(Io)	fenced	0	false	-
+indirect	Short	15	26	Err(Io)	fenced	0	false	-
+indirect	Short	16	8	Err(Io)	fenced	0	true	-
+indirect	Flush	1	0	Err(Io)	fenced	0	true	-
+indirect	Flush	2	0	Err(Io)	fenced	0	true	-
+indirect	Flush	3	0	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.
+indirect	Flush	4	0	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.
+indirect	Flush	5	0	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it.
+indirect	Flush	6	0	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it.
+indirect	Flush	7	0	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it.
+indirect	Flush	8	0	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it.
+indirect	Flush	9	0	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.
+indirect	Flush	10	0	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.
+indirect	Flush	11	0	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.
+indirect	Flush	12	0	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.
+indirect	Flush	13	0	Err(Io)	fenced	4	false	Zone 11: marked in use, no file uses it. Zone 12: marked in use, no file uses it. Zone 13: marked in use, no file uses it.
+indirect	Flush	14	0	Err(Io)	fenced	0	false	-
+indirect	Flush	15	0	Err(Io)	fenced	0	false	-
+indirect	Flush	16	0	Err(Io)	fenced	0	true	-
+truncate	Read	1	4	Err(Io)	unchanged	0	true	-
+truncate	Read	2	8	Err(Io)	unchanged	0	true	-
+truncate	Read	3	6	Err(Io)	unchanged	0	true	-
+truncate	Read	4	14	Err(Io)	unchanged	0	true	-
+truncate	Read	5	16	Err(Io)	unchanged	0	true	-
+truncate	Read	6	18	Err(Io)	unchanged	0	true	-
+truncate	Read	7	19	Err(Io)	unchanged	0	true	-
+truncate	Read	8	17	Err(Io)	unchanged	0	true	-
+truncate	Read	9	15	Err(Io)	unchanged	0	true	-
+truncate	Read	10	8	Err(Io)	unchanged	0	true	-
+truncate	Read	11	6	Err(Io)	unchanged	0	true	-
+truncate	Before	1	8	Err(Io)	fenced	0	true	-
+truncate	Before	2	6	Err(Io)	fenced	4	false	Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.
+truncate	After	1	8	Err(Io)	fenced	4	false	Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.
+truncate	After	2	6	Err(Io)	fenced	0	true	-
+truncate	Short	1	8	Err(Io)	fenced	4	false	Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.
+truncate	Short	2	6	Err(Io)	fenced	0	true	-
+truncate	Flush	1	0	Err(Io)	fenced	4	false	Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.
+truncate	Flush	2	0	Err(Io)	fenced	0	true	-
+unlink	Read	1	4	Err(Io)	unchanged	0	true	-
+unlink	Read	2	8	Err(Io)	unchanged	0	true	-
+unlink	Read	3	6	Err(Io)	unchanged	0	true	-
+unlink	Read	4	10	Err(Io)	unchanged	0	true	-
+unlink	Read	5	4	Err(Io)	unchanged	0	true	-
+unlink	Read	6	8	Err(Io)	unchanged	0	true	-
+unlink	Read	7	6	Err(Io)	unchanged	0	true	-
+unlink	Read	8	10	Err(Io)	unchanged	0	true	-
+unlink	Read	9	8	Err(Io)	unchanged	0	true	-
+unlink	Read	10	14	Err(Io)	unchanged	0	true	-
+unlink	Read	11	16	Err(Io)	unchanged	0	true	-
+unlink	Read	12	18	Err(Io)	unchanged	0	true	-
+unlink	Read	13	19	Err(Io)	unchanged	0	true	-
+unlink	Read	14	17	Err(Io)	unchanged	0	true	-
+unlink	Read	15	15	Err(Io)	unchanged	0	true	-
+unlink	Read	16	6	Err(Io)	unchanged	0	true	-
+unlink	Read	17	4	Err(Io)	unchanged	0	true	-
+unlink	Before	1	10	Err(Io)	fenced	0	true	-
+unlink	Before	2	8	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.
+unlink	Before	3	8	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.
+unlink	Before	4	6	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.
+unlink	Before	5	4	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap.
+unlink	After	1	10	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.
+unlink	After	2	8	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.
+unlink	After	3	8	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.
+unlink	After	4	6	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap.
+unlink	After	5	4	Err(Io)	fenced	0	true	-
+unlink	Short	1	10	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.
+unlink	Short	2	8	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.
+unlink	Short	3	8	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.
+unlink	Short	4	6	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap.
+unlink	Short	5	4	Err(Io)	fenced	0	true	-
+unlink	Flush	1	0	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.
+unlink	Flush	2	0	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.
+unlink	Flush	3	0	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap. Zone 7: marked in use, no file uses it. Zone 8: marked in use, no file uses it. Zone 9: marked in use, no file uses it. Zone 10: marked in use, no file uses it.
+unlink	Flush	4	0	Err(Io)	fenced	4	false	Inode 2 not used, marked used in the bitmap.
+unlink	Flush	5	0	Err(Io)	fenced	0	true	-
+rmdir	Read	1	4	Err(Io)	unchanged	0	true	-
+rmdir	Read	2	8	Err(Io)	unchanged	0	true	-
+rmdir	Read	3	6	Err(Io)	unchanged	0	true	-
+rmdir	Read	4	10	Err(Io)	unchanged	0	true	-
+rmdir	Read	5	4	Err(Io)	unchanged	0	true	-
+rmdir	Read	6	8	Err(Io)	unchanged	0	true	-
+rmdir	Read	7	6	Err(Io)	unchanged	0	true	-
+rmdir	Read	8	12	Err(Io)	unchanged	0	true	-
+rmdir	Read	9	10	Err(Io)	unchanged	0	true	-
+rmdir	Read	10	8	Err(Io)	unchanged	0	true	-
+rmdir	Read	11	6	Err(Io)	unchanged	0	true	-
+rmdir	Read	12	4	Err(Io)	unchanged	0	true	-
+rmdir	Before	1	10	Err(Io)	fenced	0	true	-
+rmdir	Before	2	8	Err(Io)	fenced	4	false	Inode 1 (mode = 0040755), i_nlinks=3, counted=2. Inode 3 not used, marked used in the bitmap. Zone 6: marked in use, no file uses it.
+rmdir	Before	3	8	Err(Io)	fenced	4	false	Inode 3 not used, marked used in the bitmap. Zone 6: marked in use, no file uses it.
+rmdir	Before	4	6	Err(Io)	fenced	4	false	Inode 3 not used, marked used in the bitmap. Zone 6: marked in use, no file uses it.
+rmdir	Before	5	4	Err(Io)	fenced	4	false	Inode 3 not used, marked used in the bitmap.
+rmdir	After	1	10	Err(Io)	fenced	4	false	Inode 1 (mode = 0040755), i_nlinks=3, counted=2. Inode 3 not used, marked used in the bitmap. Zone 6: marked in use, no file uses it.
+rmdir	After	2	8	Err(Io)	fenced	4	false	Inode 3 not used, marked used in the bitmap. Zone 6: marked in use, no file uses it.
+rmdir	After	3	8	Err(Io)	fenced	4	false	Inode 3 not used, marked used in the bitmap. Zone 6: marked in use, no file uses it.
+rmdir	After	4	6	Err(Io)	fenced	4	false	Inode 3 not used, marked used in the bitmap.
+rmdir	After	5	4	Err(Io)	fenced	0	true	-
+rmdir	Short	1	10	Err(Io)	fenced	4	false	Inode 1 (mode = 0040755), i_nlinks=3, counted=2. Inode 3 not used, marked used in the bitmap. Zone 6: marked in use, no file uses it.
+rmdir	Short	2	8	Err(Io)	fenced	4	false	Inode 3 not used, marked used in the bitmap. Zone 6: marked in use, no file uses it.
+rmdir	Short	3	8	Err(Io)	fenced	4	false	Inode 3 not used, marked used in the bitmap. Zone 6: marked in use, no file uses it.
+rmdir	Short	4	6	Err(Io)	fenced	4	false	Inode 3 not used, marked used in the bitmap.
+rmdir	Short	5	4	Err(Io)	fenced	0	true	-
+rmdir	Flush	1	0	Err(Io)	fenced	4	false	Inode 1 (mode = 0040755), i_nlinks=3, counted=2. Inode 3 not used, marked used in the bitmap. Zone 6: marked in use, no file uses it.
+rmdir	Flush	2	0	Err(Io)	fenced	4	false	Inode 3 not used, marked used in the bitmap. Zone 6: marked in use, no file uses it.
+rmdir	Flush	3	0	Err(Io)	fenced	4	false	Inode 3 not used, marked used in the bitmap. Zone 6: marked in use, no file uses it.
+rmdir	Flush	4	0	Err(Io)	fenced	4	false	Inode 3 not used, marked used in the bitmap.
+rmdir	Flush	5	0	Err(Io)	fenced	0	true	-
+sync	Flush	1	0	Err(Io)	fenced	0	true	-

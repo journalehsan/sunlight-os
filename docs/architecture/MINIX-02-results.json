@@ -1,0 +1,151 @@
+{
+  "milestone": "MINIX-02",
+  "status": "PARTIAL",
+  "report": "MINIX-02.md",
+  "evidence": "minix-02-evidence/",
+  "gates": {
+    "hosted_read_only_regressions": "PASS",
+    "native_minix01_rerun": "NOT_RUN",
+    "hosted_mutation_model": "PASS",
+    "hosted_inode_zone_exhaustion_and_reuse": "PASS",
+    "hosted_direct_single_double_triple": "PASS",
+    "hosted_sparse_and_truncate": "PASS",
+    "hosted_malformed_rejection": "PASS",
+    "hosted_fault_sweep": "PASS",
+    "linux_interoperability": "PASS",
+    "native_build": "PASS",
+    "native_execution": "PASS",
+    "installed_disposable_vm": "BLOCKED",
+    "live_persistent_virtio": "PASS",
+    "native_file_directory_and_sparse_io": "PASS",
+    "native_arbitrary_truncate": "BLOCKED",
+    "native_flush_transport": "PASS",
+    "native_remount": "PASS",
+    "native_sustained": "PASS",
+    "native_concurrent_readers": "PARTIAL",
+    "native_desktop": "PARTIAL",
+    "fat32_cross_copy": "NOT_RUN",
+    "native_authorization": "PARTIAL",
+    "native_resources": "PARTIAL",
+    "atime": "PARTIAL",
+    "persian_rendering": "FAIL",
+    "native_performance": "PARTIAL",
+    "cold_cache_and_cross_fs_performance": "NOT_RUN",
+    "independent_fsck_successful_workloads": "PASS",
+    "orderly_persistence": "PASS",
+    "crash_recovery": "NOT_RUN",
+    "physical_media": "NOT_RUN",
+    "installer_migration": "NOT_RUN",
+    "private_guest_denials": "PASS",
+    "native_busy_unmount": "PASS",
+    "native_editor_save_reopen": "PASS",
+    "files_deletion": "BLOCKED",
+    "manual_boot_readiness": "PASS"
+  },
+  "hosted": {
+    "tests_passed": 485,
+    "by_suite": {
+      "filesystem": 159,
+      "ipc": 203,
+      "vfs_service": 113,
+      "minix01": 4,
+      "minix02": 6
+    },
+    "writable_mounts": 100,
+    "lifecycles": 1000,
+    "random_mutations": 1000,
+    "random_reads": 1000,
+    "directory_passes": 3,
+    "entries_per_pass": 140,
+    "mean_ns": {
+      "create": 2854907,
+      "write_small": 3611723,
+      "sync": 24757,
+      "open_read_close": 32564,
+      "delete": 3610378,
+      "random_read": 19193,
+      "random_write": 9912878
+    },
+    "sequential_1MiB_ms": {
+      "write": 6280.436671,
+      "read": 12.920371
+    },
+    "faults": {
+      "total": 259,
+      "read": 74,
+      "before": 46,
+      "after": 46,
+      "short": 46,
+      "flush": 47,
+      "both_clean": 111,
+      "fsck_and_admission_failed": 140,
+      "only_admission_failed": 8
+    },
+    "additional_config_profile_runs": 2
+  },
+  "native": {
+    "platform": "isolated Live QEMU TCG 2 vCPUs 4096 MiB, VirtIO raw writeback",
+    "storage_profile": {
+      "remounts": 100,
+      "remount_ms": 580,
+      "random_pairs": 1000,
+      "random_ms": 3210,
+      "lifecycles": 2000,
+      "lifecycle_ms": 29940,
+      "sustained_min_ms": 900000,
+      "logged_cycles_min": 32000,
+      "service_pages": [
+        21244,
+        21244
+      ],
+      "kernel_heap_backing_MiB": [
+        16,
+        16
+      ],
+      "sample_vfs_core_percent": 70.95,
+      "writes": 456625,
+      "flushes": 456627,
+      "failed_flushes": 0,
+      "offline_partition_sha256_after_shutdown_and_restart": "877078e1ba70624119430c4f5073824f7cf61d64d8553500d55b7cf87e48c340",
+      "keep_txt_sha256": "3f60d63706fce5f82c424f9f8b173cd31c8cd2b8a6c8d65e105e2b024cabcc80"
+    },
+    "private_profile": {
+      "remounts": 100,
+      "remount_ms": 660,
+      "handles_range": [
+        4,
+        4
+      ],
+      "mount_refs_range": [
+        0,
+        0
+      ],
+      "heap_bytes_range": [
+        192961,
+        192961
+      ],
+      "post_gui_heap_bytes": 193165,
+      "post_gui_inodes": 5,
+      "post_gui_data_zones": 5,
+      "fd_reused": 3,
+      "write_operations": 8760,
+      "flushes": 9324,
+      "failed_flushes": 0,
+      "sequential_512KiB_ms": {
+        "write": 3260,
+        "read": 710
+      },
+      "n_per_latency": 256,
+      "aggregate_ms": {
+        "random_read": 460,
+        "random_write": 1170,
+        "sync": 170,
+        "create": 1130,
+        "open_read_close": 790,
+        "delete": 1580,
+        "list": 450
+      },
+      "partition_sha256": "172567f9672b4c9b8f5e17c5eb70003b9d63372a0cee671bc5354b83a2c300c8"
+    }
+  }
+}

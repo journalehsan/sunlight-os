@@ -1,0 +1,21 @@
+[FSTAB] apply PASS
+[FSTAB] apply PASS
+[FSTAB] boot apply complete
+[init] FAILED to launch base service
+[init] FAILED to launch base service
+[init] FAILED to launch base service
+[init] FAILED to launch base service
+[init] FAILED to launch base service
+[init] FAILED to launch base service
+[init] FAILED to launch base service
+[init] FAILED to launch base service
+[init] FAILED to launch base service
+[init] FAILED to launch base service
+[init] FAILED to launch base service
+[init] FAILED to launch base service
+[init] FAILED to launch base service
+[init] FAILED to launch base service
+[init] FAILED to launch base service
+[init] FAILED to launch base service
+[init] base service spawn pass complete
+[INIT-LIFECYCLE] sunlightd recovery blocked; reconcile survivors before restart

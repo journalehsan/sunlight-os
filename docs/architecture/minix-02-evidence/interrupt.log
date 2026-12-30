@@ -1,0 +1,6 @@
+2003 blocks
+native keep.txt size=18 mode=100644 uid=0 gid=0
+MINIX_INTEROP_OK
+[    2.314998] reboot: Power down
+Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix02.eodFMf3I/interrupted.img.
+/home/ehsantor/Projects/sunlightos-kernel/target/minix02.eodFMf3I/interrupted.img: OK

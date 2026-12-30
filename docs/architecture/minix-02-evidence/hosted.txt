@@ -1,0 +1,93 @@
+/home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.SIi3LqYn
+empty.img: OK
+reference.img: OK
+mkfs.minix from util-linux 2.42.4
+fsck.minix from util-linux 2.42.4
+     Running unittests src/lib.rs (target/minix02/host/x86_64-unknown-linux-gnu/debug/deps/sunlight_fs-208005a131d14e25)
+test result: ok. 159 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running unittests src/lib.rs (target/minix02/host/x86_64-unknown-linux-gnu/debug/deps/sunlight_ipc-aac010c0de2f5f5d)
+test result: ok. 203 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running unittests src/lib.rs (target/minix02/host/x86_64-unknown-linux-gnu/debug/deps/sunlight_vfs_server-ea4488857fa9fd05)
+test result: ok. 113 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/minix.rs (target/minix02/host/x86_64-unknown-linux-gnu/debug/deps/minix-31cbb34a77567eb2)
+
+running 4 tests
+test linux_reference ... binary SHA256 461df2a9bfa373d5bf946e5c2120ef861b7fef1da940ddb41c481f9b2619a351
+sparse SHA256 69a0caaac175287170c7ec9e445d441c624f1ef6fad8d14783452f22e9cbb980
+ok
+test malformed ... ok
+test namespace ... ok
+test short_and_random_media_never_escapes_sector_bounds ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+
+     Running tests/minix_rw.rs (target/minix02/host/x86_64-unknown-linux-gnu/debug/deps/minix_rw-5136162bf8675261)
+
+running 6 tests
+test admission_and_teardown ... 16 inodes
+256 blocks
+Firstdatazone=5 (5)
+Zonesize=1024
+Maxsize=2147483647
+
+fsck "lease.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.SIi3LqYn/lease.img.
+
+ok
+test corrupt_ownership ... 16 inodes
+256 blocks
+Firstdatazone=5 (5)
+Zonesize=1024
+Maxsize=2147483647
+
+ok
+test exhaust ... 16 inodes
+256 blocks
+Firstdatazone=5 (5)
+Zonesize=1024
+Maxsize=2147483647
+
+partial bytes=253952, inode reuse=3
+fsck "full.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.SIi3LqYn/full.img.
+
+ok
+test faults ... 16 inodes
+256 blocks
+Firstdatazone=5 (5)
+Zonesize=1024
+Maxsize=2147483647
+
+fsck "fault-base.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.SIi3LqYn/fault-base.img.
+
+injected=259
+ok
+test reference ... fsck "interop.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.SIi3LqYn/interop.img.
+
+ok
+test workload ... fsck "workload.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.SIi3LqYn/workload.img.
+
+fsck "workload.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.SIi3LqYn/workload.img.
+
+fsck "workload.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.SIi3LqYn/workload.img.
+
+fsck "workload.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.SIi3LqYn/workload.img.
+
+mounts=100 lifecycle=1000 elapsed=10.671669735s create/write/sync/open-read-close/delete mean_ns=[2854907, 3611723, 24757, 32564, 3610378]
+random mutations=1000 writes=857 mean_ns=9912878 reads=1000 mean_ns=19193
+sequential 1MiB write=6.280436671s read=12.920371ms
+list 140 472.836µs
+list 140 454.446µs
+list 140 234.45µs
+fsck "workload.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.SIi3LqYn/workload.img.
+
+ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 34.28s
+
+2003 blocks
+new/سلام size=67378180 mode=100640 uid=123 gid=456 times=1700000100
+MINIX_INTEROP_OK
+[    4.164780] reboot: Power down
+Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.SIi3LqYn/interop.img.
+/home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.SIi3LqYn/interop.img: OK
+empty.img: OK
+reference.img: OK

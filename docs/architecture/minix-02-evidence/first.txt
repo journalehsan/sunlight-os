@@ -1,0 +1,261 @@
+[BLK]  Scanning PCI...
+[BLK]  Found virtio-blk
+[BLK]  Negotiated features
+[BLK]  Queue initialized
+[BLK]  Read LBA 0 OK
+[BLK]  Found virtio-blk
+[BLK]  Discovered VirtIO PCI 00:06.0 parent=3
+[TTY]  cmd: storagectl devices -> id=1 parent=0 start=0 blocks=24576 ops=5 partition=0 layout=2 sector=512 usb=0\nid=2 parent=1 start=2048 blocks=16384 ops=5 partition=1 layout=2 sector=512 usb=0\nid=3 parent=0 start=0 blocks=24576 ops=7 partition=0 layout
+[TTY]  exit: storagectl devices -> 0
+[MINIX] verified disposable VirtIO extent and barrier
+[TTY]  cmd: storagectl mount 4 /mnt/minix-test -> <empty>
+[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+[TTY]  cmd: storagectl mounts -> mount=9223372041149743107 device=4 protected=0 /mnt/minix-test\n
+[TTY]  exit: storagectl mounts -> 0
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] sparse direct through triple and file sync passed
+[MINIX] random pairs=1000 ms=3210
+[MINIX] lifecycles=100 ms=1430
+[MINIX] lifecycles=200 ms=2840
+[MINIX] lifecycles=300 ms=4300
+[MINIX] lifecycles=400 ms=5740
+[MINIX] lifecycles=500 ms=7230
+[MINIX] lifecycles=600 ms=8690
+[MINIX] lifecycles=700 ms=10140
+[MINIX] lifecycles=800 ms=11590
+[MINIX] lifecycles=900 ms=13030
+[MINIX] lifecycles=1000 ms=14530
+[MINIX] lifecycles=1100 ms=16000
+[MINIX] lifecycles=1200 ms=17460
+[MINIX] lifecycles=1300 ms=18950
+[MINIX] lifecycles=1400 ms=20470
+[MINIX] lifecycles=1500 ms=21940
+[MINIX] lifecycles=1600 ms=23390
+[MINIX] lifecycles=1700 ms=25040
+[MINIX] lifecycles=1800 ms=26690
+[MINIX] lifecycles=1900 ms=28280
+[MINIX] lifecycles=2000 ms=29940
+[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+[MINIX] result=Ok(())
+[TTY]  cmd: storagectl minix 4 stress -> [MINIX] begin mount=9223372041149743107 source=4\n[MINIX] sparse direct through triple and file sync passed\n[MINIX] random pairs=1000 ms=3210\n[MINIX] lifecycles=100 ms=1430\n[MINIX] lifecycles=200 ms=2840\n[MINIX]
+[TTY]  exit: storagectl minix 4 stress -> 0
+[MINIX] begin mount=9223372041149743107 source=4
+[VFS-N1O] settled lease=1 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=2 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=3 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=4 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=5 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=6 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=7 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=8 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=9 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=10 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=10 ms=70
+[VFS-N1O] settled lease=11 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=12 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=13 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=14 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=15 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=16 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=17 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=18 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=19 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=20 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=20 ms=130
+[VFS-N1O] settled lease=21 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=22 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=23 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=24 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=25 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=26 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=27 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=28 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=29 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=30 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=30 ms=180
+[VFS-N1O] settled lease=31 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=32 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=33 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=34 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=35 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=36 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=37 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=38 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=39 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=40 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=40 ms=250
+[VFS-N1O] settled lease=41 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=42 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=43 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=44 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=45 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=46 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=47 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=48 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=49 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=50 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=50 ms=310
+[VFS-N1O] settled lease=51 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=52 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=53 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=54 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=55 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=56 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=57 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=58 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=59 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=60 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=60 ms=360
+[VFS-N1O] settled lease=61 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=62 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=63 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=64 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=65 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=66 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=67 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=68 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=69 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=70 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=70 ms=420
+[VFS-N1O] settled lease=71 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=72 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=73 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=74 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=75 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=76 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=77 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=78 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=79 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=80 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=80 ms=480
+[VFS-N1O] settled lease=81 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=82 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=83 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=84 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=85 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=86 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=87 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=88 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=89 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=90 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=90 ms=540
+[VFS-N1O] settled lease=91 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=92 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=93 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=94 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=95 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=96 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=97 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=98 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=99 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[VFS-N1O] settled lease=100 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=100 ms=580
+[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+[MINIX] result=Ok(())
+[TTY]  cmd: storagectl minix 4 cycles -> [MINIX] begin mount=9223372041149743107 source=4\n[MINIX] remounts=10 ms=70\n[MINIX] remounts=20 ms=130\n[MINIX] remounts=30 ms=180\n[MINIX] remounts=40 ms=250\n[MINIX] remounts=50 ms=310\n[MINIX] remounts=60 ms=360
+[TTY]  exit: storagectl minix 4 cycles -> 0
+[MINIX] begin mount=9223372041149743142 source=4
+[MINIX] sustained cycles=1000 ms=15760
+[MINIX] sustained cycles=2000 ms=36280
+[MINIX] sustained cycles=3000 ms=59220
+[MINIX] sustained cycles=4000 ms=80290
