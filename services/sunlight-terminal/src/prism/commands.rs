@@ -1,3 +1,4 @@
+mod files;
 use super::{
     object::{extension, parts, PipelineObject as Object, PropertyValue as Value},
     Namespace,
@@ -13,6 +14,27 @@ const COMMANDS: &[(&str, &str, &str)] = &[
     ("Split-Path", "Path", "Leaf Parent Extension"),
     ("Test-Path", "Path LiteralPath", ""),
     ("Get-Command", "", ""),
+    ("Get-Item", "Path LiteralPath", ""),
+    (
+        "Get-ChildItem",
+        "Path LiteralPath Filter",
+        "Name File Directory Recurse",
+    ),
+    ("New-Item", "Path ItemType", ""),
+    ("Get-Content", "Path LiteralPath TotalCount Tail", "Raw"),
+    (
+        "Set-Content",
+        "Path LiteralPath Value Encoding",
+        "NoNewline",
+    ),
+    (
+        "Add-Content",
+        "Path LiteralPath Value Encoding",
+        "NoNewline",
+    ),
+    ("Copy-Item", "Path Destination", "Recurse"),
+    ("Move-Item", "Path Destination", "Force"),
+    ("Remove-Item", "Path LiteralPath", "Recurse Force Confirm"),
 ];
 fn aliases() -> impl Iterator<Item = (&'static str, &'static str)> {
     include_str!("aliases.toml").lines().filter_map(|line| {
@@ -229,6 +251,7 @@ pub fn execute(
     cwd: &mut String,
     cmd: &str,
     args: &[String],
+    api: &mut impl super::ConsoleApi,
 ) -> Result<Vec<Object>> {
     let p = Params::parse(cmd, args)?;
     if cmd == "Get-Command" {
@@ -255,6 +278,7 @@ pub fn execute(
     let raw = p
         .get("LiteralPath")
         .or(p.get("Path"))
+        .or_else(|| (cmd == "Get-ChildItem").then_some("."))
         .ok_or_else(|| missing("Path"))?;
     if cmd == "Join-Path" {
         return Ok(vec![string(&join(raw, p.require("ChildPath")?))]);
@@ -284,6 +308,9 @@ pub fn execute(
         return Ok(vec![Object::new("Bool", [("Value", Value::Bool(found))])]);
     }
     let paths = paths?;
+    if !matches!(cmd, "Set-Location" | "Resolve-Path") {
+        return files::execute(ns, cwd, cmd, &p, paths, api);
+    }
     if cmd == "Set-Location" && paths.len() != 1 {
         return Err(invalid(raw, "Expected one directory."));
     }

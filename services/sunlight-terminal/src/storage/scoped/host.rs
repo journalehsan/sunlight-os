@@ -112,3 +112,54 @@ impl Path {
             .map_err(|_| Io)
     }
 }
+impl Path {
+    pub fn read(&self) -> Result<Vec<u8>> {
+        use io::Read;
+        let f = OpenOptions::new()
+            .read(true)
+            .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK)
+            .open(&self.name)?;
+        let m = f.metadata()?;
+        if !m.is_file() || m.nlink() != 1 {
+            return Err(Denied);
+        }
+        let mut bytes = Vec::new();
+        f.take(MAX_BYTES as u64 + 1).read_to_end(&mut bytes)?;
+        if bytes.len() > MAX_BYTES {
+            return Err(Limit);
+        }
+        Ok(bytes)
+    }
+    pub fn write(&self, bytes: &[u8], mode: WriteMode) -> Result<()> {
+        use io::Write;
+        let mut f = OpenOptions::new()
+            .write(true)
+            .create(true)
+            .create_new(mode == WriteMode::Create)
+            .append(mode == WriteMode::Append)
+            .mode(0o600)
+            .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK)
+            .open(&self.name)?;
+        let m = f.metadata()?;
+        if !m.is_file() || m.nlink() != 1 {
+            return Err(Denied);
+        }
+        if mode == WriteMode::Replace {
+            f.set_len(0)?
+        }
+        Ok(f.write_all(bytes)?)
+    }
+    pub fn mkdir(&self) -> Result<()> {
+        Ok(fs::DirBuilder::new().mode(0o700).create(&self.name)?)
+    }
+    pub fn remove(&self, dir: bool) -> Result<()> {
+        Ok(if dir {
+            fs::remove_dir(&self.name)?
+        } else {
+            fs::remove_file(&self.name)?
+        })
+    }
+    pub fn rename(&self, target: &Self, _force: bool) -> Result<()> {
+        Ok(fs::rename(&self.name, &target.name)?)
+    }
+}

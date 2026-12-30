@@ -21,6 +21,9 @@ pub trait ConsoleApi {
     fn begin_prompt(&mut self);
     fn prompt_ready(&mut self);
     fn columns(&self) -> usize;
+    fn interactive(&self) -> bool {
+        false
+    }
     fn launch(&mut self, argv: &[String], cwd: &str, env: &Environment) -> u8;
 }
 fn prompt(api: &mut impl ConsoleApi, colors: &Palette, cwd: &str, status: u8) {
@@ -188,12 +191,8 @@ fn run_with(api: &mut impl ConsoleApi, colors: &Palette, ns: Namespace) -> u8 {
         let previous = status;
         status = 0;
         if let Some(cmd) = commands::resolve(name) {
-            success = render(
-                api,
-                cmd,
-                commands::execute(&ns, &mut cwd, cmd, &args[1..]),
-                prop,
-            );
+            let result = commands::execute(&ns, &mut cwd, cmd, &args[1..], api);
+            success = render(api, cmd, result, prop);
             continue;
         }
         if prop.is_some() {

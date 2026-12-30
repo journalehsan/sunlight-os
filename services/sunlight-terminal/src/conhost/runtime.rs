@@ -43,6 +43,9 @@ impl<W: FnMut(&[u8])> ConsoleApi for Session<'_, W> {
     fn prompt_ready(&mut self) {
         self.host.prompt_ready()
     }
+    fn interactive(&self) -> bool {
+        true
+    }
     fn columns(&self) -> usize {
         self.host.get_console_screen_buffer_info().size.0.into()
     }

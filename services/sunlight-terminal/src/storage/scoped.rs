@@ -67,3 +67,59 @@ impl Namespace {
         self.resolve(path)?.cwd()
     }
 }
+
+const MAX_BYTES: usize = 1024 * 1024;
+#[derive(Clone, Copy, PartialEq)]
+pub enum WriteMode {
+    Create,
+    Replace,
+    Append,
+}
+impl Namespace {
+    fn writable(&self, path: &str) -> Result<platform::Path> {
+        self.access.ensure_writable().map_err(|_| Failure::Denied)?;
+        if path == "/" {
+            return Err(Failure::Denied);
+        }
+        self.resolve(path)
+    }
+    pub fn read(&self, path: &str) -> Result<Vec<u8>> {
+        let file = self.resolve(path)?;
+        let meta = file.info()?;
+        if meta.directory {
+            return Err(Failure::Denied);
+        }
+        if meta.length > MAX_BYTES as i64 {
+            return Err(Failure::Limit);
+        }
+        file.read()
+    }
+    pub fn write(&self, path: &str, bytes: &[u8], mode: WriteMode) -> Result<()> {
+        let file = self.writable(path)?;
+        match file.info() {
+            Ok(_) if mode == WriteMode::Create => return Err(Failure::Exists),
+            Ok(i) if i.directory => return Err(Failure::Denied),
+            Ok(_) | Err(Failure::Missing) => {}
+            Err(e) => return Err(e),
+        }
+        file.write(bytes, mode)
+    }
+    pub fn mkdir(&self, path: &str) -> Result<()> {
+        self.writable(path)?.mkdir()
+    }
+    pub fn remove(&self, path: &str) -> Result<()> {
+        let file = self.writable(path)?;
+        file.remove(file.info()?.directory)
+    }
+    pub fn rename(&self, path: &str, dest: &str, force: bool) -> Result<()> {
+        let source = self.writable(path)?;
+        source.info()?;
+        let target = self.writable(dest)?;
+        match target.info() {
+            Ok(_) if !force => return Err(Failure::Exists),
+            Ok(_) | Err(Failure::Missing) => {}
+            Err(e) => return Err(e),
+        }
+        source.rename(&target, force)
+    }
+}

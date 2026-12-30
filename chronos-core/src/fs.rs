@@ -109,6 +109,17 @@ pub enum DriveAccess {
     ReadWrite,
 }
 
+impl DriveAccess {
+    /// Apply the mount grant before dispatching any host mutation.
+    pub fn ensure_writable(self) -> Result<(), DosError> {
+        if self == Self::ReadWrite {
+            Ok(())
+        } else {
+            Err(DosError::AccessDenied)
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OpenMode {
     ReadOnly,
@@ -327,11 +338,7 @@ impl MountedDrive {
     }
 
     fn ensure_writable(&self) -> Result<(), DosError> {
-        if self.access == DriveAccess::ReadWrite {
-            Ok(())
-        } else {
-            Err(DosError::AccessDenied)
-        }
+        self.access.ensure_writable()
     }
 
     fn parent_is_directory(&self, path: &DosPath) -> Result<(), DosError> {
