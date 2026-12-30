@@ -162,7 +162,7 @@ fn realtime_ns() -> u64 {
 
 struct Ready {
     reservation: Reservation<Device>,
-    backend: FatFs<Device>,
+    backend: sunlight_fs::FsNode<Device>,
     lease: Arc<Lease>,
     private_owner: Option<u32>,
 }
@@ -212,15 +212,49 @@ fn stage_reserved(reservation: Reservation<Device>, lease: Arc<Lease>) -> Result
     };
     let removable = usb.is_some();
     let sample_limit = if removable { 0 } else { 1024 };
-    let mut fat = Fat32::mount(Device {
+    let mut device = Device {
         usb,
         lease: lease.clone(),
         fail_read,
         start,
         blocks,
-    })
-    .ok_or(FsError::Io)?
-    .with_clock(realtime_ns);
+    };
+    if option_env!("SUNLIGHT_MINIX_RW") == Some("1") && reservation.target == "/mnt/minix-test" {
+        if removable || reservation.protected_boot || blocks != 16384 || start != 2048 {
+            return Err(Error::Stale);
+        }
+        let mut marker = [0; 512];
+        device
+            .read_block(0, &mut marker)
+            .map_err(|_| Error::Stale)?;
+        if !marker.starts_with(b"MINIX-02-DISPOSABLE-ONLY!") {
+            return Err(Error::Stale);
+        }
+        let generation = lease.0;
+        let release = alloc::boxed::Box::new(move || {
+            for op in [0x106, 0x107] {
+                if call(op, 0, 0, generation) != 0 {
+                    return Err(FsError::Io);
+                }
+            }
+            Ok(())
+        });
+        let backend = Vfs::<Device>::prepare_minix_rw(
+            alloc::boxed::Box::new(device),
+            realtime_ns,
+            Some(release),
+        )?;
+        sunlight_ipc::debug_log("[MINIX] verified disposable VirtIO extent and barrier");
+        return Ok(Ready {
+            reservation,
+            backend,
+            lease,
+            private_owner: None,
+        });
+    }
+    let mut fat = Fat32::mount(device)
+        .ok_or(FsError::Io)?
+        .with_clock(realtime_ns);
     fat.validate_root_chain().map_err(|_| FsError::Io)?;
     fat.sample_capacity(sample_limit).map_err(|_| FsError::Io)?;
     let mut backend = FatFs::new_attachment(fat);
@@ -235,7 +269,7 @@ fn stage_reserved(reservation: Reservation<Device>, lease: Arc<Lease>) -> Result
     backend.validate_root_entries()?;
     Ok(Ready {
         reservation,
-        backend,
+        backend: sunlight_fs::FsNode::Fat(backend),
         lease,
         private_owner: None,
     })
@@ -828,10 +862,12 @@ impl RetainedStorage {
         let owner = namespace.attachment_owner().map_err(storage_errno)?;
         let mut work = {
             let mut owner = owner.lock();
-            // The immutable virtual disk has no hardware lease or DMA.
+            // Writable MINIX settles its lease after the final barrier.
             // Keep storage authorization, epoch validation and busy checks.
             if owner.is_minix_mount(id) {
-                owner.unmount(id).map_err(|error| storage_errno(error.into()))?;
+                owner
+                    .unmount(id)
+                    .map_err(|error| storage_errno(error.into()))?;
                 #[cfg(feature = "minix-test")]
                 sunlight_ipc::debug_log("[MINIX] storage unmounted, no open mount handles");
                 return Ok(());
@@ -1227,12 +1263,25 @@ impl RetainedStorage {
                                 return Err(Error::Stale);
                             }
                             let mut fs = reservation.lock(namespace)?;
+                            if matches!(&backend, Some(sunlight_fs::FsNode::Minix(_))) {
+                                if private_owner.is_some() || reservation.protected_boot {
+                                    return Err(Error::Stale);
+                                }
+                                return Ok(fs.publish_minix_rw(
+                                    &reservation.target,
+                                    source,
+                                    &mut backend,
+                                )?);
+                            }
                             let id = fs.publish_retained_device_with_owner(
                                 &reservation.target,
                                 source,
                                 reservation.protected_boot,
                                 private_owner,
-                                || backend.take().unwrap(),
+                                || match backend.take().unwrap() {
+                                    sunlight_fs::FsNode::Fat(fat) => fat,
+                                    _ => unreachable!(),
+                                },
                             )?;
                             if let Some(uid) = private_owner {
                                 log(&alloc::format!("[VFS-USER-DATA] source={source} target={} uid={uid} mount={id} lease={}",
@@ -1541,7 +1590,10 @@ fn abort_ready(ready: Ready, log: fn(&str)) -> Result<(), Error> {
 fn publish(namespace: &DirectoryNamespace<Device>, ready: Ready) -> Result<u64, Error> {
     let mut fs = ready.reservation.lock(namespace)?;
     ready.lease.control(0x109)?;
-    Ok(fs.publish_prepared_device(&ready.reservation.target, ready.backend)?)
+    let sunlight_fs::FsNode::Fat(fat) = ready.backend else {
+        return Err(Error::Stale);
+    };
+    Ok(fs.publish_prepared_device(&ready.reservation.target, fat)?)
 }
 
 fn exclusive(namespace: &mut DirectoryNamespace<Device>) -> &mut Vfs<Device> {

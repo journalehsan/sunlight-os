@@ -705,8 +705,13 @@ fn usb_read_fixture(mode: &[u8]) -> Result<(), i64> {
     Ok(())
 }
 
+#[path = "storagectl/minix.rs"]
+mod minix;
 fn run(args: &[&[u8]]) -> Result<(), i64> {
     match args {
+        [b"minix", id, mode] if option_env!("SUNLIGHT_MINIX_RW") == Some("1") => {
+            minix::run(number(id)?, mode)?
+        }
         [b"qt29-done"] if option_env!("SUNLIGHT_QT27_CASE") == Some("vm") => {
             sunlight_ipc::debug_log("[QT29] replacement exec image entered");
         }
