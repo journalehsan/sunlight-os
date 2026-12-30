@@ -392,7 +392,7 @@ pub fn layout(
 }
 
 mod palette;
-pub use palette::Palette;
+pub use palette::{Palette, TerminalPalette};
 
 pub fn layout_with_palette(
     frame: &str,

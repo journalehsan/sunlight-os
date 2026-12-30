@@ -194,3 +194,72 @@ mod tests {
             .contains("48;5;214"));
     }
 }
+
+/// A terminal theme extends the prompt palette with all ANSI entries.
+#[derive(Debug, PartialEq)]
+pub struct TerminalPalette {
+    pub ansi: [u32; 16],
+    pub selection: u32,
+    pub cursor: u32,
+    pub prompt: Palette,
+}
+impl TerminalPalette {
+    pub fn parse(data: &[u8]) -> Option<Self> {
+        let prompt = Palette::parse(data)?;
+        let doc: Value = serde_json::from_slice(data).ok()?;
+        let colors = doc.get("palette")?;
+        let rgb = |key: &str| {
+            let [r, g, b] = Color::parse(colors.get(key)?)?.rgb?;
+            Some(u32::from_be_bytes([255, r, g, b]))
+        };
+        let mut ansi = [0; 16];
+        for (i, color) in ansi.iter_mut().enumerate() {
+            let key = format!("ansi{i}");
+            if Color::parse(colors.get(&key)?)?.ansi != i as u8 {
+                return None;
+            }
+            *color = rgb(&key)?;
+        }
+        let selection = rgb(doc.get("slots")?.get("selection")?.as_str()?)?;
+        let cursor = rgb(doc.get("slots")?.get("cursor")?.as_str()?)?;
+        Some(Self {
+            ansi,
+            selection,
+            cursor,
+            prompt,
+        })
+    }
+    pub fn moonlight(data: &[u8]) -> Self {
+        Self::parse(data).unwrap_or_else(|| {
+            Self::parse(include_bytes!("../../themes/moonlight.json")).expect("bundled Moonlight")
+        })
+    }
+}
+
+impl Palette {
+    /// ANSI foreground and background for a structured prompt segment.
+    pub fn segment_colors(&self, key: char) -> (u8, u8) {
+        match key {
+            'a' | 'u' | 'd' => (
+                self.segment.ansi,
+                self.backgrounds[match key {
+                    'a' => 0,
+                    'u' => 1,
+                    _ => 2,
+                }]
+                .ansi,
+            ),
+            _ => (
+                match key {
+                    'e' | 'r' => self.error,
+                    'k' => self.success,
+                    't' => self.clock,
+                    'i' => self.cursor,
+                    _ => self.dim,
+                }
+                .ansi,
+                0,
+            ),
+        }
+    }
+}

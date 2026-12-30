@@ -2,39 +2,139 @@ use super::*;
 use sunlight_icons::Symbol;
 use sunlight_ui_chronos::{bundles, Scale, Session};
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+    Native,
+    Windows,
+    Dos,
+    Ssh,
+}
+#[derive(Debug, PartialEq, Eq)]
+pub struct UnknownKind;
+impl core::str::FromStr for Kind {
+    type Err = UnknownKind;
+    fn from_str(s: &str) -> Result<Self, UnknownKind> {
+        match s {
+            "native" => Ok(Self::Native),
+            "windows" => Ok(Self::Windows),
+            "dos" => Ok(Self::Dos),
+            "ssh" => Ok(Self::Ssh),
+            _ => Err(UnknownKind),
+        }
+    }
+}
 #[derive(Clone, Copy)]
 pub enum Launch {
     Pty,
-    Dos(fn() -> Option<Session>),
+    Console,
+    Ssh,
+    Vga(fn() -> Option<Session>),
 }
-
 #[derive(Clone, Copy)]
 pub struct Profile {
     pub id: &'static str,
     pub name: &'static str,
+    pub label: &'static str,
     pub icon: Symbol,
-    pub launch: Launch,
+    pub kind: Kind,
+    pub backend: Launch,
+    pub theme: &'static str,
+    pub default_program: &'static str,
 }
-pub const PROFILES: [Profile; 3] = [
+// Keep legacy configuration identifiers and numbered sessions stable.
+pub const PROFILES: [Profile; 5] = [
     Profile {
         id: "shell",
         name: "Sunlight Shell",
+        label: "Sunlight Shell (Native)",
         icon: Symbol::Terminal,
-        launch: Launch::Pty,
+        kind: Kind::Native,
+        backend: Launch::Pty,
+        theme: "sunlight",
+        default_program: "sshl",
     },
     Profile {
         id: "chronos",
         name: "Chronos",
+        label: "Chronos (DOS)",
         icon: Symbol::System,
-        launch: Launch::Dos(bundles::shell),
+        kind: Kind::Dos,
+        backend: Launch::Vga(bundles::shell),
+        theme: "vga",
+        default_program: "COMMAND.COM",
     },
     Profile {
         id: "navigator",
         name: "DOS Navigator",
+        label: "DOS Navigator",
         icon: Symbol::System,
-        launch: Launch::Dos(bundles::navigator),
+        kind: Kind::Dos,
+        backend: Launch::Vga(bundles::navigator),
+        theme: "vga",
+        default_program: "DN.EXE",
+    },
+    Profile {
+        id: "prism",
+        name: "Prism Shell",
+        label: "Prism Shell (Windows)",
+        icon: Symbol::Terminal,
+        kind: Kind::Windows,
+        backend: Launch::Console,
+        theme: "moonlight",
+        default_program: "prism",
+    },
+    Profile {
+        id: "ssh",
+        name: "SSH Session",
+        label: "SSH Session (Remote)",
+        icon: Symbol::Terminal,
+        kind: Kind::Ssh,
+        backend: Launch::Ssh,
+        theme: "sunlight",
+        default_program: "ssh",
     },
 ];
+pub const MENU: [Profile; 4] = [PROFILES[0], PROFILES[3], PROFILES[1], PROFILES[4]];
+
+pub fn moonlight() -> sunshell::prompt::TerminalPalette {
+    let mut buf = alloc::vec![0;8193];
+    #[cfg(target_os = "linux")]
+    let used = std::env::var_os("HOME").and_then(|home| {
+        use std::io::Read;
+        let mut f = std::fs::File::open(
+            std::path::Path::new(&home).join(".config/sunlight/moonlight.json"),
+        )
+        .ok()?;
+        f.read(&mut buf).ok()
+    });
+    #[cfg(target_os = "none")]
+    let used = sunlight_libc::env::getenv(b"HOME").and_then(|home| {
+        let fd = sunlight_libc::open(format!("{home}/.config/sunlight/moonlight.json").as_bytes())
+            .ok()?;
+        let n = sunlight_libc::read(fd, &mut buf).ok();
+        let _ = sunlight_libc::close(fd);
+        n
+    });
+    sunshell::prompt::TerminalPalette::moonlight(&buf[..used.filter(|n| *n <= 8192).unwrap_or(0)])
+}
+#[test]
+fn profile_data_and_palette_override() {
+    use sunshell::prompt::TerminalPalette;
+    assert_eq!("unknown".parse::<Kind>(), Err(UnknownKind));
+    assert_eq!(
+        MENU.map(|p| p.kind),
+        [Kind::Native, Kind::Windows, Kind::Dos, Kind::Ssh]
+    );
+    assert_eq!(MENU[1].theme, "moonlight");
+    let base = TerminalPalette::moonlight(b"");
+    assert_eq!(base, TerminalPalette::moonlight(b"{bad"));
+    let edited =
+        include_str!("../../../sunshell/themes/moonlight.json").replace("#0b1533", "#123456");
+    assert_eq!(
+        TerminalPalette::moonlight(edited.as_bytes()).ansi[0],
+        0xff123456
+    );
+}
 
 pub struct Settings {
     pub default: Profile,
@@ -44,6 +144,7 @@ pub struct Settings {
     pub pixels: Option<u8>,
     pub symbols: bool,
     pub cwd: Option<String>,
+    pub ssh_host: Option<String>,
 }
 impl Default for Settings {
     fn default() -> Self {
@@ -55,6 +156,7 @@ impl Default for Settings {
             pixels: cfg!(feature = "default-fira").then_some(14),
             symbols: cfg!(feature = "default-symbols"),
             cwd: None,
+            ssh_host: None,
         }
     }
 }
@@ -98,6 +200,14 @@ impl Settings {
                             self.symbols = key == "--symbols"
                         }
                     }
+                }
+                "ssh_host"
+                    if !v.is_empty()
+                        && !v.starts_with('-')
+                        && v.bytes()
+                            .all(|c| c.is_ascii_alphanumeric() || b".-_@:".contains(&c)) =>
+                {
+                    self.ssh_host = Some(v.into())
                 }
                 "cwd"
                     if v.starts_with('/') && v.len() < 120 && !v.chars().any(char::is_control) =>

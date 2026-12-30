@@ -17,6 +17,8 @@ const LIGHT: [u32; 16] = [
 pub struct TerminalView {
     rect: Rect,
     font: Option<PilotFont>,
+    pub selection_color: Option<u32>,
+    pub cursor_color: Option<u32>,
     pub palette: Option<[u32; 16]>,
     focused: bool,
     active: bool,
@@ -34,6 +36,8 @@ impl TerminalView {
         Self {
             font,
             rect: Rect::new(0, 0, 0, 0),
+            selection_color: None,
+            cursor_color: None,
             palette: None,
             focused: false,
             active: true,
@@ -173,9 +177,15 @@ impl TerminalView {
                     && (col..col + span).contains(&c);
                 let i = row * g.cols + col;
                 let (fg, bg) = if selected.is_some_and(|(a, b)| i <= b && i + span > a) {
-                    (theme.text_on_accent.0, theme.accent.0)
+                    self.selection_color
+                        .map(|bg| (palette[15], bg))
+                        .unwrap_or((theme.text_on_accent.0, theme.accent.0))
                 } else {
-                    cell.colors(&palette, cursor)
+                    if cursor && self.cursor_color.is_some() {
+                        (palette[0], self.cursor_color.unwrap_or(palette[7]))
+                    } else {
+                        cell.colors(&palette, cursor)
+                    }
                 };
                 let mut target = surface.sub_canvas(Rect::new(
                     (col as u32 * w) as i32,

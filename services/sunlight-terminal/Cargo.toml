@@ -627,6 +627,7 @@ path = "src/main.rs"
 sunlight-ui-terminal = { path = "../../sunlight-ui-terminal", default-features=false, features=["hosted"] }
 
 [dependencies]
+sunshell = { path = "../../sunshell", default-features = false }
 sunlight-ui-chronos = { path = "../../sunlight-ui-chronos", features=["bundles"] }
 chronos-core = { path = "../../chronos-core" }
 sunlight-icons = { path = "../../sunlight-icons", features = ["terminal"] }

@@ -1,0 +1,103 @@
+{
+  "palette": {
+    "ansi0": {
+      "ansi": 0,
+      "index": 0,
+      "rgb": "#0b1533"
+    },
+    "ansi1": {
+      "ansi": 1,
+      "index": 1,
+      "rgb": "#ed627d"
+    },
+    "ansi2": {
+      "ansi": 2,
+      "index": 2,
+      "rgb": "#72cfab"
+    },
+    "ansi3": {
+      "ansi": 3,
+      "index": 3,
+      "rgb": "#e7bb72"
+    },
+    "ansi4": {
+      "ansi": 4,
+      "index": 4,
+      "rgb": "#3875dc"
+    },
+    "ansi5": {
+      "ansi": 5,
+      "index": 5,
+      "rgb": "#a18ae6"
+    },
+    "ansi6": {
+      "ansi": 6,
+      "index": 6,
+      "rgb": "#55bfdf"
+    },
+    "ansi7": {
+      "ansi": 7,
+      "index": 7,
+      "rgb": "#c6d4f5"
+    },
+    "ansi8": {
+      "ansi": 8,
+      "index": 8,
+      "rgb": "#566895"
+    },
+    "ansi9": {
+      "ansi": 9,
+      "index": 9,
+      "rgb": "#ff889e"
+    },
+    "ansi10": {
+      "ansi": 10,
+      "index": 10,
+      "rgb": "#92edc3"
+    },
+    "ansi11": {
+      "ansi": 11,
+      "index": 11,
+      "rgb": "#ffda89"
+    },
+    "ansi12": {
+      "ansi": 12,
+      "index": 12,
+      "rgb": "#79a7ff"
+    },
+    "ansi13": {
+      "ansi": 13,
+      "index": 13,
+      "rgb": "#c8a6ff"
+    },
+    "ansi14": {
+      "ansi": 14,
+      "index": 14,
+      "rgb": "#89e4ff"
+    },
+    "ansi15": {
+      "ansi": 15,
+      "index": 15,
+      "rgb": "#f2f6ff"
+    },
+    "highlight": {
+      "ansi": 4,
+      "rgb": "#324d87"
+    }
+  },
+  "slots": {
+    "logo_bg": "ansi14",
+    "user_bg": "ansi12",
+    "cwd_bg": "ansi6",
+    "logo_separator": "ansi14",
+    "user_separator": "ansi12",
+    "cwd_separator": "ansi6",
+    "segment_fg": "ansi0",
+    "error_fg": "ansi9",
+    "success_fg": "ansi10",
+    "clock": "ansi14",
+    "dim": "ansi7",
+    "cursor": "ansi15",
+    "selection": "highlight"
+  }
+}

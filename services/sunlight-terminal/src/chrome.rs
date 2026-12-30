@@ -29,10 +29,10 @@ impl Strip {
         let add = Rect::new(x, 4, 30, 30);
         let menu = Rect::new(x + 30, 4, 26, 30);
         let popup = Rect::new(
-            (menu.right() - 240).max(0),
+            (menu.right() - 292).max(0),
             HEIGHT,
-            240.min(w),
-            8 + PROFILES.len() as u32 * 32,
+            292.min(w),
+            8 + (MENU.len() + 1) as u32 * 32,
         );
         Self {
             controls,
@@ -110,11 +110,21 @@ impl Host {
             Button::new(Rect::new(r.right() - 96, r.y + 58, 80, 32), no),
         )
     }
+    fn choose(&mut self, i: usize) {
+        if let Some(p) = MENU.get(i) {
+            self.open(*p)
+        } else {
+            self.settings = Settings::load();
+            self.menu = None;
+            self.focus();
+            self.notice = Some("Reloaded terminal.toml for new tabs");
+        }
+    }
     pub fn chrome_input(&mut self, event: Event) -> Option<bool> {
         let strip = Strip::new(self.area.w, self.tabs.len(), self.active);
         if let Some(selected) = self.menu {
             match event {
-                Event::Key('\r' | '\n') => self.open(PROFILES[selected]),
+                Event::Key('\r' | '\n') => self.choose(selected),
                 Event::Key('\x1b') => {
                     self.menu = None;
                     self.focus()
@@ -128,22 +138,23 @@ impl Host {
                         self.menu = None;
                         self.focus()
                     }
-                    28 => self.open(PROFILES[selected]),
-                    72 => self.menu = Some((selected + PROFILES.len() - 1) % PROFILES.len()),
-                    80 => self.menu = Some((selected + 1) % PROFILES.len()),
+                    28 => self.choose(selected),
+                    72 => self.menu = Some((selected + MENU.len()) % (MENU.len() + 1)),
+                    80 => self.menu = Some((selected + 1) % (MENU.len() + 1)),
                     _ => return Some(false),
                 },
                 Event::MouseDown { x, y, button: 0 } => {
                     self.menu = None;
                     if let Some(i) =
-                        (0..PROFILES.len()).find(|&i| strip.row(i).contains(Point::new(x, y)))
+                        (0..(MENU.len() + 1)).find(|&i| strip.row(i).contains(Point::new(x, y)))
                     {
-                        self.open(PROFILES[i])
+                        self.choose(i)
                     }
                     self.focus();
                 }
                 Event::MouseMove { x, y } => {
-                    let i = (0..PROFILES.len()).find(|&i| strip.row(i).contains(Point::new(x, y)));
+                    let i =
+                        (0..(MENU.len() + 1)).find(|&i| strip.row(i).contains(Point::new(x, y)));
                     if i == self.menu || i.is_none() {
                         return Some(false);
                     }
@@ -290,13 +301,17 @@ impl Host {
         if let Some(selected) = self.menu {
             c.fill_rounded_rect(s.popup, 8, t.panel);
             c.stroke_rounded_rect(s.popup, 8, 1, t.border);
-            for (i, p) in PROFILES.iter().enumerate() {
+            for i in 0..=MENU.len() {
                 let r = s.row(i);
                 if selected == i {
                     c.fill_rounded_rect(r, 6, t.panel_alt)
                 }
+                let Some(p) = MENU.get(i) else {
+                    text(c, "Settings", r.x + 32, r.y + 8, t.text);
+                    continue;
+                };
                 icon(c, p.icon, r.x + 8, r.y + 8, t.accent);
-                text(c, p.name, r.x + 32, r.y + 8, t.text);
+                text(c, p.label, r.x + 32, r.y + 8, t.text);
                 text(
                     c,
                     &format!("Ctrl+Shift+{}", i + 1),

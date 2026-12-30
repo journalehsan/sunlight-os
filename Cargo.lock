@@ -3774,6 +3774,7 @@ dependencies = [
  "sunlight-ui",
  "sunlight-ui-chronos",
  "sunlight-ui-terminal",
+ "sunshell",
 ]
 
 [[package]]

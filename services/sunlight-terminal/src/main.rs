@@ -125,7 +125,7 @@ impl Host {
             .iter()
             .filter(|t| matches!(t.pane, Pane::Guest(_)))
             .count();
-        if self.tabs.len() >= 8 || (matches!(p.launch, Launch::Dos(_)) && guests >= 2) {
+        if self.tabs.len() >= 8 || (p.kind == Kind::Dos && guests >= 2) {
             self.notice = Some("Tab limit reached (8 tabs, 2 DOS sessions)");
             self.focus();
             return;
@@ -418,7 +418,7 @@ impl App for Host {
         } = event
         {
             match keycode {
-                2..=4 => self.open(PROFILES[keycode as usize - 2]),
+                2..=5 => self.open(MENU[keycode as usize - 2]),
                 17 => self.request(Close::Tab(self.active)),
                 25 => {
                     self.menu = if self.menu.is_none() { Some(0) } else { None };

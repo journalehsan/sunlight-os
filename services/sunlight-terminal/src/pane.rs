@@ -47,8 +47,8 @@ impl Pane {
         area: Rect,
         startup: Option<&[u8]>,
     ) -> Result<Self, Error> {
-        match profile.launch {
-            Launch::Dos(open) => {
+        match profile.backend {
+            Launch::Vga(open) => {
                 let mut v = ChronosView::default();
                 v.scale = settings.scale;
                 v.layout(area);
@@ -64,7 +64,8 @@ impl Pane {
                     save_failed: false,
                 }))
             }
-            Launch::Pty => {
+            Launch::Console => return Err(Error::Launch),
+            Launch::Ssh | Launch::Pty => {
                 #[cfg(feature = "font-pilot")]
                 let font = settings
                     .pixels
@@ -80,6 +81,9 @@ impl Pane {
                 let size = view.layout(area);
                 #[cfg(target_os = "none")]
                 let backend = {
+                    if profile.kind == Kind::Ssh {
+                        return Err(Error::Launch);
+                    }
                     let cap = sunlight_ipc::nameserver_lookup("pty").ok_or(Error::Launch)?;
                     let cwd = settings.cwd.as_ref().map(|p| format!("--cwd={p}"));
                     Backend::open_with(
@@ -93,8 +97,17 @@ impl Pane {
                 #[cfg(target_os = "linux")]
                 let backend = {
                     let _ = startup;
-                    let mut cmd = std::process::Command::new("/bin/sh");
-                    cmd.arg("-i").env("TERM", "vt100");
+                    let mut cmd = if profile.kind == Kind::Ssh {
+                        let mut ssh = std::process::Command::new(profile.default_program);
+                        ssh.arg("--")
+                            .arg(settings.ssh_host.as_ref().ok_or(Error::Launch)?);
+                        ssh
+                    } else {
+                        let mut sh = std::process::Command::new("/bin/sh");
+                        sh.arg("-i");
+                        sh
+                    };
+                    cmd.env("TERM", "vt100");
                     if let Some(dir) = &settings.cwd {
                         cmd.current_dir(dir);
                     }
