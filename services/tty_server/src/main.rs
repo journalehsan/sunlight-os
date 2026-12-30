@@ -2028,15 +2028,19 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                     mouse.clear_interaction();
                                     force_shell_render = true;
                                 }
-                            } else if clicked == sunlight_tui::TERMINAL_ADD_TAB_WIDGET
-                                && spawn_tab_from_active_shell(
+                            } else if clicked == sunlight_tui::TERMINAL_ADD_TAB_WIDGET {
+                                if !spawn_tab_from_active_shell(
                                     &mut tabs,
                                     &mut tab_count,
                                     &mut active_tab,
                                     &mut next_shell_id,
                                     &mut phase3_6_done,
-                                )
-                            {
+                                ) {
+                                    tabs.notice =
+                                        Some("Cannot open tab: session limit or shell unavailable");
+                                } else {
+                                    tabs.notice = None;
+                                }
                                 mouse.clear_interaction();
                                 needs_render = true;
                                 force_shell_render = true;
@@ -3131,7 +3135,9 @@ fn refresh_prompt(tab: &mut ShellTab, cap: CapabilityToken) {
             }
         }
     }
-    let mut line = sunlight_tty::TerminalGrid::new(tab.columns + 2, 1);
+    let Some(mut line) = sunlight_tty::TerminalGrid::try_new(tab.columns + 2, 1) else {
+        return;
+    };
     line.feed(&bytes);
     let len = line.cursor().1;
     tab.prompt_cells.clear();

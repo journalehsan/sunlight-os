@@ -9,11 +9,15 @@ pub struct Console {
 
 impl Console {
     pub fn new(cols: usize, rows: usize) -> Self {
-        Self {
-            grid: TerminalGrid::new(cols.max(1), rows.max(1)),
+        Self::try_new(cols, rows).expect("console allocation")
+    }
+
+    pub fn try_new(cols: usize, rows: usize) -> Option<Self> {
+        Some(Self {
+            grid: TerminalGrid::try_new(cols.max(1), rows.max(1))?,
             scroll_offset: 0,
             dirty: false,
-        }
+        })
     }
 
     pub fn new_with_margin(cols: usize, rows: usize, top_margin_rows: usize) -> Self {
@@ -131,6 +135,15 @@ mod tests {
     use super::*;
 
     const PALETTE: [u32; 16] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+
+    #[test]
+    fn failed_peer_allocation_keeps_existing_terminal() {
+        let mut c = Console::new(33, 3);
+        c.feed(b"left");
+        assert!(Console::try_new(usize::MAX, 3).is_none());
+        assert_eq!(c.cursor(), (0, 4));
+        assert_eq!(c.dims(), (33, 3));
+    }
 
     #[test]
     fn exit_markers_preserve_output_and_survive_scrollback() {

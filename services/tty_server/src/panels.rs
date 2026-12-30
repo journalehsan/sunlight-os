@@ -57,10 +57,25 @@ impl Sessions {
                     self.notice = Some("Panel too small to split");
                 } else if t.second.is_some() {
                     *self.layout.edit(current) = t;
-                } else if spawn_tab_from_active_shell(self, count, active, next, phase) {
-                    self.layout.join(current, t.axis);
+                } else if !sunlight_tty::panels::can_spawn(*count, *next) {
+                    self.notice = Some("Cannot split: console session limit reached");
                 } else {
-                    self.notice = Some("Cannot split: session limit or shell unavailable");
+                    // Plan the peer without changing the active layout. Reserve
+                    // the expensive buffers before asking for a shell.
+                    t.second = Some(*count);
+                    let Some((_, _, _, cols, rows)) = t.views(size)[1] else {
+                        return true;
+                    };
+                    let Some(output) = Console::try_new(cols, rows) else {
+                        self.notice = Some("Insufficient terminal buffer memory");
+                        return true;
+                    };
+                    if spawn_tab_from_active_shell(self, count, active, next, phase) {
+                        *self.slots[*active].output.get_mut() = Some(output);
+                        self.layout.join(current, t.axis);
+                    } else {
+                        self.notice = Some("Cannot split: shell unavailable");
+                    }
                 }
             }
             0x31 | 0x19 => {
@@ -234,7 +249,9 @@ impl Sessions {
                 sunlight_tui::fontatlas::FontSize::MonoBold,
             );
         } else if tab.fg_pid.is_none() {
-            let mut cells = tab.prompt_cells.clone();
+            let mut cells =
+                alloc::vec::Vec::with_capacity(tab.prompt_cells.len() + tab.input_line_len + 1);
+            cells.extend_from_slice(&tab.prompt_cells);
             let input = core::str::from_utf8(&tab.input_line[..tab.input_line_len]).unwrap_or("");
             let cursor = cells.len()
                 + input

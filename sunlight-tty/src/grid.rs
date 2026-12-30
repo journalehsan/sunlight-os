@@ -131,16 +131,27 @@ impl TerminalGrid {
     }
 
     pub fn new(cols: usize, rows: usize) -> Self {
+        Self::try_new(cols, rows).expect("terminal grid allocation")
+    }
+
+    /// Reserve all screens before publishing an optional panel.
+    pub fn try_new(cols: usize, rows: usize) -> Option<Self> {
+        let n = cols.checked_mul(rows)?;
+        let history = SCROLLBACK_LINES.checked_mul(cols)?;
         let mut main_cells = Vec::new();
+        main_cells.try_reserve_exact(n).ok()?;
         main_cells.resize(cols * rows, Cell::blank());
 
         let mut alt_cells = Vec::new();
+        alt_cells.try_reserve_exact(n).ok()?;
         alt_cells.resize(cols * rows, Cell::blank());
 
         let mut scrollback = Vec::new();
+        scrollback.try_reserve_exact(history).ok()?;
         scrollback.resize(SCROLLBACK_LINES * cols, Cell::blank());
 
         let mut term_cells = Vec::new();
+        term_cells.try_reserve_exact(n).ok()?;
         term_cells.resize(
             cols * rows,
             TermCell {
@@ -150,7 +161,7 @@ impl TerminalGrid {
             },
         );
 
-        Self {
+        Some(Self {
             cols,
             rows,
             main_cells,
@@ -183,7 +194,7 @@ impl TerminalGrid {
             utf8_width: 0,
             #[cfg(feature = "unicode-cells")]
             unicode_cells: false,
-        }
+        })
     }
 
     #[cfg(feature = "unicode-cells")]
