@@ -66,6 +66,7 @@ struct Host {
     settings: Settings,
     startup: Option<Vec<u8>>,
     tabs: Vec<Tab>,
+    detached: Vec<Tab>,
     active: usize,
     area: Rect,
     focused: bool,
@@ -91,6 +92,7 @@ impl Host {
             settings,
             startup: None,
             tabs: Vec::new(),
+            detached: Vec::new(),
             active: 0,
             area: Rect::new(0, HEIGHT, 960, 560 - HEIGHT as u32),
             focused: true,
@@ -120,7 +122,19 @@ impl Host {
         self.notice = None;
         self.focus()
     }
+    fn reopen(&mut self) {
+        if let Some(tab) = self.detached.pop() {
+            self.tabs.push(tab);
+            self.select(self.tabs.len() - 1);
+        } else {
+            self.open(self.settings.default);
+        }
+    }
     fn open(&mut self, p: Profile) {
+        if p.kind == Kind::Windows && !self.detached.is_empty() {
+            self.reopen();
+            return;
+        }
         self.menu = None;
         self.drag = false;
         // Bound peak allocations in the shared 16 MiB native arena.
@@ -129,7 +143,7 @@ impl Host {
             .iter()
             .filter(|t| matches!(t.pane, Pane::Guest(_)))
             .count();
-        if self.tabs.len() >= 8 || (p.kind == Kind::Dos && guests >= 2) {
+        if self.tabs.len() + self.detached.len() >= 8 || (p.kind == Kind::Dos && guests >= 2) {
             self.notice = Some("Tab limit reached (8 tabs, 2 DOS sessions)");
             self.focus();
             return;
@@ -173,7 +187,12 @@ impl Host {
             sunlight_ipc::debug_log("[SUNTERM02] backend startup failed\n");
         }
         let number = (1..=8)
-            .find(|n| self.tabs.iter().all(|tab| tab.number != *n))
+            .find(|n| {
+                self.tabs
+                    .iter()
+                    .chain(&self.detached)
+                    .all(|tab| tab.number != *n)
+            })
             .unwrap();
         self.tabs.push(Tab {
             number,
@@ -195,8 +214,15 @@ impl Host {
         self.menu = None;
         self.drag = false;
         let running = match target {
-            Close::Window => self.tabs.iter().any(|t| !matches!(t.pane, Pane::End(_))),
-            Close::Tab(i) => !matches!(self.tabs[i].pane, Pane::End(_)),
+            Close::Window => self
+                .tabs
+                .iter()
+                .chain(&self.detached)
+                .any(|t| !matches!(t.pane, Pane::End(_))),
+            Close::Tab(i) => {
+                self.tabs[i].profile.kind != Kind::Windows
+                    && !matches!(self.tabs[i].pane, Pane::End(_))
+            }
         };
         if running {
             self.confirm = Some(target);
@@ -218,9 +244,16 @@ impl Host {
             }
         }
         match target {
-            Close::Window => self.tabs.clear(),
+            Close::Window => {
+                self.detached.clear();
+                self.tabs.clear()
+            }
             Close::Tab(i) => {
-                self.tabs.remove(i);
+                let mut tab = self.tabs.remove(i);
+                if tab.profile.kind == Kind::Windows && matches!(tab.pane, Pane::Shell { .. }) {
+                    tab.pane.focus(false, false);
+                    self.detached.push(tab);
+                }
                 if i < self.active || self.active == self.tabs.len() {
                     self.active = self.active.saturating_sub(1)
                 }
@@ -233,7 +266,11 @@ impl Host {
             sunlight_libc::alloc::heap_stats().requested_user_bytes
         ));
         if self.tabs.is_empty() {
-            request_close()
+            if self.detached.is_empty() {
+                request_close()
+            } else {
+                self.notice = Some("Prism is running. Press Ctrl+Shift+T to reopen.");
+            }
         } else {
             self.select(self.active)
         }
@@ -255,7 +292,7 @@ impl App for Host {
         let Some(bundle) = sunlight_libc::sun_exec::console::decode(key, &mut buf) else {
             return false;
         };
-        if self.tabs.len() >= 8 || self.confirm.is_some() {
+        if self.tabs.len() + self.detached.len() >= 8 || self.confirm.is_some() {
             self.notice = Some("Cannot open application. Finish closing or free a tab.");
             return true;
         }
@@ -292,13 +329,22 @@ impl App for Host {
     }
     fn desktop_shortcut(&mut self, key: DesktopShortcut) -> Option<bool> {
         use DesktopShortcut::*;
-        if self.confirm.is_some() || self.tabs.is_empty() {
+        if self.confirm.is_some() {
             return Some(false);
         }
         match key {
             NextTab | PreviousTab => self.step(key == PreviousTab),
-            ReopenTab => self.open(self.settings.default),
-            _ if self.tabs[self.active].pane.reserved_input() => return None,
+            ReopenTab => self.reopen(),
+            _ if self.tabs.is_empty() && !matches!(key, NewTab | Quit | NewWindow) => {
+                return Some(false)
+            }
+            _ if self
+                .tabs
+                .get(self.active)
+                .is_some_and(|t| t.pane.reserved_input()) =>
+            {
+                return None
+            }
             NewTab => self.open(self.settings.default),
             CloseTab => self.request(Close::Tab(self.active)),
             Quit => self.request(Close::Window),
@@ -324,6 +370,7 @@ impl App for Host {
         let timeout = self
             .tabs
             .iter()
+            .chain(&self.detached)
             .map(|t| t.pane.timeout(time))
             .min()
             .unwrap_or(60000);
@@ -347,7 +394,7 @@ impl App for Host {
             .collect()
     }
     fn update(&mut self, event: Event) -> bool {
-        if self.tabs.is_empty() {
+        if self.tabs.is_empty() && self.detached.is_empty() {
             return false;
         }
         let time = now();
@@ -355,7 +402,10 @@ impl App for Host {
         {
             self.queued_keys = match event {
                 Event::Key(_) | Event::KeyPress { .. }
-                    if matches!(self.tabs[self.active].pane, Pane::Shell { .. }) =>
+                    if self
+                        .tabs
+                        .get(self.active)
+                        .is_some_and(|t| matches!(t.pane, Pane::Shell { .. })) =>
                 {
                     self.queued_keys.saturating_add(1)
                 }
@@ -376,6 +426,9 @@ impl App for Host {
                 let revision = tab.title_revision();
                 dirty |= tab.pane.update(event, time) && i == self.active;
                 dirty |= revision != tab.title_revision();
+            }
+            for tab in &mut self.detached {
+                tab.pane.update(event, time);
             }
             return dirty;
         }
@@ -410,6 +463,9 @@ impl App for Host {
                 self.focus()
             }
             return true;
+        }
+        if self.tabs.is_empty() {
+            return self.chrome_input(event).unwrap_or(false);
         }
         if let Event::KeyPress {
             ctrl: true,

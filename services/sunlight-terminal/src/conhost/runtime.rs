@@ -18,11 +18,12 @@ pub fn run(mut service: Service) -> u8 {
         return 1;
     };
     let service = RefCell::new(service);
-    let Ok(host) = Host::new(x, y, |bytes| {
+    let Ok(mut host) = Host::new(x, y, |bytes| {
         service.borrow_mut().send(bytes);
     }) else {
         return 1;
     };
+    host.start_prism();
     let mut session = Session {
         host,
         service: &service,
@@ -36,13 +37,16 @@ impl<W: FnMut(&[u8])> ConsoleApi for Session<'_, W> {
     fn set_console_text_attribute(&mut self, attr: u8) {
         self.host.set_console_text_attribute(attr)
     }
+    fn prompt_ready(&mut self) {
+        self.host.prompt_ready()
+    }
     fn columns(&self) -> usize {
         self.host.get_console_screen_buffer_info().size.0.into()
     }
     fn read_console_w(&mut self) -> Input {
         loop {
             match self.host.read_console_w() {
-                Read::CtrlCEvent => return Input::Interrupted,
+                Read::CtrlCEvent => continue,
                 Read::Text(line) => return Input::Line(line),
                 Read::Pending => {}
             }
@@ -51,6 +55,10 @@ impl<W: FnMut(&[u8])> ConsoleApi for Session<'_, W> {
             };
             if self.host.enqueue(event).is_err() {
                 return Input::Closed;
+            }
+            if matches!(event, Event::Resize(..)) {
+                self.host.clear_prompt();
+                return Input::Resized;
             }
         }
     }

@@ -93,6 +93,7 @@ impl Pane {
                     let mut backend = ConsoleBackend::spawn(crate::conhost_runtime::run)?;
                     #[cfg(target_os = "none")]
                     let mut backend = ConsoleBackend::spawn()?;
+                    backend.cells = Some(Default::default());
                     backend.resize(size.columns, size.rows)?;
                     return Ok(Self::Shell {
                         term: Terminal::new(Transport::Console(backend), size)?,

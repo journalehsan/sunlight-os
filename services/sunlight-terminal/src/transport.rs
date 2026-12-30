@@ -21,13 +21,13 @@ impl Transport {
     pub fn title(&self) -> Option<&str> {
         match self {
             Self::Stream(p) => p.title(),
-            _ => None,
+            Self::Console(c) => c.cells.as_ref()?.osc.title(),
         }
     }
     pub fn title_revision(&self) -> u64 {
         match self {
             Self::Stream(p) => p.title_revision(),
-            _ => 0,
+            Self::Console(c) => c.cells.as_ref().map_or(0, |d| d.osc.title_revision()),
         }
     }
     #[cfg(target_os = "linux")]

@@ -1,8 +1,9 @@
 //! Per-session console service. Only the service owns the screen and input editor.
-//! Stream updates go to a pipe. TerminalView sees ordinary terminal bytes.
+//! Prism uses cell records. Stream clients retain their existing byte interface.
 use alloc::{collections::VecDeque, format, string::String};
 use sunlight_tui::width::cells;
 use sunlight_ui_terminal::{osc::OscParser, Error, Size, TerminalCore};
+mod cells;
 #[path = "conhost/pipe.rs"]
 pub mod pipe;
 #[cfg(test)]
@@ -44,6 +45,7 @@ pub fn swap_rb(n: u8) -> u8 {
 pub struct Host<W> {
     grid: TerminalCore,
     output: W,
+    cell_output: bool,
     attributes: u8,
     osc: OscParser,
     queue: VecDeque<Event>,
@@ -59,6 +61,7 @@ impl<W: FnMut(&[u8])> Host<W> {
         Ok(Self {
             grid: TerminalCore::with_unicode_cells(cols.into(), rows.into()),
             output,
+            cell_output: false,
             attributes: 7,
             osc: OscParser::new(),
             queue: VecDeque::new(),
@@ -75,7 +78,39 @@ impl<W: FnMut(&[u8])> Host<W> {
         self.grid.feed(bytes);
         (self.output)(bytes)
     }
+    pub fn start_prism(&mut self) {
+        self.cell_output = true;
+        for &b in b"\x1b]2;Prism Shell\x07" {
+            (self.output)(&cells::record(cells::TITLE, b.into()));
+        }
+    }
+    pub fn clear_prompt(&mut self) {
+        self.grid.clear_console_row();
+        (self.output)(&cells::record(cells::CLEAR_ROW, 0));
+    }
+    pub fn prompt_ready(&mut self) {
+        self.write_console_w(&self.line.clone());
+        (self.output)(&cells::record(cells::PROMPT, self.grid.cols as u32));
+    }
     pub fn write_console_w(&mut self, text: &str) {
+        if self.cell_output {
+            let mut buf = [0; 1000];
+            let mut used = 0;
+            for ch in text.chars() {
+                self.grid.write_console_cell(ch, swap_rb(self.attributes));
+                let value = ch as u32 | (u32::from(self.attributes) << 24);
+                buf[used..used + 5].copy_from_slice(&cells::record(cells::CELL, value));
+                used += 5;
+                if used == buf.len() {
+                    (self.output)(&buf);
+                    used = 0;
+                }
+            }
+            if used != 0 {
+                (self.output)(&buf[..used]);
+            }
+            return;
+        }
         if self.virtual_terminal_processing {
             // Strip OSC (including clipboard requests) even across fragmented writes.
             for part in text.as_bytes().chunks(1024) {
@@ -108,6 +143,10 @@ impl<W: FnMut(&[u8])> Host<W> {
         Ok(())
     }
     pub fn set_console_text_attribute(&mut self, attr: u8) {
+        if self.cell_output {
+            self.attributes = attr;
+            return;
+        }
         let a = swap_rb(attr);
         let sgr = |n: u8| 30 + n % 8 + 60 * (n / 8);
         self.send(format!("\x1b[0;{};{}m", sgr(a & 15), 10 + sgr(a >> 4)).as_bytes());
@@ -206,7 +245,12 @@ impl<W: FnMut(&[u8])> Host<W> {
     pub fn read_console_w(&mut self) -> Read {
         while let Some(event) = self.read_console_input_w() {
             let c = match event {
-                Event::CtrlCEvent => return Read::CtrlCEvent,
+                Event::CtrlCEvent => {
+                    if self.cell_output {
+                        (self.output)(&cells::record(cells::INTERRUPT, 0));
+                    }
+                    return Read::CtrlCEvent;
+                }
                 Event::Key(c) => c,
                 _ => continue,
             };

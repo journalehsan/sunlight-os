@@ -130,6 +130,14 @@ pub fn parse_osc(body: &[u8]) -> OscCmd<'_> {
 impl OscParser {
     /// An interrupted foreground program may leave the alternate buffer active.
     /// Restore the shell before processing the bytes after its completion marker.
+    pub fn title(&self) -> Option<&str> {
+        (!self.title.is_empty()).then_some(self.title.as_str())
+    }
+
+    pub fn title_revision(&self) -> u64 {
+        self.revision
+    }
+
     pub fn feed_stream(&mut self, grid: &mut crate::TerminalCore, bytes: &[u8]) {
         self.decode(grid, bytes, true)
     }

@@ -8,13 +8,14 @@ use sunshell::{
 pub type Environment = BTreeMap<String, String>;
 pub enum Input {
     Line(String),
-    Interrupted,
+    Resized,
     Closed,
 }
 pub trait ConsoleApi {
     fn write_console_w(&mut self, text: &str);
     fn set_console_text_attribute(&mut self, attr: u8);
     fn read_console_w(&mut self) -> Input;
+    fn prompt_ready(&mut self);
     fn columns(&self) -> usize;
     fn launch(&mut self, argv: &[String], cwd: &str, env: &Environment) -> u8;
 }
@@ -84,13 +85,10 @@ pub fn run(api: &mut impl ConsoleApi, colors: &Palette) -> u8 {
     let mut cwd = directory(".", "").unwrap_or_else(|| "/".into());
     loop {
         prompt(api, colors, &cwd, status);
+        api.prompt_ready();
         let line = match api.read_console_w() {
             Input::Closed => return status,
-            Input::Interrupted => {
-                api.write_console_w("^C\r\n");
-                status = 130;
-                continue;
-            }
+            Input::Resized => continue,
             Input::Line(s) => s,
         };
         if line.trim().is_empty() {

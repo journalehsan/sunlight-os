@@ -262,6 +262,7 @@ impl TerminalView {
             }
             Event::Key(ch) if self.focused() => {
                 let ch = match ch {
+                    c if !t.backend().raw_control_keys() => c,
                     '\n' => '\r',
                     '\x08' => '\x7f',
                     c => c,

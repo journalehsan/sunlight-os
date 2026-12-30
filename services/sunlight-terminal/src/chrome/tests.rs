@@ -510,6 +510,7 @@ fn prism_m1_tab() {
         ..Settings::default()
     });
     h.on_ready();
+    paint(&mut h, 4 + 9 * 120, 560);
     h.open(MENU[1]);
     let grid = |h: &Host| {
         let Pane::Shell { term, view, .. } = &h.tabs[1].pane else {
