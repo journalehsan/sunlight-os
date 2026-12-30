@@ -182,8 +182,47 @@ impl PreparedRow for Row<'_, '_, '_> {
     }
 }
 impl SizedFont<'_, '_> {
-    fn paint(&self, canvas: &mut Canvas, line: &Line, x: i32, y: i32, color: Color) {
+    #[cfg(feature = "multilingual")]
+    pub(crate) fn ink_bounds(&self, text: &str, x: i32, y: i32) -> Option<crate::Rect> {
+        let line = self
+            .context
+            .borrow_mut()
+            .line(text, self.size, self.first)?;
+        let mut bounds: Option<crate::Rect> = None;
+        self.for_each_mask(&line, x, y, |left, top, metrics, _| {
+            if metrics.width > 0 && metrics.height > 0 {
+                let ink = crate::Rect::new(left, top, metrics.width as u32, metrics.height as u32);
+                bounds = Some(crate::extend_bounds(bounds, ink));
+            }
+        });
+        bounds
+    }
+    fn for_each_mask(
+        &self,
+        line: &Line,
+        x: i32,
+        y: i32,
+        mut visit: impl FnMut(i32, i32, &super::Metrics, &[u8]),
+    ) {
         let mut cache = self.context.borrow_mut();
+        for emoji in &line.emoji {
+            if let Some(info) = crate::mtf2_glyph_info(crate::FONT_EMOJI, emoji.id) {
+                let metrics = super::Metrics {
+                    xmin: info.left as i32,
+                    ymin: info.top as i32 - info.height as i32,
+                    width: info.width as usize,
+                    height: info.height as usize,
+                };
+                let mask = &crate::FONT_EMOJI
+                    [info.pixel_offset..info.pixel_offset + metrics.width * metrics.height];
+                visit(
+                    x + round(emoji.x) + metrics.xmin,
+                    y + self.ascent - info.top as i32,
+                    &metrics,
+                    mask,
+                );
+            }
+        }
         for glyph in &line.glyphs {
             let Some(mask) = cache.mask(glyph.face, glyph.id, self.size) else {
                 continue;
@@ -192,6 +231,11 @@ impl SizedFont<'_, '_> {
             let left = x + (glyph.x + 0.5) as i32 + metrics.xmin;
             let top =
                 y + self.ascent - round(glyph.y_offset_up) - metrics.ymin - metrics.height as i32;
+            visit(left, top, metrics, coverage);
+        }
+    }
+    fn paint(&self, canvas: &mut Canvas, line: &Line, x: i32, y: i32, color: Color) {
+        self.for_each_mask(line, x, y, |left, top, metrics, coverage| {
             for (index, alpha) in coverage.iter().enumerate() {
                 if *alpha != 0 {
                     canvas.blend_pixel(
@@ -206,7 +250,7 @@ impl SizedFont<'_, '_> {
                     );
                 }
             }
-        }
+        });
     }
 }
 fn round(value: f32) -> i32 {
@@ -224,15 +268,9 @@ pub struct InputFonts(core::cell::OnceCell<RefCell<FontCache<'static>>>);
 
 impl InputFonts {
     pub fn sized(&self, pixels: u8) -> SizedFont<'_, 'static> {
-        let cache = self.0.get_or_init(|| {
-            RefCell::new(
-                FontCache::new(&[
-                    include_bytes!("../../../docs/fonts/Inter/static/Inter_18pt-Regular.ttf"),
-                    include_bytes!("../../../sunlight-clipman/fonts/NotoNaskhArabic-Regular.ttf"),
-                ])
-                .expect("bundled input fonts"),
-            )
-        });
+        let cache = self
+            .0
+            .get_or_init(|| RefCell::new(FontCache::desktop().expect("bundled input fonts")));
         SizedFont::new(cache, pixels.clamp(1, 96), 0).expect("bounded input font size")
     }
 }

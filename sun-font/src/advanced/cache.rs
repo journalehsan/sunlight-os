@@ -94,6 +94,7 @@ impl<'a> FontCache<'a> {
             g.face += first;
         }
         let bytes = text.len()
+            + line.emoji.capacity() * size_of::<Emoji>()
             + line.glyphs.capacity() * size_of::<Glyph>()
             + line.spans.capacity() * size_of::<(usize, usize, f32, f32)>()
             + line.carets.capacity() * size_of::<Caret>();
@@ -113,5 +114,17 @@ impl<'a> FontCache<'a> {
     }
     pub fn stats(&self) -> (Stats, Stats) {
         (self.lines.stats, self.masks.stats)
+    }
+}
+
+#[cfg(feature = "rich-label")]
+impl FontCache<'static> {
+    pub fn desktop() -> Option<Self> {
+        let mut cache = Self::new(&[
+            include_bytes!("../../../docs/fonts/Inter/static/Inter_18pt-Regular.ttf"),
+            include_bytes!("../../../sunlight-clipman/fonts/NotoNaskhArabic-Regular.ttf"),
+        ])?;
+        cache.faces[0].emoji_fallback = true;
+        Some(cache)
     }
 }

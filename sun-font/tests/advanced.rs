@@ -85,6 +85,8 @@ fn multilingual_workload() {
     ])
     .unwrap();
     println!("registration {:?}", start.elapsed());
+    #[cfg(feature = "rich-label")]
+    let (fonts, mut surface) = (sun_font::advanced::InputFonts::default(), vec![0; 512 * 40]);
     let mut count = 0;
     let mut next = 0;
     loop {
@@ -105,6 +107,16 @@ fn multilingual_workload() {
                 println!("cumulative pass {pass} {:?}", begin.elapsed());
             }
         }
+        #[cfg(feature = "rich-label")]
+        {
+            use sunlight_ui::{Canvas, Color, VecText};
+            let font = fonts.sized(pixels);
+            surface.fill(0xff121212);
+            let mut canvas = Canvas::new(&mut surface, 512, 512, 40);
+            let end = font.draw(&mut canvas, &text, 0, 0, Color(0xffffffff));
+            assert_eq!(end as u32, font.measure_w(&text));
+            std::hint::black_box(&surface);
+        }
         count += 1;
         let elapsed = start.elapsed();
         let done = count >= 1000 && elapsed >= Duration::from_secs(seconds);
@@ -112,6 +124,16 @@ fn multilingual_workload() {
             let (lines, masks) = cache.stats();
             assert!(lines.bytes <= 131072 && masks.bytes <= 131072);
             println!("{elapsed:?} {count} lines={lines:?} masks={masks:?}");
+            if let Ok(status) = std::fs::read_to_string("/proc/self/status") {
+                println!(
+                    "{}",
+                    status
+                        .lines()
+                        .filter(|s| s.starts_with("VmRSS:") || s.starts_with("VmHWM:"))
+                        .collect::<Vec<_>>()
+                        .join(" ")
+                );
+            }
             next += 60;
         }
         if done {

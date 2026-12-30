@@ -578,8 +578,32 @@ pub fn draw_text_vcenter(
     draw_text(canvas, text, x, ty, style)
 }
 
+fn extend_bounds(bounds: Option<Rect>, ink: Rect) -> Rect {
+    bounds.map_or(ink, |previous| {
+        let left = previous.x.min(ink.x);
+        let top = previous.y.min(ink.y);
+        Rect::new(
+            left,
+            top,
+            (previous.right().max(ink.right()) - left) as u32,
+            (previous.bottom().max(ink.bottom()) - top) as u32,
+        )
+    })
+}
+
 /// Bounds of the glyph masks used by `draw_text_vcenter`, including overhangs.
 pub fn vcenter_ink_bounds(text: &str, x: i32, y: i32, height: u32, role: FontRole) -> Option<Rect> {
+    #[cfg(feature = "multilingual")]
+    if let Some(bounds) = advanced::desktop::shaped(text, role, |font| {
+        let row = y + (height as i32 - line_height(role) as i32) / 2;
+        font.ink_bounds(
+            text,
+            x,
+            row + (line_height(role) as i32 - font.line_height() as i32) / 2,
+        )
+    }) {
+        return bounds;
+    }
     let baseline = y + (height as i32 - line_height(role) as i32) / 2 + ascent(role) as i32;
     let mut pen = x;
     let mut offset = 0;
@@ -595,16 +619,7 @@ pub fn vcenter_ink_bounds(text: &str, x: i32, y: i32, height: u32, role: FontRol
                 u32::from(glyph.width),
                 u32::from(glyph.height),
             );
-            bounds = Some(bounds.map_or(ink, |previous| {
-                let left = previous.x.min(ink.x);
-                let top = previous.y.min(ink.y);
-                Rect::new(
-                    left,
-                    top,
-                    (previous.right().max(ink.right()) - left) as u32,
-                    (previous.bottom().max(ink.bottom()) - top) as u32,
-                )
-            }));
+            bounds = Some(extend_bounds(bounds, ink));
         }
         pen += i32::from(glyph.advance);
         offset += cluster.byte_len.max(1);

@@ -1,4 +1,4 @@
-//! Single-line prototype. Faces borrow bytes supplied by the application.
+//! Shared single-line layout. Faces borrow immutable font bytes.
 extern crate alloc;
 
 use alloc::vec::Vec;
@@ -21,6 +21,7 @@ pub use outline::Metrics;
 
 pub struct RegisteredFace<'a> {
     shape: Face<'a>,
+    emoji_fallback: bool,
 }
 
 fn coordinate_carets(table: &[u8], glyph: u16, count: usize) -> Option<Vec<i16>> {
@@ -78,6 +79,7 @@ impl<'a> RegisteredFace<'a> {
         }
         Some(Self {
             shape: Face::from_slice(bytes, 0)?,
+            emoji_fallback: false,
         })
     }
 
@@ -112,7 +114,14 @@ pub struct Glyph {
     pub advance: f32,
 }
 
+/// A monochrome sequence in the bundled Sun Emoji atlas, at its native size.
+pub struct Emoji {
+    pub id: u32,
+    pub x: f32,
+    pub byte: usize,
+}
 pub struct Line {
+    pub emoji: Vec<Emoji>,
     pub glyphs: Vec<Glyph>,
     pub width: f32,
     pub carets: Vec<Caret>,
@@ -143,6 +152,19 @@ impl Line {
     }
 }
 
+/// Select outline layout for a bounded UI line. Other roles retain their
+/// existing atlas advances, including the terminal and Latin fast paths.
+pub fn needs_shaping(text: &str) -> bool {
+    text.len() <= 4096
+        && !text.is_ascii()
+        && text.chars().any(|ch| {
+            matches!(
+                ch.script(),
+                Script::Arabic | Script::Greek | Script::Cyrillic
+            ) || matches!(ch,'\u{300}'..='\u{36f}'|'\u{600}'..='\u{6ff}')
+        })
+}
+
 pub fn layout(text: &str, faces: &[RegisteredFace<'_>], pixels: u8) -> Option<Line> {
     if text.len() > 4096
         || text.contains(['\n', '\r'])
@@ -155,6 +177,12 @@ pub fn layout(text: &str, faces: &[RegisteredFace<'_>], pixels: u8) -> Option<Li
     resolved_line(&bidi, 0..text.len(), faces, pixels)
 }
 
+fn emoji_cluster(text: &str) -> Option<(u32, f32)> {
+    let (cluster, _) = crate::resolve_cluster(text, crate::FontRole::UiRegular)?;
+    (cluster.font == crate::ResolvedFont::SunEmoji && cluster.byte_len == text.len())
+        .then_some((cluster.glyph_id, cluster.advance as f32))
+}
+
 fn resolved_line(
     bidi: &BidiInfo<'_>,
     range: core::ops::Range<usize>,
@@ -163,6 +191,7 @@ fn resolved_line(
 ) -> Option<Line> {
     let text = bidi.text;
     let mut line = Line {
+        emoji: Vec::new(),
         glyphs: Vec::new(),
         width: 0.0,
         carets: Vec::new(),
@@ -198,7 +227,7 @@ fn resolved_line(
             }
             items.push((offset, offset + g.len(), script));
         }
-        let mut segments: Vec<(usize, usize, usize)> = Vec::new();
+        let mut segments: Vec<(usize, usize, Option<usize>)> = Vec::new();
         for (start, end, script) in items {
             let choose = |part: &str| {
                 faces.iter().position(|face| {
@@ -208,9 +237,9 @@ fn resolved_line(
                     })
                 })
             };
-            let mut add = |start, end, index| {
+            let mut add = |start, end, index: Option<usize>| {
                 if let Some(last) = segments.last_mut() {
-                    if last.2 == index && last.1 == start {
+                    if index.is_some() && last.2 == index && last.1 == start {
                         last.1 = end;
                         return;
                     }
@@ -218,13 +247,20 @@ fn resolved_line(
                 segments.push((start, end, index));
             };
             if let Some(index) = choose(&slice[start..end]) {
-                add(start, end, index);
+                add(start, end, Some(index));
             } else if script == Script::Common || script == Script::Latin {
                 for (off, g) in slice[start..end].grapheme_indices(true) {
-                    add(start + off, start + off + g.len(), choose(g).unwrap_or(0));
+                    let face = choose(g);
+                    let atlas =
+                        face.is_none() && faces[0].emoji_fallback && emoji_cluster(g).is_some();
+                    add(
+                        start + off,
+                        start + off + g.len(),
+                        if atlas { None } else { Some(face.unwrap_or(0)) },
+                    );
                 }
             } else {
-                add(start, end, 0);
+                add(start, end, Some(0));
             }
         }
         if rtl {
@@ -232,6 +268,28 @@ fn resolved_line(
         }
         for (start, end, index) in segments {
             let slice = &slice[start..end];
+            let Some(index) = index else {
+                let (id, advance) = emoji_cluster(slice)?;
+                let byte = run.start + start;
+                let limit = byte + slice.len();
+                let (left, right) = if rtl { (limit, byte) } else { (byte, limit) };
+                let x = line.width;
+                line.emoji.push(Emoji { id, x, byte });
+                line.width += advance;
+                line.spans.push((byte, limit, x, line.width));
+                for caret in [
+                    Caret { byte: left, x },
+                    Caret {
+                        byte: right,
+                        x: line.width,
+                    },
+                ] {
+                    if line.carets.last() != Some(&caret) {
+                        line.carets.push(caret);
+                    }
+                }
+                continue;
+            };
             let face = &faces[index].shape;
             let scale = pixels as f32 / face.units_per_em() as f32;
             let mut buffer = UnicodeBuffer::new();
@@ -365,4 +423,33 @@ mod paragraph_tests {
                 .any(|glyph| glyph.byte == offset && !glyph.rtl));
         }
     }
+}
+
+/// Visual indices for already measured, indivisible inline fragments. Callers
+/// include spacing and object placeholders and retain logical source order.
+/// Inside each fragment the shaped line still owns glyph ordering.
+pub fn visual_fragments(parts: &[&str], rtl: bool) -> Option<Vec<usize>> {
+    use unicode_bidi::Level;
+    let bytes = parts
+        .iter()
+        .try_fold(0usize, |n, part| n.checked_add(part.len()))?;
+    if bytes > 65536 || parts.iter().any(|p| p.is_empty()) {
+        return None;
+    }
+    let text = parts.concat();
+    let bidi = BidiInfo::new(&text, Some(if rtl { Level::rtl() } else { Level::ltr() }));
+    if bidi.paragraphs.len() != 1 {
+        return None;
+    }
+    let levels = bidi.reordered_levels(&bidi.paragraphs[0], 0..text.len());
+    let mut start = 0;
+    let fragments: Vec<_> = parts
+        .iter()
+        .map(|part| {
+            let level = levels[start];
+            start += part.len();
+            level
+        })
+        .collect();
+    Some(BidiInfo::reorder_visual(&fragments))
 }
