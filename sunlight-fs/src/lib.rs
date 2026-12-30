@@ -9,6 +9,7 @@ extern crate std;
 pub mod block;
 pub mod error;
 pub mod fstab;
+pub mod minix;
 
 pub fn parse_boot_fstab<'a>(
     seed: &[RamEntry],
