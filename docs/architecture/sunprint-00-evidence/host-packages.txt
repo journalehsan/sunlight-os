@@ -1,0 +1,11 @@
+Name : zlib Version : 1:1.4-1 Licenses : Zlib
+Name : avahi Version : 1:0.9rc5-2 Licenses : LGPL-2.1-or-later
+Name : libusb Version : 1.0.30-1 Licenses : LGPL-2.1-or-later
+Name : gnutls Version : 3.8.14-1 Licenses : GPL-3.0-or-later AND LGPL-2.1-or-later
+Name : openssl Version : 4.1.1-1 Licenses : Apache-2.0
+Name : pam Version : 1.7.4-1 Licenses : GPL-2.0-only
+Name : systemd Version : 262.3-1 Licenses : LGPL-2.1-or-later CC0-1.0 GPL-2.0-or-later MIT-0
+Name : krb5 Version : 1.22.5-1 Licenses : custom
+Name : libcups Version : 2:2.4.21-1 Licenses : Apache-2.0 WITH LLVM-exception AND BSD-3-Clause AND Zlib AND BSD-2-Clause
+Name : libxcrypt Version : 4.5.2-1 Licenses : LGPL
+Name : glibc Version : 2.44+r95+ga19add984c22-1 Licenses : GPL-2.0-or-later LGPL-2.1-or-later

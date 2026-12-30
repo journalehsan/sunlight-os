@@ -1,0 +1,88 @@
+   Compiling libc v0.2.192
+   Compiling yindle-sys v0.1.3 (ROOT/target/sunprint00/yindle/crates/sys)
+   Compiling cups-config v0.1.3 (ROOT/target/sunprint00/yindle/crates/cups-config)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.97s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/cups_config-f7415beef63c92da)
+
+running 27 tests
+test acl::tests::allow_all_none_both_v4_and_v6 ... ok
+test acl::tests::cidr ... ok
+test acl::tests::cfg06_auth_group_name_sets_group_level_or_prefixes_at ... ok
+test acl::tests::name_masks_local_and_interface_subnets ... ok
+test acl::tests::ipv4_mapped_ipv6_and_host_bit_masking ... ok
+test acl::tests::parse_aaa_all_directives_and_error_paths ... ok
+test acl::tests::parse_one_empty_returns_err_instead_of_panic ... ok
+test acl::tests::require_split_quoting ... ok
+test acl::tests::wildcard_v4 ... ok
+test acl::tests::order_and_if_multibyte_utf8_no_panic ... ok
+test acl::tests::cfg02_hostname_acl_resolution_and_rejection ... ok
+test config::tests::crypto_12_prohibited_env_parity ... ok
+test config::tests::is_prohibited_env_multibyte_utf8_no_panic ... ok
+test config::tests::split_groups_trailing_whitespace_and_empty_env_name ... ok
+test lexer::tests::basic_directive ... ok
+test lexer::tests::comments_and_blanks ... ok
+test lexer::tests::escapes ... ok
+test lexer::tests::location_block_tag ... ok
+test audit::tests::audit_paths_existing_and_missing ... ok
+test lexer::tests::no_value ... ok
+test lexer::tests::unterminated_block_tag_is_syntax_error ... ok
+test tests::check_config_file_permissions_root_and_nonroot_matrix ... ok
+test tests::current_effective_uid_matches_sys_euid ... ok
+test audit::tests::audit_clean_hardened_config_has_no_high_findings ... ok
+test audit::tests::audit_detects_all_security_findings_and_directive_classifications ... ok
+test vars::tests::parse_scaled_u64_and_apply_unknown_edges ... ok
+test tests::unit_wrappers_keychain_and_no_dns_coverage ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/hardening_and_coverage.rs (target/x86_64-unknown-linux-gnu/debug/deps/hardening_and_coverage-4884ba2f839ded4f)
+
+running 27 tests
+test bug06_bug07_bug09_user_group_unclosed_policy_limit_and_missing_values ... ok
+test cfg07_moved_directive_redacts_value ... ok
+test az02_unknown_limit_tokens_are_config_fatal ... ok
+test crypto10_ipv6_mask_never_matches_ipv4_unless_mapped_prefix_or_zero ... ok
+test cfg03_duplicate_location_post_limit_detected_and_audit_inspects_active_block ... ok
+test crypto11_invalid_security_directives_emit_error_severity ... ok
+test bug51_bug52_bug53_bug54_bug55_bug56_bug62_bug90_bug115_regressions ... ok
+test crypto12_expanded_prohibited_env_and_name_validation_and_empty_setenv_fatal ... ok
+test ct05_server_keychain_explicit_flag_and_effective_resolution ... ok
+test ct01_and_ct04_listener_ssl_conflict_and_unix_ssl_rejected ... ok
+test default_encryption_missing_value_errors ... ok
+test default_encryption_applies_independently_of_directive_order ... ok
+test crypto26_crypto27_crypto04_crypto06_audit_and_tls_bounds_and_listener_conflicts ... ok
+test security_defaults_and_prohibited_env ... ok
+test cups_files_all_directives_and_error_paths ... ok
+test location_and_policy_block_edge_cases_and_errors ... ok
+test sched02_sched08_auth05_and_audit_hardening ... ok
+test ssl_options_deny_tls10_preserves_stronger_minimum ... ok
+test cfg01_unknown_browse_protocol_fails_closed_and_does_not_truncate_under_nonfatal ... ok
+test cupsd_var_coercion_error_paths ... ok
+test cfg04_default_encryption_applies_to_policy_limits_and_synthesized_default_policy ... ok
+test types_parsers_and_conversions ... ok
+test cupsd_all_directives_and_error_branches ... ok
+test az01_and_po03_shipped_configs_and_mutating_op_audit ... ok
+test load_and_paths_resolution_and_lexer_utf8 ... ok
+test cfg05_config_file_symlink_and_permission_validation ... ok
+test coverage_config_acl_audit_vars_lexer_and_lib_paths ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/stock.rs (target/x86_64-unknown-linux-gnu/debug/deps/stock-b17bef92f91b8e7e)
+
+running 6 tests
+test default_policy_synthesized ... ok
+test bad_directive_fatal_unknown ... ok
+test limit_except_inverts ... ok
+test stock_cups_files_conf_parses_clean ... ok
+test typed_var_edge_cases ... ok
+test stock_cupsd_conf_parses_clean ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests cups_config
+
+running 1 test
+test crates/cups-config/src/lib.rs - (line 5) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s

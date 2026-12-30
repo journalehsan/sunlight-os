@@ -1,0 +1,15 @@
+[workspace]
+[package]
+name = "sunprint-probe"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+ipp-codec = { path = "../yindle/crates/ipp-codec" }
+
+[target.'cfg(target_os = "sunlightos")'.dependencies]
+sunlight-libc = { path = "../../../sunlight-libc", features = ["native-std"] }
+
+[profile.release]
+panic = "abort"

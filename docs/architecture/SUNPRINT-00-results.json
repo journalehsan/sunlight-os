@@ -1,0 +1,185 @@
+{
+  "milestone": "SUNPRINT-00",
+  "date": "2026-12-30",
+  "status": "PASS",
+  "scope": "Source audit, isolated hosted tests and native compile feasibility only",
+  "recommendation": "B: native Ring 3 printd with bounded Yindle ipp-codec, no default listener",
+  "next": "SUNPRINT-01: local authenticated IPC, volatile queue, offline wire probe",
+  "workspace": {
+    "initial_head": "96ed7dde842a757a1625bf8e2b3f885c7be96aa3",
+    "later_head": "739430f9dc60c149db39d353af0cabb50ec47be5",
+    "dirty_and_changing": true,
+    "ipc_libc": "0.3.12438-alpha.3",
+    "rustc": "1.98.0-nightly (8954863c8 2026-06-05)",
+    "host": "x86_64-unknown-linux-gnu",
+    "target": "tools/targets/x86_64-sunlightos.json",
+    "build": "bash tools/build_native_std.sh build --release --offline"
+  },
+  "sources": {
+    "yindle": {
+      "url": "https://github.com/vindeckyy/yindle",
+      "commit": "2f952d4d6b38fcd271a2c3bd413bc96ee4230820",
+      "date": "2026-12-24",
+      "version": "0.1.3",
+      "edition": 2021,
+      "declared_msrv": "1.88",
+      "license": "Apache-2.0 OR MIT, four MIME data files Apache-2.0 only"
+    },
+    "ipp.rs": {
+      "url": "https://github.com/ancwrd1/ipp.rs",
+      "commit": "981d7a047af13d16489a7c2c47660a3fcc029712",
+      "date": "2026-12-29",
+      "version": "9.0.0 unreleased",
+      "edition": 2024,
+      "declared_msrv": null,
+      "license": "MIT/Apache-2.0"
+    },
+    "app": {
+      "url": "https://github.com/heeen/ipp-printer-app",
+      "commit": "44f482af42401e9e79b9de516bb461e1ce65628a",
+      "date": "2026-10-27",
+      "version": "0.10.0",
+      "edition": 2021,
+      "declared_msrv": "1.74",
+      "license": "MIT"
+    },
+    "cups": {
+      "url": "https://github.com/OpenPrinting/cups",
+      "commit": "4c9379559d3db3544b2caff1e6f99c5187b14881",
+      "date": "2026-12-24",
+      "version": "2.5b1",
+      "edition": null,
+      "declared_msrv": null,
+      "license": "Apache-2.0 with NOTICE exceptions and attributions"
+    },
+    "pdf-writer": {
+      "url": "https://github.com/typst/pdf-writer",
+      "commit": "7177ebad8df558272cbd2c621012b7fe608ca415",
+      "date": "2026-12-14",
+      "version": "0.16.0",
+      "edition": 2021,
+      "declared_msrv": "1.88.0",
+      "license": "MIT OR Apache-2.0"
+    }
+  },
+  "advisories": {
+    "tool": "cargo-audit 0.22.2",
+    "url": "https://github.com/RustSec/advisory-db",
+    "commit": "55fbfd28e673c42dbf029e5ad0271f8b8c68d22f",
+    "matches": {
+      "app-meta.audit.json": 0,
+      "ipp.rs.audit.json": 0,
+      "pdf.audit.json": 0,
+      "yindle.audit.json": 0
+    },
+    "yanked": [
+      "serde 1.0.229",
+      "serde_core 1.0.229",
+      "serde_derive 1.0.229"
+    ]
+  },
+  "hosted": {
+    "ipp-codec": {
+      "status": "PASS",
+      "passed": 39,
+      "failed": 0,
+      "evidence": "ipp-codec.txt"
+    },
+    "mime-db": {
+      "status": "PASS",
+      "passed": 23,
+      "failed": 0,
+      "evidence": "mime-db.txt"
+    },
+    "cups-config": {
+      "status": "PASS",
+      "passed": 61,
+      "failed": 0,
+      "evidence": "cups-config.txt"
+    },
+    "httpd": {
+      "status": "PASS",
+      "passed": 18,
+      "failed": 0,
+      "evidence": "httpd.txt"
+    },
+    "offline_fixture": {
+      "status": "PASS",
+      "request_bytes": 113,
+      "evidence": "fixture.txt"
+    }
+  },
+  "hosted_total": 141,
+  "native": {
+    "evidence": "native.txt",
+    "library": {
+      "ipp-codec": "PASS",
+      "mime-db": "PASS",
+      "ipp.rs_no_defaults": "PASS",
+      "pdf-writer": "PASS",
+      "cups-config": "FAIL",
+      "httpd_stock": "FAIL",
+      "httpd_vendored_transport": "FAIL"
+    },
+    "link": {
+      "fixture": "PASS",
+      "sha256": "aa7e04ba9eff9dafad0ab64e9bad8c330a403ed3a32706b31e7adfbee88f202f"
+    },
+    "execution": "NOT_RUN",
+    "guest_identity": null,
+    "generation": null
+  },
+  "gates": {
+    "source_inspection": "PASS",
+    "dependency_inventory": "PASS",
+    "platform_audit": "PASS",
+    "strategy_and_roadmap": "PASS",
+    "isolation": "PASS",
+    "distribution_clearance": "PARTIAL",
+    "advisory_coverage": "PARTIAL",
+    "authenticated_print_role": "BLOCKED",
+    "durable_spool": "BLOCKED",
+    "authorized_pdf_publication": "BLOCKED",
+    "worker_confinement": "BLOCKED",
+    "discovery": "BLOCKED",
+    "usb_printer_lease": "BLOCKED",
+    "native_printing": "NOT_RUN",
+    "full_scheduler": "NOT_RUN",
+    "ipp_interoperability": "NOT_RUN",
+    "server": "NOT_RUN",
+    "gui": "NOT_RUN",
+    "chronos": "NOT_RUN",
+    "physical_devices": "NOT_RUN"
+  },
+  "actions": {
+    "host_cups_modified": false,
+    "listener_started": false,
+    "discovery_performed": false,
+    "vm_accessed": false,
+    "production_changes": false,
+    "package_published": false
+  },
+  "evidence_directory": "sunprint-00-evidence",
+  "evidence": [
+    "Cargo.toml.in",
+    "README.md",
+    "app-meta.audit.json",
+    "app.lock",
+    "components.md",
+    "cups-config.txt",
+    "dependencies.tsv",
+    "fixture.txt",
+    "graph.tsv",
+    "host-packages.txt",
+    "httpd.txt",
+    "identities.txt",
+    "ipp-codec.txt",
+    "ipp.rs.audit.json",
+    "main.rs",
+    "mime-db.txt",
+    "native.txt",
+    "net.lock",
+    "pdf.audit.json",
+    "yindle.audit.json"
+  ]
+}

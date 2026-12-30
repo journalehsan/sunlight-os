@@ -1,0 +1,52 @@
+=== native-cups-config.log
+   Compiling ipp-codec v0.1.3 (ROOT/target/sunprint00/yindle/crates/ipp-codec)
+error[E0425]: cannot find type `LocalInterface` in crate `sys`
+   --> crates/cups-config/src/acl.rs:607:38
+error[E0599]: no method named `matches_with_interfaces` found for reference `&HostMask` in the current scope
+   --> crates/cups-config/src/acl.rs:608:22
+error: could not compile `cups-config` (lib) due to 2 previous errors
+=== native-httpd.log
+   Compiling mio v1.2.5
+error[E0432]: unresolved import `crate::sys::IoSourceState`
+error[E0432]: unresolved import `crate::sys::tcp`
+error[E0432]: unresolved import `crate::sys::tcp`
+error[E0433]: cannot find `Selector` in `sys`
+error[E0433]: cannot find `event` in `sys`
+error[E0433]: cannot find `event` in `sys`
+error[E0433]: cannot find `event` in `sys`
+error[E0433]: cannot find `event` in `sys`
+error[E0433]: cannot find `event` in `sys`
+error[E0433]: cannot find `event` in `sys`
+error[E0433]: cannot find `event` in `sys`
+error[E0433]: cannot find `event` in `sys`
+error[E0433]: cannot find `event` in `sys`
+error[E0433]: cannot find `event` in `sys`
+=== native-ipp-codec.log
+    Finished `release` profile [optimized] target(s) in 0.11s
+=== native-mime-db.log
+   Compiling mime-db v0.1.3 (ROOT/target/sunprint00/yindle/crates/mime-db)
+    Finished `release` profile [optimized] target(s) in 23.97s
+=== patched.log
+   Compiling sunlight-ipc v0.3.12438-alpha.3 (ROOT/ipc)
+   Compiling socket2 v0.6.7 (ROOT/tools/vendor/socket2-0.6.7)
+   Compiling sunlight-libc v0.3.12438-alpha.3 (ROOT/sunlight-libc)
+   Compiling mio v1.2.6 (ROOT/tools/vendor/mio-1.2.6)
+   Compiling tokio v1.55.0 (ROOT/tools/vendor/tokio-1.55.0)
+   Compiling httpd v0.1.3 (ROOT/target/sunprint00/yindle/crates/httpd)
+error[E0432]: unresolved imports `sys::zeroize_bytes`, `sys::zeroize_string`, `sys::zeroize_vec`
+  --> ROOT/target/sunprint00/yindle/crates/httpd/src/headers.rs:12:22
+error[E0425]: cannot find function `fill_random` in crate `sys`
+    --> ROOT/target/sunprint00/yindle/crates/httpd/src/server.rs:1474:10
+error: could not compile `httpd` (lib) due to 2 previous errors
+=== link.log
+   Compiling sunlight-ipc v0.3.12438-alpha.3 (ROOT/ipc)
+   Compiling ipp-codec v0.1.3 (ROOT/target/sunprint00/yindle/crates/ipp-codec)
+   Compiling sunlight-libc v0.3.12438-alpha.3 (ROOT/sunlight-libc)
+   Compiling sunprint-probe v0.0.0 (ROOT/target/sunprint00/fixture)
+    Finished `release` profile [optimized] target(s) in 18.83s
+=== ipp.rs.native
+   Compiling ipp v9.0.0 (ROOT/target/sunprint00/ipp.rs/ipp)
+    Finished `release` profile [optimized] target(s) in 4.44s
+=== pdf-writer.native
+   Compiling pdf-writer v0.16.0 (ROOT/target/sunprint00/pdf-writer)
+    Finished `release` profile [optimized] target(s) in 2.66s

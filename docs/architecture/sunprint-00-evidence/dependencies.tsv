@@ -1,0 +1,486 @@
+project	package	version	license	build.rs	links	rust-version
+yindle	aho-corasick	1.1.5	Unlicense OR MIT	0	-	1.60.0
+yindle	asn1-rs	0.7.2	MIT OR Apache-2.0	0	-	1.68
+yindle	asn1-rs-derive	0.6.0	MIT OR Apache-2.0	0	-	-
+yindle	asn1-rs-impl	0.2.0	MIT/Apache-2.0	0	-	-
+yindle	autocfg	1.5.1	Apache-2.0 OR MIT	0	-	1.0
+yindle	aws-lc-rs	1.19.0	ISC AND (Apache-2.0 OR ISC)	1	aws_lc_rs_1_19_0_sys	1.71.0
+yindle	aws-lc-sys	0.47.0	ISC AND (Apache-2.0 OR ISC) AND Apache-2.0 AND MIT AND BSD-3-Clause AND (Apache-2.0 OR ISC OR MIT) AND (Apache-2.0 OR ISC OR MIT-0)	1	aws_lc_0_47_0	1.71.0
+yindle	base64	0.23.1	MIT OR Apache-2.0	0	-	1.71.0
+yindle	bit-vec	0.9.1	Apache-2.0 OR MIT	0	-	1.82
+yindle	bitflags	2.13.2	MIT OR Apache-2.0	0	-	1.56.0
+yindle	bytes	1.12.2	MIT	0	-	1.57
+yindle	cc	1.11.2	MIT OR Apache-2.0	0	-	1.65.0
+yindle	cfg-if	1.0.5	MIT OR Apache-2.0	0	-	1.32
+yindle	cmake	0.1.58	MIT OR Apache-2.0	0	-	1.65
+yindle	core-foundation	0.10.1	MIT OR Apache-2.0	0	-	1.65
+yindle	core-foundation-sys	0.8.7	MIT OR Apache-2.0	0	-	-
+yindle	data-encoding	2.11.1	MIT	0	-	1.48
+yindle	der-parser	10.0.0	MIT OR Apache-2.0	0	-	1.63
+yindle	deranged	0.5.9	MIT OR Apache-2.0	0	-	1.85.0
+yindle	displaydoc	0.2.7	MIT OR Apache-2.0	0	-	1.71.0
+yindle	dunce	1.0.5	CC0-1.0 OR MIT-0 OR Apache-2.0	0	-	-
+yindle	errno	0.3.15	MIT OR Apache-2.0	0	-	1.56
+yindle	fastrand	2.5.0	Apache-2.0 OR MIT	0	-	1.63
+yindle	find-msvc-tools	0.1.15	MIT OR Apache-2.0	0	-	1.65.0
+yindle	flume	0.12.0	Apache-2.0/MIT	0	-	-
+yindle	fs_extra	1.3.0	MIT	0	-	-
+yindle	futures-core	0.3.34	MIT OR Apache-2.0	0	-	1.36
+yindle	futures-sink	0.3.34	MIT OR Apache-2.0	0	-	1.36
+yindle	getrandom	0.2.17	MIT OR Apache-2.0	0	-	-
+yindle	getrandom	0.4.3	MIT OR Apache-2.0	1	-	1.85
+yindle	if-addrs	0.15.0	MIT OR BSD-3-Clause	0	-	-
+yindle	jobserver	0.1.35	MIT OR Apache-2.0	0	-	1.85
+yindle	lazy_static	1.5.1	MIT OR Apache-2.0	0	-	-
+yindle	libc	0.2.192	MIT OR Apache-2.0	1	-	1.65
+yindle	lock_api	0.4.14	MIT OR Apache-2.0	0	-	1.71.0
+yindle	log	0.4.35	MIT OR Apache-2.0	0	-	1.71.0
+yindle	matchers	0.2.0	MIT	0	-	-
+yindle	mdns-sd	0.23.1	Apache-2.0 OR MIT	0	-	1.71.0
+yindle	memchr	2.8.3	Unlicense OR MIT	0	-	1.61
+yindle	minimal-lexical	0.2.1	MIT/Apache-2.0	0	-	-
+yindle	mio	1.2.5	MIT	0	-	1.71
+yindle	nom	7.1.3	MIT	0	-	1.48
+yindle	nu-ansi-term	0.50.3	MIT	0	-	1.62.1
+yindle	num-bigint	0.4.8	MIT OR Apache-2.0	0	-	1.60
+yindle	num-conv	0.2.2	MIT OR Apache-2.0	0	-	1.57.0
+yindle	num-integer	0.1.47	MIT OR Apache-2.0	0	-	1.31
+yindle	num-traits	0.2.19	MIT OR Apache-2.0	1	-	1.60
+yindle	num_threads	0.1.8	MIT OR Apache-2.0	0	-	-
+yindle	oid-registry	0.8.1	MIT OR Apache-2.0	1	-	1.63
+yindle	once_cell	1.21.4	MIT OR Apache-2.0	0	-	1.65
+yindle	openssl-probe	0.2.2	MIT OR Apache-2.0	0	-	1.60.0
+yindle	pem	4.0.0	MIT	0	-	1.71.0
+yindle	pin-project-lite	0.2.19	Apache-2.0 OR MIT	0	-	1.37
+yindle	pkg-config	0.3.34	MIT OR Apache-2.0	0	-	1.63
+yindle	powerfmt	0.2.1	MIT OR Apache-2.0	0	-	1.79.0
+yindle	proc-macro2	1.0.107	MIT OR Apache-2.0	1	-	1.71
+yindle	quote	1.0.47	MIT OR Apache-2.0	1	-	1.71
+yindle	r-efi	6.0.0	MIT OR Apache-2.0 OR LGPL-2.1-or-later	0	-	1.68
+yindle	rcgen	0.14.12	MIT OR Apache-2.0	0	-	1.88
+yindle	regex-automata	0.4.18	MIT OR Apache-2.0	0	-	1.65
+yindle	regex-syntax	0.8.11	MIT OR Apache-2.0	0	-	1.65
+yindle	ring	0.17.14	Apache-2.0 AND ISC	1	ring_core_0_17_14_	1.66.0
+yindle	rusticata-macros	4.1.0	MIT/Apache-2.0	0	-	-
+yindle	rustls	0.23.49	Apache-2.0 OR ISC OR MIT	1	-	1.71
+yindle	rustls-native-certs	0.8.5	Apache-2.0 OR ISC OR MIT	0	-	1.71
+yindle	rustls-pki-types	1.16.0	MIT OR Apache-2.0	0	-	1.60
+yindle	rustls-webpki	0.103.17	ISC	0	-	1.71
+yindle	schannel	0.1.30	MIT	0	-	1.71.0
+yindle	scopeguard	1.2.0	MIT OR Apache-2.0	0	-	-
+yindle	security-framework	3.7.0	MIT OR Apache-2.0	0	-	1.85
+yindle	security-framework-sys	2.17.0	MIT OR Apache-2.0	0	-	1.70
+yindle	serde	1.0.229	MIT OR Apache-2.0	1	-	1.56
+yindle	serde_core	1.0.229	MIT OR Apache-2.0	1	-	1.56
+yindle	serde_derive	1.0.229	MIT OR Apache-2.0	0	-	1.71
+yindle	sharded-slab	0.1.7	MIT	0	-	1.42.0
+yindle	shlex	2.0.1	MIT OR Apache-2.0	0	-	1.46.0
+yindle	signal-hook-registry	1.4.8	MIT OR Apache-2.0	0	-	1.26
+yindle	smallvec	1.16.5	MIT OR Apache-2.0	0	-	-
+yindle	socket-pktinfo	0.4.2	MIT	0	-	1.71.0
+yindle	socket2	0.6.5	MIT OR Apache-2.0	0	-	1.70
+yindle	spin	0.9.9	MIT	0	-	1.38
+yindle	subtle	2.6.1	BSD-3-Clause	0	-	-
+yindle	syn	2.0.119	MIT OR Apache-2.0	0	-	1.71
+yindle	syn	3.0.10	MIT OR Apache-2.0	0	-	1.71
+yindle	synstructure	0.13.2	MIT	0	-	-
+yindle	thiserror	2.0.21	MIT OR Apache-2.0	1	-	1.77
+yindle	thiserror-impl	2.0.21	MIT OR Apache-2.0	0	-	1.77
+yindle	thread_local	1.1.10	MIT OR Apache-2.0	0	-	1.63
+yindle	time	0.3.55	MIT OR Apache-2.0	0	-	1.88.0
+yindle	time-core	0.1.9	MIT OR Apache-2.0	0	-	1.88.0
+yindle	time-macros	0.2.32	MIT OR Apache-2.0	0	-	1.88.0
+yindle	tokio	1.55.0	MIT	0	-	1.85
+yindle	tokio-macros	2.7.2	MIT	0	-	1.71
+yindle	tokio-rustls	0.26.6	MIT OR Apache-2.0	0	-	1.71
+yindle	tracing	0.1.45	MIT	0	-	1.71.0
+yindle	tracing-attributes	0.1.32	MIT	0	-	1.71.0
+yindle	tracing-core	0.1.36	MIT	0	-	1.65.0
+yindle	tracing-log	0.2.0	MIT	0	-	1.56.0
+yindle	tracing-subscriber	0.3.24	MIT	0	-	1.71.0
+yindle	unicode-ident	1.0.27	(MIT OR Apache-2.0) AND Unicode-3.0	0	-	1.71
+yindle	untrusted	0.7.1	ISC	0	-	-
+yindle	untrusted	0.9.0	ISC	0	-	-
+yindle	valuable	0.1.1	MIT	1	-	1.56
+yindle	wasi	0.11.1+wasi-snapshot-preview1	Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT	0	-	-
+yindle	windows-link	0.2.1	MIT OR Apache-2.0	0	-	1.71
+yindle	windows-link	0.101.0	MIT OR Apache-2.0	0	-	1.85
+yindle	windows-sys	0.52.0	MIT OR Apache-2.0	0	-	1.56
+yindle	windows-sys	0.61.2	MIT OR Apache-2.0	0	-	1.71
+yindle	windows-targets	0.52.6	MIT OR Apache-2.0	0	-	1.56
+yindle	windows_aarch64_gnullvm	0.52.6	MIT OR Apache-2.0	1	-	1.56
+yindle	windows_aarch64_msvc	0.52.6	MIT OR Apache-2.0	1	-	1.56
+yindle	windows_i686_gnu	0.52.6	MIT OR Apache-2.0	1	-	1.56
+yindle	windows_i686_gnullvm	0.52.6	MIT OR Apache-2.0	1	-	1.56
+yindle	windows_i686_msvc	0.52.6	MIT OR Apache-2.0	1	-	1.56
+yindle	windows_x86_64_gnu	0.52.6	MIT OR Apache-2.0	1	-	1.56
+yindle	windows_x86_64_gnullvm	0.52.6	MIT OR Apache-2.0	1	-	1.56
+yindle	windows_x86_64_msvc	0.52.6	MIT OR Apache-2.0	1	-	1.56
+yindle	x509-parser	0.18.1	MIT OR Apache-2.0	0	-	1.67.1
+yindle	yasna	0.6.0	MIT OR Apache-2.0	0	-	1.60
+yindle	zeroize	1.9.2	Apache-2.0 OR MIT	0	-	1.85
+ipp.rs	android_system_properties	0.1.7	MIT OR Apache-2.0	0	-	-
+ipp.rs	anstream	1.0.1	MIT OR Apache-2.0	0	-	1.66.0
+ipp.rs	anstyle	1.0.15	MIT OR Apache-2.0	0	-	1.66.0
+ipp.rs	anstyle-parse	1.0.1	MIT OR Apache-2.0	0	-	1.66.0
+ipp.rs	anstyle-query	1.1.6	MIT OR Apache-2.0	0	-	1.66.0
+ipp.rs	anstyle-wincon	3.0.12	MIT OR Apache-2.0	0	-	1.66.0
+ipp.rs	atomic-waker	1.1.2	Apache-2.0 OR MIT	0	-	1.36
+ipp.rs	autocfg	1.5.2	Apache-2.0 OR MIT	0	-	1.0
+ipp.rs	aws-lc-rs	1.20.0	ISC AND (Apache-2.0 OR ISC)	1	aws_lc_rs_1_20_0_sys	1.71.0
+ipp.rs	aws-lc-sys	0.48.0	ISC AND (Apache-2.0 OR ISC) AND Apache-2.0 AND MIT AND BSD-3-Clause AND (Apache-2.0 OR ISC OR MIT) AND (Apache-2.0 OR ISC OR MIT-0)	1	aws_lc_0_48_0	1.71.0
+ipp.rs	base64	0.23.1	MIT OR Apache-2.0	0	-	1.71.0
+ipp.rs	base64ct	1.8.3	Apache-2.0 OR MIT	0	-	1.85
+ipp.rs	bitflags	2.13.2	MIT OR Apache-2.0	0	-	1.56.0
+ipp.rs	bumpalo	3.20.4	MIT OR Apache-2.0	0	-	1.71.1
+ipp.rs	bytes	1.12.2	MIT	0	-	1.57
+ipp.rs	cc	1.15.0	MIT OR Apache-2.0	0	-	1.65.0
+ipp.rs	cfg-if	1.0.5	MIT OR Apache-2.0	0	-	1.32
+ipp.rs	cfg_aliases	0.2.2	MIT	0	-	-
+ipp.rs	chacha20	0.10.2	MIT OR Apache-2.0	0	-	1.85
+ipp.rs	clap	4.6.10	MIT OR Apache-2.0	0	-	1.85
+ipp.rs	clap_builder	4.6.10	MIT OR Apache-2.0	0	-	1.85
+ipp.rs	clap_derive	4.6.9	MIT OR Apache-2.0	0	-	1.85
+ipp.rs	clap_lex	1.1.2	MIT OR Apache-2.0	0	-	1.85
+ipp.rs	cmake	0.1.58	MIT OR Apache-2.0	0	-	1.65
+ipp.rs	colorchoice	1.0.6	MIT OR Apache-2.0	0	-	1.66.0
+ipp.rs	core-foundation	0.10.1	MIT OR Apache-2.0	0	-	1.65
+ipp.rs	core-foundation-sys	0.8.7	MIT OR Apache-2.0	0	-	-
+ipp.rs	cpufeatures	0.3.2	MIT OR Apache-2.0	1	-	1.85
+ipp.rs	der	0.8.3	Apache-2.0 OR MIT	0	-	1.85
+ipp.rs	displaydoc	0.2.7	MIT OR Apache-2.0	0	-	1.71.0
+ipp.rs	dunce	1.0.5	CC0-1.0 OR MIT-0 OR Apache-2.0	0	-	-
+ipp.rs	enum-as-inner	1.0.0	MIT/Apache-2.0	0	-	-
+ipp.rs	enum-primitive-derive	0.3.0	MIT	0	-	1.56
+ipp.rs	errno	0.3.15	MIT OR Apache-2.0	0	-	1.56
+ipp.rs	fastrand	2.5.0	Apache-2.0 OR MIT	0	-	1.63
+ipp.rs	find-msvc-tools	0.1.18	MIT OR Apache-2.0	0	-	1.65.0
+ipp.rs	foreign-types	0.3.2	MIT/Apache-2.0	0	-	-
+ipp.rs	foreign-types-shared	0.1.1	MIT/Apache-2.0	0	-	-
+ipp.rs	form_urlencoded	1.2.3	MIT OR Apache-2.0	0	-	1.51
+ipp.rs	futures-channel	0.3.34	MIT OR Apache-2.0	0	-	1.71
+ipp.rs	futures-core	0.3.34	MIT OR Apache-2.0	0	-	1.36
+ipp.rs	futures-executor	0.3.34	MIT OR Apache-2.0	0	-	1.71
+ipp.rs	futures-io	0.3.34	MIT OR Apache-2.0	0	-	1.36
+ipp.rs	futures-macro	0.3.34	MIT OR Apache-2.0	0	-	1.71
+ipp.rs	futures-sink	0.3.34	MIT OR Apache-2.0	0	-	1.36
+ipp.rs	futures-task	0.3.34	MIT OR Apache-2.0	0	-	1.71
+ipp.rs	futures-util	0.3.34	MIT OR Apache-2.0	0	-	1.71
+ipp.rs	getrandom	0.2.17	MIT OR Apache-2.0	0	-	-
+ipp.rs	getrandom	0.4.4	MIT OR Apache-2.0	1	-	1.85
+ipp.rs	heck	0.5.0	MIT OR Apache-2.0	0	-	1.56
+ipp.rs	http	1.6.0	MIT OR Apache-2.0	0	-	1.57.0
+ipp.rs	http-body	1.1.0	MIT	0	-	1.61
+ipp.rs	http-body-util	0.1.5	MIT	0	-	1.61
+ipp.rs	httparse	1.10.1	MIT OR Apache-2.0	1	-	-
+ipp.rs	hyper	1.13.1	MIT	0	-	1.63
+ipp.rs	hyper-rustls	0.27.11	Apache-2.0 OR ISC OR MIT	0	-	1.85
+ipp.rs	hyper-util	0.1.22	MIT	0	-	1.85
+ipp.rs	icu_collections	2.4.0	Unicode-3.0	0	-	1.88
+ipp.rs	icu_locale_core	2.4.0	Unicode-3.0	0	-	1.88
+ipp.rs	icu_normalizer	2.4.0	Unicode-3.0	0	-	1.88
+ipp.rs	icu_normalizer_data	2.4.0	Unicode-3.0	1	-	1.88
+ipp.rs	icu_properties	2.4.0	Unicode-3.0	0	-	1.88
+ipp.rs	icu_properties_data	2.4.0	Unicode-3.0	1	-	1.88
+ipp.rs	icu_provider	2.4.0	Unicode-3.0	0	-	1.88
+ipp.rs	idna	1.1.0	MIT OR Apache-2.0	0	-	1.57
+ipp.rs	idna_adapter	1.2.2	Apache-2.0 OR MIT	0	-	1.86
+ipp.rs	ipnet	2.12.3	MIT OR Apache-2.0	0	-	-
+ipp.rs	is_terminal_polyfill	1.70.2	MIT OR Apache-2.0	0	-	1.70.0
+ipp.rs	itoa	1.0.19	MIT OR Apache-2.0	0	-	1.68
+ipp.rs	jni	0.22.5	MIT OR Apache-2.0	1	-	1.85.0
+ipp.rs	jni-macros	0.22.5	MIT OR Apache-2.0	1	-	-
+ipp.rs	jni-sys	0.4.1	MIT OR Apache-2.0	0	-	1.76.0
+ipp.rs	jni-sys-macros	0.4.1	MIT OR Apache-2.0	0	-	-
+ipp.rs	jobserver	0.1.36	MIT OR Apache-2.0	0	-	1.85
+ipp.rs	js-sys	0.3.108	MIT OR Apache-2.0	0	-	1.81
+ipp.rs	libc	0.2.192	MIT OR Apache-2.0	1	-	1.65
+ipp.rs	linux-raw-sys	0.12.1	Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT	0	-	1.63
+ipp.rs	litemap	0.8.3	Unicode-3.0	0	-	1.82
+ipp.rs	log	0.4.35	MIT OR Apache-2.0	0	-	1.71.0
+ipp.rs	lru-slab	0.1.3	MIT OR Apache-2.0 OR Zlib	0	-	-
+ipp.rs	memchr	2.8.4	Unlicense OR MIT	0	-	1.61
+ipp.rs	mio	1.2.6	MIT	0	-	1.71
+ipp.rs	native-tls	0.2.18	MIT OR Apache-2.0	1	-	1.80
+ipp.rs	num-traits	0.2.19	MIT OR Apache-2.0	1	-	1.60
+ipp.rs	once_cell	1.21.4	MIT OR Apache-2.0	0	-	1.65
+ipp.rs	once_cell_polyfill	1.70.2	MIT OR Apache-2.0	0	-	1.70.0
+ipp.rs	openssl	0.10.83	Apache-2.0	1	-	1.80.0
+ipp.rs	openssl-macros	0.1.2	MIT OR Apache-2.0	0	-	1.80.0
+ipp.rs	openssl-probe	0.2.2	MIT OR Apache-2.0	0	-	1.60.0
+ipp.rs	openssl-sys	0.9.119	MIT	1	openssl	1.80.0
+ipp.rs	pem-rfc7468	1.0.0	Apache-2.0 OR MIT	0	-	1.85
+ipp.rs	percent-encoding	2.3.2	MIT OR Apache-2.0	0	-	1.51
+ipp.rs	pin-project-lite	0.2.19	Apache-2.0 OR MIT	0	-	1.37
+ipp.rs	pkg-config	0.3.34	MIT OR Apache-2.0	0	-	1.63
+ipp.rs	potential_utf	0.1.6	Unicode-3.0	0	-	1.82
+ipp.rs	proc-macro2	1.0.107	MIT OR Apache-2.0	1	-	1.71
+ipp.rs	quinn	0.11.12	MIT OR Apache-2.0	1	-	1.85
+ipp.rs	quinn-proto	0.11.19	MIT OR Apache-2.0	0	-	1.85
+ipp.rs	quinn-udp	0.5.16	MIT OR Apache-2.0	1	-	1.85
+ipp.rs	quote	1.0.47	MIT OR Apache-2.0	1	-	1.71
+ipp.rs	r-efi	7.2.0	MIT OR Apache-2.0 OR LGPL-2.1-or-later	0	-	1.68
+ipp.rs	rand	0.10.5	MIT OR Apache-2.0	0	-	1.85
+ipp.rs	rand_core	0.10.1	MIT OR Apache-2.0	0	-	1.85
+ipp.rs	rand_pcg	0.10.3	MIT OR Apache-2.0	0	-	1.85
+ipp.rs	reqwest	0.13.5	MIT OR Apache-2.0	0	-	1.85.0
+ipp.rs	ring	0.17.14	Apache-2.0 AND ISC	1	ring_core_0_17_14_	1.66.0
+ipp.rs	rustc-hash	2.1.5	Apache-2.0 OR MIT	0	-	1.77
+ipp.rs	rustc_version	0.4.1	MIT OR Apache-2.0	0	-	1.32
+ipp.rs	rustix	1.1.7	Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT	1	-	1.65
+ipp.rs	rustls	0.23.49	Apache-2.0 OR ISC OR MIT	1	-	1.71
+ipp.rs	rustls-native-certs	0.8.5	Apache-2.0 OR ISC OR MIT	0	-	1.71
+ipp.rs	rustls-pki-types	1.16.0	MIT OR Apache-2.0	0	-	1.60
+ipp.rs	rustls-platform-verifier	0.7.1	MIT OR Apache-2.0	0	-	1.85
+ipp.rs	rustls-platform-verifier-android	0.2.0	MIT OR Apache-2.0	0	-	-
+ipp.rs	rustls-webpki	0.103.17	ISC	0	-	1.71
+ipp.rs	rustversion	1.0.23	MIT OR Apache-2.0	1	-	1.31
+ipp.rs	schannel	0.1.31	MIT	0	-	1.71.0
+ipp.rs	security-framework	3.7.0	MIT OR Apache-2.0	0	-	1.85
+ipp.rs	security-framework-sys	2.17.0	MIT OR Apache-2.0	0	-	1.70
+ipp.rs	semver	1.0.28	MIT OR Apache-2.0	0	-	1.68
+ipp.rs	serde	1.0.230	MIT OR Apache-2.0	1	-	1.71
+ipp.rs	serde_core	1.0.230	MIT OR Apache-2.0	1	-	1.71
+ipp.rs	serde_derive	1.0.230	MIT OR Apache-2.0	0	-	1.71
+ipp.rs	serde_json	1.0.157	MIT OR Apache-2.0	1	-	1.71
+ipp.rs	shlex	2.0.1	MIT OR Apache-2.0	0	-	1.46.0
+ipp.rs	simd_cesu8	1.2.1	Apache-2.0 OR MIT	0	-	1.85.0
+ipp.rs	simdutf8	0.1.5	MIT OR Apache-2.0	0	-	-
+ipp.rs	slab	0.4.12	MIT	0	-	1.51
+ipp.rs	smallvec	1.16.7	MIT OR Apache-2.0	0	-	-
+ipp.rs	socket2	0.6.7	MIT OR Apache-2.0	0	-	1.70
+ipp.rs	stable_deref_trait	1.2.1	MIT OR Apache-2.0	0	-	-
+ipp.rs	strsim	0.11.1	MIT	0	-	1.56
+ipp.rs	subtle	2.6.1	BSD-3-Clause	0	-	-
+ipp.rs	syn	2.0.119	MIT OR Apache-2.0	0	-	1.71
+ipp.rs	syn	3.0.10	MIT OR Apache-2.0	0	-	1.71
+ipp.rs	sync_wrapper	1.0.3	Apache-2.0	0	-	-
+ipp.rs	synstructure	0.14.0	MIT	0	-	1.71
+ipp.rs	tempfile	3.27.0	MIT OR Apache-2.0	0	-	1.63
+ipp.rs	thiserror	2.0.24	MIT OR Apache-2.0	1	-	1.77
+ipp.rs	thiserror-impl	2.0.24	MIT OR Apache-2.0	0	-	1.77
+ipp.rs	tinystr	0.8.5	Unicode-3.0	0	-	1.82
+ipp.rs	tinyvec	1.13.3	Zlib OR Apache-2.0 OR MIT	0	-	-
+ipp.rs	tokio	1.55.0	MIT	0	-	1.85
+ipp.rs	tokio-macros	2.7.2	MIT	0	-	1.71
+ipp.rs	tokio-rustls	0.26.6	MIT OR Apache-2.0	0	-	1.71
+ipp.rs	tokio-util	0.7.20	MIT	0	-	1.85
+ipp.rs	tower	0.5.3	MIT	0	-	1.64.0
+ipp.rs	tower-http	0.6.11	MIT	0	-	1.64
+ipp.rs	tower-layer	0.3.3	MIT	0	-	-
+ipp.rs	tower-service	0.3.3	MIT	0	-	-
+ipp.rs	tracing	0.1.45	MIT	0	-	1.71.0
+ipp.rs	tracing-core	0.1.37	MIT	0	-	1.71.0
+ipp.rs	try-lock	0.2.5	MIT	0	-	-
+ipp.rs	unicode-ident	1.0.27	(MIT OR Apache-2.0) AND Unicode-3.0	0	-	1.71
+ipp.rs	untrusted	0.9.0	ISC	0	-	-
+ipp.rs	ureq	3.6.0	MIT OR Apache-2.0	0	-	1.85
+ipp.rs	ureq-proto	0.7.2	MIT OR Apache-2.0	0	-	1.85
+ipp.rs	url	2.5.9	MIT OR Apache-2.0	0	-	1.63
+ipp.rs	utf8-zero	0.8.1	MIT OR Apache-2.0	0	-	-
+ipp.rs	utf8_iter	1.1.0	Apache-2.0 OR MIT	0	-	1.83
+ipp.rs	utf8parse	0.2.2	Apache-2.0 OR MIT	0	-	-
+ipp.rs	utf_types	1.0.0	Apache-2.0 OR MIT	0	-	1.83
+ipp.rs	vcpkg	0.2.15	MIT/Apache-2.0	0	-	-
+ipp.rs	want	0.3.2	MIT	0	-	-
+ipp.rs	wasi	0.11.1+wasi-snapshot-preview1	Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT	0	-	-
+ipp.rs	wasm-bindgen	0.2.131	MIT OR Apache-2.0	1	-	1.81
+ipp.rs	wasm-bindgen-futures	0.4.81	MIT OR Apache-2.0	0	-	1.81
+ipp.rs	wasm-bindgen-macro	0.2.131	MIT OR Apache-2.0	0	-	1.81
+ipp.rs	wasm-bindgen-macro-support	0.2.131	MIT OR Apache-2.0	0	-	1.81
+ipp.rs	wasm-bindgen-shared	0.2.131	MIT OR Apache-2.0	1	wasm_bindgen	1.81
+ipp.rs	wasm-streams	0.5.0	MIT OR Apache-2.0	0	-	-
+ipp.rs	web-sys	0.3.108	MIT OR Apache-2.0	0	-	1.81
+ipp.rs	web-time	1.1.0	MIT OR Apache-2.0	0	-	1.60
+ipp.rs	webpki-root-certs	1.0.12	CDLA-Permissive-2.0	0	-	1.71
+ipp.rs	webpki-roots	1.0.12	CDLA-Permissive-2.0	0	-	1.71
+ipp.rs	windows-link	0.2.1	MIT OR Apache-2.0	0	-	1.71
+ipp.rs	windows-link	0.100.0	MIT OR Apache-2.0	0	-	1.85
+ipp.rs	windows-link	0.101.0	MIT OR Apache-2.0	0	-	1.85
+ipp.rs	windows-sys	0.52.0	MIT OR Apache-2.0	0	-	1.56
+ipp.rs	windows-sys	0.61.2	MIT OR Apache-2.0	0	-	1.71
+ipp.rs	windows-sys	0.101.0	MIT OR Apache-2.0	0	-	1.85
+ipp.rs	windows-targets	0.52.6	MIT OR Apache-2.0	0	-	1.56
+ipp.rs	windows_aarch64_gnullvm	0.52.6	MIT OR Apache-2.0	1	-	1.56
+ipp.rs	windows_aarch64_msvc	0.52.6	MIT OR Apache-2.0	1	-	1.56
+ipp.rs	windows_i686_gnu	0.52.6	MIT OR Apache-2.0	1	-	1.56
+ipp.rs	windows_i686_gnullvm	0.52.6	MIT OR Apache-2.0	1	-	1.56
+ipp.rs	windows_i686_msvc	0.52.6	MIT OR Apache-2.0	1	-	1.56
+ipp.rs	windows_x86_64_gnu	0.52.6	MIT OR Apache-2.0	1	-	1.56
+ipp.rs	windows_x86_64_gnullvm	0.52.6	MIT OR Apache-2.0	1	-	1.56
+ipp.rs	windows_x86_64_msvc	0.52.6	MIT OR Apache-2.0	1	-	1.56
+ipp.rs	writeable	0.6.4	Unicode-3.0	0	-	1.82
+ipp.rs	yoke	0.8.4	Unicode-3.0	0	-	1.82
+ipp.rs	yoke-derive	0.8.4	Unicode-3.0	0	-	1.82
+ipp.rs	zerofrom	0.1.8	Unicode-3.0	0	-	1.71.1
+ipp.rs	zerofrom-derive	0.1.8	Unicode-3.0	0	-	1.71.1
+ipp.rs	zeroize	1.9.2	Apache-2.0 OR MIT	0	-	1.85
+ipp.rs	zerotrie	0.2.5	Unicode-3.0	0	-	1.82
+ipp.rs	zerovec	0.11.9	Unicode-3.0	0	-	1.83
+ipp.rs	zerovec-derive	0.11.7	Unicode-3.0	0	-	1.83
+ipp.rs	zmij	1.0.23	MIT	1	-	1.71
+app	aho-corasick	1.1.5	Unlicense OR MIT	0	-	1.60.0
+app	anstream	1.0.1	MIT OR Apache-2.0	0	-	1.66.0
+app	anstyle	1.0.15	MIT OR Apache-2.0	0	-	1.66.0
+app	anstyle-parse	1.0.1	MIT OR Apache-2.0	0	-	1.66.0
+app	anstyle-query	1.1.6	MIT OR Apache-2.0	0	-	1.66.0
+app	anstyle-wincon	3.0.12	MIT OR Apache-2.0	0	-	1.66.0
+app	async-trait	0.1.95	MIT OR Apache-2.0	0	-	1.71
+app	atomic-waker	1.1.2	Apache-2.0 OR MIT	0	-	1.36
+app	autocfg	1.5.2	Apache-2.0 OR MIT	0	-	1.0
+app	axum	0.8.9	MIT	0	-	1.80
+app	axum-core	0.5.6	MIT	0	-	1.78
+app	bitflags	2.13.3	MIT OR Apache-2.0	0	-	1.56.0
+app	bumpalo	3.20.4	MIT OR Apache-2.0	0	-	1.71.1
+app	byteorder	1.5.1	Unlicense OR MIT	0	-	1.60
+app	bytes	1.12.2	MIT	0	-	1.57
+app	cfg-if	1.0.5	MIT OR Apache-2.0	0	-	1.32
+app	colorchoice	1.0.6	MIT OR Apache-2.0	0	-	1.66.0
+app	derive_more	1.0.0	MIT	0	-	1.75.0
+app	derive_more-impl	1.0.0	MIT	0	-	1.75.0
+app	enum-as-inner	0.7.0	MIT/Apache-2.0	0	-	-
+app	enum-primitive-derive	0.3.0	MIT	0	-	1.56
+app	env_filter	2.1.0	MIT OR Apache-2.0	0	-	1.85
+app	env_logger	0.11.13	MIT OR Apache-2.0	0	-	1.85
+app	equivalent	1.0.3	Apache-2.0 OR MIT	0	-	1.6
+app	fastrand	2.5.0	Apache-2.0 OR MIT	0	-	1.63
+app	flume	0.11.1	Apache-2.0/MIT	0	-	-
+app	form_urlencoded	1.2.3	MIT OR Apache-2.0	0	-	1.51
+app	futures	0.3.34	MIT OR Apache-2.0	0	-	1.71
+app	futures-channel	0.3.34	MIT OR Apache-2.0	0	-	1.71
+app	futures-core	0.3.34	MIT OR Apache-2.0	0	-	1.36
+app	futures-executor	0.3.34	MIT OR Apache-2.0	0	-	1.71
+app	futures-io	0.3.34	MIT OR Apache-2.0	0	-	1.36
+app	futures-macro	0.3.34	MIT OR Apache-2.0	0	-	1.71
+app	futures-sink	0.3.34	MIT OR Apache-2.0	0	-	1.36
+app	futures-task	0.3.34	MIT OR Apache-2.0	0	-	1.71
+app	futures-util	0.3.34	MIT OR Apache-2.0	0	-	1.71
+app	getrandom	0.4.4	MIT OR Apache-2.0	1	-	1.85
+app	hashbrown	0.17.2	MIT OR Apache-2.0	0	-	1.85.0
+app	heck	0.5.0	MIT OR Apache-2.0	0	-	1.56
+app	http	1.6.0	MIT OR Apache-2.0	0	-	1.57.0
+app	http-body	1.1.0	MIT	0	-	1.61
+app	http-body-util	0.1.5	MIT	0	-	1.61
+app	httparse	1.10.1	MIT OR Apache-2.0	1	-	-
+app	httpdate	1.0.4	MIT OR Apache-2.0	0	-	1.56
+app	hyper	1.13.1	MIT	0	-	1.63
+app	hyper-util	0.1.23	MIT	0	-	1.85
+app	if-addrs	0.15.0	MIT OR BSD-3-Clause	0	-	-
+app	indexmap	2.15.0	Apache-2.0 OR MIT	0	-	1.85
+app	ipp	6.0.1	MIT/Apache-2.0	0	-	-
+app	is_terminal_polyfill	1.70.2	MIT OR Apache-2.0	0	-	1.70.0
+app	itoa	1.0.19	MIT OR Apache-2.0	0	-	1.68
+app	jiff	1.1.1	Unlicense OR MIT	0	-	1.85
+app	jiff-core	1.1.1	Unlicense OR MIT	0	-	1.85
+app	jiff-static	1.1.1	Unlicense OR MIT	0	-	1.85
+app	js-sys	0.3.108	MIT OR Apache-2.0	0	-	1.81
+app	libc	0.2.192	MIT OR Apache-2.0	1	-	1.65
+app	lock_api	0.4.14	MIT OR Apache-2.0	0	-	1.71.0
+app	log	0.4.35	MIT OR Apache-2.0	0	-	1.71.0
+app	matchit	0.8.4	MIT AND BSD-3-Clause	0	-	-
+app	mdns-sd	0.19.2	Apache-2.0 OR MIT	0	-	1.71.0
+app	memchr	2.8.4	Unlicense OR MIT	0	-	1.61
+app	mime	0.3.18	MIT OR Apache-2.0	0	-	-
+app	mio	1.2.6	MIT	0	-	1.71
+app	num-traits	0.2.19	MIT OR Apache-2.0	1	-	1.60
+app	num_enum	0.7.7	BSD-3-Clause OR MIT OR Apache-2.0	0	-	1.70.0
+app	num_enum_derive	0.7.7	BSD-3-Clause OR MIT OR Apache-2.0	0	-	1.70.0
+app	once_cell_polyfill	1.70.2	MIT OR Apache-2.0	0	-	1.70.0
+app	parking_lot	0.12.5	MIT OR Apache-2.0	0	-	1.71
+app	parking_lot_core	0.9.12	MIT OR Apache-2.0	1	-	1.71.0
+app	percent-encoding	2.3.2	MIT OR Apache-2.0	0	-	1.51
+app	pin-project	1.2.0	Apache-2.0 OR MIT	0	-	1.71
+app	pin-project-internal	1.2.0	Apache-2.0 OR MIT	0	-	1.71
+app	pin-project-lite	0.2.19	Apache-2.0 OR MIT	0	-	1.37
+app	portable-atomic	1.15.0	Apache-2.0 OR MIT	1	-	1.34
+app	portable-atomic-util	0.2.8	Apache-2.0 OR MIT	1	-	1.36
+app	print_raster	0.1.0	BSD-3-Clause	0	-	-
+app	proc-macro-crate	3.5.0	MIT OR Apache-2.0	0	-	1.82.0
+app	proc-macro2	1.0.113	MIT OR Apache-2.0	1	-	1.71
+app	quote	1.0.47	MIT OR Apache-2.0	1	-	1.71
+app	r-efi	7.2.0	MIT OR Apache-2.0 OR LGPL-2.1-or-later	0	-	1.68
+app	redox_syscall	0.5.18	MIT	0	-	-
+app	regex	1.13.2	MIT OR Apache-2.0	0	-	1.65
+app	regex-automata	0.4.19	MIT OR Apache-2.0	0	-	1.65
+app	regex-syntax	0.8.12	MIT OR Apache-2.0	0	-	1.65
+app	rustversion	1.0.23	MIT OR Apache-2.0	1	-	1.31
+app	ryu	1.0.23	Apache-2.0 OR BSL-1.0	0	-	1.71
+app	scopeguard	1.2.0	MIT OR Apache-2.0	0	-	-
+app	serde	1.0.230	MIT OR Apache-2.0	1	-	1.71
+app	serde_core	1.0.230	MIT OR Apache-2.0	1	-	1.71
+app	serde_derive	1.0.230	MIT OR Apache-2.0	0	-	1.71
+app	serde_json	1.0.157	MIT OR Apache-2.0	1	-	1.71
+app	serde_path_to_error	0.1.20	MIT OR Apache-2.0	0	-	1.61
+app	serde_urlencoded	0.7.1	MIT/Apache-2.0	0	-	-
+app	slab	0.4.12	MIT	0	-	1.51
+app	smallvec	1.16.7	MIT OR Apache-2.0	0	-	-
+app	socket-pktinfo	0.3.2	MIT	0	-	1.70.0
+app	socket2	0.6.7	MIT OR Apache-2.0	0	-	1.70
+app	spin	0.9.9	MIT	0	-	1.38
+app	syn	2.0.119	MIT OR Apache-2.0	0	-	1.71
+app	syn	3.0.12	MIT OR Apache-2.0	0	-	1.71
+app	sync_wrapper	1.0.3	Apache-2.0	0	-	-
+app	thiserror	1.0.69	MIT OR Apache-2.0	1	-	1.61
+app	thiserror	2.0.27	MIT OR Apache-2.0	1	-	1.77
+app	thiserror-impl	1.0.69	MIT OR Apache-2.0	0	-	1.61
+app	thiserror-impl	2.0.27	MIT OR Apache-2.0	0	-	1.77
+app	tokio	1.55.1	MIT	0	-	1.85
+app	tokio-macros	2.7.2	MIT	0	-	1.71
+app	tokio-util	0.7.20	MIT	0	-	1.85
+app	toml_datetime	1.1.3+spec-1.1.0	MIT OR Apache-2.0	0	-	1.85
+app	toml_edit	0.25.22+spec-1.1.0	MIT OR Apache-2.0	0	-	1.85
+app	toml_parser	1.1.7+spec-1.1.0	MIT OR Apache-2.0	0	-	1.85
+app	tower	0.5.3	MIT	0	-	1.64.0
+app	tower-layer	0.3.3	MIT	0	-	-
+app	tower-service	0.3.3	MIT	0	-	-
+app	tracing	0.1.45	MIT	0	-	1.71.0
+app	tracing-core	0.1.37	MIT	0	-	1.71.0
+app	unicode-ident	1.0.27	(MIT OR Apache-2.0) AND Unicode-3.0	0	-	1.71
+app	utf8parse	0.2.2	Apache-2.0 OR MIT	0	-	-
+app	uuid	1.30.0	Apache-2.0 OR MIT	0	-	1.89.0
+app	wasi	0.11.1+wasi-snapshot-preview1	Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT	0	-	-
+app	wasm-bindgen	0.2.131	MIT OR Apache-2.0	1	-	1.81
+app	wasm-bindgen-macro	0.2.131	MIT OR Apache-2.0	0	-	1.81
+app	wasm-bindgen-macro-support	0.2.131	MIT OR Apache-2.0	0	-	1.81
+app	wasm-bindgen-shared	0.2.131	MIT OR Apache-2.0	1	wasm_bindgen	1.81
+app	windows-link	0.2.1	MIT OR Apache-2.0	0	-	1.71
+app	windows-link	0.101.0	MIT OR Apache-2.0	0	-	1.85
+app	windows-sys	0.60.2	MIT OR Apache-2.0	0	-	1.60
+app	windows-sys	0.61.2	MIT OR Apache-2.0	0	-	1.71
+app	windows-sys	0.101.0	MIT OR Apache-2.0	0	-	1.85
+app	windows-targets	0.53.5	MIT OR Apache-2.0	0	-	1.60
+app	windows_aarch64_gnullvm	0.53.1	MIT OR Apache-2.0	1	-	1.60
+app	windows_aarch64_msvc	0.53.1	MIT OR Apache-2.0	1	-	1.60
+app	windows_i686_gnu	0.53.1	MIT OR Apache-2.0	1	-	1.60
+app	windows_i686_gnullvm	0.53.1	MIT OR Apache-2.0	1	-	1.60
+app	windows_i686_msvc	0.53.1	MIT OR Apache-2.0	1	-	1.60
+app	windows_x86_64_gnu	0.53.1	MIT OR Apache-2.0	1	-	1.60
+app	windows_x86_64_gnullvm	0.53.1	MIT OR Apache-2.0	1	-	1.60
+app	windows_x86_64_msvc	0.53.1	MIT OR Apache-2.0	1	-	1.60
+app	winnow	1.0.5	MIT	0	-	1.65.0
+app	zmij	1.0.23	MIT	1	-	1.71
+pdf-writer	adler2	2.0.0	0BSD OR MIT OR Apache-2.0	0	-	-
+pdf-writer	autocfg	1.3.0	Apache-2.0 OR MIT	0	-	1.0
+pdf-writer	bitflags	2.6.0	MIT OR Apache-2.0	0	-	1.56.0
+pdf-writer	bytemuck	1.17.1	Zlib OR Apache-2.0 OR MIT	0	-	-
+pdf-writer	byteorder-lite	0.1.0	Unlicense OR MIT	0	-	1.60
+pdf-writer	cfg-if	1.0.0	MIT/Apache-2.0	0	-	-
+pdf-writer	crc32fast	1.4.2	MIT OR Apache-2.0	0	-	-
+pdf-writer	fdeflate	0.3.4	MIT OR Apache-2.0	0	-	1.57.0
+pdf-writer	flate2	1.1.11	MIT OR Apache-2.0	0	-	1.67.0
+pdf-writer	iai	0.1.1	Apache-2.0/MIT	0	-	-
+pdf-writer	image	0.25.10	MIT OR Apache-2.0	0	-	1.88.0
+pdf-writer	itoa	1.0.11	MIT OR Apache-2.0	0	-	1.36
+pdf-writer	jpeg-encoder	0.6.0	MIT OR Apache-2.0	0	-	-
+pdf-writer	memchr	2.7.4	Unlicense OR MIT	0	-	1.61
+pdf-writer	miniz_oxide	0.8.0	MIT OR Zlib OR Apache-2.0	0	-	-
+pdf-writer	miniz_oxide	0.9.0	MIT OR Zlib OR Apache-2.0	0	-	-
+pdf-writer	moxcms	0.8.2	BSD-3-Clause OR Apache-2.0	0	-	1.85.0
+pdf-writer	num-traits	0.2.19	MIT OR Apache-2.0	1	-	1.60
+pdf-writer	png	0.18.1	MIT OR Apache-2.0	0	-	1.73
+pdf-writer	pxfm	0.2.2	BSD-3-Clause OR Apache-2.0	0	-	1.85
+pdf-writer	ryu	1.0.18	Apache-2.0 OR BSL-1.0	0	-	1.36
+pdf-writer	simd-adler32	0.3.7	MIT	0	-	-
+pdf-writer	zlib-rs	0.6.9	Zlib	0	-	1.75
+pdf-writer	zune-core	0.5.4	MIT OR Apache-2.0 OR Zlib	0	-	1.75.0
+pdf-writer	zune-jpeg	0.5.15	MIT OR Apache-2.0 OR Zlib	0	-	1.75.0
