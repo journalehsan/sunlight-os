@@ -1,5 +1,6 @@
 //! Linux little-endian MINIX v3, 1 KiB zones. The owner must provide a
-//! stable, isolated device. No write, cache writeback or flush calls.
+//! stable, isolated device. Only mount_rw admits ordered mutations.
+mod writer;
 use crate::{
     BlockDevice,
     FsError::{self, *},
@@ -11,6 +12,7 @@ const ZONE: usize = 1024;
 const MAX_ENTRIES: u32 = 4096;
 
 pub struct Volume {
+    writer: Option<writer::Writer>,
     device: Box<dyn BlockDevice + Send>,
     inodes: u32,
     zones: u32,
@@ -85,6 +87,7 @@ impl Volume {
             return Err(Io);
         }
         let mut fs = Self {
+            writer: None,
             device,
             inodes,
             zones,
@@ -102,6 +105,14 @@ impl Volume {
     fn sector(&mut self, zone: u32, half: u32) -> Result<[u8; 512]> {
         if zone >= self.zones || half > 1 {
             return Err(Io);
+        }
+        if let Some(w) = &self.writer {
+            if w.failed || !self.device.available() {
+                return Err(Io);
+            }
+            if let Some((_, b)) = w.pending.iter().rev().find(|(l, _)| *l == zone * 2 + half) {
+                return Ok(**b);
+            }
         }
         let mut bytes = [0; 512];
         self.device
@@ -172,12 +183,7 @@ impl Volume {
         })
     }
     fn zone(&mut self, node: &Inode, n: u32) -> Result<u32> {
-        let (slot, relative, depth) = match n {
-            0..=6 => (n as usize, 0, 0),
-            7..=262 => (7, n - 7, 1),
-            263..=65798 => (8, n - 263, 2),
-            _ => (9, n - 65799, 3),
-        };
+        let (slot, relative, depth) = address(n);
         let mut z = node.pointers[slot];
         let mut seen = [0; 3];
         for level in (0..depth).rev() {
@@ -355,5 +361,13 @@ impl Volume {
     pub fn list(&mut self, path: &str, visit: &mut dyn FnMut(&str, Inode) -> bool) -> Result<()> {
         let (dir, parent) = self.resolve(path)?;
         self.entries(&dir, parent, visit)
+    }
+}
+fn address(n: u32) -> (usize, u32, usize) {
+    match n {
+        0..=6 => (n as usize, 0, 0),
+        7..=262 => (7, n - 7, 1),
+        263..=65798 => (8, n - 263, 2),
+        _ => (9, n - 65799, 3),
     }
 }
