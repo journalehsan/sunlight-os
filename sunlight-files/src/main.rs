@@ -306,6 +306,7 @@ enum ContextMenuItem {
     Properties,
     ShowPackageContents,
     CreateShortcut,
+    Delete,
 }
 
 /// Floating context-menu state. `hovered` is the index of the item under the
@@ -2103,11 +2104,17 @@ impl FilesApp {
         lines: usize,
         color: sunlight_ui::theme::Color,
     ) {
-        let font = VecFont(if lines == 2 {
+        let localized = removable::has_persian(name)
+            .then(|| self.localized_font(if lines == 2 { 13 } else { 15 }));
+        let regular = VecFont(if lines == 2 {
             FontRole::UiSmall
         } else {
             FontRole::UiRegular
         });
+        let font: &dyn VecText = match &localized {
+            Some(font) => font,
+            None => &regular,
+        };
         let mut cache = self.label_cache.borrow_mut();
         let idx = match cache
             .iter()
@@ -2122,14 +2129,14 @@ impl FilesApp {
                     name: String::from(name),
                     width: rect.w,
                     lines,
-                    layout: LabelLayout::new(name, rect.w, lines, &font),
+                    layout: LabelLayout::new(name, rect.w, lines, font),
                 });
                 cache.len() - 1
             }
         };
         cache[idx]
             .layout
-            .draw(canvas, rect, &font, color, lines == 2);
+            .draw(canvas, rect, font, color, lines == 2);
     }
 
     fn hover_filename(&mut self, x: i32, y: i32) -> bool {
@@ -2212,6 +2219,61 @@ impl FilesApp {
         self.state.load_directory(self.state.current_path);
         self.update_preview_for_selection();
         self.reset_row_click_state();
+        true
+    }
+
+    fn delete_selected(&mut self) -> bool {
+        use sunlight_dialogs::{
+            ConfirmRequest, ConfirmStyle, DialogButton, DialogClient, DialogCommonOptions,
+            DialogRequest, DialogResult,
+        };
+        if self.on_volume() || self.state.view_mode != ViewMode::Directory {
+            return false;
+        }
+        let Ok(paths) = self.selected_paths() else {
+            return false;
+        };
+        let [path] = paths.as_slice() else {
+            self.set_status_error("Select one file or empty folder");
+            return true;
+        };
+        let Some(index) = self.state.selected_row else {
+            return false;
+        };
+        let directory = self.state.entries[index].file_type == FT_DIR;
+        let flags = libc::O_NOFOLLOW | libc::O_CLOEXEC | if directory { 0x1_0000 } else { 0 };
+        let Ok(fd) = libc::open_with_flags(path.as_bytes(), flags) else {
+            self.set_status_error("Cannot open the selected item for deletion");
+            return true;
+        };
+        let request = DialogRequest::Confirm(ConfirmRequest {
+            common: DialogCommonOptions::new(
+                "Delete permanently?",
+                format!("Delete {path}? This cannot be undone."),
+            )
+            .silent(),
+            style: ConfirmStyle::YesNo,
+            default_button: DialogButton::No,
+        });
+        let choice = DialogClient::new().show_native(&request);
+        if matches!(choice, Ok(DialogResult::Yes)) {
+            let result = libc::guarded_file_mutation(fd, path.as_bytes(), None);
+            let closed = libc::close(fd);
+            self.refresh_directory();
+            match (result, closed) {
+                (Ok(()), Ok(())) => self.set_status("Deleted"),
+                (Ok(()), Err(_)) => self.set_status_error("Name removed but close failed"),
+                (Err(libc::Errno::NotEmpty), _) => self.set_status_error("Folder is not empty"),
+                (Err(libc::Errno::ReadOnly), _) => self.set_status_error("Volume is read-only"),
+                (Err(libc::Errno::Access), _) => self.set_status_error("Permission denied"),
+                _ => self.set_status_error("Could not delete the selected item"),
+            }
+        } else {
+            let _ = libc::close(fd);
+            if choice.is_err() {
+                self.set_status_error("Could not confirm deletion");
+            }
+        }
         true
     }
 
@@ -2358,6 +2420,7 @@ impl FilesApp {
                 ContextMenuItem::File(FileAction::CopyPath),
                 ContextMenuItem::ShowPackageContents,
                 ContextMenuItem::CreateShortcut,
+                ContextMenuItem::Delete,
                 ContextMenuItem::Properties,
             ],
             ContextTarget::Background => &[
@@ -2380,6 +2443,7 @@ impl FilesApp {
             ContextMenuItem::Properties => "Properties",
             ContextMenuItem::ShowPackageContents => "Show Package Contents",
             ContextMenuItem::CreateShortcut => "Create Desktop Shortcut",
+            ContextMenuItem::Delete => "Delete…",
         }
     }
 
@@ -2546,6 +2610,7 @@ impl FilesApp {
                 self.state.navigate_to(path)
             }
             ContextMenuItem::CreateShortcut => self.create_selected_shortcut(),
+            ContextMenuItem::Delete => self.delete_selected(),
         }
     }
 
@@ -4120,6 +4185,7 @@ impl FilesApp {
                     ContextMenuItem::Preview => Preview_16,
                     ContextMenuItem::ToggleView => Grid_16,
                     ContextMenuItem::CreateShortcut => Open_16,
+                    ContextMenuItem::Delete => Delete_16,
                 };
                 icon.draw(
                     canvas,
@@ -4658,6 +4724,11 @@ impl App for FilesApp {
                 pressed: true,
                 ..
             } => self.activate_selected(),
+            Event::KeyPress {
+                keycode: 0x53,
+                pressed: true,
+                ..
+            } => self.delete_selected(),
             Event::KeyPress {
                 keycode: KEY_X,
                 pressed: true,

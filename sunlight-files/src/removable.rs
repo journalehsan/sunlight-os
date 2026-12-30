@@ -391,10 +391,18 @@ impl FilesApp {
         rect: Rect,
         color: sunlight_ui::theme::Color,
     ) -> bool {
-        use sun_font::advanced::{FontCache, SizedFont};
+
         if !has_persian(text) {
             return false;
         }
+        let font = self.localized_font(15);
+        let x = rect.right() - 12 - font.measure_w(text) as i32;
+        font.draw_vcenter(canvas, text, x, rect.y, rect.h, color);
+        true
+    }
+
+    pub(super) fn localized_font(&self, pixels: u8) -> sun_font::advanced::SizedFont<'_, 'static> {
+        use sun_font::advanced::{FontCache, SizedFont};
         let fonts = self.localized_fonts.get_or_init(|| {
             core::cell::RefCell::new(
                 FontCache::new(&[
@@ -404,10 +412,7 @@ impl FilesApp {
                 .expect("bundled Files fonts"),
             )
         });
-        let font = SizedFont::new(fonts, 15, 0).expect("Files label size");
-        let x = rect.right() - 12 - font.measure_w(text) as i32;
-        font.draw_vcenter(canvas, text, x, rect.y, rect.h, color);
-        true
+        SizedFont::new(fonts, pixels, 0).expect("Files label size")
     }
 
     pub(super) fn on_volume(&self) -> bool {
@@ -429,7 +434,8 @@ impl FilesApp {
     }
 
     pub(super) fn disabled(&self, item: ContextMenuItem) -> bool {
-        matches!(item, ContextMenuItem::File(FileAction::Paste)) && !self.bar.paste
+        (item == ContextMenuItem::Delete && (self.on_volume() || self.state.selected_row.is_none()))
+            || matches!(item, ContextMenuItem::File(FileAction::Paste)) && !self.bar.paste
             || matches!(
                 item,
                 ContextMenuItem::File(FileAction::Open | FileAction::Copy | FileAction::Cut)

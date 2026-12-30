@@ -601,6 +601,7 @@ path = "src/main.rs"
 required-features = ["native-svg"]
 
 [dependencies]
+sunlight-dialogs = { path = "../sunlight-dialogs" }
 sunlight-icons = { path = "../sunlight-icons", features = ["files"], optional = true }
 anyhow = { version = "1", default-features = false }
 sunlight-docserv = { path = "../sunlight-docserv", default-features = false }

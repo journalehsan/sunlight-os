@@ -3282,6 +3282,7 @@ version = "0.3.12438-alpha.3"
 dependencies = [
  "anyhow",
  "sun-font",
+ "sunlight-dialogs",
  "sunlight-docserv",
  "sunlight-icons",
  "sunlight-ipc",
