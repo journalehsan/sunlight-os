@@ -136,3 +136,7 @@ impl Namespace {
         source.rename(&target, force)
     }
 }
+
+#[cfg(all(test, target_os = "linux"))]
+#[path = "scoped/tests.rs"]
+mod tests;
