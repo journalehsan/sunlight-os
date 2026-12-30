@@ -131,13 +131,14 @@ impl Sessions {
         w: u32,
         h: u32,
         active: usize,
+        full: bool,
     ) {
         let size = sunlight_tui::terminal_dims(w, h);
         let (cw, ch) = sunlight_tui::terminal_cell_metrics();
         let (left, top) = sunlight_tui::terminal_origin(h);
         let t = self.layout.tab(active);
         let views = t.views(size);
-        if views[1].is_some() {
+        if full && views[1].is_some() {
             let d = t.divider(size).unwrap() as u32;
             match t.axis {
                 Axis::Columns => {
@@ -155,6 +156,9 @@ impl Sessions {
                 .output
                 .get_mut()
                 .get_or_insert_with(|| Console::new(cols, rows));
+            if !full && !grid.dirty {
+                continue;
+            }
             if !grid.resize_panel(cols, rows, tab.fg_pid.is_none()) {
                 self.notice = Some("Insufficient terminal buffer memory");
                 continue;
@@ -204,7 +208,8 @@ impl Sessions {
                 cursor,
                 tab.fg_pid.is_none(),
             );
-            if views[1].is_some() && slot == active {
+            grid.clear_dirty();
+            if full && views[1].is_some() && slot == active {
                 fb.hline(px, py - 2, cols as u32 * cw, ACCENT);
             }
             let budget = cols.saturating_sub(4).clamp(4, 512);
@@ -214,6 +219,9 @@ impl Sessions {
                     refresh_prompt(tab, cap);
                 }
             }
+        }
+        if !full {
+            return;
         }
         let tab = &self.slots[active];
         if let Some(text) = self.notice {

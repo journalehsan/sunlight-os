@@ -677,30 +677,18 @@ pub fn paint_footer(
 }
 
 #[cfg(feature = "framebuffer")]
-pub unsafe fn render_terminal_grid_interactive(
-    fb_addr: *mut u32,
-    fb_width: u32,
-    fb_height: u32,
-    fb_pitch: u32,
+pub fn paint_terminal_chrome(
+    fb: &mut framebuffer::Framebuffer,
     tab_labels: &[TabLabel],
     active_tab: usize,
-    cols: usize,
-    rows: usize,
-    cells: &[TermCell],
-    cursor_row: usize,
-    cursor_col: usize,
-    input_line: &[u8],
-    prompt: &[u8],
     clock: &[u8],
-    input_cursor: usize,
     pointer: TerminalPointerVisual,
     add_enabled: bool,
     user: &str,
-    menu: bool,
 ) {
-    let mut fb = framebuffer::Framebuffer::from_limine(fb_addr, fb_width, fb_height, fb_pitch);
+    let (fb_width, fb_height) = (fb.width(), fb.height());
     let layout = layout::Layout::new(fb_width, fb_height);
-    layout.draw_chrome(&mut fb);
+    layout.draw_chrome(fb);
 
     // Mono cell metrics — Fira Code atlas or bitmap fallback (8, 18).
     // Must match terminal_dims() exactly so rows aren't clipped.
@@ -709,11 +697,7 @@ pub unsafe fn render_terminal_grid_interactive(
     use chrome::*;
     use fontatlas::{draw_text, FontSize::*};
     use layout::palette::*;
-    header(
-        &mut fb,
-        core::str::from_utf8(clock).unwrap_or(""),
-        Some(user),
-    );
+    header(fb, core::str::from_utf8(clock).unwrap_or(""), Some(user));
     let tab_y = layout.main.y;
     let mid = tab_y + TERMINAL_TAB_H / 2;
     fb.fill_rect(0, tab_y, fb_width, TERMINAL_TAB_H, 0x1c1c1e);
@@ -749,26 +733,19 @@ pub unsafe fn render_terminal_grid_interactive(
             .unwrap_or("SHELL")
             .trim();
         let pad = if bounds.w >= 78 {
-            TERMINAL_16.draw(&mut fb, bounds.x + 9, mid, ink);
+            TERMINAL_16.draw(fb, bounds.x + 9, mid, ink);
             31
         } else {
             4
         };
         let capacity = (bounds.w.saturating_sub(pad + 5) / cell_w) as usize;
         let title = caption.get(..capacity.min(caption.len())).unwrap_or("");
-        draw_text(
-            &mut fb,
-            title,
-            bounds.x + pad,
-            mid - cell_h / 2,
-            ink,
-            MonoBold,
-        );
+        draw_text(fb, title, bounds.x + pad, mid - cell_h / 2, ink, MonoBold);
         if active {
             fb.fill_rect(bounds.x, tab_y + TERMINAL_TAB_H - 2, bounds.w, 2, ACCENT);
             if bounds.w > pad + title.len() as u32 * cell_w + 18 {
                 rounded(
-                    &mut fb,
+                    fb,
                     interaction::Rect::new(bounds.x + bounds.w - 15, mid - 3, 6, 6),
                     3,
                     ACCENT,
@@ -780,7 +757,7 @@ pub unsafe fn render_terminal_grid_interactive(
     let add = tabs.add_tab;
     let hover = pointer.hovered == Some(TERMINAL_ADD_TAB_WIDGET);
     rounded(
-        &mut fb,
+        fb,
         add,
         5,
         if pointer.pressed == Some(TERMINAL_ADD_TAB_WIDGET) {
@@ -793,7 +770,7 @@ pub unsafe fn render_terminal_grid_interactive(
         255,
     );
     ADD_16.draw(
-        &mut fb,
+        fb,
         add.x + 5,
         mid,
         if !add_enabled {
@@ -804,7 +781,46 @@ pub unsafe fn render_terminal_grid_interactive(
             TEXT
         },
     );
+}
 
+#[cfg(feature = "framebuffer")]
+pub unsafe fn render_terminal_grid_interactive(
+    fb_addr: *mut u32,
+    fb_width: u32,
+    fb_height: u32,
+    fb_pitch: u32,
+    tab_labels: &[TabLabel],
+    active_tab: usize,
+    cols: usize,
+    rows: usize,
+    cells: &[TermCell],
+    cursor_row: usize,
+    cursor_col: usize,
+    input_line: &[u8],
+    prompt: &[u8],
+    clock: &[u8],
+    input_cursor: usize,
+    pointer: TerminalPointerVisual,
+    add_enabled: bool,
+    user: &str,
+    menu: bool,
+) {
+    let mut fb = framebuffer::Framebuffer::from_limine(fb_addr, fb_width, fb_height, fb_pitch);
+    paint_terminal_chrome(
+        &mut fb,
+        tab_labels,
+        active_tab,
+        clock,
+        pointer,
+        add_enabled,
+        user,
+    );
+    use chrome::*;
+    use fontatlas::FontSize::*;
+    use layout::palette::*;
+    let layout = layout::Layout::new(fb_width, fb_height);
+    let (cell_w, cell_h) = terminal_cell_metrics();
+    let tab_y = layout.main.y;
     let content_y = tab_y + TERMINAL_TAB_H + 4;
     let max_visible = terminal_dims(fb_width, fb_height).1;
     paint_grid(

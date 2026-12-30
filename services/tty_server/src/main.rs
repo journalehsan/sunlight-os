@@ -2552,9 +2552,8 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                     }
                 }
 
-                // Don't run the shell renderer while a foreground app owns the
-                // screen — it would clear the grid and replay the shell buffer,
-                // wiping the app's frame. The idle loop renders the app instead.
+                // Foreground output is drained by the maintenance loop. A focus
+                // or layout change must redraw even if the app is idle.
                 let active_fg =
                     active_shell_tab(&tabs, active_tab).map_or(false, |t| t.fg_pid.is_some());
                 if has_fb && needs_render && vt_is_active(active_vt, VirtualTerminal::Tty) {
@@ -2570,7 +2569,7 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                             &mut tabs,
                             tab_count,
                             active_tab,
-                            !active_fg || force_shell_render,
+                            true,
                             &mut mouse,
                         );
                     }
@@ -2722,6 +2721,7 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                 && vt_is_active(active_vt, VirtualTerminal::Tty)
             {
                 let mut changed = false;
+                let mut output_changed = false;
                 let now = monotonic_millis();
                 if now.saturating_sub(last_liveness) >= 500 {
                     last_liveness = now;
@@ -2829,14 +2829,14 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                             }
                             changed = true;
                         } else if drained && show {
-                            changed = true;
+                            output_changed = true;
                         }
                     }
                 }
                 // Also refresh while a foreground application is idle. Preserve
                 // its prompt ownership and output grid on the periodic redraw.
-                if unsafe { refresh_header(&mut session_telemetry) } || changed {
-                    let prompt = tabs[active_tab].fg_pid.is_none();
+                let full = unsafe { refresh_header(&mut session_telemetry) } || changed;
+                if full || output_changed {
                     render_active_shell_fb(
                         local_input.indicator(),
                         fb_addr,
@@ -2846,7 +2846,7 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                         &mut tabs,
                         tab_count,
                         active_tab,
-                        prompt,
+                        full,
                         &mut mouse,
                     );
                 }
@@ -3001,7 +3001,7 @@ fn render_active_shell_fb(
     tabs: &mut Sessions,
     tab_count: usize,
     active_tab: usize,
-    _show_prompt: bool,
+    full: bool,
     mouse: &mut PointerSurface,
 ) {
     unsafe {
@@ -3011,55 +3011,40 @@ fn render_active_shell_fb(
     let Some(tab) = tabs.get(active_tab).filter(|t| t.pid != 0) else {
         return;
     };
-    // Copy the status prepared by maintenance; rendering performs no status IPC.
-    let (clock, length) = unsafe { HEADER };
-    let mut clock_buf = [0; 70];
-    let mut clock_len = input_label.iter().take_while(|&&c| c != 0).count();
-    clock_buf[..clock_len].copy_from_slice(&input_label[..clock_len]);
-    clock_buf[clock_len..clock_len + 2].copy_from_slice(b"  ");
-    clock_len += 2;
-    clock_buf[clock_len..clock_len + length].copy_from_slice(&clock[..length]);
-    clock_len += length;
+    let mut fb = unsafe {
+        sunlight_tui::framebuffer::Framebuffer::from_limine(fb_addr as *mut u32, fb_w, fb_h, fb_p)
+    };
+    if full {
+        // Copy the status prepared by maintenance; rendering performs no status IPC.
+        let (clock, length) = unsafe { HEADER };
+        let mut clock_buf = [0; 70];
+        let mut clock_len = input_label.iter().take_while(|&&c| c != 0).count();
+        clock_buf[..clock_len].copy_from_slice(&input_label[..clock_len]);
+        clock_buf[clock_len..clock_len + 2].copy_from_slice(b"  ");
+        clock_len += 2;
+        clock_buf[clock_len..clock_len + length].copy_from_slice(&clock[..length]);
+        clock_len += length;
 
-    // Build the dynamic tab labels: each tab shows its running app's name
-    // (uppercased by the renderer) or "SHELL" when idle, plus a "*" on
-    // background tabs that still have a live foreground app.
-    let mut labels = [sunlight_tui::TabLabel::empty(); MAX_TABS];
-    let n_tabs = build_tab_labels(tabs, tab_count, &mut labels);
+        // Build the dynamic tab labels: each tab shows its running app's name
+        // (uppercased by the renderer) or "SHELL" when idle, plus a "*" on
+        // background tabs that still have a live foreground app.
+        let mut labels = [sunlight_tui::TabLabel::empty(); MAX_TABS];
+        let n_tabs = build_tab_labels(tabs, tab_count, &mut labels);
 
-    unsafe {
-        sunlight_tui::render_terminal_grid_interactive(
-            fb_addr as *mut u32,
-            fb_w,
-            fb_h,
-            fb_p,
+        sunlight_tui::paint_terminal_chrome(
+            &mut fb,
             &labels[..n_tabs],
             tabs.layout.index(active_tab),
-            0,
-            0,
-            &[],
-            0,
-            0,
-            &[],
-            &[],
             &clock_buf[..clock_len],
-            0,
             sunlight_tui::TerminalPointerVisual {
                 hovered: mouse.hovered(),
                 pressed: mouse.pressed(),
             },
             tab_count < MAX_TABS,
             core::str::from_utf8(&tab.username[..tab.username_len]).unwrap_or(""),
-            false,
         );
-        let mut fb = sunlight_tui::framebuffer::Framebuffer::from_limine(
-            fb_addr as *mut u32,
-            fb_w,
-            fb_h,
-            fb_p,
-        );
-        tabs.paint(&mut fb, fb_w, fb_h, active_tab);
     }
+    tabs.paint(&mut fb, fb_w, fb_h, active_tab, full);
     unsafe {
         mouse.draw_overlay(fb_addr as *mut u32, fb_w, fb_h, fb_p);
     }
