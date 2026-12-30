@@ -11,18 +11,22 @@ fn visible(s: &str) -> usize {
 }
 
 pub fn table(rows: &[PipelineObject], width: usize) -> String {
-    render(rows,width,false,true)
+    render(rows, width, false, true)
 }
-pub fn stream_row(row:&PipelineObject,width:usize,header:bool)->String{
- render(core::slice::from_ref(row),width,true,header)
+pub fn stream_row(row: &PipelineObject, width: usize, header: bool) -> String {
+    render(core::slice::from_ref(row), width, true, header)
 }
-fn render(rows:&[PipelineObject],width:usize,stream:bool,header:bool)->String{
+fn render(rows: &[PipelineObject], width: usize, stream: bool, header: bool) -> String {
     let Some(first) = rows.first() else {
         return String::new();
     };
-    let mut columns: &[&str] = match first.type_name.as_ref() {
-        "FileInfo" => &["Name", "Length", "LastWriteTime"],
-        "DirectoryInfo" => &["Name", "LastWriteTime"],
+    let fields: Vec<_> = first.properties.iter().map(|p| p.name).collect();
+    let mut columns: &[&str] = match first.type_name.trim_start_matches("Selected.") {
+        "GenericMeasureInfo" | "ErrorRecord" => &fields,
+        "FileInfo" if fields.len() == 8 => &["Name", "Length", "LastWriteTime"],
+        "DirectoryInfo" if fields.len() == 5 => &["Name", "LastWriteTime"],
+        _ if first.type_name.starts_with("Selected.") && !fields.is_empty() => &fields,
+
         _ => &["Name"],
     };
     if rows.iter().any(|r| r.type_name != first.type_name) {
@@ -47,10 +51,15 @@ fn render(rows:&[PipelineObject],width:usize,stream:bool,header:bool)->String{
                 .collect()
         })
         .collect();
-    if stream{
-      for (w,c) in widths.iter_mut().zip(columns){
-        *w=match *c{"Name"=>width,"Length"=>12,"LastWriteTime"=>16,_=>*w};
-      }
+    if stream {
+        for (w, c) in widths.iter_mut().zip(columns) {
+            *w = match *c {
+                "Name" => width,
+                "Length" => 12,
+                "LastWriteTime" => 16,
+                _ => *w,
+            };
+        }
     }
     // Keep complete numeric and date fields when possible. Drop trailing columns
     // when even a one-cell name no longer fits.
@@ -59,7 +68,7 @@ fn render(rows:&[PipelineObject],width:usize,stream:bool,header:bool)->String{
     }
     widths[0] = widths[0]
         .min(width.saturating_sub(widths.iter().skip(1).sum::<usize>() + widths.len() - 1));
-    let mut out = String::from(if header{"\n"}else{""});
+    let mut out = String::from(if header { "\n" } else { "" });
     let mut line = |fields: &[String]| {
         for (i, (s, w)) in fields.iter().zip(&widths).enumerate() {
             if i > 0 {
@@ -86,16 +95,20 @@ fn render(rows:&[PipelineObject],width:usize,stream:bool,header:bool)->String{
         out.truncate(out.trim_end_matches(' ').len());
         out.push('\n');
     };
-    if header{line(&columns.iter().map(|s| s.to_string()).collect::<Vec<_>>());
-    line(
-        &columns
-            .iter()
-            .map(|s| "-".repeat(s.len()))
-            .collect::<Vec<_>>(),
-    );
-    }for row in data {
+    if header {
+        line(&columns.iter().map(|s| s.to_string()).collect::<Vec<_>>());
+        line(
+            &columns
+                .iter()
+                .map(|s| "-".repeat(s.len()))
+                .collect::<Vec<_>>(),
+        );
+    }
+    for row in data {
         line(&row)
     }
-    if !stream{out.push('\n');}
+    if !stream {
+        out.push('\n');
+    }
     out
 }

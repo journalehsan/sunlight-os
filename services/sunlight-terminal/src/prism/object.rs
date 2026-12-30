@@ -8,7 +8,7 @@ use core::fmt;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct PipelineObject {
-    pub type_name: alloc::borrow::Cow<'static,str>,
+    pub type_name: alloc::borrow::Cow<'static, str>,
     pub properties: Vec<Property>,
 }
 #[derive(Debug, Clone, PartialEq)]
@@ -16,6 +16,7 @@ pub struct PipelineObject {
 pub enum PropertyValue {
     String(String),
     Int(i64),
+    Float(f64),
     UInt(u64),
     Bool(bool),
     DateTime(i64),
@@ -37,6 +38,7 @@ impl fmt::Display for PropertyValue {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             Self::String(s) => f.write_str(s),
+            Self::Float(n) => n.fmt(f),
             Self::Int(n) => n.fmt(f),
             Self::UInt(n) => n.fmt(f),
             Self::Bool(b) => f.write_str(if *b { "True" } else { "False" }),
@@ -86,7 +88,7 @@ impl PipelineObject {
         fields: [(&'static str, PropertyValue); N],
     ) -> Self {
         Self {
-            type_name:type_name.into(),
+            type_name: type_name.into(),
             properties: fields
                 .into_iter()
                 .map(|(name, value)| Property { name, value })

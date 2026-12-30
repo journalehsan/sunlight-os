@@ -1,3 +1,4 @@
+mod aggregate;
 mod filter;
 use super::{
     commands::{self, invalid, Params},
@@ -20,6 +21,9 @@ pub(super) fn apply<'a>(
 ) -> Result<Stream<'a>> {
     let p = Params::parse(cmd, args)?;
     match cmd {
+        "Sort-Object" => aggregate::sort(p, input, report),
+        "Select-Object" => aggregate::select(p, input),
+        "Measure-Object" => aggregate::measure(p, input),
         "Where-Object" => filter::where_object(p, input, report),
         "ForEach-Object" => filter::each(p, input),
         _ => Err(invalid(cmd, "Expected a pipeline processor.")),

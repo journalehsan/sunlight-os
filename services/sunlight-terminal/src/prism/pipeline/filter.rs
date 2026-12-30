@@ -33,6 +33,9 @@ fn compare(left: &Value, right: &str) -> Result<Ordering> {
     }
     Ok(match left {
         Value::String(s) => s.to_lowercase().cmp(&right.to_lowercase()),
+        Value::Float(n) => n
+            .partial_cmp(&right.parse().map_err(|_| convert(right, "Double"))?)
+            .ok_or_else(|| convert(right, "Double"))?,
         Value::Int(n) => numeric!(n, "Int64"),
         Value::UInt(n) => numeric!(n, "UInt64"),
         Value::DateTime(n) => numeric!(n, "DateTime"),

@@ -7,6 +7,9 @@ use crate::scoped::Failure;
 use alloc::{format, string::String, vec, vec::Vec};
 type Result<T> = core::result::Result<T, Object>;
 const COMMANDS: &[(&str, &str, &str)] = &[
+    ("Sort-Object", "Property", "Descending Unique CaseSensitive"),
+    ("Select-Object", "Property First Last Skip", "Unique"),
+    ("Measure-Object", "Property", ""),
     ("Where-Object", "Property Operator Value", ""),
     ("ForEach-Object", "Process", ""),
     ("Get-Location", "", ""),
@@ -164,6 +167,12 @@ impl<'a> Params<'a> {
             )
         });
         for v in positional {
+            if cmd == "Measure-Object" {
+                return Err(invalid(
+                    v,
+                    &format!("A positional parameter cannot be found that accepts argument '{v}'."),
+                ));
+            }
             let name = slots
                 .find(|n| !p.has(n) && !(*n == "Path" && p.has("LiteralPath")))
                 .ok_or_else(|| invalid(v, "Unexpected positional argument."))?;
