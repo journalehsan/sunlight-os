@@ -10166,6 +10166,14 @@ fn submit_service_mutation_at(
     use ::sunlight_ipc::vfs_rpc::file_transport as api;
     let linux = current_is_linux();
     let error = |errno| {
+        // Native RenameNoReplace callers distinguish a name collision from
+        // transport failure. Preserve the legacy plain-rename error contract.
+        if !linux && op == api::RENAME && flags == 1 && errno == 17 {
+            return ERR_EEXIST;
+        }
+        if !linux && op == api::CHMOD && matches!(errno, 1 | 13) {
+            return ERR_EACCES;
+        }
         if linux || matches!(op, api::MKDIR | api::RMDIR | api::UNLINK | api::LINK | api::SYMLINK) || errno == 16 {
             service_errno_raw(errno, linux)
         } else {
@@ -13905,6 +13913,7 @@ fn sys_chmod(frame: &mut SyscallFrame) -> u64 {
 /// rdi = NUL-terminated path, rsi = uid, rdx = gid
 fn sys_chown(frame: &mut SyscallFrame) -> u64 {
     match read_user_cstr(frame.rdi, USER_PATH_MAX) {
+        Ok(_) if !current_is_linux() => ERR_EOPNOTSUPP,
         Ok(_) => u64::MAX,
         Err(error) => user_memory_failure(error),
     }

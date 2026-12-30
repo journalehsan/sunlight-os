@@ -443,16 +443,20 @@ fn denied(source: u64) -> Result<(), i64> {
         lstat(link).map(|_| ()),
         readlink(link, &mut buf).map(|_| ()),
         chmod(KEEP, 0o600),
-        chown(KEEP, 1000, 1000),
         mkdir(b"/mnt/minix-test/denied", 0o700),
     ];
+    let owner = chown(KEEP, 1000, 1000);
     let attach = mount(source, ROOT);
     let detach = control(api::UNMOUNT, source, 0);
     diagnostic(format_args!(
-        "[MINIX] uid={} open follow lstat readlink chmod chown mkdir={negative:?} mount={attach:?} unmount={detach:?}",
+        "[MINIX] uid={} open follow lstat readlink chmod mkdir={negative:?} chown={owner:?} mount={attach:?} unmount={detach:?}",
         getuid()
     ));
-    if negative.iter().any(|r| *r != Err(Errno::Access)) || attach != Err(-1) || detach != Err(-1) {
+    if negative.iter().any(|r| *r != Err(Errno::Access))
+        || owner != Err(Errno::Unsupported)
+        || attach != Err(-1)
+        || detach != Err(-1)
+    {
         return Err(-5);
     }
     Ok(())
@@ -473,15 +477,21 @@ fn links() -> Result<(), Errno> {
         || readlink(NESTED, &mut text)? != 7
         || &text[..7] != b"link03a"
         || open_with_flags(ALIAS, O_NOFOLLOW).is_ok()
-        || rename_no_replace(SHARED, LINK) != Err(Errno::Exists)
     {
+        return Err(Errno::Failed);
+    }
+    let collision = rename_no_replace(SHARED, LINK);
+    diagnostic(format_args!("[MINIX] no-replace live={collision:?}"));
+    if collision != Err(Errno::Exists) {
         return Err(Errno::Failed);
     }
     unlink(DIR)?;
     unlink(LINK)?;
+    let dangling = rename_no_replace(SHARED, ALIAS);
+    diagnostic(format_args!("[MINIX] no-replace dangling={dangling:?}"));
     if stat(ALIAS).is_ok()
         || lstat(ALIAS)?.timed.stat.file_type != 3
-        || rename_no_replace(SHARED, ALIAS) != Err(Errno::Exists)
+        || dangling != Err(Errno::Exists)
     {
         return Err(Errno::Failed);
     }
