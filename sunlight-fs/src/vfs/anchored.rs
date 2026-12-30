@@ -687,6 +687,66 @@ impl<D: BlockDevice> Vfs<D> {
         self.open_file_guarded_beneath(root, cwd, path, caller, options, |_| Ok(()), authorize)
     }
 
+    /// Resolve parents with the same permissions and confinement as stat.
+    /// The two-kind legacy FileType uses File for links. S_IFLNK is in mode.
+    pub fn lstat_beneath(
+        &mut self,
+        root: FileHandle,
+        cwd: FileHandle,
+        path: &str,
+        caller: Credential,
+    ) -> Result<ObjectMetadata, FsError> {
+        let current = self.walk_leaf(root, cwd, path, caller)?;
+        let (index, local) = self.resolve_mount(current.as_str())?;
+        let mount = self.mounts[index].as_mut().ok_or(FsError::NotFound)?;
+        if let FsNode::Minix(fs) = &mut mount.fs {
+            let node = fs.volume.get_mut().lookup_leaf(local)?;
+            return Ok(ObjectMetadata {
+                stat: super::minix::metadata(node),
+                mount_id: index as u64 + 1,
+                mount_generation: u64::from(mount.tag) / MAX_MOUNTS as u64 + 1,
+                object_id: u64::from(node.number) + 1,
+                object_generation: 1,
+            });
+        }
+        self.lookup_metadata(current.as_str())
+    }
+
+    fn walk_leaf(
+        &mut self,
+        root: FileHandle,
+        cwd: FileHandle,
+        path: &str,
+        caller: Credential,
+    ) -> Result<LookupPath, FsError> {
+        self.walk_anchored_components(root, cwd, path, caller, false, |fs, parent, _| {
+            fs.lookup_metadata(parent).map(|m| m.stat)
+        })
+    }
+
+    /// Copy the stored bytes without a terminator, truncating to caller space.
+    pub fn readlink_beneath(
+        &mut self,
+        root: FileHandle,
+        cwd: FileHandle,
+        path: &str,
+        caller: Credential,
+        out: &mut [u8],
+    ) -> Result<usize, FsError> {
+        let current = self.walk_leaf(root, cwd, path, caller)?;
+        let (index, local) = self.resolve_mount(current.as_str())?;
+        let FsNode::Minix(fs) = &mut self.mounts[index].as_mut().ok_or(FsError::NotFound)?.fs
+        else {
+            return Err(FsError::Unsupported);
+        };
+        let volume = fs.volume.get_mut();
+        let node = volume.lookup_leaf(local)?;
+        let mut bytes = [0; 255];
+        let len = volume.read_link(node.number, &mut bytes)?.min(out.len());
+        out[..len].copy_from_slice(&bytes[..len]);
+        Ok(len)
+    }
+
     pub fn reject_final_link(
         &mut self,
         root: FileHandle,
@@ -695,25 +755,10 @@ impl<D: BlockDevice> Vfs<D> {
         caller: Credential,
     ) -> Result<(), FsError> {
         let trimmed = path.trim_end_matches('/');
-        let (parent, leaf) = trimmed
-            .rsplit_once('/')
-            .map(|(p, l)| (if p.is_empty() { "/" } else { p }, l))
-            .unwrap_or((".", trimmed));
-        if matches!(leaf, "" | "." | "..") {
+        if trimmed.is_empty() {
             return Ok(());
         }
-        let (mut current, meta) = self.resolve_beneath(root, cwd, parent, caller)?;
-        if meta.stat.file_type != FileType::Directory {
-            return Err(FsError::NotDir);
-        }
-        if !check_permission(&meta.stat, &caller, PermCheck::Execute) {
-            return Err(FsError::PermissionDenied);
-        }
-        if current.as_str() != "/" {
-            current.append("/")?
-        }
-        current.append(leaf)?;
-        self.check_private_user_data(current.as_str(), caller)?;
+        let current = self.walk_leaf(root, cwd, trimmed, caller)?;
         let (idx, local) = self.resolve_mount(current.as_str())?;
         if let FsNode::Minix(fs) = &mut self.mounts[idx].as_mut().unwrap().fs {
             match fs.volume.get_mut().lookup_leaf(local) {
@@ -743,8 +788,13 @@ impl<D: BlockDevice> Vfs<D> {
         {
             return Err(FsError::InvalidPath);
         }
-        if options.nofollow {
-            self.reject_final_link(root, cwd, path, caller)?;
+        if options.nofollow || options.exclusive {
+            match self.reject_final_link(root, cwd, path, caller) {
+                Err(FsError::OperationNotPermitted) if options.exclusive => {
+                    return Err(FsError::AlreadyExists)
+                }
+                result => result?,
+            }
         }
         let handle = match self.resolve_beneath(root, cwd, path, caller) {
             Ok((resolved, metadata)) => {
@@ -932,6 +982,18 @@ impl<D: BlockDevice> Vfs<D> {
         cwd: FileHandle,
         path: &str,
         caller: Credential,
+        stat_parent: impl FnMut(&mut Self, &str, &str) -> Result<FileStat, FsError>,
+    ) -> Result<LookupPath, FsError> {
+        self.walk_anchored_components(root, cwd, path, caller, true, stat_parent)
+    }
+
+    fn walk_anchored_components(
+        &mut self,
+        root: FileHandle,
+        cwd: FileHandle,
+        path: &str,
+        caller: Credential,
+        follow_leaf: bool,
         mut stat_parent: impl FnMut(&mut Self, &str, &str) -> Result<FileStat, FsError>,
     ) -> Result<LookupPath, FsError> {
         if path.is_empty() || path.len() > LOOKUP_PATH_MAX || path.as_bytes().contains(&0) {
@@ -999,6 +1061,9 @@ impl<D: BlockDevice> Vfs<D> {
                                 Err(e) => return Err(e),
                             };
                             if let Some(node) = link {
+                                if !follow_leaf && start + name.len() == path.len() {
+                                    break 'expand;
+                                }
                                 hops += 1;
                                 if hops > 8 {
                                     return Err(FsError::InvalidPath);
@@ -1031,6 +1096,12 @@ impl<D: BlockDevice> Vfs<D> {
                         }
                     }
                 }
+            }
+            if (pending.is_some() || !follow_leaf)
+                && path.ends_with('/')
+                && self.lookup_metadata(current.as_str())?.stat.file_type != FileType::Directory
+            {
+                return Err(FsError::NotDir);
             }
             break;
         }

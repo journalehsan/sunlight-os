@@ -1234,3 +1234,94 @@ fn persian_filename_round_trip() {
     assert_eq!(reopened.read(ino, 0, &mut bytes), Ok(3));
     assert_eq!(&bytes, b"sun");
 }
+
+#[test]
+#[ignore]
+fn inspect_links_without_following() {
+    let image = small("leaf.img");
+    let mut v = namespace();
+    let admin = Credential { uid: 0, gid: 0 };
+    let user = Credential { uid: 101, gid: 102 };
+    let mount = v.mount_minix_rw(ROOT, 42, disk(&image), clock).unwrap();
+    let root = v.open("/").unwrap();
+    let path = |name: &str| format!("{ROOT}/{name}");
+    v.mkdir(&path("dir"), 0, 0, 0o755).unwrap();
+    let h = v.create_file_exclusive(FILE, 0, 0, 0o600).unwrap();
+    v.close(h).unwrap();
+    for (target, name) in [
+        ("dir", "alias"),
+        ("../new", "dir/item"),
+        ("missing", "dangling"),
+        ("new/", "slash"),
+        ("loop", "loop"),
+    ] {
+        v.symlink_beneath(root, root, target, &path(name), admin, |_, _| Ok(()))
+            .unwrap();
+        let m = v.lstat_beneath(root, root, &path(name), user).unwrap();
+        assert_eq!(m.stat.mode, 0o120777);
+        assert_eq!(m.stat.size, target.len());
+        let mut buf = [0xff; 64];
+        assert_eq!(
+            v.readlink_beneath(root, root, &path(name), user, &mut buf),
+            Ok(target.len())
+        );
+        assert_eq!(&buf[..target.len()], target.as_bytes());
+        assert_eq!(buf[target.len()], 0xff);
+    }
+    let mut buf = [0; 3];
+    assert_eq!(
+        v.readlink_beneath(root, root, &path("alias/item"), user, &mut buf),
+        Ok(3)
+    );
+    assert_eq!(&buf, b"../");
+    assert_eq!(
+        v.stat_beneath(root, root, &path("slash"), user),
+        Err(NotDir)
+    );
+    assert_eq!(
+        v.stat_beneath(root, root, &path("dangling"), user),
+        Err(NotFound)
+    );
+    assert_eq!(
+        v.stat_beneath(root, root, &path("loop"), user),
+        Err(InvalidPath)
+    );
+    assert_eq!(
+        v.open_file_options_beneath(
+            root,
+            root,
+            &path("loop"),
+            admin,
+            vfs::OpenOptions {
+                write: true,
+                exclusive: true,
+                create_mode: Some(0o600),
+                ..Default::default()
+            },
+            |_, _| Ok(())
+        ),
+        Err(AlreadyExists)
+    );
+    v.chmod(&path("dir"), 0o700).unwrap();
+    assert_eq!(
+        v.readlink_beneath(root, root, &path("alias/item"), user, &mut buf),
+        Err(PermissionDenied)
+    );
+    let before = v.lstat_beneath(root, root, FILE, admin).unwrap();
+    v.rename_beneath(
+        root,
+        root,
+        &path("alias/item"),
+        &path("dangling"),
+        admin,
+        false,
+        |_, _, _| Ok(()),
+    )
+    .unwrap();
+    v.unlink_beneath(root, root, &path("dangling"), admin, |_, _| Ok(()))
+        .unwrap();
+    assert_eq!(v.stat_beneath(root, root, FILE, admin), Ok(before));
+    v.close(root).unwrap();
+    v.unmount(mount).unwrap();
+    check(&image);
+}

@@ -120,7 +120,7 @@ fn file_type(node: Inode) -> FileType {
         FileType::File
     }
 }
-fn metadata(node: Inode) -> FileStat {
+pub(super) fn metadata(node: Inode) -> FileStat {
     FileStat {
         file_type: file_type(node),
         size: node.size as usize,
