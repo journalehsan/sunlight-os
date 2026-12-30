@@ -301,3 +301,20 @@ fn direct_console_cycles() {
     );
     assert_eq!(before.1, after.1);
 }
+
+#[test]
+fn titles_never_reach_the_grid() {
+    for (code, title) in [
+        ("printf 'AB'", None),
+        ("printf 'A\\033]0;custom title\\007B'", Some("custom title")),
+        (
+            "printf 'A\\033]0;first\\007\\033]2;next\\033\\\\\\033]52;c;AAAA\\007B'",
+            Some("next"),
+        ),
+    ] {
+        let mut t = Terminal::new(shell(code), SIZE).unwrap();
+        until(&mut t, |t| t.status() != Status::Running);
+        assert_eq!(t.backend().title(), title);
+        assert_eq!(line(t.core(), 0), "AB");
+    }
+}

@@ -511,6 +511,12 @@ impl NativePtyBackend {
     }
 }
 impl TerminalSession for NativePtyBackend {
+    fn title(&self) -> Option<&str> {
+        (!self.osc.title.is_empty()).then_some(self.osc.title.as_str())
+    }
+    fn title_revision(&self) -> u64 {
+        self.osc.revision
+    }
     fn ingest(&mut self, grid: &mut crate::TerminalCore, bytes: &[u8]) {
         self.osc.feed_stream(grid, bytes)
     }

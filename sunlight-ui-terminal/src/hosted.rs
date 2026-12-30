@@ -20,6 +20,7 @@ fn winsize(size: Size) -> libc::winsize {
 }
 
 pub struct LinuxPtyBackend {
+    osc: crate::osc::OscParser,
     master: Option<File>,
     child: Child,
     status: Status,
@@ -76,6 +77,7 @@ impl LinuxPtyBackend {
             .stdout(Stdio::null())
             .stderr(Stdio::null());
         Ok(Self {
+            osc: crate::osc::OscParser::new(),
             master: Some(master),
             child: child?,
             status: Status::Running,
@@ -87,6 +89,15 @@ impl LinuxPtyBackend {
     }
 }
 impl TerminalSession for LinuxPtyBackend {
+    fn ingest(&mut self, grid: &mut crate::TerminalCore, bytes: &[u8]) {
+        self.osc.decode(grid, bytes, false)
+    }
+    fn title(&self) -> Option<&str> {
+        (!self.osc.title.is_empty()).then_some(self.osc.title.as_str())
+    }
+    fn title_revision(&self) -> u64 {
+        self.osc.revision
+    }
     fn status(&self) -> Status {
         self.status
     }

@@ -409,3 +409,29 @@ fn ssh_stream() {
     type_line(&mut h, "exit");
     wait(&mut h, |h| matches!(h.tabs[0].pane, Pane::End(_)));
 }
+
+#[test]
+fn pty_titles_are_per_tab() {
+    let mut h = Host::new(Settings::default());
+    for i in 0..2 {
+        h.open(PROFILES[0]);
+        assert_eq!(h.tabs[i].title(), "Sunlight Shell");
+        let Pane::Shell { term, .. } = &mut h.tabs[i].pane else {
+            panic!()
+        };
+        term.submit(b"printf '\\033]0;custom title\\007'\r")
+            .unwrap();
+        wait(&mut h, |h| h.tabs[i].title() == "custom title");
+    }
+    assert_eq!(h.tab_label(0, 160), "custom title");
+    assert_eq!(h.tab_label(1, 160), "custom title 2");
+    assert_eq!(h.tabs[1].title(), "custom title");
+    paint(&mut h, 420, 280);
+}
+
+#[test]
+fn wide_title_boundary() {
+    let unit = sun_font::measure_text("0", FontRole::UiSmall).w;
+    assert_eq!(clipped_title("0界x", 1, 2 * unit), "0");
+    assert_eq!(clipped_title("0界x", 1, 3 * unit), "0界");
+}

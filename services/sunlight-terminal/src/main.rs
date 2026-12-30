@@ -6,6 +6,7 @@ use sunlight_ui::{
     request_close, App, Canvas, Color, DesktopShortcut, Event, Point, Rect, Theme, WindowAction,
     WindowConfig, WindowDecoration, WindowEvent,
 };
+use sunlight_ui_terminal::TerminalSession;
 mod chrome;
 mod pane;
 mod profile;
@@ -38,6 +39,24 @@ struct Tab {
     profile: Profile,
     console: Option<Console>,
     pane: Pane,
+}
+impl Tab {
+    fn title(&self) -> &str {
+        if let Pane::Shell { term, .. } = &self.pane {
+            if let Some(title) = term.backend().title() {
+                return title;
+            }
+        }
+        self.console
+            .as_ref()
+            .map_or(self.profile.name, |app| app.name.as_str())
+    }
+    fn title_revision(&self) -> u64 {
+        match &self.pane {
+            Pane::Shell { term, .. } => term.backend().title_revision(),
+            _ => 0,
+        }
+    }
 }
 struct Host {
     settings: Settings,
@@ -350,7 +369,9 @@ impl App for Host {
                         *due = 0;
                     }
                 }
-                dirty |= tab.pane.update(event, time) && i == self.active
+                let revision = tab.title_revision();
+                dirty |= tab.pane.update(event, time) && i == self.active;
+                dirty |= revision != tab.title_revision();
             }
             return dirty;
         }

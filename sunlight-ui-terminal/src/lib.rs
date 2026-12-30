@@ -55,6 +55,13 @@ pub enum Status {
 /// Short transfers are normal. Zero means no progress. On EOF drain pending
 /// bytes before publishing Exited. Only the owner calls close.
 pub trait TerminalSession {
+    /// Empty titles restore the host's session label.
+    fn title(&self) -> Option<&str> {
+        None
+    }
+    fn title_revision(&self) -> u64 {
+        0
+    }
     /// Decode any session-specific framing before feeding the shared grid.
     fn ingest(&mut self, grid: &mut TerminalCore, bytes: &[u8]) {
         grid.feed(bytes)

@@ -64,7 +64,37 @@ impl Strip {
         )
     }
 }
+fn clipped_title(title: &str, ordinal: usize, width: u32) -> String {
+    use sunlight_tui::width::{cells, prefix};
+    let measure = |s: &str| sun_font::measure_text(s, FontRole::UiSmall).w;
+    let suffix = if ordinal > 1 {
+        format!(" {ordinal}")
+    } else {
+        String::new()
+    };
+    if measure(&suffix) > width {
+        return String::new();
+    }
+    let room = width - measure(&suffix);
+    let mut name = prefix(title, (room / measure("0").max(1)) as usize);
+    while !name.is_empty() && measure(name) > room {
+        let Some(next) = cells(name).checked_sub(1) else {
+            name = "";
+            break;
+        };
+        name = prefix(name, next);
+    }
+    format!("{name}{suffix}")
+}
 impl Host {
+    fn tab_label(&self, i: usize, width: u32) -> String {
+        let title = self.tabs[i].title();
+        let ordinal = 1 + self.tabs[..i]
+            .iter()
+            .filter(|tab| tab.title() == title)
+            .count();
+        clipped_title(title, ordinal, width)
+    }
     pub fn dialog(&self) -> (Rect, Button<'static>, Button<'static>) {
         let w = self.area.w.min(336);
         let r = Rect::new(
@@ -214,14 +244,6 @@ impl Host {
                 } else {
                     icon(c, p.icon, r.x + 8, 12, color)
                 }
-                if r.w >= 72 {
-                    let name: String = app
-                        .name
-                        .chars()
-                        .take((r.w.saturating_sub(56) / 9) as usize)
-                        .collect();
-                    text(c, &name, r.x + 30, 12, color);
-                }
             } else {
                 icon(
                     c,
@@ -230,28 +252,18 @@ impl Host {
                     12,
                     if active { t.accent } else { color },
                 );
-                if r.w >= 150 {
-                    if self
-                        .tabs
-                        .iter()
-                        .filter(|tab| tab.console.is_none() && tab.profile.id == p.id)
-                        .count()
-                        > 1
-                    {
-                        let short = if p.id == "shell" { "Shell" } else { p.name };
-                        text(
-                            c,
-                            &format!("{} {}", short, self.tabs[i].number),
-                            r.x + 30,
-                            12,
-                            color,
-                        )
-                    } else {
-                        text(c, p.name, r.x + 30, 12, color)
-                    }
-                } else if r.w >= 72 {
-                    text(c, &format!("{}", self.tabs[i].number), r.x + 30, 12, color)
-                }
+            }
+            if r.w >= 72 {
+                let x = r.x + 30;
+                let width = (close.x - x - 3) as u32;
+                let label = self.tab_label(i, width);
+                text(
+                    &mut c.sub_canvas(Rect::new(x, r.y, width, r.h)),
+                    &label,
+                    0,
+                    12 - r.y,
+                    color,
+                );
             }
             icon(
                 c,

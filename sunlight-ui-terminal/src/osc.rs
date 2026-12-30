@@ -1,6 +1,8 @@
 //! Bounded SunShell control messages shared with the graphical footer.
 pub struct OscParser {
     pub(crate) foreground: bool,
+    pub(crate) title: alloc::string::String,
+    pub(crate) revision: u64,
     state: u8,
     body: [u8; 512],
     body_len: usize,
@@ -9,6 +11,8 @@ pub struct OscParser {
 impl OscParser {
     pub const fn new() -> Self {
         Self {
+            title: alloc::string::String::new(),
+            revision: 0,
             state: 0,
             foreground: false,
             body: [0; 512],
@@ -127,12 +131,42 @@ impl OscParser {
     /// An interrupted foreground program may leave the alternate buffer active.
     /// Restore the shell before processing the bytes after its completion marker.
     pub fn feed_stream(&mut self, grid: &mut crate::TerminalCore, bytes: &[u8]) {
+        self.decode(grid, bytes, true)
+    }
+
+    pub(crate) fn decode(
+        &mut self,
+        grid: &mut crate::TerminalCore,
+        bytes: &[u8],
+        shell_controls: bool,
+    ) {
+        let mut title = core::mem::take(&mut self.title);
+        let mut revision = self.revision;
         let mut scratch = [0; 514];
         let mut foreground = self.foreground;
         for chunk in bytes.chunks(512) {
             let mut used = 0;
             self.feed(chunk, &mut scratch, &mut used, |text, body| {
                 grid.feed(text);
+                if let Some(raw) = body
+                    .strip_prefix(b"0;")
+                    .or_else(|| body.strip_prefix(b"2;"))
+                {
+                    if let Ok(value) = core::str::from_utf8(raw) {
+                        if !value.chars().any(|c| {
+                            c.is_control()
+                                || matches!(c,'\u{2028}'..='\u{202e}'|'\u{2066}'..='\u{2069}')
+                        }) && value != title
+                        {
+                            title.clear();
+                            title.push_str(value);
+                            revision = revision.wrapping_add(1);
+                        }
+                    }
+                }
+                if !shell_controls {
+                    return;
+                }
                 if matches!(parse_osc(body), OscCmd::AppStart(_)) {
                     foreground = true;
                 }
@@ -144,6 +178,8 @@ impl OscParser {
             grid.feed(&scratch[..used]);
             self.foreground = foreground;
         }
+        self.title = title;
+        self.revision = revision;
     }
 }
 
