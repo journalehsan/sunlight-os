@@ -132,3 +132,92 @@ fn prism_m1_input_records() {
     }
     assert_eq!(t.status(), Status::Exited(Some(7)));
 }
+
+#[test]
+fn prism_m1_physical_keys_and_interrupt() {
+    use sunlight_ui_terminal::PhysicalKey;
+    let mut backend = pipe::ConsoleBackend::spawn(|mut service| {
+        let mut host = Host::new(80, 24, |_| {}).unwrap();
+        for expected in [
+            Event::Key('z'),
+            Event::Physical(PhysicalKey {
+                keycode: 0x4b,
+                extended: true,
+                pressed: true,
+                ctrl: true,
+                shift: true,
+                alt: false,
+                super_key: false,
+            }),
+            Event::CtrlCEvent,
+            Event::Key('!'),
+        ] {
+            host.enqueue(service.next_event(true).unwrap().unwrap())
+                .unwrap();
+            assert_eq!(host.read_console_input_w(), Some(expected));
+        }
+        7
+    })
+    .unwrap();
+    backend.cells = Some(Default::default());
+    let mut t = Terminal::new(backend, Size::new(80, 24, 0, 0)).unwrap();
+    let mut view = TerminalView::new(None);
+    view.set_focus(true);
+    for e in [
+        sunlight_ui::Event::Key('z'),
+        sunlight_ui::Event::KeyPress {
+            keycode: 0x4b,
+            extended: true,
+            pressed: true,
+            ctrl: true,
+            shift: true,
+            alt: false,
+            super_key: false,
+        },
+        sunlight_ui::Event::key_press(0x2e, true, false, true, false, false),
+        sunlight_ui::Event::key_press(0x2e, false, false, true, false, false),
+        sunlight_ui::Event::Key('!'),
+    ] {
+        view.update(e, &mut t).unwrap();
+    }
+    let end = std::time::Instant::now() + std::time::Duration::from_secs(2);
+    while t.status() == Status::Running {
+        t.pump().unwrap();
+        assert!(std::time::Instant::now() < end);
+        std::thread::yield_now();
+    }
+    assert_eq!(t.status(), Status::Exited(Some(7)));
+}
+
+#[test]
+fn prism_m1_fragmented_cells_and_titles() {
+    let mut wire = Vec::new();
+    let mut host = Host::new(160, 24, |b| wire.extend_from_slice(b)).unwrap();
+    host.start_prism();
+    host.set_console_text_attribute(4);
+    host.write_console_w(&"x".repeat(111));
+    host.write_console_w("界\u{301}tail\r\n");
+    host.enqueue(Event::Resize(112, 24)).unwrap();
+    let mut grid = TerminalCore::with_unicode_cells(160, 24);
+    let mut decoder = cells::Decoder::default();
+    for b in wire {
+        decoder.apply(&mut grid, &[b]).unwrap();
+    }
+    assert_eq!(decoder.osc.title(), Some("Prism Shell"));
+    for &b in b"\x1b]0;Second\x1b\\\x1b]52;c;AAAA\x07" {
+        decoder
+            .apply(&mut grid, &cells::record(cells::TITLE, b.into()))
+            .unwrap();
+    }
+    assert_eq!(decoder.osc.title(), Some("Second"));
+    assert_eq!(grid.cols, 112);
+    assert_eq!(grid.cursor(), (2, 0));
+    assert_eq!(grid.cell(1, 0).ch, '界');
+    assert_eq!(grid.cell(1, 0).mark, Some('\u{301}'));
+    assert_eq!(grid.cell(1, 5).ch, 'l');
+    assert_eq!(
+        grid.cell(1, 5)
+            .colors(&core::array::from_fn(|i| i as u32), false),
+        (1, 0)
+    );
+}
