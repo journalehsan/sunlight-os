@@ -1,5 +1,6 @@
 //! Single-writer numbered guest workspaces. Never concatenate DOS names
 //! with a host path. An abandoned lock requires explicit offline recovery.
+mod directory;
 use super::*;
 use sunlight_libc as fs;
 use sunlight_ui_chronos::Session;
@@ -8,7 +9,9 @@ pub struct Workspace(String);
 impl Workspace {
     pub fn acquire(session: &mut Session) -> Option<Self> {
         let uid = fs::getuid();
-        let home = fs::env::getenv(b"HOME").or_else(|| (uid == 0).then_some("/root"))?;
+        let mut account = [0; fs::MAX_PATH];
+        let len = fs::account::home_path(&mut account).ok()?;
+        let home = core::str::from_utf8(&account[..len]).ok()?;
         if !home.starts_with('/')
             || home == "/"
             || u64::from(fs::stat(home.as_bytes()).ok()?.uid) != uid
@@ -28,6 +31,7 @@ impl Workspace {
             };
             let owner = Self(path);
             fs::close(lock).ok()?;
+            directory::configure(session, home, &dir, i == 1)?;
             let fd = match fs::open_with_flags(owner.0.as_bytes(), fs::O_NOFOLLOW) {
                 Ok(fd) => fd,
                 Err(fs::Errno::NoEntry) => return Some(owner),

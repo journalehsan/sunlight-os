@@ -36,6 +36,14 @@ impl Session {
     pub fn restore_c(&mut self, data: &[u8]) -> Option<()> {
         self.runtime.drives_mut().restore_c(data)
     }
+    pub fn mount_directory(
+        &mut self,
+        drive: chronos_core::DosDrive,
+        access: chronos_core::DriveAccess,
+        backend: alloc::rc::Rc<dyn chronos_core::DirectoryBackend>,
+    ) -> Result<(), chronos_core::DosError> {
+        self.runtime.mount_directory(drive, access, backend)
+    }
     pub fn status(&self) -> &GuestState {
         self.runtime.state()
     }

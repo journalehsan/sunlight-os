@@ -1,4 +1,4 @@
-//! Private, disposable C drives. Imports only from fixed program lists.
+//! Per-session C drives with an immutable R view. Imports only from fixed program lists.
 use super::{Runtime, Session};
 use alloc::format;
 use alloc::vec::Vec;
@@ -65,7 +65,7 @@ fn open(entry: &str) -> Option<Session> {
         .ok()
     };
     #[cfg(target_os = "none")]
-    admit()?;
+    admit().filter(|documents| *documents)?;
     let mut r = Runtime::from_program(&program(entry)?, b"").ok()?;
     r.set_application_id(b"org.sunlight.chronos.shell");
     r.set_executable_path(format!("C:\\{entry}").as_bytes());
@@ -99,7 +99,8 @@ fn open(entry: &str) -> Option<Session> {
             .ok()?;
     }
     #[cfg(target_os = "none")]
-    admit()?;
+    admit().filter(|documents| *documents)?;
+    r.drives_mut().mount_resources().ok()?;
     Some(Session::new(r))
 }
 

@@ -1100,14 +1100,14 @@ fn parse_helios_entry(manifest: &[u8]) -> Result<(&[u8], HeliosKind), LaunchErro
     Ok((entry, kind))
 }
 
-/// Validate an installed Chronos entry for an in-process, private drive.
+/// Validate an installed Chronos entry and report its Documents opt-in.
 /// No document authority or writable host path is granted by this check.
 pub fn check_chronos_entry(
     bundle: &[u8],
     id: &[u8],
     executable: &[u8],
     cpu: &[u8],
-) -> Result<(), LaunchError> {
+) -> Result<bool, LaunchError> {
     validate_command(bundle)?;
     let canonical = normalize_bundle_path(bundle)?;
     if !bundle.starts_with(b"/Applications/") || canonical.get(..bundle.len()) != Some(bundle) {
@@ -1120,7 +1120,7 @@ pub fn check_chronos_entry(
     if descriptor.app_id != id || descriptor.cpu != cpu || &path[..length] != executable {
         return Err(LaunchError::InvalidBundle);
     }
-    Ok(())
+    Ok(descriptor.documents_read_write)
 }
 
 fn launch_chronos_bundle(
