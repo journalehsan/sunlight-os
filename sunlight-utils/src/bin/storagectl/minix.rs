@@ -125,6 +125,8 @@ pub(super) fn run(source: u64, mode: &[u8]) -> Result<(), i64> {
     diagnostic(format_args!("[MINIX] begin mount={id} source={source}"));
     let result = match mode {
         b"check" => verify(),
+        b"unicode" => unicode(),
+        b"bench" => bench(),
         b"quick" => exercise(1),
         b"stress" => exercise(1000),
         b"long" => {
@@ -165,4 +167,84 @@ pub(super) fn run(source: u64, mode: &[u8]) -> Result<(), i64> {
     };
     diagnostic(format_args!("[MINIX] result={result:?}"));
     result.map_err(|_| -5)
+}
+fn unicode() -> Result<(), Errno> {
+    let path = "/mnt/minix-test/خورشید.txt".as_bytes();
+    let f = open_with_flags_mode(path, O_WRONLY | O_CREAT | O_EXCL, 0o644)?;
+    write_all(f, b"Unicode\n")?;
+    file_sync(f)?;
+    close(f)?;
+    let f = open(path)?;
+    let mut b = [0; 8];
+    if read(f, &mut b)? != 8 || &b != b"Unicode\n" {
+        return Err(Errno::Failed);
+    }
+    close(f)?;
+    dir_sync(ROOT)
+}
+fn bench() -> Result<(), Errno> {
+    let mut totals = [0; 7];
+    let start = now();
+    let f = open_with_flags_mode(TEMP, O_RDWR | O_CREAT | O_EXCL, 0o600)?;
+    let mut b = [0; 1024];
+    for i in 0..512 {
+        b.fill(i as u8);
+        write_all(f, &b)?
+    }
+    let write = now() - start;
+    let start = now();
+    lseek(f, 0, 0)?;
+    for i in 0..512 {
+        if read(f, &mut b)? != 1024 || b != [i as u8; 1024] {
+            return Err(Errno::Failed);
+        }
+    }
+    let sequential = now() - start;
+    let mut seed = 42u32;
+    for _ in 0..256 {
+        seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+        let offset = (seed % 512) as i64 * 1024;
+        let start = now();
+        lseek(f, offset, 0)?;
+        if read(f, &mut b)? != 1024 {
+            return Err(Errno::Failed);
+        }
+        totals[0] += now() - start;
+        let start = now();
+        lseek(f, offset, 0)?;
+        write_all(f, &b)?;
+        totals[1] += now() - start;
+        let start = now();
+        file_sync(f)?;
+        totals[2] += now() - start;
+    }
+    close(f)?;
+    unlink(TEMP)?;
+    let mut first = None;
+    for _ in 0..256 {
+        let start = now();
+        let f = open_with_flags_mode(TEMP, O_WRONLY | O_CREAT | O_EXCL, 0o600)?;
+        totals[3] += now() - start;
+        if *first.get_or_insert(f.0) != f.0 {
+            return Err(Errno::Failed);
+        }
+        write_all(f, b"x")?;
+        close(f)?;
+        let start = now();
+        let f = open(TEMP)?;
+        if read(f, &mut b)? != 1 || b[0] != b'x' {
+            return Err(Errno::Failed);
+        }
+        close(f)?;
+        totals[4] += now() - start;
+        let start = now();
+        unlink(TEMP)?;
+        totals[5] += now() - start;
+        let start = now();
+        let mut page = [0; 1024];
+        read_dir_v1(c"/mnt/minix-test", 0, &mut page)?;
+        totals[6] += now() - start;
+    }
+    diagnostic(format_args!("[MINIX] seqKiB=512 write_ms={write} read_ms={sequential} n=256 fd={first:?} random_read,random_write,sync,create,open_read_close,delete,list_ms={totals:?}"));
+    dir_sync(ROOT)
 }

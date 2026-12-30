@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+image=$(realpath "$1")
+[[ -f $image && $image != *,* ]]
+cd "$(dirname "$0")/../.."
+d=$(mktemp -d "$PWD/target/minix-linux.XXXXXXXX")
+cc -static -O2 tools/minix/verify.c -o "$d/init"
+cd "$d"
+mkdir dev mnt
+zstd -dc /lib/modules/6.18.70-1-MANJARO/kernel/fs/minix/minix.ko.zst > minix.ko
+printf '%s\n' init minix.ko dev mnt | cpio -o -H newc > initrd
+sha256sum "$image" >before
+timeout 90 qemu-system-x86_64 -machine accel=tcg -cpu max -m 256 -display none -nic none -no-reboot \
+ -kernel /boot/vmlinuz-6.18-x86_64 -initrd initrd -append 'console=ttyS0 quiet panic=1' \
+ -drive file="$image",format=raw,if=virtio,readonly=on -serial file:linux.log
+cat linux.log
+grep -q MINIX_INTEROP_OK linux.log
+fsck.minix -f "$image"
+sha256sum -c before
