@@ -98,6 +98,17 @@ impl TerminalSession for LinuxPtyBackend {
     fn title_revision(&self) -> u64 {
         self.osc.revision
     }
+    fn signal_interrupt(&mut self) -> Result<(), Error> {
+        let fd = self.master.as_ref().ok_or(Error::Closed)?.as_raw_fd();
+        // SAFETY: fd is live, and a positive group excludes kill(0) and kill(-1).
+        unsafe {
+            let group = libc::tcgetpgrp(fd);
+            if group <= 1 || libc::kill(-group, libc::SIGINT) != 0 {
+                return Err(Error::Transport);
+            }
+        }
+        Ok(())
+    }
     fn status(&self) -> Status {
         self.status
     }
@@ -121,7 +132,7 @@ impl TerminalSession for LinuxPtyBackend {
             self.master.take();
         }
         if let Some(exit) = self.child.try_wait().map_err(|_| Error::Transport)? {
-            self.status = Status::Exited(exit.code().map(|n| n as u64));
+            self.status = Status::Exited(exit.code().map(|n| n as u8));
         }
         Ok(0)
     }

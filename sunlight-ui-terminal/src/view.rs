@@ -68,7 +68,7 @@ impl TerminalView {
         }
         (9, 20)
     }
-    /// Lay out inside a nonnegative client rectangle. Return the PTY geometry.
+    /// Lay out inside a nonnegative client rectangle. Return the cell geometry.
     pub fn layout(&mut self, rect: Rect) -> Size {
         self.rect = rect;
         let (w, h) = self.metrics();
@@ -194,7 +194,7 @@ impl TerminalView {
         }
     }
     /// Returns whether the view needs repainting. The owner drives pump separately.
-    pub fn update<S: TerminalSession>(
+    pub fn update<S: TerminalBackend>(
         &mut self,
         event: Event,
         t: &mut Terminal<S>,

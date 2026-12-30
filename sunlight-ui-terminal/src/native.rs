@@ -520,6 +520,20 @@ impl TerminalSession for NativePtyBackend {
     fn ingest(&mut self, grid: &mut crate::TerminalCore, bytes: &[u8]) {
         self.osc.feed_stream(grid, bytes)
     }
+    fn signal_interrupt(&mut self) -> Result<(), Error> {
+        let p = self.pty.as_ref().ok_or(Error::Closed)?;
+        let reply = p.transfer(
+            IpcMsg::with_label(PtyMsg::GET_FOREGROUND_PROCESS)
+                .word(0, p.id)
+                .word(1, p.generation)
+                .with_cap(0, p.control),
+        )?;
+        let pid = reply.words[2];
+        if pid == 0 {
+            return Err(Error::Rejected);
+        }
+        libc::kill(pid, 2).map_err(|_| Error::Transport)
+    }
     fn status(&self) -> Status {
         self.status
     }
@@ -540,7 +554,7 @@ impl TerminalSession for NativePtyBackend {
         match result {
             Err(Error::Backpressure | Error::Closed) => {
                 if let Some(code) = libc::try_waitpid(self.pid).map_err(|_| Error::Wait)? {
-                    self.status = Status::Exited(Some(code));
+                    self.status = Status::Exited(Some(code as u8));
                 }
                 Ok(0)
             }

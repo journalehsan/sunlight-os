@@ -26,6 +26,8 @@ pub mod native;
 pub use font_pilot::PilotFont;
 #[cfg(not(feature = "fira"))]
 pub enum PilotFont {}
+pub mod backend;
+pub use backend::{PollState, TerminalBackend};
 pub mod osc;
 mod paint;
 pub use paint::paint_cell;
@@ -48,13 +50,16 @@ pub enum Error {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Status {
     Running,
-    Exited(Option<u64>),
+    Exited(Option<u8>),
     Closed,
 }
 
 /// Short transfers are normal. Zero means no progress. On EOF drain pending
 /// bytes before publishing Exited. Only the owner calls close.
 pub trait TerminalSession {
+    fn signal_interrupt(&mut self) -> Result<(), Error> {
+        Err(Error::Rejected)
+    }
     /// Empty titles restore the host's session label.
     fn title(&self) -> Option<&str> {
         None
@@ -77,11 +82,12 @@ pub const INPUT_LIMIT: usize = 8192;
 /// One independent session, parser and bounded pending input queue.
 pub struct Terminal<S> {
     session: S,
+    status: Status,
     grid: TerminalCore,
     size: Size,
     pending: VecDeque<u8>,
 }
-impl<S: TerminalSession> Terminal<S> {
+impl<S: TerminalBackend> Terminal<S> {
     /// The backend must already have been opened at this size.
     pub fn new(session: S, size: Size) -> Result<Self, Error> {
         if !size.is_valid() {
@@ -89,6 +95,7 @@ impl<S: TerminalSession> Terminal<S> {
         }
         Ok(Self {
             session,
+            status: Status::Running,
             grid: TerminalCore::with_unicode_cells(size.columns.into(), size.rows.into()),
             size,
             pending: VecDeque::new(),
@@ -101,23 +108,35 @@ impl<S: TerminalSession> Terminal<S> {
         &self.session
     }
     pub fn status(&self) -> Status {
-        self.session.status()
+        self.status
     }
     pub fn pending(&self) -> usize {
         self.pending.len()
     }
     pub fn close(&mut self) -> Result<(), Error> {
         self.pending.clear();
+        if self.status == Status::Closed {
+            return Ok(());
+        }
+        if self.status == Status::Running {
+            self.status = Status::Closed
+        }
         self.session.close()
+    }
+    pub fn interrupt(&mut self) -> Result<(), Error> {
+        if self.status != Status::Running {
+            return Err(Error::Closed);
+        }
+        self.session.interrupt()
     }
     pub fn resize(&mut self, size: Size) -> Result<(), Error> {
         if !size.is_valid() {
             return Err(Error::Resize);
         }
         if self.size != size {
-            self.session.resize(size)?;
+            self.session.resize_window(size)?;
             if !self.grid.resize(size.columns.into(), size.rows.into()) {
-                self.session.resize(self.size)?;
+                self.session.resize_window(self.size)?;
                 return Err(Error::Resize);
             }
             self.size = size;
@@ -153,24 +172,20 @@ impl<S: TerminalSession> Terminal<S> {
         if before != Status::Running {
             return Ok(false);
         }
-        let mut bytes = [0; 4096];
-        let n = self.session.read(&mut bytes)?;
-        if n != 0 {
-            self.session
-                .ingest(&mut self.grid, bytes.get(..n).ok_or(Error::Transport)?);
-        }
-        if self.status() != before {
+        let (state, changed) = self.session.poll_grid(&mut self.grid)?;
+        if let PollState::Eof { exit_status } = state {
+            self.status = Status::Exited(Some(exit_status));
             self.pending.clear();
             return Ok(true);
         }
         if !self.pending.is_empty() {
             let input = self.pending.as_slices().0;
-            let written = self.session.write(input)?;
+            let written = self.session.write_input(input)?;
             if written > input.len() {
                 return Err(Error::Transport);
             }
             self.pending.drain(..written);
         }
-        Ok(n != 0)
+        Ok(changed)
     }
 }
