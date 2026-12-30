@@ -1412,6 +1412,40 @@ mod tests {
     const READ: CapRights = CapRights::new(CapRights::READ);
 
     #[test]
+    fn full_table_rejects_service_install_without_leaking_a_description() {
+        const EPOCH: u64 = 0x3b00;
+        let census = || {
+            let pool = SERVICE_DESCRIPTIONS.lock();
+            let rows = pool.iter().flatten().filter(|row| row.epoch == EPOCH);
+            (rows.clone().count(), rows.map(|row| row.refs).sum::<usize>())
+        };
+        let mut table = FdTable::new();
+        let original = table.open_service(1, EPOCH, READ, 0).unwrap();
+        let mut aliases = Vec::new();
+        for _ in 0..252 {
+            aliases.push(table.dup(original).unwrap());
+        }
+        assert_eq!(table.dup(original), Err(FdError::NoSlots));
+        for token in 2..1002 {
+            assert_eq!(table.open_service(token, EPOCH, READ, 0), Err(FdError::NoSlots));
+            assert_eq!(census(), (1, 253));
+        }
+        let hole = aliases.pop().unwrap();
+        assert!(!table.take(hole).unwrap().release_backend);
+        assert_eq!(table.open_service(1002, EPOCH, READ, 0), Ok(hole));
+        assert_eq!(census(), (2, 253));
+        assert!(table.take(hole).unwrap().release_backend);
+        assert!(table.take(hole).is_err());
+        for fd in aliases {
+            assert!(!table.take(fd).unwrap().release_backend);
+        }
+        assert_eq!(census(), (1, 1));
+        assert!(table.take(original).unwrap().release_backend);
+        table.take_all_handles();
+        assert_eq!(census(), (0, 0));
+    }
+
+    #[test]
     fn spawn_and_dup_share_description_and_final_close_ownership() {
         let mut parent = FdTable::new();
         let fd = parent.open_service(101, 1, READ, 0).unwrap();
