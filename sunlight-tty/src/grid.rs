@@ -226,7 +226,6 @@ impl TerminalGrid {
 
     /// Console output is sequential. Preserve completed lines through the
     /// cursor, wrapping long rows into the existing bounded history ring.
-    #[cfg(feature = "unicode-cells")]
     pub fn resize_console(&mut self, cols: usize, rows: usize) -> bool {
         if cols == 0 || rows == 0 || self.use_alt_screen {
             return false;
@@ -266,6 +265,7 @@ impl TerminalGrid {
             let mut start = 0;
             loop {
                 let mut end = (start + cols).min(len);
+                #[cfg(feature = "unicode-cells")]
                 if end < len && cols > 1 && line[end - 1].width == CellWidth::Wide {
                     end -= 1;
                 }
@@ -276,6 +276,9 @@ impl TerminalGrid {
                 } else {
                     (&mut self.main_cells, row * cols)
                 };
+                #[cfg(not(feature = "unicode-cells"))]
+                cells[dst..dst + end - start].copy_from_slice(&line[start..end]);
+                #[cfg(feature = "unicode-cells")]
                 if cols == 1 && line[start].width == CellWidth::Wide {
                     cells[dst] = Cell {
                         ch: char::REPLACEMENT_CHARACTER,

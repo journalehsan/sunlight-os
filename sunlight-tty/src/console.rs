@@ -44,6 +44,16 @@ impl Console {
         self.dirty = true;
     }
 
+    pub fn resize_panel(&mut self, cols: usize, rows: usize, sequential: bool) -> bool {
+        if self.dims() == (cols, rows) {
+            return true;
+        }
+        if !sequential || self.grid.in_alt_screen() {
+            return self.resize(cols, rows);
+        }
+        self.grid.resize_console(cols, rows)
+    }
+
     pub fn resize(&mut self, cols: usize, rows: usize) -> bool {
         if self.dims() == (cols, rows) {
             return true;
