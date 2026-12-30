@@ -13,13 +13,22 @@ type Result<T> = core::result::Result<T, Object>;
 pub(super) type Source<'a> = Box<dyn Iterator<Item = Result<Object>> + 'a>;
 type Stream<'a> = Box<dyn Iterator<Item = Object> + 'a>;
 
+#[cfg(test)]
 pub(super) fn apply<'a>(
     cmd: &str,
     args: &'a [String],
     input: Stream<'a>,
     report: impl Fn(Object) + 'a,
 ) -> Result<Stream<'a>> {
-    let p = Params::parse(cmd, args)?;
+    process(cmd, Params::parse(cmd, args)?, input, report)
+}
+
+fn process<'a>(
+    cmd: &str,
+    p: Params<'a>,
+    input: Stream<'a>,
+    report: impl Fn(Object) + 'a,
+) -> Result<Stream<'a>> {
     match cmd {
         "Sort-Object" => aggregate::sort(p, input, report),
         "Select-Object" => aggregate::select(p, input),
@@ -37,97 +46,216 @@ fn processor(cmd: &str) -> bool {
     )
 }
 
+#[derive(Clone, Copy, PartialEq)]
+enum Action {
+    Continue,
+    Silent,
+    Ignore,
+    Stop,
+}
+fn bind<'a>(cmd: &str, args: &'a [String]) -> Result<(Params<'a>, Action)> {
+    let p = Params::parse(cmd, args)?;
+    let raw = p.get("ErrorAction").unwrap_or("Continue");
+    let action = match raw.to_ascii_lowercase().as_str() {
+        "continue" => Action::Continue,
+        "silentlycontinue" => Action::Silent,
+        "ignore" => Action::Ignore,
+        "stop" => Action::Stop,
+        _ => {
+            let message = format!(
+                "Cannot bind parameter 'ErrorAction'. Cannot convert value '{raw}' to type 'ActionPreference'."
+            );
+            return Err(invalid(raw, &message));
+        }
+    };
+    Ok((p, action))
+}
+
+struct Host<'a, C> {
+    api: RefCell<&'a mut C>,
+    errors: RefCell<&'a mut Vec<Object>>,
+    ok: Cell<bool>,
+    stopped: Cell<bool>,
+}
+impl<'a, C: ConsoleApi> Host<'a, C> {
+    fn new(api: &'a mut C, errors: &'a mut Vec<Object>) -> Self {
+        Self {
+            api: RefCell::new(api),
+            errors: RefCell::new(errors),
+            ok: Cell::new(true),
+            stopped: Cell::new(false),
+        }
+    }
+    fn report(&self, cmd: &str, action: Action, e: Object) {
+        if self.stopped.get() {
+            return;
+        }
+        self.ok.set(false);
+        if action == Action::Ignore {
+            return;
+        }
+        if action == Action::Stop {
+            self.stopped.set(true)
+        }
+        if action != Action::Silent {
+            let msg = e
+                .get("Exception")
+                .map(ToString::to_string)
+                .unwrap_or_default()
+                .replace(char::is_control, " ");
+            self.api
+                .borrow_mut()
+                .write_error(&format!("{cmd}: {msg}\r\n"));
+        }
+        let mut errors = self.errors.borrow_mut();
+        if errors.len() == 32 {
+            errors.remove(0);
+        }
+        errors.push(e);
+    }
+    // Check before pulling as well as after. A buffered stage can produce
+    // a final object even if an upstream pull just raised Stop.
+    fn guard<'b>(&'b self, mut input: Stream<'b>) -> Stream<'b> {
+        Box::new(core::iter::from_fn(move || {
+            if self.stopped.get() {
+                return None;
+            }
+            input.next().filter(|_| !self.stopped.get())
+        }))
+    }
+}
+pub(super) fn parse_error(
+    api: &mut impl ConsoleApi,
+    errors: &mut Vec<Object>,
+    cmd: &str,
+    msg: &str,
+) {
+    Host::new(api, errors).report(
+        cmd,
+        Action::Stop,
+        Object::error("ParserError", "ParseError", cmd, msg),
+    )
+}
+
 pub(super) fn execute(
     api: &mut impl ConsoleApi,
     ns: &Namespace,
     cwd: &mut String,
     stages: &[Vec<String>],
     property: Option<&str>,
+    errors: &mut Vec<Object>,
 ) -> bool {
+    let host = &Host::new(api, errors);
     let first = &stages[0];
     let name = commands::resolve(&first[0]).unwrap_or(&first[0]);
-    let mut start = 1;
-    let source: Result<Source> = if processor(name) {
-        start = 0;
-        Ok(Box::new(core::iter::empty()))
-    } else if name == "Get-ChildItem" {
-        Params::parse(name, &first[1..]).and_then(|p| commands::child_stream(ns, cwd, p))
-    } else if name.eq_ignore_ascii_case("echo") {
-        Ok(Box::new(core::iter::once(Ok(Object::new(
-            "StringValue",
-            [("Value", Value::String(first[1..].join(" ")))],
-        )))))
-    } else {
-        commands::execute(ns, cwd, name, &first[1..], api)
-            .map(|v| Box::new(v.into_iter().map(Ok)) as Source)
-    };
-    let api = RefCell::new(api);
-    let ok = Cell::new(true);
-    let error = |cmd: &str, e: Object| {
-        ok.set(false);
-        let msg = e
-            .get("Exception")
-            .map(ToString::to_string)
-            .unwrap_or_default()
-            .replace(char::is_control, " ");
-        api.borrow_mut().write_error(&format!("{cmd}: {msg}\r\n"));
-    };
-    let source = match source {
-        Ok(s) => s,
-        Err(e) => {
-            error(name, e);
-            return false;
+    let start = usize::from(!processor(name));
+    let (params, initial) =
+        if start == 0 || name.eq_ignore_ascii_case("$Error") || name.eq_ignore_ascii_case("echo") {
+            (None, Action::Continue)
+        } else {
+            match bind(name, &first[1..]) {
+                Ok((p, a)) => (Some(p), a),
+                Err(e) => {
+                    host.report(name, Action::Stop, e);
+                    return false;
+                }
+            }
+        };
+    // Bind the entire chain before allowing a source to mutate the namespace.
+    let slot = RefCell::new(None::<Source>);
+    let source = core::iter::from_fn(|| loop {
+        if host.stopped.get() {
+            return None;
         }
-    };
-    let mut rows: Stream = Box::new(source.filter_map(|r| r.map_err(|e| error(name, e)).ok()));
+        let result = slot.borrow_mut().as_mut()?.next()?;
+        match result {
+            Ok(row) => return Some(row),
+            Err(e) => host.report(name, initial, e),
+        }
+    });
+    let mut rows: Stream = Box::new(source);
     let mut last = name;
+    let mut action = initial;
     for stage in &stages[start..] {
         let cmd = commands::resolve(&stage[0]).unwrap_or(&stage[0]);
         last = cmd;
-        match apply(cmd, &stage[1..], rows, |e| error(cmd, e)) {
-            Ok(stream) => rows = stream,
+        let result = bind(cmd, &stage[1..]).and_then(|(p, a)| {
+            action = a;
+            process(cmd, p, rows, move |e| host.report(cmd, a, e))
+        });
+        match result {
+            Ok(stream) => rows = host.guard(stream),
             Err(e) => {
-                error(cmd, e);
+                host.report(cmd, Action::Stop, e);
+                return false;
+            }
+        }
+    }
+    let result: Result<Source> = match params {
+        Some(p) if name == "Get-ChildItem" => commands::child_stream(ns, cwd, p),
+        Some(p) => commands::execute(ns, cwd, name, &p, &host.api, |e| {
+            host.report(name, initial, e);
+            !host.stopped.get()
+        })
+        .map(|v| Box::new(v.into_iter().map(Ok)) as Source),
+        None if name.eq_ignore_ascii_case("$Error") => {
+            Ok(Box::new(host.errors.borrow().to_vec().into_iter().map(Ok)))
+        }
+        None if name.eq_ignore_ascii_case("echo") => {
+            Ok(Box::new(core::iter::once(Ok(Object::new(
+                "StringValue",
+                [("Value", Value::String(first[1..].join(" ")))],
+            )))))
+        }
+        None => Ok(Box::new(core::iter::empty())),
+    };
+    match result {
+        Ok(source) => *slot.borrow_mut() = Some(source),
+        Err(e) => {
+            let terminating = commands::binding_error(&e);
+            host.report(name, if terminating { Action::Stop } else { initial }, e);
+            if host.stopped.get() {
                 return false;
             }
         }
     }
     let streaming = matches!(last, "Where-Object" | "ForEach-Object");
     let mut table = Vec::new();
-    let width = api.borrow().columns();
-    let mut started = false;
+    let width = host.api.borrow().columns();
+    let mut stream_type = None;
     for row in rows {
         if let Some(key) = property {
             let mut errors = Vec::new();
             let v = row.lookup(key, &mut errors);
             for e in errors {
-                error(last, e)
+                host.report(last, action, e)
             }
             if v != Value::Null {
-                output(*api.borrow_mut(), &format!("{v}\n"))
+                output(*host.api.borrow_mut(), &format!("{v}\n"))
             }
         } else if matches!(
             row.type_name.as_ref(),
             "String" | "StringValue" | "PathInfo" | "Bool" | "ScalarValue"
         ) {
             if let Some(v) = row.get("Value").or_else(|| row.get("Path")) {
-                output(*api.borrow_mut(), &format!("{v}\n"))
+                output(*host.api.borrow_mut(), &format!("{v}\n"))
             }
         } else if streaming {
+            let header = stream_type.as_ref() != Some(&row.type_name);
             output(
-                *api.borrow_mut(),
-                &format::stream_row(&row, width, !started),
+                *host.api.borrow_mut(),
+                &format::stream_row(&row, width, header),
             );
-            started = true;
+            stream_type = Some(row.type_name);
         } else {
             table.push(row)
         }
     }
-    if started {
-        output(*api.borrow_mut(), "\n")
+    if stream_type.is_some() {
+        output(*host.api.borrow_mut(), "\n")
     }
     if !table.is_empty() {
-        output(*api.borrow_mut(), &format::table(&table, width))
+        output(*host.api.borrow_mut(), &format::table(&table, width))
     }
-    ok.get()
+    host.ok.get()
 }

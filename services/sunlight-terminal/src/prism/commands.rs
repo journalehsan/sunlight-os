@@ -86,7 +86,6 @@ fn error(path: &str, f: Failure) -> Object {
     };
     Object::error(category, id, path, msg)
 }
-#[derive(Clone)]
 pub(super) struct Params<'a>(Vec<(&'static str, &'a str)>);
 impl<'a> Params<'a> {
     pub(super) fn parse(cmd: &str, args: &'a [String]) -> Result<Self> {
@@ -125,6 +124,7 @@ impl<'a> Params<'a> {
                 (name, "")
             } else if let Some(name) = values
                 .split_whitespace()
+                .chain(["ErrorAction"])
                 .find(|n| n.eq_ignore_ascii_case(key))
             {
                 if inline.is_none() {
@@ -138,6 +138,7 @@ impl<'a> Params<'a> {
                         if !values
                             .split_whitespace()
                             .chain(switches.split_whitespace())
+                            .chain(["ErrorAction"])
                             .any(|n| n.eq_ignore_ascii_case(key))
                         {
                             return Err(unknown(key));
@@ -177,6 +178,13 @@ impl<'a> Params<'a> {
                 .find(|n| !p.has(n) && !(*n == "Path" && p.has("LiteralPath")))
                 .ok_or_else(|| invalid(v, "Unexpected positional argument."))?;
             p.0.push((name, v));
+        }
+        for name in ["Tail", "TotalCount"] {
+            if let Some(v) = p.get(name) {
+                if v.parse::<usize>().is_err() {
+                    return Err(invalid(v, "Expected a non-negative count."));
+                }
+            }
         }
         Ok(p)
     }
@@ -298,18 +306,27 @@ pub(super) fn child_stream<'a>(
     p: Params<'a>,
 ) -> Result<super::pipeline::Source<'a>> {
     let raw = p.get("LiteralPath").or(p.get("Path")).unwrap_or(".");
+    if !p.has("LiteralPath") && parts(raw).0.contains(['*', '?']) {
+        return Err(invalid(
+            raw,
+            "Only final-segment * and ? wildcards are supported.",
+        ));
+    }
     let path = normalize(cwd, raw)?;
     let paths = expand(ns, &path, p.has("LiteralPath") || !raw.contains(['*', '?']))?;
     files::children(ns, paths, p)
 }
-pub fn execute(
+pub(super) fn binding_error(e: &Object) -> bool {
+    matches!(e.get("FullyQualifiedErrorId"),Some(Value::String(id)) if id=="ParameterBinding")
+}
+pub(super) fn execute(
     ns: &Namespace,
     cwd: &mut String,
     cmd: &str,
-    args: &[String],
-    api: &mut impl super::ConsoleApi,
+    p: &Params,
+    api: &core::cell::RefCell<&mut impl super::ConsoleApi>,
+    report: impl Fn(Object) -> bool,
 ) -> Result<Vec<Object>> {
-    let p = Params::parse(cmd, args)?;
     if cmd == "Get-Command" {
         let entries = COMMANDS
             .iter()
@@ -374,14 +391,22 @@ pub fn execute(
     }
     let paths = paths?;
     if !matches!(cmd, "Set-Location" | "Resolve-Path") {
-        return files::execute(ns, cwd, cmd, &p, paths, api);
+        return files::execute(ns, cwd, cmd, p, paths, api, report);
     }
     if cmd == "Set-Location" && paths.len() != 1 {
         return Err(invalid(raw, "Expected one directory."));
     }
     let mut out = Vec::new();
     for path in paths {
-        let info = ns.info(&path).map_err(|e| error(&path, e))?;
+        let info = match ns.info(&path) {
+            Ok(info) => info,
+            Err(e) => {
+                if !report(error(&path, e)) {
+                    break;
+                }
+                continue;
+            }
+        };
         if cmd == "Set-Location" {
             if !info.directory {
                 return Err(invalid(&path, "Expected a directory."));

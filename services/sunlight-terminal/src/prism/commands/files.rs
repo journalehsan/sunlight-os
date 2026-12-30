@@ -127,7 +127,8 @@ fn content(
     *remaining = remaining
         .checked_sub(bytes.len())
         .ok_or_else(|| error(path, Failure::Limit))?;
-    let text = core::str::from_utf8(&bytes).map_err(|_| invalid(path, "Invalid UTF-8."))?;
+    let text = core::str::from_utf8(&bytes)
+        .map_err(|_| Object::error("InvalidData", "InvalidEncoding", path, "Invalid UTF-8."))?;
     if p.has("Raw") {
         out.push(string(text));
         return Ok(());
@@ -202,7 +203,8 @@ pub(super) fn execute(
     cmd: &str,
     p: &Params,
     paths: Vec<String>,
-    api: &mut impl ConsoleApi,
+    api: &core::cell::RefCell<&mut impl ConsoleApi>,
+    report: impl Fn(Object) -> bool,
 ) -> Result<Vec<Object>> {
     let mut out = Vec::new();
     let mut remaining: usize = 1024 * 1024;
@@ -212,61 +214,72 @@ pub(super) fn execute(
         if out.len() >= 8192 {
             return Err(fail(Failure::Limit));
         }
-        match cmd {
-            "Get-Item" => out.push(item(path, &ns.info(path).map_err(fail)?)),
-            "New-Item" => {
-                match p
-                    .get("ItemType")
-                    .unwrap_or("File")
-                    .to_ascii_lowercase()
-                    .as_str()
-                {
-                    "file" => ns.write(path, &[], WriteMode::Create),
-                    "directory" => ns.mkdir(path),
-                    _ => return Err(invalid(path, "Expected File or Directory.")),
-                }
-                .map_err(fail)?;
-                out.push(item(path, &ns.info(path).map_err(fail)?))
-            }
-            "Get-Content" => content(ns, path, p, &mut out, &mut remaining)?,
-            "Set-Content" | "Add-Content" => {
-                if p.get("Encoding")
-                    .is_some_and(|s| !s.eq_ignore_ascii_case("utf8"))
-                {
-                    return Err(invalid(path, "Only utf8 encoding is supported."));
-                }
-                let mut text = String::from(p.require("Value")?);
-                if !p.has("NoNewline") {
-                    text.push('\n')
-                }
-                let mode = if cmd == "Set-Content" {
-                    WriteMode::Replace
-                } else {
-                    WriteMode::Append
-                };
-                ns.write(path, text.as_bytes(), mode).map_err(fail)?
-            }
-            "Copy-Item" => copy(ns, path, &destination(ns, cwd, path, p)?, p.has("Recurse"))?,
-            "Move-Item" => ns
-                .rename(path, &destination(ns, cwd, path, p)?, p.has("Force"))
-                .map_err(fail)?,
-            "Remove-Item" => {
-                if path == "/" {
-                    return Err(fail(Failure::Denied));
-                }
-                if p.has("Confirm") && !confirmed(api, path) {
-                    continue;
-                }
-                if p.has("Recurse") {
-                    for (child, _) in walk(ns, path, true)?.into_iter().rev() {
-                        ns.remove(&child, p.has("Force"))
-                            .map_err(|e| error(&child, e))?
+        let result = (|| -> Result<()> {
+            match cmd {
+                "Get-Item" => out.push(item(path, &ns.info(path).map_err(fail)?)),
+                "New-Item" => {
+                    match p
+                        .get("ItemType")
+                        .unwrap_or("File")
+                        .to_ascii_lowercase()
+                        .as_str()
+                    {
+                        "file" => ns.write(path, &[], WriteMode::Create),
+                        "directory" => ns.mkdir(path),
+                        _ => return Err(invalid(path, "Expected File or Directory.")),
                     }
-                } else {
-                    ns.remove(path, p.has("Force")).map_err(fail)?
+                    .map_err(fail)?;
+                    out.push(item(path, &ns.info(path).map_err(fail)?))
                 }
+                "Get-Content" => content(ns, path, p, &mut out, &mut remaining)?,
+                "Set-Content" | "Add-Content" => {
+                    if p.get("Encoding")
+                        .is_some_and(|s| !s.eq_ignore_ascii_case("utf8"))
+                    {
+                        return Err(invalid(path, "Only utf8 encoding is supported."));
+                    }
+                    let mut text = String::from(p.require("Value")?);
+                    if !p.has("NoNewline") {
+                        text.push('\n')
+                    }
+                    let mode = if cmd == "Set-Content" {
+                        WriteMode::Replace
+                    } else {
+                        WriteMode::Append
+                    };
+                    ns.write(path, text.as_bytes(), mode).map_err(fail)?
+                }
+                "Copy-Item" => copy(ns, path, &destination(ns, cwd, path, p)?, p.has("Recurse"))?,
+                "Move-Item" => ns
+                    .rename(path, &destination(ns, cwd, path, p)?, p.has("Force"))
+                    .map_err(fail)?,
+                "Remove-Item" => {
+                    if path == "/" {
+                        return Err(fail(Failure::Denied));
+                    }
+                    if p.has("Confirm") && !confirmed(*api.borrow_mut(), path) {
+                        return Ok(());
+                    }
+                    if p.has("Recurse") {
+                        for (child, _) in walk(ns, path, true)?.into_iter().rev() {
+                            ns.remove(&child, p.has("Force"))
+                                .map_err(|e| error(&child, e))?
+                        }
+                    } else {
+                        ns.remove(path, p.has("Force")).map_err(fail)?
+                    }
+                }
+                _ => return Err(invalid(cmd, "Unavailable command.")),
             }
-            _ => return Err(invalid(cmd, "Unavailable command.")),
+            Ok(())
+        })();
+        if let Err(e) = result {
+            if binding_error(&e) {
+                return Err(e);
+            }
+            if !report(e) {
+                break;
+            }
         }
     }
     Ok(out)

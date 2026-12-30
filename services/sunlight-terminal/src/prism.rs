@@ -127,6 +127,7 @@ pub fn run(api: &mut impl ConsoleApi, colors: &Palette) -> u8 {
     }
 }
 fn run_with(api: &mut impl ConsoleApi, colors: &Palette, ns: Namespace) -> u8 {
+    let mut errors = Vec::<PipelineObject>::new();
     let mut success = true;
     let mut last = 0;
     let mut status = 0;
@@ -161,10 +162,12 @@ fn run_with(api: &mut impl ConsoleApi, colors: &Palette, ns: Namespace) -> u8 {
             .map_or((line, None), |(s, k)| (s, Some(k)));
         let Some(ast) = parse_line(source) else {
             let name = source.split_whitespace().next().unwrap_or("Prism");
-            api.write_error(&format!(
-                "{}: Invalid command.\r\n",
-                commands::resolve(name).unwrap_or("Prism")
-            ));
+            pipeline::parse_error(
+                api,
+                &mut errors,
+                commands::resolve(name).unwrap_or("Prism"),
+                "Invalid command.",
+            );
             status = 2;
             success = false;
             continue;
@@ -183,7 +186,7 @@ fn run_with(api: &mut impl ConsoleApi, colors: &Palette, ns: Namespace) -> u8 {
                         .any(|p| p.substitution.is_some() || p.arithmetic.is_some())
             })
         {
-            api.write_console_w("Unsupported syntax\r\n");
+            pipeline::parse_error(api, &mut errors, "Prism", "Unsupported syntax.");
             status = 2;
             success = false;
             continue;
@@ -199,6 +202,9 @@ fn run_with(api: &mut impl ConsoleApi, colors: &Palette, ns: Namespace) -> u8 {
                             .map(|p| {
                                 use sunshell::parser::Quote;
                                 if matches!(p.quote, Quote::Unquoted | Quote::Double) {
+                                    if p.text.eq_ignore_ascii_case("$Error.Count") {
+                                        return errors.len().to_string();
+                                    }
                                     if p.text == "$?" {
                                         return PropertyValue::Bool(success).to_string();
                                     }
@@ -218,8 +224,11 @@ fn run_with(api: &mut impl ConsoleApi, colors: &Palette, ns: Namespace) -> u8 {
         let rest = args[1..].join(" ");
         let previous = status;
         status = 0;
-        if commands::resolve(name).is_some() || stages.len() > 1 {
-            success = pipeline::execute(api, &ns, &mut cwd, &stages, prop);
+        if commands::resolve(name).is_some()
+            || stages.len() > 1
+            || name.eq_ignore_ascii_case("$Error")
+        {
+            success = pipeline::execute(api, &ns, &mut cwd, &stages, prop, &mut errors);
             continue;
         }
         if prop.is_some() {
@@ -227,7 +236,10 @@ fn run_with(api: &mut impl ConsoleApi, colors: &Palette, ns: Namespace) -> u8 {
             api.write_console_w("Unsupported expression\r\n");
             continue;
         }
-        if line == "$?" || line.eq_ignore_ascii_case("$LASTEXITCODE") {
+        if line == "$?"
+            || line.eq_ignore_ascii_case("$LASTEXITCODE")
+            || line.eq_ignore_ascii_case("$Error.Count")
+        {
             output(api, &format!("{name}\n"));
             success = true;
             continue;
