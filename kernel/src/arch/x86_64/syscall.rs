@@ -7590,6 +7590,22 @@ fn sys_storage_ctl(frame: &mut SyscallFrame) -> u64 {
         return (-1i64) as u64;
     }
     if matches!(frame.rdi, api::ENUMERATE | api::INVENTORY) {
+        #[cfg(feature = "vfs_c2j3a_candidate")]
+        if option_env!("SUNLIGHT_MINIX_RW") == Some("1")
+            && frame.rdi == api::ENUMERATE && frame.rsi == 0 && has_storage_admin()
+        {
+            // Explicit inventory only. A shared table is charged to its owner.
+            crate::sched::with_scheduler(|sched| {
+                for (idx, process) in sched.processes.iter().enumerate() {
+                    if sched.shared_process_index(idx) == idx {
+                        crate::serial_println!(
+                            "[MINIX-FD] pid={} parent={} fds={}",
+                            process.pid, process.ppid, process.fd_table.open_count()
+                        );
+                    }
+                }
+            });
+        }
         let Some(info) = crate::storage::DEVICES.lock().enumerate(frame.rsi as usize) else {
             return 0;
         };

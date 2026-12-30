@@ -1522,6 +1522,14 @@ impl Runtime {
         #[cfg(feature = "cpu_accounting_diag")]
         crate::telemetry::vfs_activity::completed(reply.caller.pid, reply.op);
         if self.file_publications[slot].as_ref().unwrap().detached {
+            if option_env!("SUNLIGHT_MINIX_RW") == Some("1") && reply.op == api::SYNC
+                && self.file_publications[slot].as_ref().unwrap().identity.uid == 0
+            {
+                crate::serial_println!(
+                    "[MINIX-SYNC] settled pid={} incarnation={} id={} errno={}",
+                    caller.pid, caller.incarnation, reply.request_id, reply.errno
+                );
+            }
             // Exit dropped the continuation, not the operation. Successful
             // OPEN still owes a CLOSE even if exit raced with validation.
             if reply.op == api::OPEN && reply.errno == 0 {
@@ -1772,6 +1780,15 @@ impl Runtime {
             if publication.op == api::ACQUIRE_BACKING || publication.cleanup.is_some() {
                 Self::detach_backing(&mut self.file_publications[slot]);
                 continue;
+            }
+            if option_env!("SUNLIGHT_MINIX_RW") == Some("1") && publication.op == api::SYNC
+                && publication.identity.uid == 0 && !publication.detached
+            {
+                crate::serial_println!(
+                    "[MINIX-SYNC] retire pid={} incarnation={} id={} dispatched={} replied={}",
+                    expected.pid, expected.incarnation, publication.id,
+                    publication.dispatched, publication.replied
+                );
             }
             if publication.mutation_pending() {
                 self.file_publications[slot].as_mut().unwrap().detached = true;

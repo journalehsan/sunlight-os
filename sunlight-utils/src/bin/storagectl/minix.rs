@@ -132,6 +132,18 @@ pub(super) fn run(source: u64, mode: &[u8]) -> Result<(), i64> {
         b"bench" => bench(),
         b"metadata" => metadata(),
         b"multi" => multi(source),
+        b"syncpeer" => sync_peer(),
+        b"killone" => interrupt_sync(source),
+        b"kills" => {
+            let start = now();
+            for count in 1..=500 {
+                interrupt_sync(source).map_err(|_| -5i64)?;
+                if count % 100 == 0 {
+                    diagnostic(format_args!("[MINIX] killed_children={count} ms={}", now() - start));
+                }
+            }
+            Ok(())
+        }
         b"processes" => {
             let start = now();
             for count in 1..=1000 {
@@ -148,6 +160,8 @@ pub(super) fn run(source: u64, mode: &[u8]) -> Result<(), i64> {
         b"links" => links(),
         b"transfers" => transfers(),
         b"names" => names(),
+        b"namecopy" => copy_names(),
+        b"namecheck" => check_names("/mnt/minix-test/names03a"),
         b"posix" => posix(1000),
         b"mixed" => {
             let start = now();
@@ -158,6 +172,7 @@ pub(super) fn run(source: u64, mode: &[u8]) -> Result<(), i64> {
                 count += 100;
                 if count % 1000 == 0 {
                     multi(source).map_err(|_| -5i64)?;
+                    interrupt_sync(source).map_err(|_| -5i64)?;
                     metadata().map_err(|_| -5i64)?;
                     transfers().map_err(|_| -5i64)?;
                 }
@@ -444,6 +459,52 @@ fn metadata() -> Result<(), Errno> {
 
 const SHARED: &[u8] = b"/mnt/minix-test/shared03a";
 const ALIAS: &[u8] = b"/mnt/minix-test/alias03a";
+
+// The parent waits for a completed data write. Only the exact kernel retirement
+// and reply receipts can establish whether a SYNC was actually interrupted.
+fn sync_peer() -> Result<(), Errno> {
+    let fd = open_with_flags(SHARED, O_RDWR | O_NOFOLLOW)?;
+    write_all(fd, b"x")?;
+    let start = now();
+    while now() - start < 5000 {
+        file_sync(fd)?;
+    }
+    Err(Errno::Failed)
+}
+
+fn interrupt_sync(source: u64) -> Result<(), Errno> {
+    let fd = open_with_flags_mode(SHARED, O_CREAT | O_EXCL | O_RDWR, 0o600)?;
+    let source = ::alloc::format!("{source}");
+    let child = spawn(
+        b"/bin/storagectl",
+        &[b"storagectl", b"minix", source.as_bytes(), b"syncpeer"],
+        None,
+    )?;
+    let start = now();
+    while fstat(fd)?.size == 0 {
+        if now() - start >= 5000 {
+            return Err(Errno::Failed);
+        }
+        yield_now();
+    }
+    sunlight_ipc::sleep_for_ns(10_000_000).map_err(|_| Errno::Failed)?;
+    kill(child, 9)?;
+    if waitpid(child)? != 137 {
+        return Err(Errno::Failed);
+    }
+    file_sync(fd)?;
+    close(fd)?;
+    let check = open(SHARED)?;
+    let mut bytes = [0; 2];
+    if read(check, &mut bytes)? != 1 || bytes[0] != b'x' {
+        return Err(Errno::Failed);
+    }
+    close(check)?;
+    unlink(SHARED)?;
+    dir_sync(ROOT)?;
+    diagnostic(format_args!("[MINIX] interrupted child={child} status=137 data_verified"));
+    Ok(())
+}
 
 // This probe must run before the privileged LIST_MOUNTS check. Do not grant
 // a test caller any rights. The owner verifies the same extent afterwards.
@@ -755,19 +816,100 @@ fn transfers() -> Result<(), Errno> {
     Ok(())
 }
 
+const NAMES: [&str; 5] = [
+    "سلام.txt",
+    "العربية.txt",
+    "متن English ۱۲۳.txt",
+    "سَلام.txt",
+    "می‌روم (۱).txt",
+];
+
+fn check_names(dir: &str) -> Result<(), Errno> {
+    let mut seen = [0; NAMES.len()];
+    let mut page = [0; DIRECTORY_PAGE_BYTES];
+    visit_directory_v1(dir.as_bytes(), &mut page, |record| {
+        if let Some(i) = NAMES.iter().position(|name| name.as_bytes() == record.name) {
+            seen[i] += 1;
+        }
+        true
+    })?;
+    if seen != [1; NAMES.len()] {
+        return Err(Errno::Failed);
+    }
+    for name in NAMES {
+        let path = ::alloc::format!("{dir}/{name}");
+        let fd = open_with_flags(path.as_bytes(), O_NOFOLLOW)?;
+        let mut bytes = [0; 60];
+        let n = read(fd, &mut bytes)?;
+        close(fd)?;
+        if &bytes[..n] != name.as_bytes() {
+            return Err(Errno::Failed);
+        }
+    }
+    diagnostic(format_args!(
+        "[MINIX] enumerated and reopened 5 UTF-8 names in {dir}"
+    ));
+    Ok(())
+}
+
+fn copy_names() -> Result<(), Errno> {
+    use sha2::{Digest, Sha256};
+    for (from, to) in [("/tmp", "/mnt/minix-test"), ("/mnt/minix-test", "/tmp")] {
+        let original = ::alloc::format!("{from}/names03a");
+        check_names(&original)?;
+        let target = ::alloc::format!("{to}/copy03b");
+        mkdir(target.as_bytes(), 0o700)?;
+        let parent = open_with_flags(target.as_bytes(), 0x1_0000 | O_NOFOLLOW | O_CLOEXEC)?;
+        let stage = ::alloc::format!("{target}/.stage");
+        for name in NAMES {
+            let src = ::alloc::format!("{original}/{name}");
+            let dest = ::alloc::format!("{target}/{name}");
+            let fd = open_with_flags(src.as_bytes(), O_NOFOLLOW)?;
+            let mut bytes = [0; 60];
+            let n = read(fd, &mut bytes)?;
+            close(fd)?;
+            let hash = Sha256::digest(&bytes[..n]);
+            let out = guarded_file_create(parent, stage.as_bytes(), 0o600, false)?;
+            write_all(out, &bytes[..n])?;
+            file_finish(out)?;
+            guarded_file_mutation(out, stage.as_bytes(), Some((parent, dest.as_bytes())))?;
+            close(out)?;
+            let fd = open_with_flags(dest.as_bytes(), O_NOFOLLOW)?;
+            bytes.fill(0);
+            let n = read(fd, &mut bytes)?;
+            close(fd)?;
+            if hash != Sha256::digest(&bytes[..n]) {
+                return Err(Errno::Failed);
+            }
+        }
+        close(parent)?;
+        check_names(&target)?;
+        for name in NAMES {
+            let path = ::alloc::format!("{target}/{name}");
+            let moved = ::alloc::format!("{to}/{name}");
+            rename_no_replace(path.as_bytes(), moved.as_bytes())?;
+            let fd = open_with_flags(moved.as_bytes(), O_NOFOLLOW)?;
+            let mut bytes = [0; 60];
+            let n = read(fd, &mut bytes)?;
+            close(fd)?;
+            if &bytes[..n] != name.as_bytes() {
+                return Err(Errno::Failed);
+            }
+            unlink(moved.as_bytes())?;
+        }
+        let path = ::alloc::ffi::CString::new(target).map_err(|_| Errno::Failed)?;
+        rmdir_v1(&path)?;
+        check_names(&original)?;
+    }
+    dir_sync(ROOT)
+}
+
 fn names() -> Result<(), Errno> {
-    let fixtures = [
-        "سلام.txt",
-        "العربية.txt",
-        "متن English ۱۲۳.txt",
-        "سَلام.txt",
-        "می‌روم (۱).txt",
-    ];
     for base in ["/mnt/minix-test", "/tmp"] {
         let dir = ::alloc::format!("{base}/names03a");
         mkdir(dir.as_bytes(), 0o700)?;
         let temp = ::alloc::format!("{dir}/temp");
-        for name in fixtures {
+        for name in NAMES {
             let path = ::alloc::format!("{dir}/{name}");
             let fd = open_with_flags_mode(temp.as_bytes(), O_CREAT | O_EXCL | O_WRONLY, 0o600)?;
             write_all(fd, name.as_bytes())?;
@@ -784,7 +926,7 @@ fn names() -> Result<(), Errno> {
         }
         diagnostic(format_args!(
             "[MINIX] {base} renamed and reopened {} UTF-8 names",
-            fixtures.len()
+            NAMES.len()
         ));
     }
     dir_sync(ROOT)
