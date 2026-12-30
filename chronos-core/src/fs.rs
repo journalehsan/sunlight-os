@@ -761,6 +761,83 @@ impl DriveTable {
         Ok(output)
     }
 
+    /// Persist only the guest changes. Guest filenames are never host paths.
+    pub fn snapshot_c(&self) -> Option<Vec<u8>> {
+        let c = self.drives.get(&DosDrive::C)?;
+        if c.overlay.len() + c.tombstones.len() > 4096 {
+            return None;
+        }
+        let mut bytes = b"SCOW01".to_vec();
+        for (path, entry) in c
+            .overlay
+            .iter()
+            .map(|(p, e)| (p, Some(e)))
+            .chain(c.tombstones.iter().map(|p| (p, None)))
+        {
+            let data = entry.map_or(&[][..], |e| e.data.as_slice());
+            if bytes.len() + 8 + path.len() + data.len() > 524288 {
+                return None;
+            }
+            bytes.push(entry.map_or(2, |e| u8::from(e.is_directory)));
+            bytes.push(entry.map_or(0, |e| e.attributes));
+            bytes.extend_from_slice(&u16::try_from(path.len()).ok()?.to_le_bytes());
+            bytes.extend_from_slice(&(data.len() as u32).to_le_bytes());
+            bytes.extend_from_slice(path.as_bytes());
+            bytes.extend_from_slice(data);
+        }
+        Some(bytes)
+    }
+
+    pub fn restore_c(&mut self, bytes: &[u8]) -> Option<()> {
+        if bytes.len() > 524288 {
+            return None;
+        }
+        let mut rest = bytes.strip_prefix(b"SCOW01")?;
+        let mut overlay = BTreeMap::new();
+        let mut tombstones = BTreeSet::new();
+        while !rest.is_empty() {
+            let (header, tail) = rest.split_at_checked(8)?;
+            let n = u16::from_le_bytes(header[2..4].try_into().ok()?) as usize;
+            let size = u32::from_le_bytes(header[4..].try_into().ok()?) as usize;
+            let (name, tail) = tail.split_at_checked(n)?;
+            let (data, tail) = tail.split_at_checked(size)?;
+            let name = core::str::from_utf8(name).ok()?;
+            let path = self.parse_external_path(DosDrive::C, name).ok()?;
+            if path != name || path.is_empty() || overlay.len() + tombstones.len() >= 4096 {
+                return None;
+            }
+            match header[0] {
+                0 | 1 if header[0] == 0 || size == 0 => {
+                    if overlay
+                        .insert(
+                            path,
+                            DosEntry {
+                                data: data.to_vec(),
+                                attributes: header[1],
+                                is_directory: header[0] == 1,
+                            },
+                        )
+                        .is_some()
+                    {
+                        return None;
+                    }
+                }
+                2 if size == 0 => {
+                    if !tombstones.insert(path) {
+                        return None;
+                    }
+                }
+                _ => return None,
+            }
+            rest = tail;
+        }
+        let c = self.drives.get_mut(&DosDrive::C)?;
+        c.overlay = overlay;
+        c.tombstones = tombstones;
+        c.space = None;
+        Some(())
+    }
+
     fn parse_external_path(&self, drive: DosDrive, path: &str) -> Result<String, DosError> {
         let mut current = BTreeMap::new();
         current.insert(drive, String::new());
@@ -1072,4 +1149,41 @@ mod tests {
         assert_eq!(entries[0].name, "CHRONOS.TXT");
         assert!(wildcard_matches(b"*.*", b"CHRONOS"));
     }
+}
+
+#[test]
+fn overlay_survives_base_revision() {
+    let mut before = DriveTable::new();
+    before
+        .add_base_file(DosDrive::C, "OLD.TXT", vec![1])
+        .unwrap();
+    before
+        .delete_file(&before.parse_path(b"OLD.TXT").unwrap())
+        .unwrap();
+    before
+        .import_overlay_entry(DosDrive::C, "SAVE.DAT", DosEntry::file(vec![42], 0))
+        .unwrap();
+    let data = before.snapshot_c().unwrap();
+    let mut after = DriveTable::new();
+    for file in ["OLD.TXT", "NEW.TXT"] {
+        after.add_base_file(DosDrive::C, file, vec![2]).unwrap()
+    }
+    after.restore_c(&data).unwrap();
+    assert!(after.restore_c(&data[..data.len() - 1]).is_none());
+    assert_eq!(after.snapshot_c().unwrap(), data);
+    assert_eq!(
+        after
+            .read_file(&after.parse_path(b"SAVE.DAT").unwrap())
+            .unwrap(),
+        [42]
+    );
+    assert_eq!(
+        after
+            .read_file(&after.parse_path(b"NEW.TXT").unwrap())
+            .unwrap(),
+        [2]
+    );
+    assert!(after
+        .read_file(&after.parse_path(b"OLD.TXT").unwrap())
+        .is_err());
 }

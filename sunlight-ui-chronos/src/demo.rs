@@ -321,6 +321,21 @@ mod tests {
         );
         assert_eq!(text.matches("No files selected").count(), 2);
         assert!(text.contains("F10 Menu"));
+        assert!(s.display().mouse().cursor_visible());
+        for (i, down) in [true, false].into_iter().enumerate() {
+            s.pointer(
+                chronos_core::MouseViewport::new(0, 0, 640, 200),
+                360,
+                28,
+                Some((0, down)),
+            );
+            for n in 0..500 {
+                s.pump(900000 + (i * 500 + n) as u64 * 16);
+            }
+            assert_eq!(s.display().mouse().buttons().bits(), u16::from(down));
+        }
+        assert_eq!(s.display().mouse().int33_function_count(12), 1);
+        assert!(screen(&s).lines().nth(19).unwrap().contains("COLORS"));
     }
 }
 
@@ -483,19 +498,15 @@ mod qualification {
                             self.initial =
                                 Some(self.app.views[0].session().unwrap().display().cell(41, 3));
                             self.app.command(2);
-                            self.app.update(Event::mouse_down(300, 200, 0));
-                            assert_eq!(
-                                self.app.views[0]
-                                    .session()
-                                    .unwrap()
-                                    .display()
-                                    .mouse()
-                                    .buttons()
-                                    .bits(),
-                                0,
-                                "DN did not request a visible INT 33h pointer"
-                            );
-                            self.app.update(Event::mouse_up(300, 200, 0));
+                            for (event, buttons) in [
+                                (Event::mouse_down(300, 200, 0), 1),
+                                (Event::mouse_up(300, 200, 0), 0),
+                            ] {
+                                self.app.update(event);
+                                let guest = self.app.views[0].session().unwrap().display();
+                                assert!(guest.mouse().cursor_visible());
+                                assert_eq!(guest.mouse().buttons().bits(), buttons);
+                            }
                             self.app
                                 .update(Event::key_press(0x50, true, false, false, false, false));
                         }
@@ -514,8 +525,7 @@ mod qualification {
                             self.app.command(5)
                         }
                         Scale::AdaptiveText => {
-                            // DN leaves the driver hidden. Exercise actual mouse delivery
-                            // in a second guest that requests INT 33h cell coordinates.
+                            // Also verify cell coordinates in an independent guest.
                             self.app.split = true;
                             self.app.select(1);
                             self.app.command(11);

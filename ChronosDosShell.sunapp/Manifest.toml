@@ -3,8 +3,8 @@ format = 1
 
 [application]
 id = "org.sunlight.chronos.shell"
-name = "Sunlight DOS Terminal"
-version = "0.1.0"
+name = "Chronos"
+version = "0.2.0"
 kind = "terminal-window"
 icon = "Resources/icon.tga"
 
@@ -17,7 +17,7 @@ working_directory = "C:\\"
 arguments = []
 
 [chronos]
-cpu = "8086"
+cpu = "386"
 memory_kb = 640
 code_page = 437
 

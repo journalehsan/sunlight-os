@@ -885,7 +885,7 @@ draw_one_cell_at_sidi:
 
 .v_plain_hidden:
     mov al, 0xDB
-    mov ah, 0x70
+    mov ah, 0x07
     call b8000_put
     inc cl
     call b8000_put
@@ -910,7 +910,7 @@ draw_one_cell_at_sidi:
     call b8000_put
     inc cl
     mov al, 0xDB
-    mov ah, 0x70
+    mov ah, 0x07
     call b8000_put
     jmp .v_done
 
@@ -976,7 +976,7 @@ draw_zstring:
     push bx
     push dx
     push ax
-    mov dl, ah
+    push ax
     mov ax, 0xB800
     mov es, ax
     xor ax, ax
@@ -989,11 +989,12 @@ draw_zstring:
     mov al, bl
     shl ax, 1
     add di, ax
+    pop dx                     ; MUL overwrites DX, restore attribute in DH
 .dz_loop:
     lodsb
     test al, al
     jz .dz_done
-    mov ah, dl
+    mov ah, dh
     stosw
     jmp .dz_loop
 .dz_done:

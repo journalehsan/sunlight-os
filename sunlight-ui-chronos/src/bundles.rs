@@ -1,6 +1,5 @@
 //! Private, disposable C drives. Imports only from fixed program lists.
 use super::{Runtime, Session};
-#[cfg(target_os = "none")]
 use alloc::format;
 use alloc::vec::Vec;
 use chronos_core::{CpuProfile, DosDrive, DriveAccess};
@@ -43,71 +42,68 @@ fn read(path: &str) -> Option<Vec<u8>> {
     result
 }
 
-// Only import fixed repository fixture paths. No guest-controlled host I/O,
-// overlay persistence, documents drive or sharing between the two guests.
 pub fn navigator() -> Option<Session> {
+    open("DN.COM")
+}
+pub fn shell() -> Option<Session> {
+    open("SUNSH.EXE")
+}
+
+fn program(name: &str) -> Option<Vec<u8>> {
+    read(&format!("ChronosDosShell.sunapp/Program/{name}"))
+}
+
+fn open(entry: &str) -> Option<Session> {
     #[cfg(target_os = "none")]
-    sunlight_libc::sun_exec::check_chronos_entry(
-        b"/Applications/DosNavigator.sunapp",
-        b"org.sunlight.chronos.dos-navigator",
-        b"/Applications/DosNavigator.sunapp/Program/DN.COM",
-        b"386",
-    )
-    .ok()?;
-    let launcher = read("DosNavigator.sunapp/Program/DN.COM")?;
-    let mut r = Runtime::from_program(&launcher, b"").ok()?;
-    r.set_executable_path(b"C:\\DN.COM");
-    r.set_application_id(b"org.sunlight.chronos.dos-navigator");
+    let admit = || {
+        sunlight_libc::sun_exec::check_chronos_entry(
+            b"/Applications/ChronosDosShell.sunapp",
+            b"org.sunlight.chronos.shell",
+            b"/Applications/ChronosDosShell.sunapp/Program/SUNSH.EXE",
+            b"386",
+        )
+        .ok()
+    };
+    #[cfg(target_os = "none")]
+    admit()?;
+    let mut r = Runtime::from_program(&program(entry)?, b"").ok()?;
+    r.set_application_id(b"org.sunlight.chronos.shell");
+    r.set_executable_path(format!("C:\\{entry}").as_bytes());
     r.set_cpu_profile(CpuProfile::I80386RealMode);
     #[cfg(target_os = "none")]
     r.set_guest_unix_time(sunlight_ipc::get_time_utc());
     let drives = r.drives_mut();
     drives.set_access(DosDrive::D, DriveAccess::ReadOnly);
     let mut last = "";
-    for line in include_str!("../../docs/audit/chronos-dn/dn-27/package.sha256").lines() {
-        let (_, file) = line.split_once("  ")?;
-        let Some(name) = file.strip_prefix("DosNavigator.sunapp/Program/") else {
-            continue;
-        };
+    let navigator = include_str!("../../docs/audit/chronos-dn/dn-23/program.sha256")
+        .lines()
+        .filter_map(|line| line.split_once("  ").map(|(_, file)| file));
+    for name in navigator.chain([
+        "SUNSH.EXE",
+        "AUTOEXEC.BAT",
+        "CHILD.BAT",
+        "MIDTERM.BAT",
+        "TESTS/SUNMINE.EXE",
+        "TESTS/VGALAB.COM",
+        "TESTS/PALCYCLE.COM",
+        "TESTS/SUNPAINT.COM",
+    ]) {
         if let Some((dir, _)) = name.split_once('/') {
             if dir != last {
                 drives.add_base_directory(DosDrive::C, dir).ok()?;
-                last = dir
+                last = dir;
             }
         }
-        drives.add_base_file(DosDrive::C, name, read(file)?).ok()?;
+        drives
+            .add_base_file(DosDrive::C, name, program(name)?)
+            .ok()?;
     }
+    #[cfg(target_os = "none")]
+    admit()?;
     Some(Session::new(r))
 }
 
-pub fn shell() -> Option<Session> {
-    #[cfg(target_os = "none")]
-    sunlight_libc::sun_exec::check_chronos_entry(
-        b"/Applications/ChronosDosShell.sunapp",
-        b"org.sunlight.chronos.shell",
-        b"/Applications/ChronosDosShell.sunapp/Program/SUNSH.EXE",
-        b"8086",
-    )
-    .ok()?;
-    let image = read("ChronosDosShell.sunapp/Program/SUNSH.EXE")?;
-    let mut r = Runtime::from_program(&image, b"").ok()?;
-    r.set_application_id(b"org.sunlight.chronos.shell");
-    r.set_executable_path(b"C:\\SUNSH.EXE");
-    #[cfg(target_os = "none")]
-    r.set_guest_unix_time(sunlight_ipc::get_time_utc());
-    let drives = r.drives_mut();
-    drives.set_access(DosDrive::D, DriveAccess::ReadOnly);
-    drives.add_base_file(DosDrive::C, "SUNSH.EXE", image).ok()?;
-    drives
-        .add_base_file(
-            DosDrive::C,
-            "AUTOEXEC.BAT",
-            read("ChronosDosShell.sunapp/Program/AUTOEXEC.BAT")?,
-        )
-        .ok()?;
-    Some(Session::new(r))
-}
 #[cfg(feature = "demo")]
 pub fn mines() -> Option<Runtime> {
-    Runtime::from_program(&read("SunlightMines.sunapp/Program/SUNMINE.EXE")?, b"").ok()
+    Runtime::from_program(&program("TESTS/SUNMINE.EXE")?, b"").ok()
 }

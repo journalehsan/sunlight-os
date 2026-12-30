@@ -10,15 +10,16 @@ import zipfile
 
 from dos_navigator_prepare import ROOT, SHA256
 
-BUNDLE = ROOT / "DosNavigator.sunapp"
+BUNDLE = ROOT / "ChronosDosShell.sunapp"
 INVENTORY = ROOT / "docs/audit/chronos-dn/dn-23/program.sha256"
 
 
 def verify_program(program, expected):
     files = {p.relative_to(program).as_posix(): p for p in program.rglob("*") if p.is_file()}
-    if files.keys() != expected.keys():
+    if not expected.keys() <= files.keys():
         raise ValueError("Program inventory does not match the authentic distribution")
-    for name, path in files.items():
+    for name in expected:
+        path = files[name]
         if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != expected[name]:
             raise ValueError(f"Program checksum mismatch: {name}")
 
@@ -26,7 +27,7 @@ def verify_program(program, expected):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", type=Path, help="verify against the original dn151.zip")
-    parser.add_argument("--output", type=Path, help="write a fresh DosNavigator.sunapp (requires --archive)")
+    parser.add_argument("--output", type=Path, help="write a fresh ChronosDosShell.sunapp (requires --archive)")
     args = parser.parse_args()
     expected = dict((name, digest) for digest, name in
                     (line.split("  ", 1) for line in INVENTORY.read_text().splitlines()))
@@ -48,10 +49,7 @@ def main():
             bundle = args.output
             if bundle.name != BUNDLE.name:
                 parser.error(f"--output must end in {BUNDLE.name}")
-            bundle.mkdir(parents=True)
-            for name in ("Manifest.toml", "README.md"):
-                shutil.copyfile(BUNDLE / name, bundle / name)
-            shutil.copytree(BUNDLE / "Resources", bundle / "Resources")
+            shutil.copytree(BUNDLE, bundle)
             for name, data in contents.items():
                 path = bundle / "Program" / name
                 path.parent.mkdir(parents=True, exist_ok=True)
@@ -60,11 +58,11 @@ def main():
     with (bundle / "Manifest.toml").open("rb") as stream:
         manifest = tomllib.load(stream)
     if (manifest["bundle"]["format"] != 1 or manifest["runtime"]["type"] != "chronos"
-            or manifest["application"]["id"] != "org.sunlight.chronos.dos-navigator"
-            or manifest["entry"] != {"executable": r"C:\DN.COM", "working_directory": "C:\\", "arguments": []}
+            or manifest["application"]["id"] != "org.sunlight.chronos.shell"
+            or manifest["entry"] != {"executable": r"C:\SUNSH.EXE", "working_directory": "C:\\", "arguments": []}
             or manifest["chronos"]["cpu"] != "386"
             or manifest["storage"]["c_base"] != ["Program"]
-            or manifest["permissions"] != dict(documents="none", clipboard=False, printing=False,
+            or manifest["permissions"] != dict(documents="read-write", clipboard=False, printing=False,
                                                serial=False, network=False)):
         raise ValueError("unexpected DN SunApp manifest")
     if not (bundle / manifest["application"]["icon"]).is_file():

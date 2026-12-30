@@ -196,7 +196,7 @@ fn lifecycle_and_resize() {
 
 #[test]
 fn mines_receives_the_same_logical_click_at_each_scale() {
-    let image = include_bytes!("../../SunlightMines.sunapp/Program/SUNMINE.EXE");
+    let image = include_bytes!("../../ChronosDosShell.sunapp/Program/TESTS/SUNMINE.EXE");
     for mode in [
         Scale::Original,
         Scale::Integer,
@@ -221,7 +221,8 @@ fn mines_receives_the_same_logical_click_at_each_scale() {
         let x = b.x + (b.w * 63 / 160) as i32;
         let y = b.y + (b.h * 7 / 50) as i32;
         assert_eq!(runtime(&v).cell(31, 3).character, 0xdb);
-        assert_eq!(runtime(&v).cell(31, 3).attribute, 0x70);
+        assert_eq!(runtime(&v).cell(31, 3).attribute, 0x07);
+        assert_eq!(runtime(&v).cell(29, 0).attribute, 0x1e);
         v.update(Event::mouse_down(x, y, 1));
         for n in 0..100 {
             tick(&mut v, 5000 + n);
@@ -287,5 +288,43 @@ fn focus_switching_releases_both_modifier_sides() {
         let shifts = |v: &ChronosView| runtime(v).memory.read_u8(0x40, 0x17) & 3;
         assert_eq!(shifts(&panes[1 - i]), 0);
         assert_eq!(shifts(&panes[i]), 3);
+    }
+}
+
+#[cfg(feature = "bundles")]
+#[test]
+fn shell_runs_packaged_guests() {
+    for command in [b"DN.COM\r".as_slice(), b"TESTS\\SUNMINE.EXE\r"] {
+        let mut r = sunlight_ui_chronos::bundles::shell()
+            .unwrap()
+            .into_runtime();
+        r.run_slice(10_000_000);
+        for &c in command {
+            r.inject_ascii(c);
+            r.run_slice(1_000_000);
+        }
+        let mut text = String::new();
+        for _ in 0..100 {
+            r.wake_from_timer();
+            r.run_slice(100_000);
+            text.clear();
+            for y in 0..25 {
+                for x in 0..80 {
+                    text.push(r.cell(x, y).character as char)
+                }
+                text.push('\n');
+            }
+            if text.contains("F10 Menu") || text.contains("Left=Reveal") {
+                break;
+            }
+        }
+        if command.starts_with(b"DN") {
+            assert!(text.contains("F10 Menu"), "{:?} {text}", r.state())
+        } else {
+            assert!(
+                text.contains("SUNLIGHT MINES") && text.contains("Left=Reveal"),
+                "{text}"
+            );
+        }
     }
 }

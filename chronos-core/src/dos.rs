@@ -1971,7 +1971,7 @@ mod tests {
         assert_eq!(runtime.cpu.ax, 0x0020);
         assert_eq!(runtime.cpu.ax, runtime.memory.read_u16(0x0040, 0x0010));
         assert_eq!(runtime.cpu.ax & 2, 0);
-        let image = include_bytes!("../../SunlightMines.sunapp/Program/SUNMINE.EXE");
+        let image = include_bytes!("../../ChronosDosShell.sunapp/Program/TESTS/SUNMINE.EXE");
         let mut mz_runtime = Runtime::from_program(image, &[]).unwrap();
         dispatch(&mut mz_runtime, 0x11).unwrap();
         assert_eq!(mz_runtime.cpu.ax, 0x0020);

@@ -1,4 +1,4 @@
-//! Per-runtime polling DOS mouse and overflow-safe Mode 13h viewport mapping.
+//! Per-runtime DOS mouse and overflow-safe Mode 13h viewport mapping.
 //!
 //! The reset range deliberately follows the conventional Mode 13h mouse
 //! convention of 0..639 horizontally and 0..199 vertically. Guests wanting
@@ -12,9 +12,9 @@ pub const DOS_MOUSE_DEFAULT_MAX_Y: u16 = 199;
 pub const DOS_MOUSE_BUTTON_COUNT: u16 = 3;
 pub const DOS_MOUSE_ERROR_INVALID_ARGUMENT: u16 = 0x0001;
 pub const DOS_MOUSE_ERROR_UNSUPPORTED: u16 = 0xffff;
-pub const INT33_TRACKED_FUNCTION_COUNT: usize = 9;
+pub const INT33_TRACKED_FUNCTION_COUNT: usize = 13;
 
-/// Initial polling-only INT 33h dispatcher. Successful supported functions
+/// INT 33h state and real-mode callback dispatcher. Successful supported functions
 /// clear CF. Reversed ranges return CF=1/AX=0001h, and deliberately unsupported
 /// functions return CF=1/AX=FFFFh; Chronos therefore never claims broader
 /// Microsoft Mouse Driver compatibility than it implements.
@@ -23,6 +23,7 @@ pub(crate) fn dispatch(runtime: &mut Runtime) -> Result<(), Trap> {
     runtime.mouse.record_int33_function(function);
     match function {
         0x0000 => {
+            runtime.set_mouse_handler(0, 0, 0);
             runtime.mouse.reset();
             if runtime.mouse.installed() {
                 runtime.cpu.ax = 0xffff;
@@ -31,6 +32,10 @@ pub(crate) fn dispatch(runtime: &mut Runtime) -> Result<(), Trap> {
                 runtime.cpu.ax = 0;
                 runtime.cpu.bx = 0;
             }
+            runtime.cpu.flags &= !CpuState::FLAG_CF;
+        }
+        0x000c => {
+            runtime.set_mouse_handler(runtime.cpu.cx, runtime.cpu.es, runtime.cpu.dx);
             runtime.cpu.flags &= !CpuState::FLAG_CF;
         }
         0x0001 => {

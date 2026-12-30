@@ -395,6 +395,9 @@ pub struct Runtime {
     text_attribute_generation: u64,
     io: crate::io::GuestIoDispatcher,
     pub(crate) mouse: crate::DosMouse,
+    mouse_handler: (u16, u16, u16),
+    mouse_return: Option<CpuState>,
+    mouse_events: VecDeque<(u16, u16, u16, u16)>,
     cooperative_yield_requested: bool,
     cooperative_yielded_last_slice: bool,
     cooperative_yield_count: u64,
@@ -413,7 +416,7 @@ pub struct Runtime {
     pub(crate) dta_offset: u16,
     pub(crate) arena: DosMemoryArena,
     pub(crate) active_process: DosProcess,
-    pub(crate) parent_process: Option<DosProcess>,
+    pub(crate) parents: Vec<DosProcess>,
     recovered_child_trap: Option<Trap>,
     pub(crate) last_delivered_child_result: Option<ChildResult>,
     pub(crate) cpu_profile: CpuProfile,
@@ -472,6 +475,9 @@ impl Runtime {
             text_attribute_generation: 0,
             io: crate::io::GuestIoDispatcher::default(),
             mouse: crate::DosMouse::default(),
+            mouse_handler: (0, 0, 0),
+            mouse_return: None,
+            mouse_events: VecDeque::new(),
             cooperative_yield_requested: false,
             cooperative_yielded_last_slice: false,
             cooperative_yield_count: 0,
@@ -490,7 +496,7 @@ impl Runtime {
             dta_offset: 0x0080,
             arena: DosMemoryArena::new(),
             active_process,
-            parent_process: None,
+            parents: Vec::new(),
             recovered_child_trap: None,
             last_delivered_child_result: None,
             cpu_profile: CpuProfile::I8086,
@@ -518,7 +524,7 @@ impl Runtime {
         runtime.handles = DosHandleTable::new();
         runtime.keyboard.clear();
         runtime.pending_input = None;
-        runtime.parent_process = None;
+        runtime.parents.clear();
         runtime.recovered_child_trap = None;
         runtime.last_delivered_child_result = None;
         runtime.mouse.reset();
@@ -648,6 +654,14 @@ impl Runtime {
         // DOS-owned low memory, separate from SFT and country case mapping.
         self.memory.write_u8(0x0800, 0x0400, 0xcf);
         self.set_interrupt_vector(0x2f, 0x0800, 0x0400);
+        // INT 21h/3533h clients probe the IVT and the first opcode before reset.
+        // A PUSHF/CALL FAR through the vector reaches the same host dispatcher.
+        if self.mouse.installed() {
+            self.memory.write_u8(0x0800, 0x0410, 0xcd);
+            self.memory.write_u8(0x0800, 0x0411, 0x33);
+            self.memory.write_u8(0x0800, 0x0412, 0xcf);
+            self.set_interrupt_vector(0x33, 0x0800, 0x0410);
+        }
     }
 
     pub(crate) fn interrupt_vector(&self, interrupt: u8) -> (u16, u16) {
@@ -802,7 +816,8 @@ impl Runtime {
         command_tail: &[u8],
         requested_environment: u16,
     ) -> Result<(), LoaderError> {
-        if self.parent_process.is_some() {
+        // SUNSH -> launcher -> DOS application. Bound suspended state.
+        if self.parents.len() >= 2 {
             return Err(LoaderError::UnsupportedExecutableFormat);
         }
         let image = self
@@ -866,7 +881,7 @@ impl Runtime {
             executable_path: path.display().as_bytes().to_vec(),
         };
         core::mem::swap(&mut child, &mut self.active_process);
-        self.parent_process = Some(child);
+        self.parents.push(child);
         self.cpu = self.active_process.cpu;
         self.dta_segment = self.active_process.dta_segment;
         self.dta_offset = self.active_process.dta_offset;
@@ -960,6 +975,8 @@ impl Runtime {
     }
 
     fn restore_parent(&mut self, result: ChildResult) {
+        self.set_mouse_handler(0, 0, 0);
+        self.mouse_return = None;
         // An interactive text parent must never inherit an unusable graphics
         // surface from a child that exited or trapped before restoring mode 03h.
         // This policy is based solely on the parent/child execution context.
@@ -968,8 +985,8 @@ impl Runtime {
         }
         let mut child = core::mem::replace(
             &mut self.active_process,
-            self.parent_process
-                .take()
+            self.parents
+                .pop()
                 .expect("restore_parent requires suspended parent"),
         );
         child.handles.close_nonstandard();
@@ -1044,9 +1061,60 @@ impl Runtime {
 
     pub fn set_mouse_enabled(&mut self, enabled: bool) {
         self.mouse = crate::DosMouse::new(enabled);
+        self.set_mouse_handler(0, 0, 0);
+        self.set_interrupt_vector(
+            0x33,
+            if enabled { 0x800 } else { 0 },
+            if enabled { 0x410 } else { 0 },
+        );
+    }
+
+    pub(crate) fn set_mouse_handler(&mut self, mask: u16, segment: u16, offset: u16) {
+        self.mouse_handler = (mask, segment, offset);
+        self.mouse_events.clear();
+    }
+
+    fn mouse_event(&mut self, event: u16) {
+        if self.mouse_handler.0 & event == 0 {
+            return;
+        }
+        let (x, y) = self.mouse.position();
+        let data = (event, self.mouse.buttons().bits(), x, y);
+        if event == 1 && self.mouse_events.back().is_some_and(|e| e.0 == 1) {
+            self.mouse_events.pop_back();
+        }
+        if self.mouse_events.len() == 32 {
+            self.mouse_events.pop_front();
+        }
+        self.mouse_events.push_back(data);
+    }
+
+    // Enter at an instruction boundary. Guest instructions, including the
+    // callback, share the ordinary slice budget. Never nest callbacks.
+    fn deliver_mouse_event(&mut self) {
+        if self.mouse_return.is_some() || self.cpu.flags & CpuState::FLAG_IF == 0 {
+            return;
+        }
+        let Some((event, buttons, x, y)) = self.mouse_events.pop_front() else {
+            return;
+        };
+        self.mouse_return = Some(self.cpu);
+        self.push_u16(self.cpu.cs);
+        self.push_u16(self.cpu.ip);
+        self.cpu.cs = self.mouse_handler.1;
+        self.cpu.ip = self.mouse_handler.2;
+        self.cpu.ax = event;
+        self.cpu.bx = buttons;
+        self.cpu.cx = x;
+        self.cpu.dx = y;
+        self.cpu.si = 0;
+        self.cpu.di = 0;
     }
 
     pub fn mouse_focus_changed(&mut self, focused: bool) {
+        if !focused {
+            self.mouse_events.clear();
+        }
         self.mouse.focus_changed(focused);
     }
 
@@ -1059,11 +1127,15 @@ impl Runtime {
     }
 
     pub fn inject_mouse_motion(&mut self, viewport: crate::MouseViewport, x: i32, y: i32) -> bool {
-        if self.video_mode == GuestVideoMode::Text80x25Color && !self.mouse.cursor_visible() {
+        if self.video_mode == GuestVideoMode::Text80x25Color
+            && !self.mouse.cursor_visible()
+            && self.mouse_handler.0 == 0
+        {
             return false;
         }
         let changed = self.mouse.native_motion(viewport, x, y);
         if changed {
+            self.mouse_event(1);
             self.wake_yielded(GuestWakeSource::MouseMotion);
         }
         changed
@@ -1077,11 +1149,20 @@ impl Runtime {
         button: u8,
         pressed: bool,
     ) -> bool {
-        if self.video_mode == GuestVideoMode::Text80x25Color && !self.mouse.cursor_visible() {
+        if self.video_mode == GuestVideoMode::Text80x25Color
+            && !self.mouse.cursor_visible()
+            && self.mouse_handler.0 == 0
+        {
             return false;
         }
+        let before = self.mouse.buttons();
         let changed = self.mouse.native_button(viewport, x, y, button, pressed);
         if changed {
+            if before != self.mouse.buttons() {
+                self.mouse_event(1 << (1 + 2 * button + u8::from(!pressed)));
+            } else {
+                self.mouse_event(1);
+            }
             self.wake_yielded(GuestWakeSource::MouseButton);
         }
         changed
@@ -1403,6 +1484,9 @@ impl Runtime {
         if !matches!(self.state, GuestState::Running) {
             return;
         }
+        if !self.mouse_events.is_empty() {
+            self.deliver_mouse_event();
+        }
         let instruction_cs = self.cpu.cs;
         let instruction_ip = self.cpu.ip;
         let mut segment_override = None;
@@ -1441,7 +1525,7 @@ impl Runtime {
             self.execute(opcode, segment_override, repeat, instruction_ip)
         };
         if let Err(trap) = result {
-            if self.parent_process.is_some() {
+            if !self.parents.is_empty() {
                 self.recovered_child_trap = Some(trap);
                 self.restore_parent(ChildResult {
                     code: 1,
@@ -1753,6 +1837,14 @@ impl Runtime {
             0xcb => {
                 self.cpu.ip = self.pop_u16();
                 self.cpu.cs = self.pop_u16();
+                if let Some(saved) = self.mouse_return {
+                    if (self.cpu.cs, self.cpu.ip, self.cpu.ss, self.cpu.sp)
+                        == (saved.cs, saved.ip, saved.ss, saved.sp)
+                    {
+                        self.cpu = saved;
+                        self.mouse_return = None;
+                    }
+                }
             }
             0xca => {
                 let bytes = self.fetch_u16();
@@ -2993,7 +3085,7 @@ impl Runtime {
     pub(crate) fn exit(&mut self, code: u8) -> Result<(), Trap> {
         self.active_process.searches.clear();
         self.active_process.search_index = 0;
-        if self.parent_process.is_some() {
+        if !self.parents.is_empty() {
             self.restore_parent(ChildResult {
                 code,
                 termination: TerminationType::Normal,
@@ -4815,7 +4907,7 @@ mod tests {
 
     #[test]
     fn sunlight_mines_bundle_loads_as_an_mz_guest() {
-        let image = include_bytes!("../../SunlightMines.sunapp/Program/SUNMINE.EXE");
+        let image = include_bytes!("../../ChronosDosShell.sunapp/Program/TESTS/SUNMINE.EXE");
         let mut runtime = Runtime::from_program(image, &[]).unwrap();
 
         for _ in 0..1_000 {
@@ -5906,7 +5998,7 @@ mod tests {
             assert_ne!(parent_psp, child_psp);
             runtime.run_slice(32);
             assert_eq!(runtime.current_psp(), parent_psp);
-            assert!(runtime.parent_process.is_none());
+            assert!(runtime.parents.is_empty());
             assert_eq!(*runtime.state(), GuestState::WaitingForInput);
             assert_eq!(runtime.last_delivered_child_result().unwrap().code, 7);
             assert!(runtime
@@ -6383,7 +6475,7 @@ mod tests {
         assert_eq!(runtime.current_psp(), shell_psp);
         assert_eq!(runtime.video_mode(), GuestVideoMode::Text80x25Color);
         assert_eq!(runtime.state(), &GuestState::WaitingForInput);
-        assert!(runtime.parent_process.is_none());
+        assert!(runtime.parents.is_empty());
         assert!(runtime
             .arena
             .blocks()
@@ -6949,7 +7041,7 @@ mod tests {
         assert_eq!(runtime.current_psp(), shell_psp);
         assert_eq!(runtime.video_mode(), GuestVideoMode::Text80x25Color);
         assert_eq!(runtime.state(), &GuestState::WaitingForInput);
-        assert!(runtime.parent_process.is_none());
+        assert!(runtime.parents.is_empty());
         assert!(runtime
             .arena
             .blocks()
@@ -7010,7 +7102,7 @@ mod tests {
             assert!(slices < 10_000, "bounded soak exceeded its slice cap");
         }
         assert_eq!(runtime.current_psp(), process_psp);
-        assert!(runtime.parent_process.is_none());
+        assert!(runtime.parents.is_empty());
         assert_eq!(runtime.arena.blocks(), arena_blocks.as_slice());
         assert_eq!(
             (0..=u16::MAX)

@@ -2059,7 +2059,7 @@ mod tests {
     }
 
     fn standalone_mines_app() -> ChronosApp {
-        let image = include_bytes!("../../SunlightMines.sunapp/Program/SUNMINE.EXE");
+        let image = include_bytes!("../../ChronosDosShell.sunapp/Program/TESTS/SUNMINE.EXE");
         let mut app = ChronosApp::new();
         app.runtime = Runtime::from_program(image, b"").unwrap();
         app.runtime

@@ -2,13 +2,11 @@
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
-OUT="$ROOT/SunlightMines.sunapp/Program/SUNMINE.EXE"
-# Also place a copy in the shell bundle's TESTS for direct launch regression.
-TESTS_OUT="$ROOT/ChronosDosShell.sunapp/Program/TESTS/SUNMINE.EXE"
+OUT="$ROOT/ChronosDosShell.sunapp/Program/TESTS/SUNMINE.EXE"
 PPC8086=${PPC8086:-ppc8086}
 RTL=${FPC_I8086_RTL:-}
 
-mkdir -p "$(dirname "$OUT")" "$(dirname "$TESTS_OUT")"
+mkdir -p "$(dirname "$OUT")"
 TMP_OUT="$OUT.tmp"
 trap 'rm -f "$TMP_OUT"' EXIT
 if command -v "$PPC8086" >/dev/null 2>&1 \
@@ -25,4 +23,3 @@ else
   exit 1
 fi
 mv -f "$TMP_OUT" "$OUT"
-cp -f "$OUT" "$TESTS_OUT"

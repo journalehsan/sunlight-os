@@ -32,6 +32,10 @@ impl Session {
     pub fn display(&self) -> &Runtime {
         &self.runtime
     }
+    /// Restore a host-authorized C overlay before running the first slice.
+    pub fn restore_c(&mut self, data: &[u8]) -> Option<()> {
+        self.runtime.drives_mut().restore_c(data)
+    }
     pub fn status(&self) -> &GuestState {
         self.runtime.state()
     }
