@@ -1,0 +1,53 @@
+[BOOT-MEM] stage=pre-scheduler free=947762 classes_2_to_15=[37454, 0, 4096, 0, 74, 3103, 0, 0, 0, 0, 0, 0, 0, 16] heap_used=246216 swap_configured=false pools=0 stored=0 zbytes=0 out_attempts=0 out_ok=0 in_ok=0 activations=0 scans=0 reclaimed=0 no_progress=0 candidates=0
+[MINIX] starting read-only VFS qualification
+[MINIX] cycles=100 opens=1000 ms=450 handles=0->0 heap=112346->112346
+[MINIX] small_open_read_close=1000 ms=180
+[MINIX] binary=30720000 ms=1460 sectors=522000 listings=10 sparse links metadata denial OK mounted /mnt/minix-test
+[BOOT-MEM] stage=phase-3 free=945699 classes_2_to_15=[37454, 0, 4096, 0, 83, 5157, 0, 0, 0, 0, 0, 0, 0, 16] heap_used=293728 swap_configured=false pools=0 stored=0 zbytes=0 out_attempts=0 out_ok=0 in_ok=0 activations=0 scans=0 reclaimed=0 no_progress=0 candidates=1984
+[init] VFS namespace ready before service spawn
+[SCHED] process_mark_finished pid=5 name='storagectl' reason=exit code=0
+[SCHED] process_reaped pid=5 name='storagectl' user_frames=24 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SCHED] process_mark_finished pid=42 name='storagectl' reason=exit code=0
+[SCHED] process_reaped pid=42 name='storagectl' user_frames=24 page_tables=8 swap_blocks=0 ipc_cleared=0
+[TTY]  cmd: storagectl mounts -> mount=9223372041149743142 device=1297743873 protected=0 /mnt/minix-test\n
+[TTY]  exit: storagectl mounts -> 0
+[SCHED] CREATED process #56 'cksum' idx=38 burst_score=256 (reused reaped slot)
+[SCHED] CREATED process #57 'cksum' idx=39 burst_score=256
+[SCHED] process_mark_finished pid=44 name='cksum' reason=exit code=0
+[SCHED] process_reaped pid=44 name='cksum' user_frames=8 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SCHED] process_mark_finished pid=45 name='cksum' reason=exit code=0
+[SCHED] process_reaped pid=45 name='cksum' user_frames=8 page_tables=8 swap_blocks=0 ipc_cleared=0
+[TTY]  cmd: cksum binary binary binary | cksum binary binary binary -> 4048590051 307200 binary\n4048590051 307200 binary\n4048590051 307200 binary\n
+[TTY]  exit: cksum binary binary binary | cksum binary binary binary -> 0
+[SCHED] process_mark_finished pid=46 name='storagectl' reason=exit code=1
+[SCHED] process_reaped pid=46 name='storagectl' user_frames=24 page_tables=8 swap_blocks=0 ipc_cleared=0
+[TTY]  cmd: storagectl unmount 9223372041149743142 -> storagectl: error -16\n
+[TTY]  exit: storagectl unmount 9223372041149743142 -> 1
+[SCHED] process_mark_finished pid=47 name='cat' reason=exit code=0
+[SCHED] process_reaped pid=47 name='cat' user_frames=8 page_tables=8 swap_blocks=0 ipc_cleared=0
+[TTY]  cmd: cat link -> Hello, MINIX v3!\n
+[TTY]  exit: cat link -> 0
+[MINIX] storage unmounted, no open mount handles
+[SCHED] process_mark_finished pid=49 name='storagectl' reason=exit code=0
+[SCHED] process_reaped pid=49 name='storagectl' user_frames=24 page_tables=8 swap_blocks=0 ipc_cleared=0
+[TTY]  cmd: storagectl unmount 9223372041149743142 -> <empty>
+[TTY]  exit: storagectl unmount 9223372041149743142 -> 0
+[SCHED] process_mark_finished pid=50 name='storagectl' reason=exit code=0
+[SCHED] process_reaped pid=50 name='storagectl' user_frames=24 page_tables=8 swap_blocks=0 ipc_cleared=0
+[TTY]  cmd: storagectl mounts -> <empty>
+[TTY]  exit: storagectl mounts -> 0
+[SCHED] process_mark_finished pid=51 name='cat' reason=exit code=1
+[SCHED] process_reaped pid=51 name='cat' user_frames=8 page_tables=8 swap_blocks=0 ipc_cleared=0
+[TTY]  cmd: cat /mnt/minix-test/hard -> cat: cannot open /mnt/minix-test/hard\n
+[TTY]  exit: cat /mnt/minix-test/hard -> 1
+[SCHED] process_mark_finished pid=41 name='sshl' reason=exit code=0
+[SCHED] process_reaped pid=41 name='sshl' user_frames=406 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY]  cmd: id -> uid=1000(user) gid=1000(user)\n
+[TTY]  exit: id -> 0
+[SCHED] process_mark_finished pid=54 name='storagectl' reason=exit code=1
+[SCHED] process_reaped pid=54 name='storagectl' user_frames=24 page_tables=8 swap_blocks=0 ipc_cleared=0
+[TTY]  cmd: storagectl mount 1 /mnt -> storagectl: error -1\n
+[TTY]  exit: storagectl mount 1 /mnt -> 1
+[SCHED] process_mark_finished pid=52 name='sshl' reason=exit code=0
+[SCHED] process_reaped pid=52 name='sshl' user_frames=406 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SHUTDOWN] acpi_s5 at_ms=194060

@@ -1,0 +1,8 @@
+ide1-cd0 (#block165): target/minix01/final.iso (raw, read-only)
+    Attached to:      /machine/unattached/device[5]
+    Removable device: not locked, tray closed
+    Cache mode:       writeback
+
+floppy0: [not inserted]
+    Attached to:      /machine/unattached/device[14]
+    Removable device: not locked, tray closed

@@ -1,0 +1,9 @@
+c77b9ab4e8ce05f12639131a4cf7590452a14aff7d16d31192e03d9481c2b0dc  empty.img
+ba02249910d1936e7586660aa18704df54788af9b5aeaf7d72fae12b17f86448  reference.img
+fsck.minix from util-linux 2.42.4
+Forcing filesystem check on empty.img.
+Forcing filesystem check on reference.img.
+empty.img: OK
+reference.img: OK
+c77b9ab4e8ce05f12639131a4cf7590452a14aff7d16d31192e03d9481c2b0dc  empty.img
+ba02249910d1936e7586660aa18704df54788af9b5aeaf7d72fae12b17f86448  reference.img

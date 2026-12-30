@@ -1,0 +1,15 @@
+sunlight-fs --lib
+test result: ok. 159 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+sunlight-vfs-server --lib
+test result: ok. 113 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+sunlight-fs --test minix -- --include-ignored --nocapture
+
+running 4 tests
+test short_and_random_media_never_escapes_sector_bounds ... ok
+binary SHA256 461df2a9bfa373d5bf946e5c2120ef861b7fef1da940ddb41c481f9b2619a351
+test malformed ... ok
+test namespace ... ok
+sparse SHA256 69a0caaac175287170c7ec9e445d441c624f1ef6fad8d14783452f22e9cbb980
+test linux_reference ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s

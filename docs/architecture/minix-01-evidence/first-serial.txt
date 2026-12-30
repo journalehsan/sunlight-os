@@ -1,0 +1,24 @@
+[BOOT-MEM] stage=pre-scheduler free=947765 classes_2_to_15=[37453, 0, 4096, 0, 74, 3102, 0, 0, 0, 0, 0, 0, 0, 16] heap_used=246216 swap_configured=false pools=0 stored=0 zbytes=0 out_attempts=0 out_ok=0 in_ok=0 activations=0 scans=0 reclaimed=0 no_progress=0 candidates=0
+[MINIX] starting read-only VFS qualification
+[MINIX] cycles=100 opens=1000 ms=290 handles=0->0 heap=112346->112346
+[MINIX] binary=3072000 ms=110 listings=10 sparse links metadata denial OK mounted /mnt/minix-test
+[BOOT-MEM] stage=phase-3 free=945714 classes_2_to_15=[37453, 0, 4096, 0, 83, 5144, 0, 0, 0, 0, 0, 0, 0, 16] heap_used=293600 swap_configured=false pools=0 stored=0 zbytes=0 out_attempts=0 out_ok=0 in_ok=0 activations=0 scans=0 reclaimed=0 no_progress=0 candidates=1984
+[init] VFS namespace ready before service spawn
+[SCHED] CREATED process #64 'cksum' idx=44 burst_score=256 (reused reaped slot)
+[SCHED] process_mark_finished pid=52 name='cksum' reason=exit code=0
+[SCHED] process_reaped pid=52 name='cksum' user_frames=8 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SCHED] process_mark_finished pid=59 name='sunlight-edit' reason=exit code=0
+[SCHED] process_reaped pid=59 name='sunlight-edit' user_frames=685 page_tables=11 swap_blocks=0 ipc_cleared=0
+[SCHED] process_mark_finished pid=58 name='sunlight-files' reason=exit code=0 (external)
+[SCHED] process_reaped pid=58 name='sunlight-files' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_mark_finished pid=57 name='sunlight-files' reason=exit code=0
+[SCHED] process_reaped pid=57 name='sunlight-files' user_frames=5587 page_tables=20 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #72 'cksum' idx=44 burst_score=256 (reused reaped slot)
+[SCHED] CREATED process #73 'cksum' idx=45 burst_score=256 (reused reaped slot)
+[SCHED] process_mark_finished pid=60 name='cksum' reason=exit code=0
+[SCHED] process_reaped pid=60 name='cksum' user_frames=8 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SCHED] process_mark_finished pid=61 name='cksum' reason=exit code=0
+[SCHED] process_reaped pid=61 name='cksum' user_frames=8 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SCHED] process_mark_finished pid=47 name='sunlight-terminal' reason=exit code=0
+[SCHED] process_reaped pid=47 name='sunlight-terminal' user_frames=4651 page_tables=18 swap_blocks=0 ipc_cleared=0
+[SHUTDOWN] acpi_s5 at_ms=254510

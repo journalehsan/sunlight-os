@@ -1,0 +1,21 @@
+rustc 1.98.0-nightly (8954863c8 2026-06-05)
+binary: rustc
+commit-hash: 8954863c81df429ebf96ea38a16c76f209995833
+commit-date: 2026-06-05
+host: x86_64-unknown-linux-gnu
+release: 1.98.0-nightly
+LLVM version: 22.1.6
+QEMU emulator version 11.2.0
+Copyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers
+mkfs.minix from util-linux 2.42.4
+fsck.minix from util-linux 2.42.4
+516585bb7401be38fb1e067ccfccd8a1d80a720f94ff38ee9668309a33bb2931  /boot/vmlinuz-6.18-x86_64
+1897e0584ba11348af1a56708545807bbe7673d4cc0e23a0f2aae7cdaf65fe15  /lib/modules/6.18.70-1-MANJARO/kernel/fs/minix/minix.ko.zst
+5ed5674868183107ea4f0a42b34799af6fe8efee
+    Finished `release` profile [optimized] target(s) in 1.21s
+    Finished `release` profile [optimized] target(s) in 0.23s
+    Finished `release` profile [optimized] target(s) in 7.07s
+Release features: --features boot_resources --features demand_main_stack --features alpha_display --features alpha_top --features alpha_font --features alpha_icons --features alpha_prompt
+Document features:
+    Finished `release` profile [optimized] target(s) in 3m 06s
+hybrid ISO ready: target/minix01/final.iso
