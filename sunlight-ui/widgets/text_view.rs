@@ -123,26 +123,6 @@ impl<'a> TextView<'a> {
     }
 
     fn clipped_line<'b>(&self, line: &'b str, width: u32) -> &'b str {
-        if width == 0 {
-            return "";
-        }
-        let max_chars = if let Some(font) = self.font {
-            let glyph_w = font.measure_w("M").max(1);
-            (width / glyph_w).max(1) as usize
-        } else {
-            ((width as usize) / 8).max(1)
-        };
-        if line.len() <= max_chars {
-            return line;
-        }
-
-        let mut end = 0usize;
-        for (count, (idx, ch)) in line.char_indices().enumerate() {
-            if count >= max_chars {
-                break;
-            }
-            end = idx + ch.len_utf8();
-        }
-        &line[..end]
+        crate::font::label::clip_prefix(self.font, line, width)
     }
 }

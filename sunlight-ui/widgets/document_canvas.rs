@@ -1049,22 +1049,7 @@ fn measure_text_width(font: Option<&dyn VecText>, text: &str) -> u32 {
 }
 
 fn clip_text_to_width<'a>(font: Option<&dyn VecText>, text: &'a str, max_w: u32) -> &'a str {
-    if max_w == 0 {
-        return "";
-    }
-    if measure_text_width(font, text) <= max_w {
-        return text;
-    }
-
-    let mut end = 0;
-    for (idx, ch) in text.char_indices() {
-        let next = idx + ch.len_utf8();
-        if measure_text_width(font, &text[..next]) > max_w {
-            break;
-        }
-        end = next;
-    }
-    &text[..end]
+    crate::font::label::clip_prefix(font, text, max_w)
 }
 
 #[allow(clippy::too_many_arguments)] // Font/layout inputs belong to the retained paint API.

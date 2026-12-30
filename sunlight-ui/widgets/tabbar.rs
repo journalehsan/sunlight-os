@@ -36,6 +36,15 @@ impl<'a> TabBar<'a> {
     }
 
     pub fn draw(&self, canvas: &mut Canvas, theme: &Theme) {
+        self.draw_with_font(canvas, theme, None);
+    }
+
+    pub fn draw_with_font(
+        &self,
+        canvas: &mut Canvas,
+        theme: &Theme,
+        font: Option<&dyn crate::VecText>,
+    ) {
         // Background strip
         canvas.fill_rect(self.rect, theme.panel);
         // Bottom separator
@@ -67,7 +76,22 @@ impl<'a> TabBar<'a> {
             } else {
                 theme.text_dim
             };
-            canvas.draw_text_centered(r, label, text_color);
+            if let Some(font) = font {
+                let area = r;
+                if let Some(clip) = area.intersect(Rect::new(0, 0, canvas.width, canvas.height)) {
+                    let x = area.x + (area.w as i32 - font.measure_w(label) as i32) / 2;
+                    font.draw_vcenter(
+                        &mut canvas.sub_canvas(clip),
+                        label,
+                        x - clip.x,
+                        area.y - clip.y,
+                        area.h,
+                        text_color,
+                    );
+                }
+            } else {
+                canvas.draw_text_centered(r, label, text_color);
+            }
 
             // Active tab: accent underline
             if is_active {

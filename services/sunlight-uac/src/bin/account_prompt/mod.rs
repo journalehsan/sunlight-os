@@ -74,8 +74,7 @@ impl App for Prompt {
         label(c, t, Rect::new(16, 134, 100, 28), "Password:");
         let field = Rect::new(112, 134, 292, 30);
         c.fill_rounded_rect(field, 4, t.accent.darken(50));
-        let masked = "•"
-            .repeat(core::str::from_utf8(self.password.value()).map_or(0, |s| s.chars().count()));
+        let masked = "•".repeat(self.password.mask_count());
         label(c, t, field, &masked);
         label(c, t, Rect::new(16, 172, 388, 36), self.status);
         button(

@@ -129,7 +129,7 @@ impl<'a, const N: usize> TextInput<'a, N> {
         } else {
             text
         };
-        self.len = floor_char_boundary(text, text.len().min(N));
+        self.len = bounded_end(text, text.len().min(N));
         self.cursor = self.len;
         self.selection_anchor = None;
         self.buf[..self.len].copy_from_slice(&text.as_bytes()[..self.len]);
@@ -311,28 +311,22 @@ impl<'a, const N: usize> TextInput<'a, N> {
 
     fn visible_text(&self) -> (&str, usize) {
         let value = self.value();
-        let max_chars = self.max_visible_chars();
-        if value.chars().count() <= max_chars {
-            return (value, 0);
+        use unicode_segmentation::UnicodeSegmentation;
+        let width = self.rect.w.saturating_sub(13);
+        let mut start = 0;
+        if self.measure(&value[..self.cursor]) > width {
+            start = self.cursor;
+            for (i, _) in value[..self.cursor].grapheme_indices(true).rev() {
+                if self.measure(&value[i..self.cursor]) > width {
+                    break;
+                }
+                start = i;
+            }
         }
-        let cursor_chars = value[..self.cursor].chars().count();
-        let total_chars = value.chars().count();
-        let mut start_chars = cursor_chars.saturating_sub(max_chars.saturating_sub(1));
-        if start_chars + max_chars > total_chars {
-            start_chars = total_chars.saturating_sub(max_chars);
-        }
-        let start_byte = nth_char_byte(value, start_chars);
-        let end_byte = nth_char_byte(value, (start_chars + max_chars).min(total_chars));
-        (&value[start_byte..end_byte], start_byte)
-    }
-
-    fn max_visible_chars(&self) -> usize {
-        let inner_w = self.rect.w.saturating_sub(12);
-        let glyph_w = self
-            .font
-            .map(|font| font.measure_w("M").max(1) as usize)
-            .unwrap_or(8);
-        ((inner_w as usize) / glyph_w).max(1)
+        (
+            crate::font::label::clip_prefix(self.font, &value[start..], width),
+            start,
+        )
     }
 
     pub fn update(&mut self, event: Event) -> bool {
@@ -640,8 +634,8 @@ impl<'a, const N: usize> TextInput<'a, N> {
         }
         let (start, end) = self.selection_range().unwrap_or((self.cursor, self.cursor));
         let retained = self.len - (end - start);
-        let insert_len = floor_char_boundary(text, text.len().min(N.saturating_sub(retained)));
-        if start == end && insert_len == 0 {
+        let insert_len = bounded_end(text, text.len().min(N.saturating_sub(retained)));
+        if insert_len == 0 && (start == end || !text.is_empty()) {
             return false;
         }
         self.buf.copy_within(end..self.len, start + insert_len);
@@ -771,8 +765,9 @@ impl<'a, const N: usize> TextInput<'a, N> {
         let (visible, start) = self.visible_text();
         let relative = (x - self.rect.x - 6).max(0) as u32;
         let mut previous = 0usize;
-        for (index, ch) in visible.char_indices() {
-            let next = index + ch.len_utf8();
+        use unicode_segmentation::UnicodeSegmentation;
+        for (index, ch) in visible.grapheme_indices(true) {
+            let next = index + ch.len();
             let left = self.measure(&visible[..index]);
             let right = self.measure(&visible[..next]);
             if relative < left + (right.saturating_sub(left) / 2) {
@@ -828,22 +823,16 @@ fn clipboard_text_available() -> bool {
     }
 }
 
-fn nth_char_byte(text: &str, char_index: usize) -> usize {
-    if char_index == 0 {
-        return 0;
+fn bounded_end(text: &str, index: usize) -> usize {
+    use unicode_segmentation::UnicodeSegmentation;
+    if index >= text.len() {
+        return text.len();
     }
-    text.char_indices()
-        .nth(char_index)
-        .map(|(idx, _)| idx)
-        .unwrap_or(text.len())
-}
-
-fn floor_char_boundary(text: &str, mut index: usize) -> usize {
-    index = index.min(text.len());
-    while index > 0 && !text.is_char_boundary(index) {
-        index -= 1;
-    }
-    index
+    text.grapheme_indices(true)
+        .map(|(i, g)| i + g.len())
+        .take_while(|&i| i <= index)
+        .last()
+        .unwrap_or(0)
 }
 
 fn previous_char_boundary(text: &str, index: usize) -> usize {

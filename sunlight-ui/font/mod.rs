@@ -28,6 +28,26 @@ pub trait VecText {
     ) -> Option<alloc::vec::Vec<alloc::boxed::Box<dyn PreparedRow + '_>>> {
         None
     }
+    /// Emit disjoint visual spans for a logical selection in this painted line.
+    fn selection_spans(
+        &self,
+        text: &str,
+        range: core::ops::Range<usize>,
+        emit: &mut dyn FnMut(i32, u32),
+    ) {
+        if range.is_empty() || text.get(range.clone()).is_none() {
+            return;
+        }
+        #[cfg(feature = "rich-label")]
+        if let Some(layout) = self.editing_line(text) {
+            layout.highlight(range, emit);
+            return;
+        }
+        emit(
+            self.measure_w(&text[..range.start]) as i32,
+            self.measure_w(&text[range]),
+        );
+    }
     /// Draw `text` at `(x, y)` — `y` is the top of the em box. Returns new x.
     fn draw(&self, canvas: &mut Canvas, text: &str, x: i32, y: i32, color: Color) -> i32;
     /// Draw `text` vertically centred within a `height`-px band starting at `y`.

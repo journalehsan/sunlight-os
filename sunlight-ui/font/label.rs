@@ -13,6 +13,23 @@ pub struct LabelLayout {
     pub line_count: usize,
 }
 
+pub(crate) fn clip_prefix<'a>(font: Option<&dyn VecText>, text: &'a str, width: u32) -> &'a str {
+    if let Some(font) = font {
+        if font.measure_w(text) <= width {
+            return text;
+        }
+        return &text[..crate::font::label::fitting_end(text, width, font)];
+    }
+    use unicode_segmentation::UnicodeSegmentation;
+    let end = text
+        .grapheme_indices(true)
+        .map(|(i, g)| i + g.len())
+        .take_while(|&i| Canvas::measure_text(&text[..i]) <= width)
+        .last()
+        .unwrap_or(0);
+    &text[..end]
+}
+
 fn fitting_end(text: &str, width: u32, font: &dyn VecText) -> usize {
     // Measure bounded groups of graphemes, then check individual boundaries
     // within the first group that goes past the available width.

@@ -654,14 +654,15 @@ fn clip_text_to_width(font: Option<&dyn VecText>, value: &str, max_width: u32) -
     }
 
     let mut out = String::new();
-    for ch in value.chars() {
+    use unicode_segmentation::UnicodeSegmentation;
+    for ch in value.graphemes(true) {
         let mut candidate = out.clone();
-        candidate.push(ch);
+        candidate.push_str(ch);
         candidate.push_str(ellipsis);
         if measured_width(font, candidate.as_str()) > max_width {
             break;
         }
-        out.push(ch);
+        out.push_str(ch);
     }
     out.push_str(ellipsis);
     out

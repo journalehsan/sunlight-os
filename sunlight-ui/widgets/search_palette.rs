@@ -11,6 +11,7 @@ use crate::{
     paint::Canvas,
     theme::Theme,
 };
+use unicode_segmentation::UnicodeSegmentation;
 
 /// MiniType faces for the Search Palette (shell passes `sun_font::Typography`).
 #[derive(Clone, Copy, Default)]
@@ -23,7 +24,7 @@ pub struct SearchPaletteFonts<'a> {
     pub small: Option<&'a dyn VecText>,
 }
 
-/// Maximum characters stored in a toolkit search field.
+/// Maximum UTF-8 bytes stored in a toolkit search field.
 pub const SEARCH_FIELD_CAP: usize = 64;
 /// Visible result rows per page.
 pub const SEARCH_PAGE_ROWS: usize = 6;
@@ -60,67 +61,77 @@ impl<const N: usize> BoundedSearchField<N> {
 
     pub fn set_text(&mut self, text: &str) {
         let bytes = text.as_bytes();
-        let n = bytes.len().min(N);
+        let n = text
+            .grapheme_indices(true)
+            .map(|(i, g)| i + g.len())
+            .take_while(|&i| i <= N)
+            .last()
+            .unwrap_or(0);
         self.buf[..n].copy_from_slice(&bytes[..n]);
         self.len = n;
         self.cursor = n;
     }
 
     pub fn insert(&mut self, byte: u8) -> bool {
-        if self.len >= N {
+        byte.is_ascii() && self.insert_char(char::from(byte))
+    }
+
+    fn insert_char(&mut self, ch: char) -> bool {
+        let n = ch.len_utf8();
+        if n > N - self.len {
             return false;
         }
-        let mut i = self.len;
-        while i > self.cursor {
-            self.buf[i] = self.buf[i - 1];
-            i -= 1;
-        }
-        self.buf[self.cursor] = byte;
-        self.len += 1;
-        self.cursor += 1;
+        self.buf.copy_within(self.cursor..self.len, self.cursor + n);
+        ch.encode_utf8(&mut self.buf[self.cursor..self.cursor + n]);
+        self.len += n;
+        self.cursor += n;
         true
     }
 
     pub fn backspace(&mut self) -> bool {
-        if self.cursor == 0 {
+        let end = self.cursor;
+        if !self.move_left() {
             return false;
         }
-        let mut i = self.cursor - 1;
-        while i + 1 < self.len {
-            self.buf[i] = self.buf[i + 1];
-            i += 1;
-        }
-        self.len -= 1;
-        self.cursor -= 1;
+        self.buf.copy_within(end..self.len, self.cursor);
+        self.len -= end - self.cursor;
         true
     }
 
     pub fn delete_forward(&mut self) -> bool {
-        if self.cursor >= self.len {
+        let start = self.cursor;
+        if !self.move_right() {
             return false;
         }
-        let mut i = self.cursor;
-        while i + 1 < self.len {
-            self.buf[i] = self.buf[i + 1];
-            i += 1;
-        }
-        self.len -= 1;
+        self.buf.copy_within(self.cursor..self.len, start);
+        self.len -= self.cursor - start;
+        self.cursor = start;
         true
     }
 
     pub fn move_left(&mut self) -> bool {
-        if self.cursor == 0 {
+        let Some((prev, _)) = self
+            .value()
+            .grapheme_indices(true)
+            .rev()
+            .find(|&(i, _)| i < self.cursor)
+        else {
             return false;
-        }
-        self.cursor -= 1;
+        };
+        self.cursor = prev;
         true
     }
 
     pub fn move_right(&mut self) -> bool {
-        if self.cursor >= self.len {
+        let Some(next) = self
+            .value()
+            .grapheme_indices(true)
+            .map(|(i, g)| i + g.len())
+            .find(|&i| i > self.cursor)
+        else {
             return false;
-        }
-        self.cursor += 1;
+        };
+        self.cursor = next;
         true
     }
 
@@ -145,7 +156,7 @@ impl<const N: usize> BoundedSearchField<N> {
         match ch {
             '\u{8}' => self.backspace(),
             '\n' | '\r' => false,
-            c if (c.is_ascii_graphic() || c == ' ') && (c as u32) <= 0x7F => self.insert(c as u8),
+            c if !c.is_control() && !matches!(c, '\u{2028}' | '\u{2029}') => self.insert_char(c),
             _ => false,
         }
     }
@@ -184,14 +195,20 @@ impl<const N: usize> BoundedSearchField<N> {
         } else {
             let value = self.value();
             if let Some(f) = font {
-                f.draw_vcenter(canvas, value, text_x, rect.y, rect.h, theme.text);
+                let field = Rect::new(text_x, rect.y, rect.w.saturating_sub(24), rect.h);
+                let Some(clip) = field.intersect(Rect::new(0, 0, canvas.width, canvas.height))
+                else {
+                    return;
+                };
+                let caret = super::caret_x_at_byte(Some(f), value, self.cursor);
+                let scroll = caret.saturating_sub(field.w.saturating_sub(2));
+                let mut surface = canvas.sub_canvas(clip);
+                let x = text_x - clip.x - scroll as i32;
+                f.draw_vcenter(&mut surface, value, x, rect.y - clip.y, rect.h, theme.text);
                 if self.active {
-                    let prefix_end = self.cursor.min(value.len());
-                    let prefix = value.get(..prefix_end).unwrap_or(value);
-                    let cursor_x = text_x + f.measure_w(prefix) as i32 + 1;
-                    canvas.vline(
-                        cursor_x,
-                        rect.y + 8,
+                    surface.vline(
+                        x + caret as i32 + 1,
+                        rect.y - clip.y + 8,
                         rect.h.saturating_sub(16),
                         theme.accent,
                     );
@@ -199,7 +216,7 @@ impl<const N: usize> BoundedSearchField<N> {
             } else {
                 canvas.draw_text(text_x, rect.y + (rect.h as i32 - 10) / 2, value, theme.text);
                 if self.active {
-                    let cursor_x = text_x + (self.cursor as i32) * 6;
+                    let cursor_x = text_x + Canvas::measure_text(&value[..self.cursor]) as i32;
                     canvas.vline(
                         cursor_x,
                         rect.y + 6,
@@ -559,6 +576,17 @@ pub fn search_page_count(item_count: usize, page_capacity: usize) -> usize {
 mod tests {
     use super::*;
 
+    #[test]
+    fn field_does_not_split_persian_or_combining_graphemes() {
+        let mut field = BoundedSearchField::<7>::new();
+        field.set_text("سَe\u{301}ب");
+        assert_eq!(field.value(), "سَe\u{301}");
+        assert!(field.backspace());
+        assert!(field.handle_char('ب'));
+        assert!(field.move_home());
+        assert!(field.delete_forward());
+        assert_eq!(field.value(), "ب");
+    }
     #[test]
     fn field_bounds_query_length() {
         let mut f = BoundedSearchField::<8>::new();

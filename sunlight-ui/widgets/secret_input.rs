@@ -1,3 +1,5 @@
+use unicode_segmentation::UnicodeSegmentation;
+
 /// No clipboard, selection, debug representation, heap allocation, or plaintext draw.
 pub struct SecretInput {
     bytes: [u8; 128],
@@ -23,14 +25,21 @@ impl SecretInput {
     pub fn value(&self) -> &[u8] {
         &self.bytes[..self.len]
     }
+    pub fn mask_count(&self) -> usize {
+        core::str::from_utf8(self.value())
+            .unwrap_or("")
+            .graphemes(true)
+            .count()
+    }
     pub fn key(&mut self, c: char) {
         if c == '\u{8}' || c == '\u{7f}' {
             if self.len > 0 {
                 let old = self.len;
-                self.len -= 1;
-                while self.len > 0 && self.bytes[self.len] & 0xc0 == 0x80 {
-                    self.len -= 1;
-                }
+                self.len = core::str::from_utf8(self.value())
+                    .unwrap_or("")
+                    .grapheme_indices(true)
+                    .next_back()
+                    .map_or(0, |(byte, _)| byte);
                 clear_secret(&mut self.bytes[self.len..old]);
             }
         } else if !c.is_control() && self.len + c.len_utf8() <= self.bytes.len() {
@@ -63,6 +72,8 @@ mod tests {
         let mut input = SecretInput::new();
         input.key('a');
         input.key('é');
+        input.key('\u{301}');
+        assert_eq!(input.mask_count(), 2);
         input.key('\u{8}');
         assert_eq!(input.value(), b"a");
         assert!(input.bytes[1..].iter().all(|b| *b == 0));

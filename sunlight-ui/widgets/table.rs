@@ -232,14 +232,7 @@ impl<'a> Table<'a> {
             let col_rect = Rect::new(cx + 4, self.rect.y, width.saturating_sub(4), self.header_h);
             let mut header = col.header;
             let available = width.saturating_sub(20);
-            while !header.is_empty()
-                && self
-                    .font
-                    .map_or(header.chars().count() as u32 * 8, |f| f.measure_w(header))
-                    > available
-            {
-                header = &header[..header.char_indices().last().unwrap().0];
-            }
+            header = crate::font::label::clip_prefix(self.font, header, available);
             if let Some(f) = self.font {
                 f.draw_vcenter(
                     canvas,
@@ -302,13 +295,7 @@ impl<'a> Table<'a> {
                     break;
                 }
                 let available = width.saturating_sub(8);
-                while !cell_text.is_empty()
-                    && self.font.map_or(cell_text.chars().count() as u32 * 8, |f| {
-                        f.measure_w(cell_text)
-                    }) > available
-                {
-                    cell_text = &cell_text[..cell_text.char_indices().last().unwrap().0];
-                }
+                cell_text = crate::font::label::clip_prefix(self.font, cell_text, available);
                 let cell_rect = Rect::new(cx2, ry, width, self.row_h);
                 let pad = 4;
 

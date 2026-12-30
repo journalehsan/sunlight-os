@@ -135,6 +135,15 @@ impl ProgressBar {
     }
 
     pub fn draw(&self, canvas: &mut Canvas, theme: &Theme) {
+        self.draw_with_font(canvas, theme, None);
+    }
+
+    pub fn draw_with_font(
+        &self,
+        canvas: &mut Canvas,
+        theme: &Theme,
+        font: Option<&dyn crate::VecText>,
+    ) {
         // Background track
         canvas.fill_rect(self.rect, theme.panel_alt);
         canvas.draw_rect(self.rect, theme.border);
@@ -152,7 +161,22 @@ impl ProgressBar {
             let pct = (self.value * 100.0) as u32;
             let mut buf = [0u8; 8];
             let label = fmt_u32(pct, &mut buf);
-            canvas.draw_text_centered(self.rect, label, theme.text);
+            if let Some(font) = font {
+                let area = self.rect;
+                if let Some(clip) = area.intersect(Rect::new(0, 0, canvas.width, canvas.height)) {
+                    let x = area.x + (area.w as i32 - font.measure_w(label) as i32) / 2;
+                    font.draw_vcenter(
+                        &mut canvas.sub_canvas(clip),
+                        label,
+                        x - clip.x,
+                        area.y - clip.y,
+                        area.h,
+                        theme.text,
+                    );
+                }
+            } else {
+                canvas.draw_text_centered(self.rect, label, theme.text);
+            }
         }
     }
 }

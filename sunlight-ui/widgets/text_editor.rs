@@ -34,6 +34,8 @@ pub struct TextEditorState {
     pub drag_anchor: Option<TextPosition>,
     pub drag_active: bool,
     pub preferred_col: Option<usize>,
+    #[cfg(feature = "rich-label")]
+    affinity: core::cell::Cell<usize>,
     pub scroll_line: usize,
     pub scroll_x: u32,
     pub focused: bool,
@@ -51,6 +53,8 @@ impl TextEditorState {
             drag_anchor: None,
             drag_active: false,
             preferred_col: None,
+            #[cfg(feature = "rich-label")]
+            affinity: core::cell::Cell::new(usize::MAX),
             scroll_line: 0,
             scroll_x: 0,
             focused: false,
@@ -733,8 +737,7 @@ impl<'a> TextEditor<'a> {
         }
         let before = self.buffer.cursor();
         let moved = match keycode {
-            KEY_LEFT => self.buffer.move_left(),
-            KEY_RIGHT => self.buffer.move_right(),
+            KEY_LEFT | KEY_RIGHT => self.horizontal(keycode == KEY_LEFT),
             KEY_UP => {
                 let preferred = self.state.preferred_col.unwrap_or(self.buffer.cursor_col);
                 let moved = self.buffer.move_up();
@@ -886,16 +889,99 @@ impl<'a> TextEditor<'a> {
         response
     }
 
+    // TextPosition stays scalar-based for persistence and undo. The widget
+    // advances only between extended graphemes, even without an outline font.
+    fn logical_step(&mut self, back: bool) -> bool {
+        use unicode_segmentation::UnicodeSegmentation;
+        let pos = self.buffer.cursor();
+        if let Some(text) = self.buffer.line(pos.line).filter(|s| !s.is_ascii()) {
+            if let Some(byte) = self.buffer.byte_in_line(pos) {
+                let next = if back {
+                    text.grapheme_indices(true)
+                        .rev()
+                        .find(|&(i, _)| i < byte)
+                        .map(|(i, _)| i)
+                } else {
+                    text.grapheme_indices(true)
+                        .map(|(i, g)| i + g.len())
+                        .find(|&i| i > byte)
+                };
+                if let Some(target) = next.and_then(|i| self.buffer.position_at_byte(pos.line, i)) {
+                    self.buffer.set_cursor(target);
+                    return true;
+                }
+            }
+        }
+        if back {
+            self.buffer.move_left()
+        } else {
+            self.buffer.move_right()
+        }
+    }
+
+    #[cfg(feature = "rich-label")]
+    fn current_stop(&self, layout: &dyn crate::font::EditingLine, byte: usize) -> Option<usize> {
+        let index = self.state.affinity.get();
+        if index < layout.stops() && layout.stop(index).0 == byte {
+            Some(index)
+        } else {
+            (0..layout.stops()).find(|&i| layout.stop(i).0 == byte)
+        }
+    }
+
+    fn horizontal(&mut self, left: bool) -> bool {
+        #[cfg(feature = "rich-label")]
+        {
+            let pos = self.buffer.cursor();
+            if let Some(layout) = self
+                .buffer
+                .line(pos.line)
+                .and_then(|text| self.font?.editing_line(text))
+            {
+                if let Some(i) = self
+                    .buffer
+                    .byte_in_line(pos)
+                    .and_then(|byte| self.current_stop(&*layout, byte))
+                {
+                    let next = if left {
+                        i.checked_sub(1)
+                    } else {
+                        (i + 1 < layout.stops()).then_some(i + 1)
+                    };
+                    if let Some(index) = next {
+                        if let Some(target) =
+                            self.buffer.position_at_byte(pos.line, layout.stop(index).0)
+                        {
+                            self.state.affinity.set(index);
+                            self.buffer.set_cursor(target);
+                            return true;
+                        }
+                    }
+                    // Cross a line only at a logical endpoint.
+                    let byte = layout.stop(i).0;
+                    if byte == 0 {
+                        return self.logical_step(true);
+                    }
+                    if self
+                        .buffer
+                        .line(pos.line)
+                        .is_some_and(|line| byte == line.len())
+                    {
+                        return self.logical_step(false);
+                    }
+                    return false;
+                }
+            }
+        }
+        self.logical_step(left)
+    }
+
     fn delete_adjacent(&mut self, back: bool) -> bool {
         if self.state.has_selection(self.buffer) {
             return self.delete_selection();
         }
         let start = self.buffer.cursor();
-        if back {
-            self.buffer.move_left();
-        } else {
-            self.buffer.move_right();
-        }
+        self.logical_step(back);
         let end = self.buffer.cursor();
         self.buffer.set_cursor(start);
         self.replace(TextRange { start, end }, "")
@@ -937,11 +1023,8 @@ impl<'a> TextEditor<'a> {
     fn caret_x(&self, _line: &str, prefix: &str) -> u32 {
         #[cfg(feature = "rich-label")]
         if let Some(layout) = self.font.and_then(|font| font.editing_line(_line)) {
-            if let Some((_, x)) = (0..layout.stops())
-                .map(|i| layout.stop(i))
-                .find(|&(byte, _)| byte == prefix.len())
-            {
-                return x.max(0) as u32;
+            if let Some(i) = self.current_stop(&*layout, prefix.len()) {
+                return layout.stop(i).1.max(0) as u32;
             }
         }
         self.measure(prefix)
@@ -983,7 +1066,9 @@ impl<'a> TextEditor<'a> {
         #[cfg(feature = "rich-label")]
         if let Some(layout) = self.font.and_then(|font| font.editing_line(text)) {
             if layout.stops() > 0 {
-                let (byte, _) = layout.stop(layout.hit(relative_x as i32));
+                let index = layout.hit(relative_x as i32);
+                self.state.affinity.set(index);
+                let (byte, _) = layout.stop(index);
                 if let Some(prefix) = text.get(..byte) {
                     return TextPosition {
                         line,
