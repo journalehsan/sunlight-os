@@ -1,6 +1,7 @@
 // Linux initramfs PID 1, read-only VirtIO volume except explicit disposable writecopy.
 #define _GNU_SOURCE
 #include <errno.h>
+#include <dirent.h>
 #include <sys/mount.h>
 #include <sys/syscall.h>
 #include <sys/stat.h>
@@ -10,6 +11,20 @@
 #include <stdio.h>
 #include <string.h>
 #define require(x) do { if (!(x)) { perror(#x); reboot(RB_POWER_OFF); return 1; } } while(0)
+
+// Count real entries independently of st_nlink. Reject hidden transfer remnants.
+static int entries(void) {
+    DIR *dir = opendir(".");
+    if (!dir) return -1;
+    int count = 0;
+    errno = 0;
+    struct dirent *e;
+    while ((e = readdir(dir)))
+        if (strcmp(e->d_name, ".") && strcmp(e->d_name, "..")) count++;
+    int failed = errno;
+    return closedir(dir) || failed ? -1 : count;
+}
+
 int main(int argc, char **argv) {
     setbuf(stdout, NULL);
     require(!mount("devtmpfs", "/dev", "devtmpfs", 0, NULL));
@@ -21,6 +36,7 @@ int main(int argc, char **argv) {
     char data[32];
     int fd = open("keep.txt", O_RDONLY);
     int desktop = argc == 2 && !strcmp(argv[1], "desktop");
+    int gui = argc == 2 && !strcmp(argv[1], "gui3a");
     if (desktop || fd >= 0) {
         require(fd >= 0 && !fstat(fd, &s));
         require(read(fd, data, sizeof(data)) == 18 && !memcmp(data,"Sunlight MINIX 02\n",18));
@@ -38,7 +54,7 @@ int main(int argc, char **argv) {
         require(!stat("b/d/..",&s) && !stat("b",&alias) && s.st_ino == alias.st_ino && s.st_nlink == 3);
         puts("hard link, ownership, permissions, symlink chain and moved directory OK");
     } else if (argc == 2 && (!strcmp(argv[1], "native3") || !strcmp(argv[1], "native3a")
-                             || !strcmp(argv[1], "writecopy"))) {
+                             || gui || !strcmp(argv[1], "writecopy"))) {
         struct stat alias;
         require(fd >= 0);
         close(fd);
@@ -69,14 +85,26 @@ int main(int argc, char **argv) {
         require(access("New Folder", F_OK) == -1 && errno == ENOENT);
         require(access("a/New Text File (copy).txt", F_OK) == -1 && errno == ENOENT);
         puts("native3 alias, ref, 0640 root, moved directory, Persian bytes and cleanup OK");
-        if (!strcmp(argv[1], "native3a")) {
+        if (gui || !strcmp(argv[1], "native3a")) {
             const char *names[] = {"سلام.txt", "العربية.txt", "متن English ۱۲۳.txt",
                                    "سَلام.txt", "می‌روم (۱).txt"};
-            const char *absent[] = {"shared03a", "alias03a", "copy03a", "stage03a", "metadata-ref", "names03a/temp"};
+            const char *absent[] = {"shared03a", "alias03a", "link03a", "dir03a",
+                                    "copy03a", "stage03a", "metadata-ref", "names03a/temp"};
             for (size_t i = 0; i < sizeof absent / sizeof *absent; i++)
                 require(lstat(absent[i], &s) == -1 && errno == ENOENT);
             require(!lstat("ref", &s) && S_ISLNK(s.st_mode) && s.st_nlink == 1 && s.st_size == 10);
+            if (gui) {
+                const char *moved = names[1];
+                size_t len = strlen(moved);
+                fd = open(moved, O_RDONLY | O_NOFOLLOW);
+                require(fd >= 0 && !fstat(fd, &s) && S_ISREG(s.st_mode));
+                require(s.st_size == len && s.st_nlink == 1 && len <= sizeof data);
+                require(read(fd, data, sizeof data) == len && !memcmp(data, moved, len));
+                require(!close(fd));
+                printf("gui3a moved Arabic file inode=%lu bytes=%zu\n", s.st_ino, len);
+            }
             require(!chdir("names03a"));
+            require(entries() == 5);
             for (size_t i = 0; i < sizeof names / sizeof *names; i++) {
                 size_t len = strlen(names[i]);
                 fd = open(names[i], O_RDONLY | O_NOFOLLOW);
@@ -85,6 +113,25 @@ int main(int argc, char **argv) {
                 require(!memcmp(data, names[i], len) && !close(fd));
                 printf("native3a %s inode=%lu bytes=%zu\n", names[i], s.st_ino, len);
                 fd = -1;
+            }
+            if (gui) {
+                ino_t original = s.st_ino;
+                require(!chdir("../gui03a") && entries() == 101);
+                require(!stat(".", &s) && s.st_nlink == 102);
+                for (int i = 1; i <= 100; ++i) {
+                    char folder[32] = "New Folder";
+                    if (i > 1) snprintf(folder, sizeof folder, "New Folder %d", i);
+                    require(!lstat(folder, &s) && S_ISDIR(s.st_mode) && s.st_nlink == 2);
+                    require(!chdir(folder) && entries() == 0 && !chdir(".."));
+                }
+                const char *copied = names[4];
+                size_t len = strlen(copied);
+                fd = open(copied, O_RDONLY | O_NOFOLLOW);
+                require(fd >= 0 && !fstat(fd, &s) && S_ISREG(s.st_mode));
+                require(s.st_ino != original && s.st_nlink == 1 && s.st_size == len);
+                require(read(fd, data, sizeof data) == len && !memcmp(data, copied, len));
+                printf("gui3a 100 empty folders, ZWNJ copy inode=%lu original=%lu bytes=%zu\n",
+                       s.st_ino, original, len);
             }
         } else if (!strcmp(argv[1], "writecopy")) {
             require(!chdir("/") && !umount("/mnt"));
