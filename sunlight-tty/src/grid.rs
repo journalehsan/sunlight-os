@@ -193,6 +193,28 @@ impl TerminalGrid {
         grid
     }
 
+    /// Direct console writes share the normal cell, wrap and history machinery.
+    /// The low and high nibbles are foreground and background palette indices.
+    pub fn write_console_cell(&mut self, ch: char, colors: u8) {
+        match ch {
+            '\r' => self.carriage_return(),
+            '\n' => self.newline(),
+            '\x08' => self.backspace(),
+            '\t' => self.tab(),
+            c if c.is_control() => {}
+            c => {
+                self.cur_fg = CellColor::Ansi(colors & 15);
+                self.cur_bg = CellColor::Ansi(colors >> 4);
+                self.write_char(c);
+            }
+        }
+    }
+
+    pub fn clear_console_row(&mut self) {
+        self.carriage_return();
+        self.clear_line_all();
+    }
+
     pub fn feed(&mut self, bytes: &[u8]) {
         for &byte in bytes {
             if self.utf8_len != 0 {

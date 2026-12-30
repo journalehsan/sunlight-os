@@ -1,5 +1,5 @@
 //! Duplex session transport. Input records are a tag and four payload bytes.
-//! Output is a plain terminal stream. Only the service end may sleep on I/O.
+//! Output is a stream or Prism cell records. Only the service end may sleep on I/O.
 use super::{validate, Error, Event};
 use alloc::collections::VecDeque;
 #[cfg(target_os = "linux")]
@@ -53,6 +53,7 @@ pub fn ready(fd: &impl AsRawFd, events: i16, ms: i32) -> Result<bool, Error> {
 }
 pub struct ConsoleBackend {
     pending: VecDeque<u8>,
+    pub cells: Option<alloc::boxed::Box<super::cells::Decoder>>,
     eof: Option<u8>,
     closed: bool,
     #[cfg(target_os = "linux")]
@@ -170,6 +171,7 @@ impl ConsoleBackend {
             io: Some((reader, writer)),
             worker: Some(worker),
             pending: Default::default(),
+            cells: None,
             eof: None,
             closed: false,
         })
@@ -190,10 +192,17 @@ impl ConsoleBackend {
             io: Some((reader, writer)),
             pid,
             pending: Default::default(),
+            cells: None,
             eof: None,
             closed: false,
         })
     }
+    #[cfg(all(test,target_os="linux"))]
+    pub fn worker_id(&self)->std::thread::ThreadId { self.worker.as_ref().unwrap().thread().id() }
+    #[cfg(test)]
+    pub fn interrupts(&self)->u64 { self.cells.as_ref().unwrap().interrupts }
+    #[cfg(test)]
+    pub fn prompt_width(&self)->u16 { self.cells.as_ref().unwrap().prompt_width }
     fn flush(&mut self) -> Result<(), Error> {
         if self.pending.is_empty() {
             return Ok(());
@@ -268,6 +277,19 @@ impl TerminalBackend for ConsoleBackend {
             }
         }
         Ok(())
+    }
+    fn poll_grid(&mut self, grid:&mut sunlight_ui_terminal::TerminalCore)->Result<(PollState,bool),Error>{
+        let mut decoder=self.cells.take();
+        let mut dirty=false;
+        let mut result=Ok(());
+        let state=self.poll(&mut |bytes| {
+            if let Some(d)=decoder.as_mut(){
+                if result.is_ok(){result=d.apply(grid,bytes).map(|changed|dirty|=changed);}
+            }else{grid.feed(bytes);dirty|=!bytes.is_empty();}
+        });
+        self.cells=decoder;
+        result?;
+        Ok((state?,dirty))
     }
     fn poll(&mut self, out: &mut dyn FnMut(&[u8])) -> Result<PollState, Error> {
         if let Some(exit_status) = self.eof {
