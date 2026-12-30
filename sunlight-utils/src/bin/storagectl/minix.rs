@@ -128,6 +128,17 @@ pub(super) fn run(source: u64, mode: &[u8]) -> Result<(), i64> {
         b"unicode" => unicode(),
         b"bench" => bench(),
         b"posix" => posix(1000),
+        b"mixed" => {
+            let start = now();
+            let mut count = 0;
+            while now() - start < 1_800_000 {
+                posix(100).map_err(|_| -5i64)?;
+                count += 100;
+                diagnostic(format_args!("[MINIX] mixed={count} ms={}", now() - start));
+            }
+            Ok(())
+        }
+        b"namespace" => namespace(),
         b"quick" => exercise(1),
         b"stress" => exercise(1000),
         b"long" => {
@@ -262,16 +273,25 @@ fn posix(count: usize) -> Result<(), Errno> {
         if atime == 0 || fstat_v2(reader)?.atime_ns != atime {
             return Err(Errno::Failed);
         }
+        if i == 0 {
+            diagnostic(format_args!("[MINIX] starting link"));
+        }
         link(TEMP, OTHER)?;
         if fstat(reader)?.nlinks != 2 {
             return Err(Errno::Failed);
         }
         unlink(OTHER)?;
+        if i == 0 {
+            diagnostic(format_args!("[MINIX] starting symlink"));
+        }
         symlink(b"scratch", OTHER)?;
         if stat(OTHER)?.size != 3 {
             return Err(Errno::Failed);
         }
         unlink(OTHER)?;
+        if i == 0 {
+            diagnostic(format_args!("[MINIX] starting rename"));
+        }
         rename(TEMP, OTHER)?;
         unlink(OTHER)?;
         let fresh = open_with_flags_mode(TEMP, O_RDWR | O_CREAT | O_EXCL, 0o600)?;
@@ -284,6 +304,9 @@ fn posix(count: usize) -> Result<(), Errno> {
         }
         close(reader)?;
         close(alias)?;
+        if i == 0 {
+            diagnostic(format_args!("[MINIX] starting ftruncate"));
+        }
         ftruncate(fresh, 2)?;
         truncate(TEMP, 4)?;
         lseek(fresh, 0, 0)?;
@@ -299,6 +322,49 @@ fn posix(count: usize) -> Result<(), Errno> {
                 now() - start
             ));
         }
+    }
+    dir_sync(ROOT)
+}
+
+fn namespace() -> Result<(), Errno> {
+    let a = b"/mnt/minix-test/a";
+    let b = b"/mnt/minix-test/b";
+    let src = b"/mnt/minix-test/a/src";
+    let dst = b"/mnt/minix-test/b/dst";
+    mkdir(a, 0o755)?;
+    mkdir(b, 0o755)?;
+    mkdir(src, 0o755)?;
+    mkdir(dst, 0o755)?;
+    if rename(a, b"/mnt/minix-test/a/src/cycle").is_ok() {
+        return Err(Errno::Failed);
+    }
+    rename(src, dst)?;
+    if stat(a)?.nlinks != 2 || stat(b)?.nlinks != 3 {
+        return Err(Errno::Failed);
+    }
+    let h = open_with_flags_mode(src, O_CREAT | O_EXCL | O_RDWR, 0o600)?;
+    write_all(h, b"native")?;
+    let file = b"/mnt/minix-test/b/dst/file";
+    let old = open_with_flags_mode(file, O_CREAT | O_EXCL | O_RDWR, 0o600)?;
+    rename(src, file)?;
+    if fstat(old)?.nlinks != 0 || fstat(h)?.size != 6 {
+        return Err(Errno::Failed);
+    }
+    close(old)?;
+    close(h)?;
+    chmod(file, 0o640)?;
+    link(file, b"/mnt/minix-test/alias")?;
+    symlink(b"b/dst/file", b"/mnt/minix-test/ref")?;
+    symlink(b"loop", b"/mnt/minix-test/loop")?;
+    if open(b"/mnt/minix-test/loop").is_ok()
+        || open_with_flags(b"/mnt/minix-test/ref", O_NOFOLLOW).is_ok()
+    {
+        return Err(Errno::Failed);
+    }
+    unlink(b"/mnt/minix-test/loop")?;
+    let s = stat(b"/mnt/minix-test/ref")?;
+    if s.size != 6 || s.nlinks != 2 || s.mode & 0o777 != 0o640 {
+        return Err(Errno::Failed);
     }
     dir_sync(ROOT)
 }
