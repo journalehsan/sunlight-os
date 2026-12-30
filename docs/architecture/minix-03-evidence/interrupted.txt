@@ -1,0 +1,20 @@
+09fb10384240239122ccca0ba83b759a3d4bf94c3693020f25f5094014e6dfe1  /home/ehsantor/Projects/sunlightos-kernel/target/minix02.mVq4zEJO/interrupted.img
+7c220d3a1b5be1c17b764bfc4e3f0923eae5e95ceb3c060dc402be102cfb0249  /home/ehsantor/Projects/sunlightos-kernel/target/minix02.mVq4zEJO/interrupted.raw
+
+1 leaked clusters were found on the image.
+This means waste of disk space, but no harm to data.
+3343/65536 = 5.10% allocated, 0.00% fragmented, 0.00% compressed clusters
+Image end offset: 219742208
+Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix02.mVq4zEJO/interrupted.img.
+
+     9 inodes used (0%)
+    77 zones used (0%)
+
+     4 regular files
+     4 directories
+     0 character device files
+     0 block device files
+     1 links
+     1 symbolic links
+------
+    10 files

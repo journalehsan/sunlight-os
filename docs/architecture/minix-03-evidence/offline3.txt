@@ -1,0 +1,30 @@
+No errors were found on the image.
+3343/65536 = 5.10% allocated, 0.03% fragmented, 0.00% compressed clusters
+Image end offset: 219742208
+997647a2ba88c092579bbf2ba770b2feec48d2a43abfe45791021d85f1e76eef  /tmp/sunlight-minix03.O19hxygG/dev/disk.qcow2
+920fd0540d0013402241d8d8b5e6a1f06c614dff35dabbcd52dc1acf71b89861  /home/ehsantor/Projects/sunlightos-kernel/target/minix02.mVq4zEJO/test.raw
+c6c9bec3556984ea19ce9e018df5922bc939d038170254349bccdfbe863bdd0d  /home/ehsantor/Projects/sunlightos-kernel/target/minix02.mVq4zEJO/offline3.img
+Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix02.mVq4zEJO/offline3.img.
+
+    10 inodes used (0%)
+    78 zones used (0%)
+
+     5 regular files
+     4 directories
+     0 character device files
+     0 block device files
+     1 links
+     1 symbolic links
+------
+    11 files
+2011 blocks
+native keep.txt size=18 mode=100644 uid=0 gid=0
+copy0=abc
+copy1=abc
+native3 alias, ref, 0640 root, moved directory, Persian bytes and cleanup OK
+MINIX_INTEROP_OK
+[    2.121518] reboot: Power down
+Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix02.mVq4zEJO/offline3.img.
+/home/ehsantor/Projects/sunlightos-kernel/target/minix02.mVq4zEJO/offline3.img: OK
+ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  copy0
+ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  copy1

@@ -1,0 +1,45 @@
+empty.img: OK
+reference.img: OK
+fsck.minix from util-linux 2.42.4
+test result: ok. 159 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 203 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test device_lease::settlement_tests::settlement_tests_bounded_retention_across_lifecycles ... ok
+test device_lease::tests::repeated_lifecycles_reclaim_all_operation_and_flush_credits ... ok
+test open::minix_tests::independent_callers_append_dup_and_retirement ... ignored, uses the Linux MINIX fixture in tools/minix/rw.sh
+test result: ok. 113 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test open::minix_tests::independent_callers_append_dup_and_retirement ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 113 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+fsck "lease.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.JwRWTuXF/lease.img.
+barrier mount writes=0 flushes=1 wait_ns=723884 io_ns=25086 total_ns=781680
+barrier create writes=4 flushes=4 wait_ns=2201928 io_ns=57048 total_ns=2283078
+barrier write3 writes=5 flushes=5 wait_ns=2017804 io_ns=36607 total_ns=2062726
+barrier rename writes=3 flushes=3 wait_ns=1253020 io_ns=36764 total_ns=1304332
+barrier truncate1 writes=1 flushes=1 wait_ns=399642 io_ns=12163 total_ns=416653
+barrier sync writes=0 flushes=1 wait_ns=791974 io_ns=0 total_ns=792703
+barrier unlink writes=5 flushes=5 wait_ns=2538321 io_ns=48863 total_ns=2604838
+barrier unmount writes=0 flushes=1 wait_ns=337227 io_ns=5587 total_ns=355073
+fsck "barriers.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.JwRWTuXF/barriers.img.
+test directory_access ... 16 inodes
+fsck "access.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.JwRWTuXF/access.img.
+fsck "full.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.JwRWTuXF/full.img.
+fsck "fault-base.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.JwRWTuXF/fault-base.img.
+seed=42 rename/link/open-unlink cycles=1000 baseline=final (0, 4, 4) elapsed=27.526690643s
+fsck "posix.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.JwRWTuXF/posix.img.
+test redirection_limits ... 16 inodes
+fsck "links.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.JwRWTuXF/links.img.
+fsck "second.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.JwRWTuXF/second.img.
+fsck "serialized.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.JwRWTuXF/serialized.img.
+fsck "unicode.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.JwRWTuXF/unicode.img.
+fsck "workload.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.JwRWTuXF/workload.img.
+fsck "workload.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.JwRWTuXF/workload.img.
+fsck "workload.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.JwRWTuXF/workload.img.
+fsck "workload.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.JwRWTuXF/workload.img.
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 65.45s
+MINIX_INTEROP_OK
+/home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.JwRWTuXF/interop.img: OK
+empty.img: OK
+reference.img: OK
+hard link, ownership, permissions, symlink chain and moved directory OK
+MINIX_INTEROP_OK
+/home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.JwRWTuXF/posix.img: OK

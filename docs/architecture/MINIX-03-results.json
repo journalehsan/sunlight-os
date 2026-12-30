@@ -1,0 +1,213 @@
+{
+  "milestone": "MINIX-03",
+  "status": "PARTIAL",
+  "experimental": true,
+  "previous": {
+    "MINIX_01": "PARTIAL",
+    "MINIX_02": "PARTIAL",
+    "hosted": 485,
+    "faults": 259,
+    "offline": 148,
+    "device_flushes": 456627
+  },
+  "evidence": "minix-03-evidence/",
+  "report": "MINIX-03.md",
+  "hosted": {
+    "tests_passed": 493,
+    "breakdown": {
+      "fs": 159,
+      "ipc": 203,
+      "vfs": 113,
+      "open_table": 1,
+      "immutable": 4,
+      "mutation_configuration": 13
+    },
+    "configuration_reruns": 2,
+    "files": {
+      "passed": 39,
+      "ignored": 1
+    },
+    "mode_matrix_rows": 24,
+    "namespace_mutations": 1000,
+    "unlink_cycles": 1000,
+    "link_cycles": 1000,
+    "symlink_resolutions": 1000,
+    "remounts": 100,
+    "append_records": 1000,
+    "concurrent_opens": 2000,
+    "faults": {
+      "cases": 559,
+      "io_errors": 559,
+      "fenced": 353,
+      "aborted": 206,
+      "offline": 264,
+      "cross_link_diagnostics": 0
+    },
+    "probe_flushes": {
+      "mount": 1,
+      "create": 4,
+      "first_write": 5,
+      "rename": 3,
+      "shrink": 1,
+      "sync": 1,
+      "unlink": 5,
+      "unmount": 1
+    }
+  },
+  "installed": {
+    "first": {
+      "installation": "41fd659b-0b0c-4384-98e2-e026f2423f81",
+      "posix_cycles": 1000,
+      "posix_ms": 92320,
+      "random_pairs": 1000,
+      "random_ms": 3210,
+      "lifecycles": 2000,
+      "lifecycle_ms": 31390,
+      "remounts": 100,
+      "remount_ms": 720,
+      "global_handles": 4,
+      "mount_handles": 0,
+      "inodes": 2,
+      "zones": 2,
+      "requested_heap_bytes": [
+        193041,
+        192985
+      ],
+      "interrupted_mixed_cycles_lower_bound": 200,
+      "os_qcow_leaks": 1,
+      "partition_fsck_exit": 0,
+      "expected_absence_of_scratch": "FAIL"
+    },
+    "second": {
+      "installation": "4225ec53-199d-4ad4-a5f8-a4cd40937f7f",
+      "mixed": [
+        {
+          "desktop": true,
+          "cycles": 11400,
+          "guest_ms": 1809440,
+          "max_batch_ms": 169320,
+          "device": {
+            "reads": 9320299,
+            "writes": 649876,
+            "flushes": 649992,
+            "read_ns": 157805619997,
+            "write_ns": 20037190570,
+            "flush_ns": 460227752454
+          }
+        },
+        {
+          "desktop": false,
+          "cycles": 13400,
+          "guest_ms": 1801070,
+          "max_batch_ms": 43400,
+          "device": {
+            "reads": 10975020,
+            "writes": 763800,
+            "flushes": 763934,
+            "read_ns": 182316585182,
+            "write_ns": 23540726137,
+            "flush_ns": 564750086032
+          }
+        }
+      ],
+      "remounts": 100,
+      "remount_ms": 1050,
+      "remount_handles": [
+        4,
+        5
+      ],
+      "mount_handles": 0,
+      "inodes": 10,
+      "zones": 10,
+      "remount_heap_bytes": [
+        195068,
+        195124,
+        195220
+      ],
+      "uids": [
+        0,
+        1000
+      ],
+      "fsck_exits": [
+        0,
+        0
+      ],
+      "partition_sha256": "c6c9bec3556984ea19ce9e018df5922bc939d038170254349bccdfbe863bdd0d",
+      "original_and_roundtrip_sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+      "sampled_tasks_start_max_detached": [
+        38,
+        45,
+        43
+      ],
+      "kernel_heap_backing_bytes": 16777216,
+      "vfs_pages": 21255,
+      "post_cold_detach_heap": 193050
+    }
+  },
+  "gates": {
+    "implementation": "PARTIAL",
+    "historical_regression_requalification": "PARTIAL",
+    "hosted_suite": "PASS",
+    "hosted_namespace_model": "PASS",
+    "hosted_runtime_atomicity_serialized_readers": "PASS",
+    "native_runtime_atomicity": "PARTIAL",
+    "hosted_open_unlink": "PASS",
+    "hosted_append": "PASS",
+    "hosted_mode_matrix": "PASS",
+    "hosted_symlink_confinement": "PASS",
+    "hosted_fault_error_propagation": "PASS",
+    "fault_recovery": "PARTIAL",
+    "hosted_linux_interop": "PASS",
+    "isolated_installed_boot": "PASS",
+    "installed_live_hash_verification": "NOT_RUN",
+    "first_mixed_attempt": "FAIL",
+    "native_file_and_directory_rename": "PARTIAL",
+    "native_open_unlink": "PARTIAL",
+    "native_hard_links": "PARTIAL",
+    "general_symlinks": "PARTIAL",
+    "native_atime": "PASS",
+    "native_nonzero_shrink_and_grow": "PASS",
+    "native_truncate_boundaries": "PARTIAL",
+    "metadata": "PARTIAL",
+    "descriptor_cleanup": "PARTIAL",
+    "native_multiple_process_append": "NOT_RUN",
+    "forced_exit": "NOT_RUN",
+    "native_concurrency": "PARTIAL",
+    "native_unicode_bytes": "PASS",
+    "persian_tty": "FAIL",
+    "persian_graphical_terminal": "FAIL",
+    "persian_files": "PARTIAL",
+    "persian_file_dialog": "NOT_RUN",
+    "files_delete_regular_and_empty_dir": "PASS",
+    "files_recursive_deletion": "NOT_RUN",
+    "files_full_matrix": "PARTIAL",
+    "editor_save_reopen": "PASS",
+    "editor_full_matrix": "PARTIAL",
+    "tmpfs_roundtrip": "PARTIAL",
+    "fat32_minix_copy": "BLOCKED",
+    "minix_minix_copy": "BLOCKED",
+    "copy_delete_move": "BLOCKED",
+    "transfer_errors_and_cancellation": "NOT_RUN",
+    "native_remounts": "PASS",
+    "native_resources": "PARTIAL",
+    "flush_attribution": "PARTIAL",
+    "performance": "PARTIAL",
+    "security": "PARTIAL",
+    "installer_assessment": "PARTIAL",
+    "installer_migration": "NOT_RUN",
+    "crash_consistency": "NOT_RUN",
+    "native_mixed_30min": "PASS",
+    "private_mount_denial": "PASS",
+    "multiuser": "PARTIAL",
+    "native_stress": "PARTIAL",
+    "busy_cwd_detach": "PASS",
+    "orderly_persistence": "PASS",
+    "offline_fsck": "PASS",
+    "native_linux_interop": "PASS",
+    "system_disk_health_first": "FAIL",
+    "system_disk_health_second": "PASS",
+    "first_oracle_unmount": "FAIL",
+    "fixed_oracle_unmount": "PASS",
+    "unexplained_long_batch": "PARTIAL"
+  }
+}

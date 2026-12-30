@@ -1,0 +1,49 @@
+empty.img: OK
+reference.img: OK
+test result: ok. 159 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 203 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 113 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+fsck "lease.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.c5BWmmhK/lease.img.
+barrier mount writes=0 flushes=1 wait_ns=381683 io_ns=12751 total_ns=409095
+barrier create writes=4 flushes=4 wait_ns=1787574 io_ns=47504 total_ns=1861185
+barrier write3 writes=5 flushes=5 wait_ns=2129292 io_ns=13923 total_ns=2147490
+barrier rename writes=3 flushes=3 wait_ns=1398231 io_ns=23913 total_ns=1431394
+barrier truncate1 writes=1 flushes=1 wait_ns=398721 io_ns=5378 total_ns=406034
+barrier sync writes=0 flushes=1 wait_ns=322525 io_ns=0 total_ns=323157
+barrier unlink writes=5 flushes=5 wait_ns=2289029 io_ns=42636 total_ns=2345218
+barrier unmount writes=0 flushes=1 wait_ns=357832 io_ns=3036 total_ns=369234
+fsck "barriers.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.c5BWmmhK/barriers.img.
+fsck "full.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.c5BWmmhK/full.img.
+fsck "fault-base.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.c5BWmmhK/fault-base.img.
+injected=559
+seed=42 rename/link/open-unlink cycles=1000 baseline=final (0, 4, 4) elapsed=25.837144418s
+fsck "posix.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.c5BWmmhK/posix.img.
+test reference ... fsck "interop.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.c5BWmmhK/interop.img.
+fsck "serialized.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.c5BWmmhK/serialized.img.
+fsck "unicode.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.c5BWmmhK/unicode.img.
+test workload ... fsck "workload.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.c5BWmmhK/workload.img.
+fsck "workload.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.c5BWmmhK/workload.img.
+fsck "workload.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.c5BWmmhK/workload.img.
+fsck "workload.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.c5BWmmhK/workload.img.
+mounts=100 lifecycle=1000 elapsed=8.27899411s create/write/sync/open-read-close/delete mean_ns=[2263414, 2824031, 42687, 22233, 2808007]
+random mutations=1000 writes=857 mean_ns=6411987 reads=1000 mean_ns=10723
+sequential 1MiB write=4.399917207s read=4.990197ms
+list 140 183.441µs
+list 140 447.562µs
+list 140 442.266µs
+fsck "workload.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.c5BWmmhK/workload.img.
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 58.88s
+new/سلام size=67378180 mode=100640 uid=123 gid=456 times=1700000100
+MINIX_INTEROP_OK
+Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.c5BWmmhK/interop.img.
+/home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.c5BWmmhK/interop.img: OK
+empty.img: OK
+reference.img: OK
+hard link, ownership, permissions, symlink chain and moved directory OK
+MINIX_INTEROP_OK
+Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.c5BWmmhK/posix.img.
+/home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.c5BWmmhK/posix.img: OK
+test result: ok. 39 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.15s
+test open::minix_tests::independent_callers_append_dup_and_retirement ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 113 filtered out; finished in 0.00s

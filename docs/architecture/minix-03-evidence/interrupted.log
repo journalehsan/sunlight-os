@@ -1,0 +1,4 @@
+2011 blocks
+native keep.txt size=18 mode=100644 uid=0 gid=0
+access("scratch", F_OK) == -1 && errno == ENOENT: Success
+[    2.105215] reboot: Power down

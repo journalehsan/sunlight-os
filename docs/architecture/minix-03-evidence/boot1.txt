@@ -1,0 +1,308 @@
+[BOOT-SOURCE] media=0 installation=41fd659b-0b0c-4384-98e2-e026f2423f81
+[SCHED] process_reaped pid=5 name='storagectl' user_frames=29 page_tables=8 swap_blocks=0 ipc_cleared=0
+[TTY]  Login success: root (uid=0, gid=0)
+[SCHED] process_reaped pid=42 name='storagectl' user_frames=29 page_tables=8 swap_blocks=0 ipc_cleared=0
+[TTY]  cmd: storagectl devices -> id=1 parent=0 start=0 blocks=24576 ops=5 partition=0 layout=2 sector=512 usb=0\nid=2 parent=1 start=2048 blocks=16384 ops=5 partition=1 layout=2 sector=512 usb=0\nid=3 parent=0 start=0 blocks=24576 ops=7 partition=0 layout
+[TTY]  exit: storagectl devices -> 0
+[MINIX] verified disposable VirtIO extent and barrier
+[SCHED] process_reaped pid=43 name='storagectl' user_frames=29 page_tables=8 swap_blocks=0 ipc_cleared=0
+[TTY]  cmd: storagectl mount 4 /mnt/minix-test -> <empty>
+[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] starting link
+[MINIX] starting symlink
+[MINIX] starting rename
+[MINIX] starting ftruncate
+[MINIX] posix=1 atime=1798642502000000000 ms=100
+[MINIX] posix=100 atime=1798642511000000000 ms=8740
+[MINIX] posix=200 atime=1798642520000000000 ms=17630
+[MINIX] posix=300 atime=1798642529000000000 ms=26650
+[MINIX] posix=400 atime=1798642538000000000 ms=35830
+[MINIX] posix=500 atime=1798642547000000000 ms=45150
+[MINIX] posix=600 atime=1798642557000000000 ms=54700
+[MINIX] posix=700 atime=1798642566000000000 ms=63950
+[MINIX] posix=800 atime=1798642576000000000 ms=73460
+[MINIX] posix=900 atime=1798642585000000000 ms=82980
+[MINIX] posix=1000 atime=1798642594000000000 ms=92320
+[MINIX] result=Ok(())
+[SCHED] process_reaped pid=44 name='storagectl' user_frames=29 page_tables=8 swap_blocks=0 ipc_cleared=0
+[TTY]  cmd: storagectl minix 4 posix -> [MINIX] begin mount=9223372041149743107 source=4\n[MINIX] starting link\n[MINIX] starting symlink\n[MINIX] starting rename\n[MINIX] starting ftruncate\n[MINIX] posix=1 atime=1798642502000000000 ms=100\n[MINIX] posix=
+[TTY]  exit: storagectl minix 4 posix -> 0
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] sparse direct through triple and file sync passed
+[MINIX] random pairs=1000 ms=3210
+[MINIX] lifecycles=100 ms=1420
+[MINIX] lifecycles=200 ms=2890
+[MINIX] lifecycles=300 ms=4370
+[MINIX] lifecycles=400 ms=5880
+[MINIX] lifecycles=500 ms=7390
+[MINIX] lifecycles=600 ms=8870
+[MINIX] lifecycles=700 ms=10310
+[MINIX] lifecycles=800 ms=11790
+[MINIX] lifecycles=900 ms=13310
+[MINIX] lifecycles=1000 ms=14770
+[MINIX] lifecycles=1100 ms=16390
+[MINIX] lifecycles=1200 ms=18020
+[MINIX] lifecycles=1300 ms=19620
+[MINIX] lifecycles=1400 ms=21320
+[MINIX] lifecycles=1500 ms=22980
+[MINIX] lifecycles=1600 ms=24650
+[MINIX] lifecycles=1700 ms=26290
+[MINIX] lifecycles=1800 ms=28000
+[MINIX] lifecycles=1900 ms=29690
+[MINIX] lifecycles=2000 ms=31390
+[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+[MINIX] result=Ok(())
+[SCHED] process_reaped pid=45 name='storagectl' user_frames=29 page_tables=8 swap_blocks=0 ipc_cleared=0
+[TTY]  cmd: storagectl minix 4 stress -> [MINIX] begin mount=9223372041149743107 source=4\n[MINIX] sparse direct through triple and file sync passed\n[MINIX] random pairs=1000 ms=3210\n[MINIX] lifecycles=100 ms=1420\n[MINIX] lifecycles=200 ms=2890\n[MINIX]
+[TTY]  exit: storagectl minix 4 stress -> 0
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] teardown id=3 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=193041
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=11 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=19 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=27 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=35 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=43 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=51 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=59 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=67 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=75 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=10 ms=90
+[MINIX] teardown id=83 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=91 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=99 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=107 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=115 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=123 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=131 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=139 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=147 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=155 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=20 ms=170
+[MINIX] teardown id=163 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=171 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=179 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=187 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=195 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=203 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=211 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=219 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=227 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=235 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=30 ms=230
+[MINIX] teardown id=243 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=251 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=4 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=12 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=20 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=28 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=36 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=44 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=52 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=60 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=40 ms=300
+[MINIX] teardown id=68 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=76 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=84 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=92 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=100 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=108 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=116 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=124 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=132 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=140 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=50 ms=360
+[MINIX] teardown id=148 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=156 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=164 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=172 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=180 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=188 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=196 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=204 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=212 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=220 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=60 ms=440
+[MINIX] teardown id=228 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=236 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=244 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=252 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=5 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=13 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=21 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=29 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=37 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=45 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=70 ms=520
+[MINIX] teardown id=53 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=61 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=69 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=77 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=85 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=93 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=101 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=109 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=117 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=125 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=80 ms=590
+[MINIX] teardown id=133 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=141 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=149 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=157 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=165 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=173 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=181 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=189 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=197 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=205 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=90 ms=650
+[MINIX] teardown id=213 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=221 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=229 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=237 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=245 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=253 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=6 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=14 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=22 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] teardown id=30 refs,inodes,zones=Ok((0, 2, 2)) handles=4 heap=192985
+[MINIX] verified disposable VirtIO extent and barrier
+[MINIX] remounts=100 ms=720
+[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+[MINIX] result=Ok(())
+[SCHED] process_reaped pid=46 name='storagectl' user_frames=29 page_tables=8 swap_blocks=0 ipc_cleared=0
+[TTY]  cmd: storagectl minix 4 cycles -> [MINIX] begin mount=9223372041149743107 source=4\n[MINIX] remounts=10 ms=90\n[MINIX] remounts=20 ms=170\n[MINIX] remounts=30 ms=230\n[MINIX] remounts=40 ms=300\n[MINIX] remounts=50 ms=360\n[MINIX] remounts=60 ms=440
+[TTY]  exit: storagectl minix 4 cycles -> 0
+[MINIX] begin mount=9223372041149743142 source=4
+[MINIX] result=Ok(())
+[SCHED] process_reaped pid=47 name='storagectl' user_frames=29 page_tables=8 swap_blocks=0 ipc_cleared=0
+[TTY]  cmd: storagectl minix 4 namespace -> [MINIX] begin mount=9223372041149743142 source=4\n[MINIX] result=Ok(())\n
+[TTY]  exit: storagectl minix 4 namespace -> 0
+[MINIX] begin mount=9223372041149743142 source=4
+[MINIX] result=Ok(())
+[SCHED] process_reaped pid=48 name='storagectl' user_frames=29 page_tables=8 swap_blocks=0 ipc_cleared=0
+[TTY]  cmd: storagectl minix 4 unicode -> [MINIX] begin mount=9223372041149743142 source=4\n[MINIX] result=Ok(())\n
+[TTY]  exit: storagectl minix 4 unicode -> 0
+[TTY]  cmd: ls /mnt/minix-test -> \x1b[38;2;239;241;244mkeep.txt\x1b[0m  \x1b[38;2;112;201;237ma/\x1b[0m  \x1b[38;2;112;201;237mb/\x1b[0m  \x1b[38;2;239;241;244malias\x1b[0m  \x1b[38;2;239;241;244mref\x1b[0m  \x1b[38;2;239;241;244m\xd8\xae\xd9\x88\xd8\xb1\
+[TTY]  exit: ls /mnt/minix-test -> 0
+[MINIX] begin mount=9223372041149743142 source=4
+[MINIX] starting link
+[MINIX] starting symlink
+[MINIX] starting rename
+[MINIX] starting ftruncate
+[MINIX] posix=1 atime=1798642745000000000 ms=110
+[MINIX] posix=100 atime=1798642754000000000 ms=9470
+[MINIX] mixed=100 ms=9470
+[MINIX] starting link
+[MINIX] starting symlink
+[MINIX] starting rename
+[MINIX] starting ftruncate
+[MINIX] posix=1 atime=1798642754000000000 ms=100
+[TTY]  Login success: root (uid=0, gid=0)
+[SESSION] switched to F2 GraphicalDesktop
+[MINIX] posix=100 atime=1798642767000000000 ms=13020
+[MINIX] mixed=200 ms=22500
+[MINIX] starting link
+[MINIX] starting symlink
+[MINIX] starting rename
+[MINIX] starting ftruncate
+[MINIX] posix=1 atime=1798642767000000000 ms=100

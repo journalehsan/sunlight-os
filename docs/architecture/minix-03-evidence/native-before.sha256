@@ -1,0 +1,6 @@
+c565dcc3af0532a5f14a3adc9d2ec2ec848e7bf27ba6e349fc4fa7b51be0c877  /tmp/sunlight-minix03.J1xqrOYB/dev/disk.qcow2
+2b45ae6fd0a9469494f7c5d37e48e372c57effec19a7d3acd0795ff2a97207fe  target/minix03/live.elf
+dcd5d1d112f880c46557d5f4e6506a584ec0ecf46a925e09ed7ab36184412c31  target/minix03/live.iso
+4783b646eaa98e611427237791df5f4a96f38fd38cbdf8b86ff5ab63a5409344  target/minix03/live.resources
+3e606a277d238ca839c6ebc10427d92ccba60f6eabc1f723bf4443f6a8560f25  /home/ehsantor/Projects/sunlightos-kernel/target/minix02.mVq4zEJO/guard.raw
+cb21fe8d060e39ab38c92526e8baf6e56aef2e32a444a9eb19e561ec488c94e2  /home/ehsantor/Projects/sunlightos-kernel/target/minix02.mVq4zEJO/test.raw

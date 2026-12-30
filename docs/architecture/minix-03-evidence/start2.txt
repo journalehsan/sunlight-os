@@ -1,0 +1,45 @@
+ffffffff87f29000: 0x54494d45 0x53554e4c 0x00000006 0x00000144
+ffffffff87f29010: 0x000000a2 0x00000000 0x003cad10 0x00000000
+ffffffff87f29020: 0x00033ea4 0x00000000 0x00000000 0x00000000
+ffffffff87f29030: 0x00000000 0x00000000 0x00000000 0x00000000
+ffffffff87f29040: 0x00000000 0x00000000 0x00000064 0x00020102
+ffffffff87f29050: 0xb7ff2ac2 0x00000025 0x00000026 0x00000001
+ffffffff87f29060: 0x00000000 0x00000002 0x74696e69 0x00000000
+ffffffff87f29070: 0x00000000 0x00000000 0x00000000 0x00000000
+ffffffff87f29080: 0x00000000 0x00000000 0xa6c58011 0x00000000
+ffffffff87f29090: 0x00000011 0x00000018 0x00000003 0x00000000
+ffffffff87f290a0: 0x00000002 0x5f736676 0x76726573 0x00007265
+ffffffff87f290b0: 0x00000000 0x00000000 0x00000000 0x00000000
+ffffffff87f290c0: 0x00000000 0x14dc1b37 0x00000000 0x00005307
+ffffffff87f290d0: 0x00000019 0x00000004
+
+{"action": "hmp", "args": ["x /54wx 0xffffffff87f29000"], "executed": true}
+ffffffff87f2a980: 0x00000001 0x00000000 0x000000a2 0x00000000
+ffffffff87f2a990: 0x00003f48 0x00000000 0xfff77000 0x00000000
+ffffffff87f2a9a0: 0xf2b44000 0x00000000 0xf2b44000 0x00000000
+ffffffff87f2a9b0: 0xe5b9b000 0x00000000 0x1007b400 0x00000003
+ffffffff87f2a9c0: 0x00000026 0x00000026 0x00000000 0x00000000
+ffffffff87f2a9d0: 0x01df6000 0x00000000 0x01527000 0x00000000
+ffffffff87f2a9e0: 0x08af5000 0x00000000 0x01000000 0x00000000
+ffffffff87f2a9f0: 0x00000000 0x00000000 0x0017d000 0x00000000
+
+{"action": "hmp", "args": ["x /32wx 0xffffffff87f2a980"], "executed": true}
+os: idle_time_ns=161911487514
+                          bytes       operations            total_time_ns     merged
+Read:                 223718400             6995                729374306          0
+Write:                      512                1                  1205566          0
+Flush:                                         0                        0
+
+guard: idle_time_ns=161665946918
+                          bytes       operations            total_time_ns     merged
+Read:                    384000              140                  5032700          0
+Write:                        0                0                    12679          0
+Flush:                                         0                        0
+
+minix: idle_time_ns=7070583028
+                          bytes       operations            total_time_ns     merged
+Read:                    564736              493                 10936475          0
+Write:                     3072                6                   134249          0
+Flush:                                         6                  4704400
+
+{"action": "hmp", "args": ["info", "blockstats"], "executed": true}
