@@ -18,13 +18,14 @@ def main():
         raise ValueError("select a separate qualification guest")
     if (guest / "dev").is_symlink():
         raise ValueError("unexpected guest symlink")
+    # Resolve caller-relative staging paths before switching to the installed VM.
+    source = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else vm.TARGET / "minix03a/staging"
     os.chdir(guest / "dev")
     installed = json.loads(Path("installation.json").read_text())
     config = json.loads(Path("vm.json").read_text())
     if (config["network"] != "none" or installed["installation_uuid"]
             != os.environ["SUNLIGHT_MINIX_INSTALLATION"]):
         raise ValueError("wrong installation")
-    source = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else vm.TARGET / "minix03a/staging"
     hashes = {}
     for name, path in vm.STAGED.items():
         # Prior qualification staging paths may be symlinks to historical evidence.
