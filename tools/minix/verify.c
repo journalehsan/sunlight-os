@@ -37,6 +37,37 @@ int main(int argc, char **argv) {
         require(fd >= 0 && read(fd, data, sizeof data) == 6 && !memcmp(data,"linked",6));
         require(!stat("b/d/..",&s) && !stat("b",&alias) && s.st_ino == alias.st_ino && s.st_nlink == 3);
         puts("hard link, ownership, permissions, symlink chain and moved directory OK");
+    } else if (argc == 2 && !strcmp(argv[1], "native3")) {
+        struct stat alias;
+        require(fd >= 0);
+        close(fd);
+        require(!stat("b/dst/file", &s) && !stat("alias", &alias));
+        require(s.st_ino == alias.st_ino && s.st_nlink == 2 && !s.st_uid && !s.st_gid);
+        require((s.st_mode & 0777) == 0640 && s.st_size == 6);
+        require(readlink("ref", data, sizeof data) == 10 && !memcmp(data,"b/dst/file",10));
+        fd = open("ref", O_RDONLY);
+        require(fd >= 0 && read(fd, data, sizeof data) == 6 && !memcmp(data,"native",6));
+        close(fd);
+        require(!stat("b/dst/..",&s) && !stat("b",&alias) && s.st_ino == alias.st_ino && s.st_nlink == 3);
+        require(!stat("a",&s) && s.st_nlink == 2);
+        fd = open("خورشید.txt", O_RDONLY);
+        require(fd >= 0 && read(fd, data, sizeof data) == 8 && !memcmp(data,"Unicode\n",8));
+        require(!close(fd));
+        require(access("denied", F_OK) == -1 && errno == ENOENT);
+        require(access("scratch", F_OK) == -1 && errno == ENOENT);
+        require(access("other", F_OK) == -1 && errno == ENOENT);
+        const char *copies[] = {"New Text File.txt", "a/New Text File.txt"};
+        for (int i = 0; i < 2; i++) {
+            fd = open(copies[i], O_RDONLY | O_NOFOLLOW);
+            require(fd >= 0 && !fstat(fd, &s) && S_ISREG(s.st_mode) && s.st_size == 3);
+            require(read(fd, data, sizeof data) == 3 && !memcmp(data, "abc", 3));
+            printf("copy%d=%.*s\n", i, 3, data);
+            require(!close(fd));
+            fd = -1;
+        }
+        require(access("New Folder", F_OK) == -1 && errno == ENOENT);
+        require(access("a/New Text File (copy).txt", F_OK) == -1 && errno == ENOENT);
+        puts("native3 alias, ref, 0640 root, moved directory, Persian bytes and cleanup OK");
     } else if (desktop) {
         close(fd);
         fd = open("خورشید.txt", O_RDONLY);
@@ -65,7 +96,7 @@ int main(int argc, char **argv) {
         }
         printf("new/سلام size=%ld mode=%o uid=%u gid=%u times=%ld\n",s.st_size,s.st_mode,s.st_uid,s.st_gid,s.st_atime);
     }
-    close(fd);
+    if (fd >= 0) require(!close(fd));
     require(!chdir("/") && !umount("/mnt"));
     puts("MINIX_INTEROP_OK");
     reboot(RB_POWER_OFF);
