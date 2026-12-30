@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Compatibility wrapper. Prefer tools/runs.sh.
+# Public runner. Managed VMware actions and legacy options share runs.sh.
 
 set -e
 

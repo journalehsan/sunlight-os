@@ -16,6 +16,20 @@ BLUE='\033[0;34m'
 RED='\033[0;31m'
 NC='\033[0m'
 
+# Keep the original existing-VM shortcut and QEMU --disk PATH parser.
+managed=false
+vmware_requested=false
+for option in "$@"; do
+    case "$option" in
+        --vmware|--vmware-vm) vmware_requested=true ;;
+        --live|--create|--install|--finalize|--disk|--status|--stop|--restart|--list|--verify|--add-disk|--detach-disk|--attach-disk|--snapshot|--restore|--name|--headless|--ssh-check|--force|--help|-h)
+            managed=true ;;
+    esac
+done
+if "$vmware_requested" && "$managed"; then
+    exec python3 -B "$SCRIPT_DIR/vmware.py" "$@"
+fi
+
 show_usage() {
     cat <<USAGE
 ${GREEN}SunlightOS Runner${NC}
@@ -38,6 +52,11 @@ Firmware (QEMU only):
 
 Hypervisor:
   (default)             QEMU/KVM (all options below apply)
+  --vmware --live       Boot isolated Live ISO (optional --build, --headless)
+  --vmware --create     Create sunlight-vmware-dev (optional --name NAME)
+  --vmware --install    Preview release ISO with new disk, then shut down
+  --vmware --finalize   Install offline to blank VMDK through DevVM installer
+  --vmware --disk       Boot installed VMDK. See --vmware --live --help
   --vmware              Start existing VMware VM (no ISO needed; uses vmrun)
                         Default VM path: ~/vmware/SunlightOS/SunlightOS.vmx
                         Override: --vmware-vm /path/to/vm.vmx
@@ -310,6 +329,10 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
+if [[ "$VMWARE_MODE" == true && "$VBOX_MODE" == true ]]; then
+    echo "Select only one hypervisor" >&2
+    exit 2
+fi
 if [[ "$BUILD_ONLY" == false && ( "$DISPLAY_TYPE" == "gtk" || "$DISPLAY_TYPE" == "sdl" ) ]]; then
     if [[ "${EUID:-$(id -u)}" -eq 0 ]]; then
         echo -e "${RED}✗ Error: graphical QEMU should not be run as root${NC}"
@@ -569,6 +592,33 @@ fi
 
 if [[ "$BUILD_ONLY" == true ]]; then
     exit 0
+fi
+
+# ── VMware ────────────────────────────────────────────────────────────────────
+if [ "$VMWARE_MODE" = true ]; then
+    if ! command -v vmrun &>/dev/null; then
+        echo -e "${RED}✗ vmrun not found${NC}"
+        echo -e "${YELLOW}  Install VMware Workstation or Fusion and ensure vmrun is on PATH.${NC}"
+        exit 1
+    fi
+    if [ ! -f "$VMWARE_VM_PATH" ]; then
+        echo -e "${RED}✗ VMware VM not found: $VMWARE_VM_PATH${NC}"
+        echo -e "${YELLOW}  Set SUNLIGHT_VMWARE_VM, use --vmware-vm /path/to/vm.vmx,${NC}"
+        echo -e "${YELLOW}  or place your VM at the default path above.${NC}"
+        exit 1
+    fi
+    if ! rg -iq '^[[:space:]]*rtc\.diffFromUTC[[:space:]]*=[[:space:]]*"?0"?[[:space:]]*$' "$VMWARE_VM_PATH"; then
+        echo -e "${RED}✗ VMware RTC is not explicitly configured as UTC${NC}"
+        echo -e "${YELLOW}  Power off the VM and add this to its .vmx file:${NC}"
+        echo -e "${YELLOW}  rtc.diffFromUTC = \"0\"${NC}"
+        echo -e "${YELLOW}  SunlightOS keeps kernel wall time in UTC and applies timezone once.${NC}"
+        exit 1
+    fi
+    echo -e "${BLUE}Hypervisor:${NC} VMware"
+    echo -e "${BLUE}VM:${NC}         $VMWARE_VM_PATH"
+    echo ""
+    echo -e "${YELLOW}Starting VMware VM...${NC}"
+    exec vmrun start "$VMWARE_VM_PATH" gui
 fi
 
 if [ ! -f "$ISO_PATH" ]; then
@@ -933,32 +983,6 @@ if [ "$SCREENSHOT_MODE" = true ]; then
     exit 0
 fi
 
-# ── VMware ────────────────────────────────────────────────────────────────────
-if [ "$VMWARE_MODE" = true ]; then
-    if ! command -v vmrun &>/dev/null; then
-        echo -e "${RED}✗ vmrun not found${NC}"
-        echo -e "${YELLOW}  Install VMware Workstation or Fusion and ensure vmrun is on PATH.${NC}"
-        exit 1
-    fi
-    if [ ! -f "$VMWARE_VM_PATH" ]; then
-        echo -e "${RED}✗ VMware VM not found: $VMWARE_VM_PATH${NC}"
-        echo -e "${YELLOW}  Set SUNLIGHT_VMWARE_VM, use --vmware-vm /path/to/vm.vmx,${NC}"
-        echo -e "${YELLOW}  or place your VM at the default path above.${NC}"
-        exit 1
-    fi
-    if ! rg -iq '^[[:space:]]*rtc\.diffFromUTC[[:space:]]*=[[:space:]]*"?0"?[[:space:]]*$' "$VMWARE_VM_PATH"; then
-        echo -e "${RED}✗ VMware RTC is not explicitly configured as UTC${NC}"
-        echo -e "${YELLOW}  Power off the VM and add this to its .vmx file:${NC}"
-        echo -e "${YELLOW}  rtc.diffFromUTC = \"0\"${NC}"
-        echo -e "${YELLOW}  SunlightOS keeps kernel wall time in UTC and applies timezone once.${NC}"
-        exit 1
-    fi
-    echo -e "${BLUE}Hypervisor:${NC} VMware"
-    echo -e "${BLUE}VM:${NC}         $VMWARE_VM_PATH"
-    echo ""
-    echo -e "${YELLOW}Starting VMware VM...${NC}"
-    exec vmrun start "$VMWARE_VM_PATH" gui
-fi
 
 # ── VirtualBox ─────────────────────────────────────────────────────────────────
 if [ "$VBOX_MODE" = true ]; then
