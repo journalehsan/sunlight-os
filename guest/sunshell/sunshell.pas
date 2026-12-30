@@ -41,8 +41,12 @@ begin
 end;
 
 procedure WritePrompt;
+var
+  Current: String;
 begin
-  Write('CMD C:\>');
+  {$I-} GetDir(0, Current); {$I+}
+  if IOResult <> 0 then Current := '?';
+  Write('CMD ', Current, '>');
 end;
 
 function TrimLeft(const Value: String): String;
@@ -275,6 +279,22 @@ begin
   else if (Name = 'DIR') then CommandDir(Args)
   else if (Name = 'TYPE') then CommandType(Args)
   else if (Name = 'COPY') then CommandCopy(Args)
+  else if (Name = 'REN') or (Name = 'RENAME') then
+  begin
+    SplitCommand(Args, Name, Line);
+    if (Name = '') or (Line = '') then
+    begin
+      WriteLn('Usage: REN source destination');
+      LastError := 1;
+    end
+    else
+    begin
+      Assign(DeleteFile, Name);
+      {$I-} Rename(DeleteFile, Line); {$I+}
+      LastError := IOResult;
+      if LastError <> 0 then PrintError('', LastError);
+    end;
+  end
   else if (Name = 'DEL') or (Name = 'ERASE') then
   begin
     Assign(DeleteFile, Args);
@@ -292,6 +312,13 @@ begin
   else if (Name = 'RD') or (Name = 'RMDIR') then
   begin
     {$I-} RmDir(Args); {$I+}
+    LastError := IOResult;
+    if LastError <> 0 then PrintError('', LastError);
+  end
+  else if (Length(Name) = 2) and (Name[2] = ':') and
+          (Name[1] in ['A'..'Z']) and (Args = '') then
+  begin
+    {$I-} ChDir(Name); {$I+}
     LastError := IOResult;
     if LastError <> 0 then PrintError('', LastError);
   end
@@ -314,7 +341,7 @@ begin
   else if (Name = 'VOL') then
     WriteLn('Volume in drive C is SUNLIGHT')
   else if (Name = 'HELP') then
-    WriteLn('CLS CD DIR ECHO TYPE COPY DEL MD RD VER VOL PAUSE EXIT HELP')
+    WriteLn('CLS CD DIR ECHO TYPE COPY DEL MD RD VER VOL PAUSE EXIT HELP REN')
   else if (Name = 'PAUSE') then
   begin
     Write('Press any key to continue . . .');
