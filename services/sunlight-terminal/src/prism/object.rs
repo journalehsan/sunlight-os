@@ -8,7 +8,7 @@ use core::fmt;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct PipelineObject {
-    pub type_name: &'static str,
+    pub type_name: alloc::borrow::Cow<'static,str>,
     pub properties: Vec<Property>,
 }
 #[derive(Debug, Clone, PartialEq)]
@@ -64,7 +64,7 @@ impl fmt::Display for PipelineObject {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self.get("Name") {
             Some(v) => v.fmt(f),
-            None => f.write_str(self.type_name),
+            None => f.write_str(&self.type_name),
         }
     }
 }
@@ -86,7 +86,7 @@ impl PipelineObject {
         fields: [(&'static str, PropertyValue); N],
     ) -> Self {
         Self {
-            type_name,
+            type_name:type_name.into(),
             properties: fields
                 .into_iter()
                 .map(|(name, value)| Property { name, value })

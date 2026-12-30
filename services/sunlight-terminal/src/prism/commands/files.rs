@@ -41,43 +41,47 @@ fn walk(ns: &Namespace, path: &str, recurse: bool) -> Result<Vec<(String, Info)>
     }
     Ok(nodes)
 }
-fn children(ns: &Namespace, path: &str, p: &Params, out: &mut Vec<Object>) -> Result<()> {
-    let filter = p.get("Filter").unwrap_or("*");
-    if filter.contains('/') || filter.contains("**") {
-        return Err(invalid(filter, "Unsupported filter."));
-    }
-    let glob = p.get("Path").is_some_and(|s| s.contains(['*', '?']));
-    let nodes = if glob && !p.has("Recurse") {
-        vec![(
-            String::from(path),
-            ns.info(path).map_err(|e| error(path, e))?,
-        )]
-    } else {
-        walk(ns, path, p.has("Recurse"))?
-    };
-    let is_dir = !glob && nodes.first().is_some_and(|n| n.1.directory);
-    for (child, i) in nodes.into_iter().skip(usize::from(is_dir)) {
-        if p.has("File") && i.directory
-            || p.has("Directory") && !i.directory
-            || !matches_name(filter, parts(&child).1)
-        {
-            continue;
-        }
-        let name = if is_dir {
-            child
-                .strip_prefix(path)
-                .unwrap_or(&child)
-                .trim_start_matches('/')
-        } else {
-            parts(&child).1
-        };
-        out.push(if p.has("Name") {
-            string(name)
-        } else {
-            item(&child, &i)
-        });
-    }
-    Ok(())
+// Keep only pending directories and the current directory listing. Pulling
+// stops before the next stat or directory read when the consumer is done.
+pub(in crate::prism) fn children<'a>(ns:&'a Namespace, paths:Vec<String>,p:Params<'a>)->Result<crate::prism::pipeline::Source<'a>>{
+ use alloc::{boxed::Box,collections::VecDeque};
+ let filter=p.get("Filter").unwrap_or("*");
+ if filter.contains('/')||filter.contains("**"){return Err(invalid(filter,"Unsupported filter."))}
+ let glob=p.get("Path").is_some_and(|s|s.contains(['*','?']));
+ let mut roots=paths.into_iter();
+ let mut dirs=VecDeque::<String>::new();
+ let mut entries=Vec::<String>::new().into_iter();
+ let mut parent=String::new();
+ let mut root=String::new();
+ let mut bytes=0;
+ let mut count=0;
+ let mut exhausted=false;
+ Ok(Box::new(core::iter::from_fn(move || loop {
+ if exhausted {return None}
+ let (child,first)=if let Some(name)=entries.next(){
+ (join(&parent,&name),false)
+ }else if let Some(dir)=dirs.pop_front(){
+ parent=dir;
+ match ns.entries(&parent){
+ Ok(names)=>entries=names.into_iter(),
+ Err(e)=>return Some(Err(error(&parent,e)))
+ }
+ continue
+ }else{
+ root=roots.next()?;
+ (root.clone(),true)
+ };
+ bytes+=child.len();count+=1;
+ if bytes>1024*1024||count>4096{exhausted=true;return Some(Err(error(&root,Failure::Limit)))}
+ let i=match ns.info(&child){Ok(i)=>i,Err(e)=>return Some(Err(error(&child,e)))};
+ if i.directory && (first && !glob || p.has("Recurse")){
+ dirs.push_back(child.clone());
+ if first && !glob{continue}
+ }
+ if p.has("File")&&i.directory || p.has("Directory")&&!i.directory || !matches_name(filter,parts(&child).1){continue}
+ let name=if !glob&&!first{child.strip_prefix(&root).unwrap_or(&child).trim_start_matches('/')}else{parts(&child).1};
+ return Some(Ok(if p.has("Name"){string(name)}else{item(&child,&i)}))
+ })))
 }
 fn content(
     ns: &Namespace,
@@ -177,7 +181,6 @@ pub(super) fn execute(
         }
         match cmd {
             "Get-Item" => out.push(item(path, &ns.info(path).map_err(fail)?)),
-            "Get-ChildItem" => children(ns, path, p, &mut out)?,
             "New-Item" => {
                 match p
                     .get("ItemType")

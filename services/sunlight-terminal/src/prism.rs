@@ -16,6 +16,10 @@ pub enum Input {
 }
 pub trait ConsoleApi {
     fn write_console_w(&mut self, text: &str);
+    // Conhost multiplexes both channels onto its console writer.
+    fn write_error(&mut self, text: &str) {
+        self.write_console_w(text)
+    }
     fn set_console_text_attribute(&mut self, attr: u8);
     fn read_console_w(&mut self) -> Input;
     fn begin_prompt(&mut self);
@@ -67,53 +71,51 @@ fn variable(key: &str, fallback: &str) -> String {
     value.unwrap_or_else(|| fallback.into())
 }
 mod commands;
+mod pipeline;
 use crate::scoped::Namespace;
 use alloc::string::ToString;
 use object::{PipelineObject, PropertyValue};
 fn output(api: &mut impl ConsoleApi, text: &str) {
     api.write_console_w(&text.replace("\r\n", "\n").replace('\n', "\r\n"));
 }
-fn render(
-    api: &mut impl ConsoleApi,
-    cmd: &str,
-    result: Result<Vec<PipelineObject>, PipelineObject>,
-    property: Option<&str>,
-) -> bool {
-    let mut errors = Vec::new();
-    match result {
-        Err(e) => errors.push(e),
-        Ok(rows) => {
-            if let Some(key) = property {
-                for row in rows {
-                    let v = row.lookup(key, &mut errors);
-                    if v != PropertyValue::Null {
-                        output(api, &format!("{v}\n"))
-                    }
-                }
-            } else if rows
-                .first()
-                .is_some_and(|r| matches!(r.type_name, "String" | "PathInfo" | "Bool"))
-            {
-                for row in rows {
-                    if let Some(v) = row.get("Value").or_else(|| row.get("Path")) {
-                        output(api, &format!("{v}\n"))
-                    }
-                }
-            } else {
-                let table = format::table(&rows, api.columns());
-                output(api, &table)
+// Split only top-level statement separators. SunShell retains quote
+// provenance and parses each complete pipeline.
+fn statements(line: &str, pending: &mut String, ready: &mut alloc::collections::VecDeque<String>) {
+    let mut quote = None;
+    let mut escape = false;
+    let mut pipe = false;
+    for c in line.chars().chain(['\n']) {
+        if escape {
+            escape = false;
+            pipe = false
+        } else if c == '\\' && quote != Some('\'') {
+            escape = true;
+            pipe = false
+        } else if let Some(q) = quote {
+            if c == q {
+                quote = None
             }
+        } else if matches!(c, '\'' | '"') {
+            quote = Some(c);
+            pipe = false
+        } else if matches!(c, ';' | '\n') {
+            if pipe && c == '\n' {
+                pending.push(' ');
+                continue;
+            }
+            if !pending.trim().is_empty() {
+                ready.push_back(core::mem::take(pending))
+            }
+            pipe = false;
+            continue;
+        } else if !c.is_whitespace() {
+            pipe = c == '|'
         }
+        pending.push(c);
     }
-    for e in &errors {
-        let message = e
-            .get("Exception")
-            .map(ToString::to_string)
-            .unwrap_or_default()
-            .replace(char::is_control, " ");
-        output(api, &format!("{cmd}: {message}\n"));
+    if quote.is_some() || escape {
+        ready.push_back(core::mem::take(pending))
     }
-    errors.is_empty()
 }
 pub fn run(api: &mut impl ConsoleApi, colors: &Palette) -> u8 {
     match Namespace::session() {
@@ -130,69 +132,94 @@ fn run_with(api: &mut impl ConsoleApi, colors: &Palette, ns: Namespace) -> u8 {
     let mut status = 0;
     let mut env = Environment::new();
     let mut cwd = String::from("/");
+    let mut ready = alloc::collections::VecDeque::new();
+    let mut pending = String::new();
     loop {
-        api.begin_prompt();
-        prompt(api, colors, &cwd, status);
-        api.prompt_ready();
-        let line = match api.read_console_w() {
-            Input::Closed => return status,
-            Input::Resized => continue,
-            Input::Line(s) => s,
-        };
-        if line.trim().is_empty() {
-            continue;
+        while ready.is_empty() {
+            api.begin_prompt();
+            prompt(api, colors, &cwd, status);
+            api.prompt_ready();
+            let line = match api.read_console_w() {
+                Input::Closed if !pending.trim().is_empty() => {
+                    api.write_error("Prism: Incomplete pipeline.\r\n");
+                    return 2;
+                }
+                Input::Closed => return status,
+                Input::Resized => continue,
+                Input::Line(s) => s,
+            };
+            if line.trim().is_empty() {
+                continue;
+            }
+            statements(&line, &mut pending, &mut ready);
         }
+        let line = ready.pop_front().unwrap();
         let line = line.trim();
         let (source, prop) = line
             .strip_prefix("(")
             .and_then(|s| s.rsplit_once(")."))
             .map_or((line, None), |(s, k)| (s, Some(k)));
-        let Some(AstNode::Command(cmd)) = parse_line(source) else {
-            api.write_console_w("Invalid command\r\n");
+        let Some(ast) = parse_line(source) else {
+            let name = source.split_whitespace().next().unwrap_or("Prism");
+            api.write_error(&format!(
+                "{}: Invalid command.\r\n",
+                commands::resolve(name).unwrap_or("Prism")
+            ));
             status = 2;
             success = false;
             continue;
         };
-        if !cmd.redirections.is_empty()
-            || cmd
-                .argv
-                .iter()
-                .flat_map(|w| &w.parts)
-                .any(|p| p.substitution.is_some() || p.arithmetic.is_some())
+        let commands = match ast {
+            AstNode::Command(c) => alloc::vec![c],
+            AstNode::Pipeline(v) => v,
+        };
+        if commands.len() > 64
+            || commands.iter().any(|cmd| {
+                !cmd.redirections.is_empty()
+                    || cmd
+                        .argv
+                        .iter()
+                        .flat_map(|w| &w.parts)
+                        .any(|p| p.substitution.is_some() || p.arithmetic.is_some())
+            })
         {
             api.write_console_w("Unsupported syntax\r\n");
             status = 2;
             success = false;
             continue;
         }
-        let args: Vec<String> = cmd
-            .argv
+        let stages: Vec<Vec<String>> = commands
             .into_iter()
-            .map(|w| {
-                w.parts
+            .map(|cmd| {
+                cmd.argv
                     .into_iter()
-                    .map(|p| {
-                        use sunshell::parser::Quote;
-                        if matches!(p.quote, Quote::Unquoted | Quote::Double) {
-                            if p.text == "$?" {
-                                return PropertyValue::Bool(success).to_string();
-                            }
-                            if p.text.eq_ignore_ascii_case("$LASTEXITCODE") {
-                                return last.to_string();
-                            }
-                        }
-                        p.text
+                    .map(|w| {
+                        w.parts
+                            .into_iter()
+                            .map(|p| {
+                                use sunshell::parser::Quote;
+                                if matches!(p.quote, Quote::Unquoted | Quote::Double) {
+                                    if p.text == "$?" {
+                                        return PropertyValue::Bool(success).to_string();
+                                    }
+                                    if p.text.eq_ignore_ascii_case("$LASTEXITCODE") {
+                                        return last.to_string();
+                                    }
+                                }
+                                p.text
+                            })
+                            .collect()
                     })
                     .collect()
             })
             .collect();
+        let args = &stages[0];
         let Some(name) = args.first() else { continue };
         let rest = args[1..].join(" ");
         let previous = status;
         status = 0;
-        if let Some(cmd) = commands::resolve(name) {
-            let result = commands::execute(&ns, &mut cwd, cmd, &args[1..], api);
-            success = render(api, cmd, result, prop);
+        if commands::resolve(name).is_some() || stages.len() > 1 {
+            success = pipeline::execute(api, &ns, &mut cwd, &stages, prop);
             continue;
         }
         if prop.is_some() {

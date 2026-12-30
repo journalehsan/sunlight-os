@@ -1,4 +1,4 @@
-mod files;
+pub(super) mod files;
 use super::{
     object::{extension, parts, PipelineObject as Object, PropertyValue as Value},
     Namespace,
@@ -53,7 +53,7 @@ pub fn resolve(name: &str) -> Option<&'static str> {
                 .map(|(_, c)| c)
         })
 }
-fn invalid(target: &str, msg: &str) -> Object {
+pub(super) fn invalid(target: &str, msg: &str) -> Object {
     Object::error("InvalidArgument", "ParameterBinding", target, msg)
 }
 fn error(path: &str, f: Failure) -> Object {
@@ -81,9 +81,10 @@ fn error(path: &str, f: Failure) -> Object {
     };
     Object::error(category, id, path, msg)
 }
-struct Params<'a>(Vec<(&'static str, &'a str)>);
+#[derive(Clone)]
+pub(super) struct Params<'a>(Vec<(&'static str, &'a str)>);
 impl<'a> Params<'a> {
-    fn parse(cmd: &str, args: &'a [String]) -> Result<Self> {
+    pub(super) fn parse(cmd: &str, args: &'a [String]) -> Result<Self> {
         let (_, values, switches) = COMMANDS
             .iter()
             .find(|s| s.0 == cmd)
@@ -92,7 +93,7 @@ impl<'a> Params<'a> {
         let mut positional = Vec::new();
         let mut iter = args.iter();
         while let Some(arg) = iter.next() {
-            let Some(raw) = arg.strip_prefix('-') else {
+            let Some(raw) = arg.strip_prefix('-').filter(|s| !s.starts_with(|c:char|c.is_ascii_digit())) else {
                 positional.push(arg.as_str());
                 continue;
             };
@@ -155,13 +156,13 @@ impl<'a> Params<'a> {
         }
         Ok(p)
     }
-    fn get(&self, n: &str) -> Option<&'a str> {
+    pub(super) fn get(&self, n: &str) -> Option<&'a str> {
         self.0.iter().find(|(k, _)| *k == n).map(|(_, v)| *v)
     }
-    fn has(&self, n: &str) -> bool {
+    pub(super) fn has(&self, n: &str) -> bool {
         self.get(n).is_some()
     }
-    fn require(&self, n: &str) -> Result<&'a str> {
+    pub(super) fn require(&self, n: &str) -> Result<&'a str> {
         self.get(n).ok_or_else(|| missing(n))
     }
 }
@@ -267,6 +268,12 @@ fn string(s: &str) -> Object {
 fn path_info(s: &str) -> Object {
     Object::new("PathInfo", [("Path", s.into()), ("ProviderPath", s.into())])
 }
+pub(super) fn child_stream<'a>(ns:&'a Namespace,cwd:&str,p:Params<'a>)->Result<super::pipeline::Source<'a>>{
+ let raw=p.get("LiteralPath").or(p.get("Path")).unwrap_or(".");
+ let path=normalize(cwd,raw)?;
+ let paths=expand(ns,&path,p.has("LiteralPath") || !raw.contains(['*','?']))?;
+ files::children(ns,paths,p)
+}
 pub fn execute(
     ns: &Namespace,
     cwd: &mut String,
@@ -299,7 +306,6 @@ pub fn execute(
     let raw = p
         .get("LiteralPath")
         .or(p.get("Path"))
-        .or_else(|| (cmd == "Get-ChildItem").then_some("."))
         .ok_or_else(|| missing("Path"))?;
     if cmd == "Join-Path" {
         return Ok(vec![string(&join(raw, p.require("ChildPath")?))]);

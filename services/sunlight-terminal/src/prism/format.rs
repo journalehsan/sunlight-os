@@ -11,10 +11,16 @@ fn visible(s: &str) -> usize {
 }
 
 pub fn table(rows: &[PipelineObject], width: usize) -> String {
+    render(rows,width,false,true)
+}
+pub fn stream_row(row:&PipelineObject,width:usize,header:bool)->String{
+ render(core::slice::from_ref(row),width,true,header)
+}
+fn render(rows:&[PipelineObject],width:usize,stream:bool,header:bool)->String{
     let Some(first) = rows.first() else {
         return String::new();
     };
-    let mut columns: &[&str] = match first.type_name {
+    let mut columns: &[&str] = match first.type_name.as_ref() {
         "FileInfo" => &["Name", "Length", "LastWriteTime"],
         "DirectoryInfo" => &["Name", "LastWriteTime"],
         _ => &["Name"],
@@ -41,6 +47,11 @@ pub fn table(rows: &[PipelineObject], width: usize) -> String {
                 .collect()
         })
         .collect();
+    if stream{
+      for (w,c) in widths.iter_mut().zip(columns){
+        *w=match *c{"Name"=>width,"Length"=>12,"LastWriteTime"=>16,_=>*w};
+      }
+    }
     // Keep complete numeric and date fields when possible. Drop trailing columns
     // when even a one-cell name no longer fits.
     while widths.len() > 1 && widths.iter().skip(1).sum::<usize>() + widths.len() > width {
@@ -48,7 +59,7 @@ pub fn table(rows: &[PipelineObject], width: usize) -> String {
     }
     widths[0] = widths[0]
         .min(width.saturating_sub(widths.iter().skip(1).sum::<usize>() + widths.len() - 1));
-    let mut out = String::from("\n");
+    let mut out = String::from(if header{"\n"}else{""});
     let mut line = |fields: &[String]| {
         for (i, (s, w)) in fields.iter().zip(&widths).enumerate() {
             if i > 0 {
@@ -75,16 +86,16 @@ pub fn table(rows: &[PipelineObject], width: usize) -> String {
         out.truncate(out.trim_end_matches(' ').len());
         out.push('\n');
     };
-    line(&columns.iter().map(|s| s.to_string()).collect::<Vec<_>>());
+    if header{line(&columns.iter().map(|s| s.to_string()).collect::<Vec<_>>());
     line(
         &columns
             .iter()
             .map(|s| "-".repeat(s.len()))
             .collect::<Vec<_>>(),
     );
-    for row in data {
+    }for row in data {
         line(&row)
     }
-    out.push('\n');
+    if !stream{out.push('\n');}
     out
 }
