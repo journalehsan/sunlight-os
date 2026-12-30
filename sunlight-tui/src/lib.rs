@@ -643,7 +643,13 @@ pub unsafe fn render_terminal_grid_interactive(
         let screen_row = row - start_row;
         let y = content_y + (screen_row as u32) * cell_h;
 
+        #[cfg(feature = "shaped-grid")]
+        let mut painted_until = 0;
         for col in 0..cols {
+            #[cfg(feature = "shaped-grid")]
+            if col < painted_until {
+                continue;
+            }
             let cell_idx = row * cols + col;
             if cell_idx >= cells.len() {
                 break;
@@ -651,6 +657,31 @@ pub unsafe fn render_terminal_grid_interactive(
             let cell = cells[cell_idx];
             let x = MARGIN + (col as u32) * cell_w;
 
+            // Only shell output has a separate prompt. Foreground
+            // programs retain their original cell-by-cell renderer.
+            #[cfg(feature = "shaped-grid")]
+            if !prompt.is_empty() && sun_font::advanced::grid::arabic_cell(cell.ch) {
+                let span = cells[cell_idx..]
+                    .iter()
+                    .take(cols - col)
+                    .take_while(|next| next.fg == cell.fg && next.bg == cell.bg)
+                    .map(|next| (next.ch, None));
+                if let Some(run) = sun_font::advanced::grid::GridRun::shape(
+                    span,
+                    cell_w,
+                    cell_h,
+                    cell_h.min(16) as u8,
+                ) {
+                    fb.fill_rect(x, y, cell_w * run.cells as u32, cell_h, cell.bg);
+                    run.paint(|dx, dy, alpha| {
+                        let pixel =
+                            fontatlas::alpha_blend(fb.get_pixel(x + dx, y + dy), cell.fg, alpha);
+                        fb.put_pixel(x + dx, y + dy, pixel);
+                    });
+                    painted_until = col + run.cells;
+                    continue;
+                }
+            }
             // Fill cell background first, then alpha-blend the glyph on top
             fb.fill_rect(x, y, cell_w, cell_h, cell.bg);
             let icon = match cell.ch {

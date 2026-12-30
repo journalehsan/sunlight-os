@@ -117,7 +117,7 @@ impl PilotFont {
     }
 }
 
-fn blend_opaque_pixel(canvas: &mut Canvas, x: i32, y: i32, color: Color, coverage: u8) {
+pub(crate) fn blend_opaque_pixel(canvas: &mut Canvas, x: i32, y: i32, color: Color, coverage: u8) {
     if x < 0 || y < 0 || x >= canvas.width as i32 || y >= canvas.height as i32 {
         return;
     }

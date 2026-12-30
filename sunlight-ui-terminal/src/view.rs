@@ -159,7 +159,13 @@ impl TerminalView {
             if row as u32 * h >= area.h {
                 break;
             }
+            #[cfg(feature = "fira")]
+            let mut painted_until = 0;
             for col in 0..g.cols {
+                #[cfg(feature = "fira")]
+                if col < painted_until {
+                    continue;
+                }
                 if col as u32 * w >= area.w {
                     break;
                 }
@@ -187,6 +193,60 @@ impl TerminalView {
                         cell.colors(&palette, cursor)
                     }
                 };
+                #[cfg(feature = "fira")]
+                if let Some(font) = self.font.as_ref().filter(|_| {
+                    cell.width == CellWidth::Single
+                        && sun_font::advanced::grid::arabic_cell(cell.ch)
+                }) {
+                    // An addressed row, TUI screen or partial selection requires
+                    // an unambiguous one-to-one cell mapping.
+                    let addressed = g.in_alt_screen()
+                        || selected.is_some()
+                        || (g.cursor_visible()
+                            && self.offset == 0
+                            && r == row
+                            && c >= col
+                            && c < g.cols
+                            && sun_font::advanced::grid::arabic_cell(
+                                g.viewport_cell(row, c, 0).ch,
+                            ));
+                    let limit = if addressed { col + 1 } else { g.cols };
+                    let cells = (col..limit)
+                        .map(|n| g.viewport_cell(row, n, self.offset))
+                        .take_while(|next| {
+                            next.width == CellWidth::Single
+                                && next.bold == cell.bold
+                                && next.underline == cell.underline
+                                && next.colors(&palette, false) == cell.colors(&palette, false)
+                        })
+                        .map(|next| (next.ch, next.mark));
+                    if let Some(run) =
+                        sun_font::advanced::grid::GridRun::shape(cells, w, h, font.pixels)
+                    {
+                        let width = w * run.cells as u32;
+                        let mut target = surface.sub_canvas(Rect::new(
+                            (col as u32 * w) as i32,
+                            (row as u32 * h) as i32,
+                            width,
+                            h,
+                        ));
+                        target.fill_rect(Rect::new(0, 0, width, h), Color(bg | 0xff000000));
+                        run.paint(|x, y, alpha| {
+                            font_pilot::blend_opaque_pixel(
+                                &mut target,
+                                x as i32,
+                                y as i32,
+                                Color(fg),
+                                alpha,
+                            )
+                        });
+                        if cell.underline {
+                            target.hbar(0, h as i32 - 3, width, 1, Color(fg | 0xff000000));
+                        }
+                        painted_until = col + run.cells;
+                        continue;
+                    }
+                }
                 let mut target = surface.sub_canvas(Rect::new(
                     (col as u32 * w) as i32,
                     (row as u32 * h) as i32,

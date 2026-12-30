@@ -7,10 +7,11 @@ publish = false
 
 [features]
 default = ["fira"]
-fira = ["sun-font/advanced"]
+fira = ["sun-font/grid"]
 native = ["dep:sunlight-libc"]
 hosted = ["dep:libc", "sunlight-ui/wayland-keyboard"]
 demo = ["fira"]
+gallery = ["fira", "sun-font/multilingual"]
 
 [dependencies]
 sunlight-ui = { path = "../sunlight-ui", features = ["app"] }
@@ -25,3 +26,7 @@ libc = { version = "0.2", optional = true }
 [[example]]
 name = "terminal_view"
 required-features = ["hosted", "demo"]
+
+[[example]]
+name = "multilingual"
+required-features = ["hosted", "gallery"]

@@ -284,3 +284,44 @@ fn segmented_rgb_indexed_and_unicode_cursor() {
         grid.cell(0, 3).colors(&[0; 16], false).1
     );
 }
+
+#[cfg(feature = "fira")]
+#[test]
+fn persian_filename_is_shaped_without_rewriting_pty_cells() {
+    let filename = "خورشید.txt";
+    let font = PilotFont::new(14).unwrap();
+    let w = font.columns_px as i32;
+    let mut view = TerminalView::new(Some(font));
+    let size = view.layout(Rect::new(0, 0, 364, 84));
+    let mut term = Terminal::new(
+        Pipe {
+            output: filename.bytes().collect(),
+            ..Pipe::default()
+        },
+        size,
+    )
+    .unwrap();
+    term.pump().unwrap();
+    assert_eq!(term.core().cursor(), (0, filename.chars().count()));
+    let render = |view: &mut TerminalView, grid: &TerminalCore| {
+        let mut pixels = vec![0; 364 * 84];
+        view.draw(
+            &mut Canvas::new(&mut pixels, 364, 364, 84),
+            &Theme::sunlight_dark(),
+            grid,
+        );
+        pixels
+    };
+    let actual = render(&mut view, term.core());
+    let mut missing = TerminalCore::with_unicode_cells(term.core().cols, term.core().rows);
+    missing.feed(b"??????.txt");
+    assert_ne!(actual, render(&mut view, &missing));
+    for event in [
+        Event::mouse_down(3, 4, 0),
+        Event::mouse_move(3 + 9 * w, 4),
+        Event::mouse_up(3 + 9 * w, 4, 0),
+    ] {
+        view.update(event, &mut term).unwrap();
+    }
+    assert_eq!(view.selected_text(term.core()), filename);
+}
