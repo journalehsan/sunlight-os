@@ -74,7 +74,19 @@ fn independent_callers_append_dup_and_retirement() {
     assert_eq!(table.close(a, y), Err(FsError::BadHandle));
     assert_eq!(table.truncate(b, alias, 0), Err(FsError::BadHandle));
     assert_eq!(shared.lock().minix_usage(mount).unwrap().0, 2);
-    shared.lock().unlink(PATH).unwrap();
+    const MOVED: &str = "/mnt/minix-test/moved";
+    shared.lock().rename(PATH, MOVED).unwrap();
+    assert_eq!(table.write_with_mode(a, x, b"before", false), Ok(6));
+    assert_eq!(table.stat(b, y).unwrap().size, 6);
+    table.truncate(b, y, 0).unwrap();
+    assert_eq!(table.stat(a, alias).unwrap().size, 0);
+    shared.lock().unlink(MOVED).unwrap();
+    assert_eq!(shared.lock().unmount(mount), Err(FsError::Busy));
+    let replacement = shared
+        .lock()
+        .create_file_exclusive(PATH, 123, 456, 0o600)
+        .unwrap();
+    assert_eq!(shared.lock().write(replacement, 0, b"new"), Ok(3));
     std::thread::scope(|s| {
         for (caller, token, byte) in [(a, x, 1), (b, y, 2)] {
             let table = &table;
@@ -94,6 +106,11 @@ fn independent_callers_append_dup_and_retirement() {
     assert_eq!(table.read(a, alias, &mut bytes), Ok(4000));
     assert_eq!(table.read(a, x, &mut [0]), Ok(0));
     assert_eq!(table.read(b, y, &mut [0]), Ok(1));
+    let mut persisted = [0; 4];
+    assert_eq!(shared.lock().read(replacement, 0, &mut persisted), Ok(3));
+    assert_eq!(&persisted, b"new\0");
+    shared.lock().close(replacement).unwrap();
+    shared.lock().unlink(PATH).unwrap();
     for byte in [1, 2] {
         assert_eq!(
             bytes.chunks_exact(4).filter(|b| *b == [byte; 4]).count(),
@@ -107,6 +124,7 @@ fn independent_callers_append_dup_and_retirement() {
     assert_eq!(table.stat(a, alias), Err(FsError::BadHandle));
     assert_eq!(table.stat(b, y).unwrap().nlinks, 0);
     assert_eq!(shared.lock().minix_usage(mount).unwrap().0, 1);
+    assert_eq!(shared.lock().unmount(mount), Err(FsError::Busy));
     table.retire_caller(b);
     #[cfg(feature = "vfs-c1e2-test")]
     assert_eq!(table.census(), (0, 0));
