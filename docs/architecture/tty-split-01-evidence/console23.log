@@ -1,0 +1,77 @@
+[TTY-GPU] ready 800x600 pitch=3200 resource=3 backing_bytes=1921024
+[SCHED] process_reaped pid=44 name='sshl' user_frames=413 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY]  Login success: user (uid=1000, gid=1000)
+[TTY-GEOMETRY] rows=26 cols=85 shell=0
+[TTY]  cmd: id -> uid=1000(user) gid=1000(user)\n
+[TTY-GEOMETRY] rows=26 cols=42 shell=0
+[TTY-GEOMETRY] rows=26 cols=42 shell=1
+[TTY]  cmd: pwd -> /home/user
+[TTY-GEOMETRY] rows=26 cols=43 shell=0
+[TTY-GEOMETRY] rows=26 cols=41 shell=1
+[TTY-GEOMETRY] rows=26 cols=44 shell=0
+[TTY-GEOMETRY] rows=26 cols=40 shell=1
+[TTY-GEOMETRY] rows=26 cols=45 shell=0
+[TTY-GEOMETRY] rows=26 cols=39 shell=1
+[TTY-GEOMETRY] rows=26 cols=46 shell=0
+[TTY-GEOMETRY] rows=26 cols=38 shell=1
+[TTY-GEOMETRY] rows=26 cols=47 shell=0
+[TTY-GEOMETRY] rows=26 cols=37 shell=1
+[TTY-GEOMETRY] rows=26 cols=48 shell=0
+[TTY-GEOMETRY] rows=26 cols=36 shell=1
+[TTY-GEOMETRY] rows=26 cols=49 shell=0
+[TTY-GEOMETRY] rows=26 cols=35 shell=1
+[TTY-GEOMETRY] rows=26 cols=50 shell=0
+[TTY-GEOMETRY] rows=26 cols=34 shell=1
+[TTY-GEOMETRY] rows=26 cols=51 shell=0
+[TTY-GEOMETRY] rows=26 cols=33 shell=1
+[TTY-GEOMETRY] rows=26 cols=52 shell=0
+[TTY-GEOMETRY] rows=26 cols=32 shell=1
+[TTY-GEOMETRY] rows=26 cols=53 shell=0
+[TTY-GEOMETRY] rows=26 cols=31 shell=1
+[TTY-GEOMETRY] rows=26 cols=54 shell=0
+[TTY-GEOMETRY] rows=26 cols=30 shell=1
+[TTY-GEOMETRY] rows=26 cols=55 shell=0
+[TTY-GEOMETRY] rows=26 cols=29 shell=1
+[TTY-GEOMETRY] rows=26 cols=56 shell=0
+[TTY-GEOMETRY] rows=26 cols=28 shell=1
+[TTY-GEOMETRY] rows=26 cols=57 shell=0
+[TTY-GEOMETRY] rows=26 cols=27 shell=1
+[TTY-GEOMETRY] rows=26 cols=58 shell=0
+[TTY-GEOMETRY] rows=26 cols=26 shell=1
+[TTY-GEOMETRY] rows=26 cols=59 shell=0
+[TTY-GEOMETRY] rows=26 cols=25 shell=1
+[TTY-GEOMETRY] rows=26 cols=60 shell=0
+[TTY-GEOMETRY] rows=26 cols=24 shell=1
+[TTY-GEOMETRY] rows=26 cols=61 shell=0
+[TTY-GEOMETRY] rows=26 cols=23 shell=1
+[TTY-GEOMETRY] rows=26 cols=62 shell=0
+[TTY-GEOMETRY] rows=26 cols=22 shell=1
+[TTY-GEOMETRY] rows=26 cols=63 shell=0
+[TTY-GEOMETRY] rows=26 cols=21 shell=1
+[TTY-GEOMETRY] rows=26 cols=64 shell=0
+[TTY-GEOMETRY] rows=26 cols=20 shell=1
+[TTY-GEOMETRY] rows=26 cols=65 shell=0
+[TTY-GEOMETRY] rows=26 cols=19 shell=1
+[TTY-GEOMETRY] rows=26 cols=66 shell=0
+[TTY-GEOMETRY] rows=26 cols=18 shell=1
+[TTY-GEOMETRY] rows=26 cols=67 shell=0
+[TTY-GEOMETRY] rows=26 cols=17 shell=1
+[TTY-GEOMETRY] rows=26 cols=68 shell=0
+[TTY-GEOMETRY] rows=26 cols=16 shell=1
+[TTY]  cmd: id -> uid=1000(user) gid=1000(user)\n
+[TTY-GEOMETRY] rows=20 cols=85 shell=0
+[TTY-GEOMETRY] rows=5 cols=85 shell=1
+[TTY-GEOMETRY] rows=26 cols=85 shell=1
+[TTY-GEOMETRY] rows=5 cols=85 shell=1
+[TTY]  cmd: echo $marker -> \n
+[TTY]  cmd: pwd -> /home/user
+[TTY]  cmd: echo $marker -> right\n
+[TTY]  cmd: false -> <empty>
+[TTY]  exit: false -> 1
+[TTY]  cmd: exit -> exit
+[SCHED] process_reaped pid=47 name='sshl1' user_frames=413 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=26 cols=85 shell=0
+[TTY]  cmd: exit -> exit
+[SCHED] process_reaped pid=45 name='sshl' user_frames=413 page_tables=10 swap_blocks=0 ipc_cleared=0
+[DEV-RESOURCES] ticks=13139 fds=114 pending=1 replies=0 deferred=1 sessions=0 receipts=0 grants=0
+[DEV-MEM] ticks=13139 used=257654784 private=67907584 shared=8192 pt=1658880 fs=0 graphics=0 tasks=40 users=40 heap=4773328 reusable=12003888 ramfs=0 unknown=0

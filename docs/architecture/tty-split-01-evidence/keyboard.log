@@ -1,0 +1,20 @@
+test qualification::measure_translation ... ignored, hosted timing sample
+test live::tests::scoped_changes_and_snapshot_reconciliation ... ok
+test qualification::geometry_and_navigation_preserve_identity ... ok
+test qualification::shortcuts_keep_plain_space_and_alt_edges ... ok
+test qualification::shortcut_is_single_edge_ignores_alt_shift_tab_and_altgr ... ok
+test qualification::validation_is_atomic ... ok
+test qualification::xkb_reference_positions ... ok
+test sources::tests::usb_disconnect_releases_only_keys_usb_owned_exclusively ... ok
+test live::tests::reject_invalid_active_index_without_partial_apply ... ok
+test qualification::isolated_seats_repeat_switch_and_retirement ... ok
+test sources::tests::generation_filters_late_reports_after_cleanup_and_reconnect ... ok
+test qualification::layout_order_remove_and_round_trip_preferences ... ok
+test tests::lock_leds_toggle_once_per_press_and_keypad_uses_num_lock ... ok
+test tests::composition_cancel_and_backspace_are_private ... ok
+test tests::native_unicode_composition_and_invalid_scalars ... ok
+test tests::pause_does_not_emit_phantom_ctrl_or_num_lock ... ok
+test tests::overlapping_modifier_releases_and_shift_tab ... ok
+test tests::shift_breaks_clear_only_the_addressed_side_in_either_order ... ok
+test tests::both_control_sides_decode_session_function_keys_and_release ... ok
+test result: ok. 18 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s

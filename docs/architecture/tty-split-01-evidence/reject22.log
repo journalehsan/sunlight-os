@@ -1,0 +1,31 @@
+reject-cycles
+401
+0
+[DEV-RESOURCES] ticks=18895 fds=144 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=18895 used=285040640 private=94855168 shared=8192 pt=2097152 fs=0 graphics=0 tasks=50 users=50 heap=5292480 reusable=11484736 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=24299 fds=144 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=24299 used=285040640 private=94855168 shared=8192 pt=2097152 fs=0 graphics=0 tasks=50 users=50 heap=5292480 reusable=11484736 ramfs=0 unknown=0
+      1 9564155edc21a8baf08b52c36436ba7d0ab383b8ca12fbe5bb6166543276d50b
+      1 9cb00e2003f76b58d556cc631cfbe958f60c15e5dbcc5f179657a4dceec2f964
+     44 9f2456778f9c766f54b1e43986655c97ab51c92c63b213c82f6d444bb6d659fa
+     26 a58a56f0a9cc84929b75df3939354f9d08ba9749eabf53a69e6b187ecff7cd68
+     28 f5d4446b7e2c1849bf094ee62067fa70d8b8919e59a9c168a036855ccbf0ec60
+limit22-cycles
+221
+0
+[DEV-RESOURCES] ticks=26400 fds=144 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=26400 used=285040640 private=94855168 shared=8192 pt=2097152 fs=0 graphics=0 tasks=50 users=50 heap=5292480 reusable=11484736 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=33005 fds=144 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=33005 used=285040640 private=94855168 shared=8192 pt=2097152 fs=0 graphics=0 tasks=50 users=50 heap=5292480 reusable=11484736 ramfs=0 unknown=0
+     70 a58a56f0a9cc84929b75df3939354f9d08ba9749eabf53a69e6b187ecff7cd68
+     40 bfe49d4b6b866a87a997e78ef8b3a4ca0129c556658a62f8fc67b0487c9776e1
+individual22
+701
+0
+[DEV-RESOURCES] ticks=33605 fds=144 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=33605 used=285040640 private=94855168 shared=8192 pt=2097152 fs=0 graphics=0 tasks=50 users=50 heap=5292480 reusable=11484736 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=41710 fds=144 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=41710 used=285040640 private=94855168 shared=8192 pt=2097152 fs=0 graphics=0 tasks=50 users=50 heap=5292480 reusable=11484736 ramfs=0 unknown=0
+     15 6024b0fbd24b1332e6b1c65b3136d3f5863334c6d6ebf41afd4b7ed24333f8a2
+     76 a58a56f0a9cc84929b75df3939354f9d08ba9749eabf53a69e6b187ecff7cd68
+      9 bfe49d4b6b866a87a997e78ef8b3a4ca0129c556658a62f8fc67b0487c9776e1

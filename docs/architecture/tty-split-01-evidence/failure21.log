@@ -1,0 +1,45 @@
+[TTY]  FATAL: sunshell nameserver registration failed
+[TTY-GEOMETRY] rows=37 cols=68 shell=22
+[SCHED] CREATED process #58 'sshl1' idx=41 burst_score=256
+[SCHED] process_reaped pid=46 name='sshl1' user_frames=413 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #60 'sshl2' idx=42 burst_score=256 (reused reaped slot)
+[SCHED] process_reaped pid=48 name='sshl2' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #61 'sshl3' idx=43 burst_score=256
+[SCHED] process_reaped pid=49 name='sshl3' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #62 'sshl4' idx=44 burst_score=256
+[SCHED] process_reaped pid=50 name='sshl4' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #63 'sshl5' idx=45 burst_score=256
+[SCHED] process_reaped pid=51 name='sshl5' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #64 'sshl6' idx=46 burst_score=256
+[SCHED] process_reaped pid=52 name='sshl6' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #65 'sshl7' idx=47 burst_score=256
+[SCHED] process_reaped pid=53 name='sshl7' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #66 'sshl8' idx=48 burst_score=256
+[SCHED] process_reaped pid=54 name='sshl8' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #67 'sshl9' idx=49 burst_score=256
+[SCHED] process_reaped pid=55 name='sshl9' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #68 'sshl10' idx=50 burst_score=256
+[SCHED] process_reaped pid=56 name='sshl10' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #69 'sshl11' idx=51 burst_score=256
+[SCHED] process_reaped pid=57 name='sshl11' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #70 'sshl12' idx=52 burst_score=256
+[SCHED] process_reaped pid=58 name='sshl12' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #71 'sshl13' idx=53 burst_score=256
+[SCHED] process_reaped pid=59 name='sshl13' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #72 'sshl14' idx=54 burst_score=256
+[SCHED] process_reaped pid=60 name='sshl14' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #73 'sshl15' idx=55 burst_score=256
+[SCHED] process_reaped pid=61 name='sshl15' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #74 'sshl16' idx=56 burst_score=256
+[SCHED] process_reaped pid=62 name='sshl16' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #75 'sshl17' idx=57 burst_score=256
+[SCHED] process_reaped pid=63 name='sshl17' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #76 'sshl18' idx=58 burst_score=256
+[SCHED] process_reaped pid=64 name='sshl18' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #77 'sshl19' idx=59 burst_score=256
+[SCHED] process_reaped pid=65 name='sshl19' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #78 'sshl20' idx=60 burst_score=256
+[SCHED] process_reaped pid=66 name='sshl20' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #79 'sshl21' idx=61 burst_score=256
+[SCHED] process_reaped pid=67 name='sshl21' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #80 'sshl22' idx=62 burst_score=256

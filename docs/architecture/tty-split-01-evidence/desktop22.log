@@ -1,0 +1,8 @@
+VM running
+listener announced +0.00s
+running generation 22 matches staging
+desktop ready before probe: True
+SSH listener reachable; user prompt received
+SSH authenticated uid=1000 gid=1000
+authenticated shell +0.61s
+{"boot": {"pid": 130970, "source": "[BOOT-SOURCE] media=0 installation=8be80a3d-5873-43d0-b1bd-2aee5cf96488", "images": ["disk.qcow2", "../ssh/state.raw", "home.raw", "/usr/share/edk2/x64/OVMF_CODE.4m.fd", "vars.fd"], "kvm": false}, "generation": 22, "build": "4e5671744452af3448e2560d12d6c61f97a0128ba4eafe38c974e7a624133f9e", "listener_reachable": true, "authenticated": true, "native_shell": true, "desktop_ready_at_probe": true, "post_desktop_ssh": true}

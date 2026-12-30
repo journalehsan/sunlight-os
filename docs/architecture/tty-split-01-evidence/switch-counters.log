@@ -1,0 +1,167 @@
+2026-12-30T21:20:25Z cycle=1
+[DEV-RESOURCES] ticks=55120 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=55120 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:20:27Z cycle=2
+[DEV-RESOURCES] ticks=55320 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=55320 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:20:29Z cycle=3
+[DEV-RESOURCES] ticks=55420 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=55420 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:20:30Z cycle=4
+[DEV-RESOURCES] ticks=55620 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=55620 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:20:32Z cycle=5
+[DEV-RESOURCES] ticks=55820 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=55820 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:20:34Z cycle=6
+[DEV-RESOURCES] ticks=55920 fds=134 pending=4 replies=1 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=55920 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272368 reusable=11504848 ramfs=0 unknown=0
+2026-12-30T21:20:35Z cycle=7
+[DEV-RESOURCES] ticks=56120 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=56120 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:20:37Z cycle=8
+[DEV-RESOURCES] ticks=56220 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=56220 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:20:38Z cycle=9
+[DEV-RESOURCES] ticks=56420 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=56420 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:20:40Z cycle=10
+[DEV-RESOURCES] ticks=56620 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=56620 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:20:42Z cycle=11
+[DEV-RESOURCES] ticks=56720 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=56720 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:20:43Z cycle=12
+[DEV-RESOURCES] ticks=56921 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=56921 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:20:45Z cycle=13
+[DEV-RESOURCES] ticks=57021 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=57021 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:20:46Z cycle=14
+[DEV-RESOURCES] ticks=57221 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=57221 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:20:48Z cycle=15
+[DEV-RESOURCES] ticks=57421 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=57421 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:20:50Z cycle=16
+[DEV-RESOURCES] ticks=57522 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=57522 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:20:51Z cycle=17
+[DEV-RESOURCES] ticks=57722 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=57722 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:20:53Z cycle=18
+[DEV-RESOURCES] ticks=57923 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=57923 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:20:54Z cycle=19
+[DEV-RESOURCES] ticks=58023 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=58023 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5276680 reusable=11500536 ramfs=0 unknown=0
+2026-12-30T21:20:56Z cycle=20
+[DEV-RESOURCES] ticks=58223 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=58223 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:20:58Z cycle=21
+[DEV-RESOURCES] ticks=58323 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=58323 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:20:59Z cycle=22
+[DEV-RESOURCES] ticks=58523 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=58523 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:21:01Z cycle=23
+[DEV-RESOURCES] ticks=58724 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=58724 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:21:02Z cycle=24
+[DEV-RESOURCES] ticks=58824 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=58824 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:21:04Z cycle=25
+[DEV-RESOURCES] ticks=59024 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=59024 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:21:06Z cycle=26
+[DEV-RESOURCES] ticks=59124 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=59124 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:21:07Z cycle=27
+[DEV-RESOURCES] ticks=59324 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=59324 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:21:09Z cycle=28
+[DEV-RESOURCES] ticks=59524 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=59524 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:21:11Z cycle=29
+[DEV-RESOURCES] ticks=59625 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=59625 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:21:12Z cycle=30
+[DEV-RESOURCES] ticks=59825 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=59825 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:21:14Z cycle=31
+[DEV-RESOURCES] ticks=59925 fds=134 pending=2 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=59925 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272272 reusable=11504944 ramfs=0 unknown=0
+2026-12-30T21:21:15Z cycle=32
+[DEV-RESOURCES] ticks=60125 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=60125 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:21:17Z cycle=33
+[DEV-RESOURCES] ticks=60325 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=60325 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:21:19Z cycle=34
+[DEV-RESOURCES] ticks=60425 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=60425 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5276680 reusable=11500536 ramfs=0 unknown=0
+2026-12-30T21:21:20Z cycle=35
+[DEV-RESOURCES] ticks=60625 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=60625 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:21:22Z cycle=36
+[DEV-RESOURCES] ticks=60725 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=60725 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:21:23Z cycle=37
+[DEV-RESOURCES] ticks=60925 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=60925 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:21:25Z cycle=38
+[DEV-RESOURCES] ticks=61125 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=61125 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:21:27Z cycle=39
+[DEV-RESOURCES] ticks=61225 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=61225 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:21:28Z cycle=40
+[DEV-RESOURCES] ticks=61425 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=61425 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:21:30Z cycle=41
+[DEV-RESOURCES] ticks=61525 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=61525 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:21:31Z cycle=42
+[DEV-RESOURCES] ticks=61725 fds=134 pending=2 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=61725 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5276232 reusable=11500984 ramfs=0 unknown=0
+2026-12-30T21:21:33Z cycle=43
+[DEV-RESOURCES] ticks=61925 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=61925 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:21:35Z cycle=44
+[DEV-RESOURCES] ticks=62026 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=62026 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:21:36Z cycle=45
+[DEV-RESOURCES] ticks=62226 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=62226 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5272176 reusable=11505040 ramfs=0 unknown=0
+2026-12-30T21:21:38Z cycle=46
+[DEV-RESOURCES] ticks=62427 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=62427 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5274224 reusable=11502992 ramfs=0 unknown=0
+2026-12-30T21:21:39Z cycle=47
+[DEV-RESOURCES] ticks=62527 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=62527 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5274224 reusable=11502992 ramfs=0 unknown=0
+2026-12-30T21:21:41Z cycle=48
+[DEV-RESOURCES] ticks=62727 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=62727 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5274224 reusable=11502992 ramfs=0 unknown=0
+2026-12-30T21:21:43Z cycle=49
+[DEV-RESOURCES] ticks=62827 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=62827 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5274224 reusable=11502992 ramfs=0 unknown=0
+2026-12-30T21:21:44Z cycle=50
+[DEV-RESOURCES] ticks=63028 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=63028 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5274224 reusable=11502992 ramfs=0 unknown=0
+2026-12-30T21:21:46Z cycle=51
+[DEV-RESOURCES] ticks=63228 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=63228 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5274224 reusable=11502992 ramfs=0 unknown=0
+2026-12-30T21:21:48Z cycle=52
+[DEV-RESOURCES] ticks=63328 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=63328 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5274224 reusable=11502992 ramfs=0 unknown=0
+2026-12-30T21:21:49Z cycle=53
+[DEV-RESOURCES] ticks=63528 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=63528 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5278728 reusable=11498488 ramfs=0 unknown=0
+2026-12-30T21:21:51Z cycle=54
+[DEV-RESOURCES] ticks=63628 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=63628 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5274224 reusable=11502992 ramfs=0 unknown=0
+2026-12-30T21:21:52Z cycle=55
+[DEV-RESOURCES] ticks=63828 fds=134 pending=1 replies=0 deferred=1 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=63828 used=310304768 private=116142080 shared=4104192 pt=1978368 fs=0 graphics=0 tasks=46 users=46 heap=5274224 reusable=11502992 ramfs=0 unknown=0
+[VFS-RPC] root stat parked caller=163 request=1000 epoch=1
+[VFS-RPC] root stat reply validated=true errno=0 bytes=80

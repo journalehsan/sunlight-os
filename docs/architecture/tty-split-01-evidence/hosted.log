@@ -1,0 +1,337 @@
+Suite tty-focused-final
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_tty-d32f21aa65b42f6b)
+test console::tests::console_uses_shared_vt_semantics_across_chunk_boundaries ... ok
+test console::tests::exit_markers_preserve_output_and_survive_scrollback ... ok
+test grid::tests::cursor_movement_updates_in_place ... ok
+test console::tests::empty_geometry_is_safe_and_scroll_offset_is_bounded ... ok
+test grid::tests::alternate_screen_enter_exit_restores_main_buffer ... ok
+test console::tests::history_joins_the_first_live_row_without_skipping_lines ... ok
+test grid::tests::newline_and_carriage_return_work ... ok
+test console::tests::failed_peer_allocation_keeps_existing_terminal ... ok
+test console::tests::full_width_rows_do_not_scroll_until_the_next_printable_character ... ok
+test grid::tests::resize_like_clear_screen_keeps_parser_sane ... ok
+test grid::tests::clear_line_mode_two_clears_current_row ... ok
+test grid::tests::resize_preserves_overlap_and_clamps_cursor ... ok
+test grid::tests::resize_rejects_zero_without_mutating_grid ... ok
+test grid::tests::clear_screen_resets_cells ... ok
+test login::tests::bootstrap_user_slot_keeps_canonical_username ... ok
+test grid::tests::sgr_color_reset_restores_defaults ... ok
+test login::tests::desktop_default_and_explicit_tty_preserve_authenticated_identity ... ok
+test login::tests::guest_card_authenticates_with_canonical_username ... ok
+test login::tests::guest_display_name_is_presentation_only ... ok
+test grid::tests::sgr_keeps_rgb_background_and_indexed_foreground ... ok
+test login::tests::incorrect_password_fails_normally_for_guest_card ... ok
+test grid::tests::utf8_graphics_keep_cell_alignment_across_reads ... ok
+test login::tests::password_reveal_respects_focus_lockout_and_cancel ... ok
+test login::tests::guest_uses_luggage_icon_only_for_user_account ... ok
+test login::tests::pointer_dropdown_toggles_session_and_takes_focus ... ok
+test grid::tests::incomplete_utf8_does_not_consume_escape_sequence ... ok
+test login::tests::pointer_focuses_custom_username_and_password_fields_for_typing ... ok
+test login::tests::retained_panels_reject_another_account_before_authentication ... ok
+test grid::tests::unknown_escape_does_not_crash_or_print ... ok
+test login::tests::pointer_power_actions_use_existing_login_results ... ok
+test login::tests::shift_tab_moves_backward_from_mouse_selected_focus ... ok
+test panels::qualification::admission_does_not_replace_existing_shells ... ok
+test grid::tests::plain_text_writes_cells ... ok
+test login::tests::pointer_selects_account_and_synchronizes_keyboard_focus ... ok
+test panels::tests::retain_peer_and_unrelated_tab ... ok
+test panels::tests::bounded_and_odd ... ok
+test pointer::tests::detach_releases_only_usb_and_reconnect_starts_neutral ... ok
+test pointer::tests::each_source_can_click_independently ... ok
+test pointer::tests::release_is_aggregated_across_interleaved_sources ... ok
+test session::tests::default_is_sensible ... ok
+single: buffers=518328 history=211968
+test session::tests::parse_session_toml ... ok
+test session_keys::tests::chord_repeats_and_release_never_reach_new_foreground ... ok
+test session_keys::tests::desktop_typing_never_reaches_preserved_native_line_editor ... ok
+test session_keys::tests::plain_function_keys_pass_through ... ok
+test session_keys::tests::pressing_ctrl_after_held_function_key_does_not_switch ... ok
+test vt100::tests::alt_screen_private_mode_is_reported ... ok
+test vt100::tests::clear_line_mode_two ... ok
+test vt100::tests::clear_screen_mode_two ... ok
+test vt100::tests::cursor_home ... ok
+test vt100::tests::cursor_up ... ok
+test vt100::tests::newline_and_cr ... ok
+test vt100::tests::plain_chars_pass_through ... ok
+test vt100::tests::sgr_keeps_multiple_params ... ok
+columns: buffers=514572 history=210432
+test grid::tests::repeated_resize_transitions_remain_bounded_and_consistent ... ok
+test console::tests::long_running_alternate_screen_restores_shell_without_replaying_output ... ok
+columns after cycles: buffers=514572 history=210432
+rows: buffers=722016 history=423936
+test panels::qualification::terminal_storage_and_reflow ... ok
+test result: ok. 56 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_tui-5ff3b02c46954199)
+test framebuffer::tests::preserves_padded_scanlines_and_rejects_short_or_misaligned_pitch ... ok
+test interaction::tests::drag_out_release_and_release_without_press_do_not_click ... ok
+test interaction::tests::click_requires_press_and_release_on_same_widget_once ... ok
+test file_style::tests::metadata_wins_over_name_hints ... ok
+test icons::tests::output_requires_a_terminal_and_auto_requires_the_profile ... ok
+test framebuffer::tests::validates_1080p_and_1200p_without_a_fixed_height_limit ... ok
+test icons::tests::semantic_marks_have_one_cell_and_safe_fallbacks ... ok
+test interaction::tests::hit_testing_ignores_unavailable_widgets_and_prefers_topmost ... ok
+test interaction::tests::repeated_small_deltas_are_retained ... ok
+test interaction::tests::duplicate_generation_cannot_double_activate ... ok
+test interaction::tests::session_switch_clears_capture_and_suppresses_held_button ... ok
+test interaction::tests::relative_motion_has_screen_direction_and_clamps_without_wrapping ... ok
+test login_interaction_tests::compact_login_controls_do_not_overlap ... ok
+test login_interaction_tests::controlled_native_geometry_probe ... ok
+test login_interaction_tests::locked_login_controls_are_not_pointer_targets ... ok
+test login_interaction_tests::login_hit_testing_uses_render_layout_bounds ... ok
+test login_interaction_tests::terminal_tab_and_add_hit_targets_use_rendered_bounds ... ok
+test login_interaction_tests::terminal_add_target_is_disabled_at_capacity ... ok
+test terminal_tests::meter_edges ... ok
+test terminal_tests::palette_and_resets ... ok
+test terminal_tests::partial_flush_preserves_only_unsent_tail ... ok
+test terminal_tests::pipe_and_stderr_are_independent ... ok
+test terminal_tests::responsive_columns ... ok
+test terminal_tests::text_capacity_and_recovery ... ok
+test terminal_tests::unicode_fields ... ok
+test terminal_tests::units_and_time ... ok
+test terminal_tests::panel_ink_stays_in_its_cell_rectangle ... ok
+test login_interaction_tests::log_toggle_keeps_hidden_updates_and_restores_overlay ... ok
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+Suite tty-tests-final
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_tty-9d8cc806fc42dd74)
+test console::tests::history_joins_the_first_live_row_without_skipping_lines ... ok
+test console::tests::console_uses_shared_vt_semantics_across_chunk_boundaries ... ok
+test console::tests::full_width_rows_do_not_scroll_until_the_next_printable_character ... ok
+test grid::tests::alternate_screen_enter_exit_restores_main_buffer ... ok
+test grid::tests::clear_line_mode_two_clears_current_row ... ok
+test console::tests::exit_markers_preserve_output_and_survive_scrollback ... ok
+test grid::tests::clear_screen_resets_cells ... ok
+test grid::tests::cursor_movement_updates_in_place ... ok
+test grid::tests::incomplete_utf8_does_not_consume_escape_sequence ... ok
+test grid::tests::newline_and_carriage_return_work ... ok
+test console::tests::empty_geometry_is_safe_and_scroll_offset_is_bounded ... ok
+test grid::tests::plain_text_writes_cells ... ok
+test console::tests::failed_peer_allocation_keeps_existing_terminal ... ok
+test grid::pilot_fragmented_clusters_and_double_cell_edits ... ok
+test grid::tests::resize_like_clear_screen_keeps_parser_sane ... ok
+test grid::tests::resize_preserves_overlap_and_clamps_cursor ... ok
+test grid::tests::resize_rejects_zero_without_mutating_grid ... ok
+test grid::tests::sgr_color_reset_restores_defaults ... ok
+test grid::tests::sgr_keeps_rgb_background_and_indexed_foreground ... ok
+test grid::tests::unknown_escape_does_not_crash_or_print ... ok
+test grid::tests::utf8_graphics_keep_cell_alignment_across_reads ... ok
+test login::tests::bootstrap_user_slot_keeps_canonical_username ... ok
+test login::tests::desktop_default_and_explicit_tty_preserve_authenticated_identity ... ok
+test login::tests::guest_card_authenticates_with_canonical_username ... ok
+test login::tests::guest_display_name_is_presentation_only ... ok
+test login::tests::guest_uses_luggage_icon_only_for_user_account ... ok
+test login::tests::incorrect_password_fails_normally_for_guest_card ... ok
+test login::tests::password_reveal_respects_focus_lockout_and_cancel ... ok
+test login::tests::pointer_dropdown_toggles_session_and_takes_focus ... ok
+test login::tests::pointer_focuses_custom_username_and_password_fields_for_typing ... ok
+test login::tests::pointer_power_actions_use_existing_login_results ... ok
+test login::tests::pointer_selects_account_and_synchronizes_keyboard_focus ... ok
+test login::tests::retained_panels_reject_another_account_before_authentication ... ok
+test login::tests::shift_tab_moves_backward_from_mouse_selected_focus ... ok
+test panels::qualification::admission_does_not_replace_existing_shells ... ok
+test panels::tests::bounded_and_odd ... ok
+test pointer::tests::detach_releases_only_usb_and_reconnect_starts_neutral ... ok
+test panels::tests::retain_peer_and_unrelated_tab ... ok
+test pointer::tests::each_source_can_click_independently ... ok
+test pointer::tests::release_is_aggregated_across_interleaved_sources ... ok
+test session::tests::default_is_sensible ... ok
+test session::tests::parse_session_toml ... ok
+test session_keys::tests::chord_repeats_and_release_never_reach_new_foreground ... ok
+test session_keys::tests::desktop_typing_never_reaches_preserved_native_line_editor ... ok
+test session_keys::tests::pressing_ctrl_after_held_function_key_does_not_switch ... ok
+test vt100::tests::alt_screen_private_mode_is_reported ... ok
+test vt100::tests::clear_line_mode_two ... ok
+test session_keys::tests::plain_function_keys_pass_through ... ok
+test vt100::tests::clear_screen_mode_two ... ok
+test vt100::tests::cursor_home ... ok
+test vt100::tests::cursor_up ... ok
+test vt100::tests::newline_and_cr ... ok
+test vt100::tests::plain_chars_pass_through ... ok
+test vt100::tests::sgr_keeps_multiple_params ... ok
+test grid::tests::repeated_resize_transitions_remain_bounded_and_consistent ... ok
+test console::tests::long_running_alternate_screen_restores_shell_without_replaying_output ... ok
+test panels::qualification::terminal_storage_and_reflow ... ok
+test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_tui-061c60d09d1df975)
+test file_style::tests::metadata_wins_over_name_hints ... ok
+test framebuffer::tests::validates_1080p_and_1200p_without_a_fixed_height_limit ... ok
+test framebuffer::tests::preserves_padded_scanlines_and_rejects_short_or_misaligned_pitch ... ok
+test icons::tests::output_requires_a_terminal_and_auto_requires_the_profile ... ok
+test icons::tests::semantic_marks_have_one_cell_and_safe_fallbacks ... ok
+test interaction::tests::duplicate_generation_cannot_double_activate ... ok
+test interaction::tests::drag_out_release_and_release_without_press_do_not_click ... ok
+test interaction::tests::session_switch_clears_capture_and_suppresses_held_button ... ok
+test interaction::tests::click_requires_press_and_release_on_same_widget_once ... ok
+test interaction::tests::hit_testing_ignores_unavailable_widgets_and_prefers_topmost ... ok
+test interaction::tests::repeated_small_deltas_are_retained ... ok
+test interaction::tests::relative_motion_has_screen_direction_and_clamps_without_wrapping ... ok
+test login_interaction_tests::compact_login_controls_do_not_overlap ... ok
+test login_interaction_tests::locked_login_controls_are_not_pointer_targets ... ok
+test login_interaction_tests::controlled_native_geometry_probe ... ok
+test terminal_tests::meter_edges ... ok
+test login_interaction_tests::login_hit_testing_uses_render_layout_bounds ... ok
+test terminal_tests::palette_and_resets ... ok
+test login_interaction_tests::terminal_add_target_is_disabled_at_capacity ... ok
+test login_interaction_tests::terminal_tab_and_add_hit_targets_use_rendered_bounds ... ok
+test terminal_tests::partial_flush_preserves_only_unsent_tail ... ok
+test terminal_tests::pipe_and_stderr_are_independent ... ok
+test terminal_tests::responsive_columns ... ok
+test terminal_tests::text_capacity_and_recovery ... ok
+test terminal_tests::unicode_fields ... ok
+test terminal_tests::units_and_time ... ok
+test terminal_tests::panel_ink_stays_in_its_cell_rectangle ... ok
+test login_interaction_tests::log_toggle_keeps_hidden_updates_and_restores_overlay ... ok
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_ui_terminal-e05f856f3362f994)
+test font_pilot::tests::opaque_mask_blending_matches_canvas ... ok
+test osc::tests::interrupted_foreground_restores_shell_before_prompt ... ok
+test font_pilot::tests::all_fractional_blocks_fill_monotonically ... ok
+test font_pilot::tests::masks_blend_and_reuse_on_both_backgrounds ... ok
+test font_pilot::tests::supplementary_masks_fit_and_never_replace_primary_text ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/backend.rs (target/x86_64-unknown-linux-gnu/debug/deps/backend-11a16435056758aa)
+test view_is_transport_independent ... ok
+test ctrl_c_is_a_single_event_without_input_bytes ... ok
+test round_trip_resize_interrupt_close_sticky_eof ... ok
+test explicit_interrupt_signals_the_pty_foreground_group ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/hosted.rs (target/x86_64-unknown-linux-gnu/debug/deps/hosted-ec81b832cc913cfb)
+test direct_console_cycles ... ignored, serialized process and descriptor accounting
+test isolated_clipboard ... ignored, requires a disposable compositor and wl-clipboard
+test packaged_btop_proc_and_memory ... ignored, requires bubblewrap with user namespaces and the packaged x86_64 btop
+test profile ... ignored, run serialized for process metrics
+test wayland_smoke ... ignored, requires a Wayland compositor
+test persian_filename_round_trip ... ok
+test titles_never_reach_the_grid ... ok
+test close_with_pending_output ... ok
+test concurrent_output_resize_and_exit ... ok
+test resize_redraw_matches_fresh_cells_and_pixels ... ok
+test result: ok. 5 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/terminal.rs (target/x86_64-unknown-linux-gnu/debug/deps/terminal-5ad1e693d863d7fb)
+test oversized_osc_cannot_write_to_clipboard_or_inject_text ... ok
+test viewport_remains_anchored_and_clipped ... ok
+test palette_cursor_and_both_themes ... ok
+test selection_stops_on_native_left_release ... ok
+test control_keys_and_paste ... ok
+test segmented_rgb_indexed_and_unicode_cursor ... ok
+test routed_keys_selection_and_hidden_output ... ok
+test function_keys_and_partial_writes_are_lossless ... ok
+test bounded_and_atomic ... ok
+test persian_filename_is_shaped_without_rewriting_pty_cells ... ok
+test margins_osc_utf8_and_history ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Suite tty-shell-tests2
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunshell-d12ad15a153ad88e)
+test arithmetic::tests::precedence_assignments_and_short_circuit ... ok
+test calc::tests::errors_are_friendly ... ok
+test calc::tests::required_eval_cases ... ok
+test calc::tests::calc_does_not_hang_on_history_failure ... ok
+test calc::tests::history_reports_unavailable_or_empty_gracefully ... ok
+test calc::tests::calc_result_is_printed_regardless_of_history ... ok
+test calc::tests::solve_linear_equation ... ok
+test calc::tests::variables_are_session_local ... ok
+test expansion::tests::assignment_scalars_and_expansion_budget ... ok
+test expansion::tests::positional_fields_empty_at_and_ifs_joining ... ok
+test expansion::tests::quote_context_empty_arguments_and_embedded_parameters ... ok
+test expansion::tests::redirection_does_not_split_and_unsupported_expansions_fail ... ok
+test expansion::tests::splitting_only_unquoted_expansion_regions ... ok
+test expansion::tests::tilde_is_only_expanded_at_an_unquoted_word_start ... ok
+test parser::io_number_tests::descriptor_numbers_require_adjacency_and_unquoted_digits ... ok
+test parser::tests::empty ... ok
+test parser::tests::malformed_syntax_is_reported ... ok
+test arithmetic::tests::errors_bounds_readonly_and_nonrecursive_values ... ok
+test parser::tests::quotes_and_escapes_keep_operators_literal ... ok
+test parser::tests::redirection_order_is_preserved ... ok
+test prompt::tests::data_cannot_end_frame ... ok
+test prompt::tests::ordinary_heads_only ... ok
+test prompt::tests::thresholds_and_overrides ... ok
+test prompt::tests::path_boundaries ... ok
+test prompt::palette::tests::fallback_preserves_stream_and_status ... ok
+test script::cancellation_tests::cancellation_stops_compound_loop_at_execution_checkpoint ... ok
+test script::cancellation_tests::nested_cancel_discards_partial_capture_and_unwinds_every_sink ... ok
+test script_parser::tests::nested_grammar ... ok
+test script_parser::tests::errors_and_positions ... ok
+test shellenv::tests::account_uses_unique_credentials_and_configured_home ... ok
+test script_parser::tests::substitution_boundaries_are_decided_by_the_grammar ... ok
+test prompt::palette::tests::edited_user_color_over_pty ... ok
+test shellenv::tests::snapshots_include_only_exports_and_do_not_mutate_the_parent ... ok
+test stream::tests::stream_editing ... ok
+test stream::tests::wrapped_history_and_application_arrows ... ok
+test shellenv::tests::aggregate_variable_and_attribute_limits_preserve_existing_values ... ok
+test shellenv::tests::temporary_restoration_rolls_back_variable_growth_on_limit_failure ... ok
+test shellenv::tests::oversized_export_fails_without_truncation_and_can_be_recovered ... ok
+test sysfetch::tests::privacy_and_plain_dominate ... ok
+test sysfetch::tests::reports_scheduler_policy ... ok
+test sysfetch::tests::layouts_fit_and_reset ... ok
+test prompt::sunrise_columns ... ok
+test prompt::sunrise_generation ... ok
+test result: ok. 43 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+Suite tty-session-tests
+     Running unittests src/main.rs (target/x86_64-unknown-linux-gnu/debug/deps/pty_server-d5035746550fa7b4)
+test tests::endpoint_closure_retains_buffer_until_drain ... ok
+test tests::geometry_rejects_invalid_values ... ok
+test tests::bulk_rejects_wrong_authority_generation_and_oversized_pages ... ok
+test tests::capacity_is_bounded ... ok
+test tests::bulk_pages_preserve_order_across_backpressure_and_wraparound ... ok
+test tests::ring_is_bounded_and_preserves_order ... ok
+test tests::reused_pid_cannot_use_previous_role_authority ... ok
+test tests::master_edges_and_reserved_classes ... ok
+test tests::retry_after_lost_reply_does_not_consume_the_next_chunk ... ok
+test tests::reused_slot_receives_a_new_generation ... ok
+test tests::session_generation_exhaustion_never_wraps_to_stale_handle ... ok
+test tests::sessions_keep_independent_authoritative_sizes ... ok
+test tests::slave_input_readiness_preserves_fifo_and_checks_bound_role ... ok
+test tests::slave_readiness_checks_authority_generation_space_and_closure ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_sessiond-0396c36b02a7189d)
+test profile::tests::add_remove_enable_policy_reorder ... ok
+test profile::tests::app_reported_policy_not_complete_until_mark ... ok
+test profile::tests::checksum_failure_detected ... ok
+test profile::tests::default_profile_valid ... ok
+test profile::tests::corrupt_profile_plan_shell_only ... ok
+test profile::tests::eligible_list_sorted ... ok
+test profile::tests::executable_path_rejected ... ok
+test profile::tests::excessive_entries_rejected ... ok
+test profile::tests::first_login_after_upgrade ... ok
+test profile::tests::ids_reject_zero ... ok
+test profile::tests::first_login_only_completion ... ok
+test profile::tests::parse_app_reported_completion_mode ... ok
+test profile::tests::parse_bundle_session ... ok
+test profile::tests::plan_disabled_and_policy ... ok
+test profile::tests::plan_shell_first_and_ordering ... ok
+test profile::tests::seed_default_enabled_adds_once ... ok
+test profile::tests::shell_as_optional_rejected ... ok
+test profile::tests::serialize_roundtrip ... ok
+test profile::tests::unavailable_bundle_skipped_entry_preserved ... ok
+test profile::tests::welcome_manifest_seeds_and_resolves_optional ... ok
+test profile::tests::wrong_user_rejected ... ok
+test tests::duplicate_component_is_rejected ... ok
+test tests::ids_reject_zero ... ok
+test tests::invalid_transition_is_rejected ... ok
+test tests::missing_shell_is_rejected ... ok
+test tests::parse_valid_manifest ... ok
+test tests::session_identity_exhaustion_is_atomic_and_never_repeats ... ok
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/main.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_sessiond-7fd28418e800078d)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Suite tty-serialized
+     Running tests/hosted.rs (target/x86_64-unknown-linux-gnu/debug/deps/hosted-bac7b59bc46a62dc)
+test direct_console_cycles ... 100 direct console PTYs 215.917413ms, (KiB, descriptors) (3764, 4) -> (4492, 4)
+ok
+test profile ... input echo to canvas us p50=1298 p95=1916
+rss KiB and fd before (7528, 4)
+cycle 10 (7656, 4)
+cycle 20 (7656, 4)
+cycle 30 (7656, 4)
+cycle 40 (7656, 4)
+cycle 50 (7656, 4)
+cycle 60 (7656, 4)
+cycle 70 (7656, 4)
+cycle 80 (7656, 4)
+cycle 90 (7656, 4)
+cycle 100 (7656, 4)
+ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 1.24s

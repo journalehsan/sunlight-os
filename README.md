@@ -254,7 +254,7 @@ See [document viewer build and verification](docs/document-viewer.md).
 
 ### Terminal & Shell
 - Graphical boot TUI (`sunlight-tui`) with ISO 8×16 font
-- TTY multiplexer with login screen, tabs, and scrollback
+- TTY multiplexer with login, tabs, scrollback and [two-panel shortcuts](docs/architecture/TTY-SPLIT-01.md)
 - User/group database, dynamic login prompt, and `passwd`
 - **sunshell** — line editing, history, `cd`/`pwd`/`ls`, and builtins
 - **sunlight-top** — live process telemetry TUI

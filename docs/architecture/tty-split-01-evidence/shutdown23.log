@@ -1,0 +1,5 @@
+[KHEALTH] v=1 phase=shutdown cpu=0 tick=13233 last_timer=13232 switches=75320 source=ticks event=lapic-periodic
+[KHEALTH] v=1 phase=shutdown cpu=1 tick=13233 last_timer=13232 switches=65667 source=ticks event=lapic-periodic
+[ACPI] Shutdown: PM1a_CNT=0x604 SLP_TYPa=0x0
+[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+[SHUTDOWN] acpi_s5 at_ms=132330

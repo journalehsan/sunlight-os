@@ -1,0 +1,8 @@
+[DEV-RESOURCES] ticks=2338 fds=117 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=2338 used=264265728 private=74465280 shared=8192 pt=1708032 fs=0 graphics=0 tasks=41 users=41 heap=4800416 reusable=11976800 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=2638 fds=120 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=2638 used=266252288 private=76410880 shared=8192 pt=1748992 fs=0 graphics=0 tasks=42 users=42 heap=4853256 reusable=11923960 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=3138 fds=120 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=3138 used=266260480 private=76419072 shared=8192 pt=1748992 fs=0 graphics=0 tasks=42 users=42 heap=4863656 reusable=11913560 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=3438 fds=117 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=3438 used=264265728 private=74465280 shared=8192 pt=1708032 fs=0 graphics=0 tasks=41 users=41 heap=4829232 reusable=11947984 ramfs=0 unknown=0

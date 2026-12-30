@@ -1,0 +1,104 @@
+[init] nameserver registry integrity tests: OK
+[TTY-GPU] ready 1280x800 pitch=5120 resource=3 backing_bytes=4096000
+[TTY]  Login success: root (uid=0, gid=0)
+[TTY-GEOMETRY] rows=37 cols=138 shell=109
+[TTY-GEOMETRY] rows=37 cols=69 shell=109
+[TTY-GEOMETRY] rows=37 cols=68 shell=110
+[TTY-GEOMETRY] rows=37 cols=68 shell=109
+[TTY-GEOMETRY] rows=37 cols=69 shell=110
+[TTY-GEOMETRY] rows=37 cols=69 shell=109
+[TTY-GEOMETRY] rows=37 cols=68 shell=110
+[TTY-GEOMETRY] rows=37 cols=68 shell=109
+[TTY-GEOMETRY] rows=37 cols=69 shell=110
+[TTY-GEOMETRY] rows=37 cols=69 shell=109
+[TTY-GEOMETRY] rows=37 cols=68 shell=110
+[TTY-GEOMETRY] rows=37 cols=68 shell=109
+[TTY-GEOMETRY] rows=37 cols=69 shell=110
+[TTY-GEOMETRY] rows=37 cols=69 shell=109
+[TTY-GEOMETRY] rows=37 cols=68 shell=110
+[TTY-GEOMETRY] rows=37 cols=68 shell=109
+[TTY-GEOMETRY] rows=37 cols=69 shell=110
+[TTY-GEOMETRY] rows=37 cols=69 shell=109
+[TTY-GEOMETRY] rows=37 cols=68 shell=110
+[TTY-GEOMETRY] rows=37 cols=68 shell=109
+[TTY-GEOMETRY] rows=37 cols=69 shell=110
+[TTY-GEOMETRY] rows=37 cols=69 shell=109
+[TTY-GEOMETRY] rows=37 cols=68 shell=110
+[TTY-GEOMETRY] rows=37 cols=68 shell=109
+[TTY-GEOMETRY] rows=37 cols=69 shell=110
+[TTY-GEOMETRY] rows=37 cols=69 shell=109
+[TTY-GEOMETRY] rows=37 cols=68 shell=110
+[TTY-GEOMETRY] rows=37 cols=68 shell=109
+[TTY-GEOMETRY] rows=37 cols=69 shell=110
+[TTY-GEOMETRY] rows=37 cols=69 shell=109
+[TTY-GEOMETRY] rows=37 cols=68 shell=110
+[TTY-GEOMETRY] rows=37 cols=68 shell=109
+[TTY-GEOMETRY] rows=37 cols=69 shell=110
+[TTY-GEOMETRY] rows=37 cols=69 shell=109
+[TTY-GEOMETRY] rows=37 cols=68 shell=110
+[TTY-GEOMETRY] rows=37 cols=68 shell=109
+[TTY-GEOMETRY] rows=37 cols=69 shell=110
+[TTY-GEOMETRY] rows=37 cols=69 shell=109
+[TTY-GEOMETRY] rows=37 cols=68 shell=110
+[TTY-GEOMETRY] rows=37 cols=68 shell=109
+[TTY-GEOMETRY] rows=37 cols=69 shell=110
+[TTY-GEOMETRY] rows=37 cols=69 shell=109
+[TTY-GEOMETRY] rows=37 cols=68 shell=110
+[TTY-GEOMETRY] rows=37 cols=74 shell=109
+[TTY-GEOMETRY] rows=37 cols=63 shell=110
+[TTY]  cmd: pwd -> /root
+[TTY]  cmd: touch test-فارسی.txt -> <empty>
+[TTY]  cmd: ls -> \x1b[38;2;239;241;244mc1e9-native-file\x1b[0m  \x1b[38;2;239;241;244mc1e9-linux-file\x1b[0m  \x1b[38;2;112;201;237mvfs-pins/\x1b[0m  \x1b[38;2;239;241;244mtest-\xd9\x81\xd8\xa7\xd8\xb1\xd8\xb3\xdb\x8c.txt\x1b[0m\n
+[TTY]  cmd: echo عربي┌─┐ -> \xd8\xb9\xd8\xb1\xd8\xa8\xd9\x8a\xe2\x94\x8c\xe2\x94\x80\xe2\x94\x90\n
+[TTY]  Login success: root (uid=0, gid=0)
+[TTY-GEOMETRY] rows=37 cols=73 shell=109
+[TTY-GEOMETRY] rows=37 cols=64 shell=110
+[TTY-GEOMETRY] rows=37 cols=72 shell=109
+[TTY-GEOMETRY] rows=37 cols=65 shell=110
+[TTY-GEOMETRY] rows=37 cols=71 shell=109
+[TTY-GEOMETRY] rows=37 cols=66 shell=110
+[TTY-GEOMETRY] rows=37 cols=70 shell=109
+[TTY-GEOMETRY] rows=37 cols=67 shell=110
+[TTY-GEOMETRY] rows=37 cols=69 shell=109
+[TTY-GEOMETRY] rows=37 cols=68 shell=110
+[TTY-GEOMETRY] rows=37 cols=68 shell=109
+[TTY-GEOMETRY] rows=37 cols=69 shell=110
+[TTY-GEOMETRY] rows=37 cols=67 shell=109
+[TTY-GEOMETRY] rows=37 cols=70 shell=110
+[TTY-GEOMETRY] rows=37 cols=66 shell=109
+[TTY-GEOMETRY] rows=37 cols=71 shell=110
+[TTY-GEOMETRY] rows=37 cols=65 shell=109
+[TTY-GEOMETRY] rows=37 cols=72 shell=110
+[TTY-GEOMETRY] rows=37 cols=64 shell=109
+[TTY-GEOMETRY] rows=37 cols=73 shell=110
+[TTY-GEOMETRY] rows=37 cols=63 shell=109
+[TTY-GEOMETRY] rows=37 cols=74 shell=110
+[TTY-GEOMETRY] rows=37 cols=62 shell=109
+[TTY-GEOMETRY] rows=37 cols=75 shell=110
+[TTY-GEOMETRY] rows=37 cols=61 shell=109
+[TTY-GEOMETRY] rows=37 cols=76 shell=110
+[TTY-GEOMETRY] rows=37 cols=60 shell=109
+[TTY-GEOMETRY] rows=37 cols=77 shell=110
+[TTY-GEOMETRY] rows=37 cols=59 shell=109
+[TTY-GEOMETRY] rows=37 cols=78 shell=110
+[TTY-GEOMETRY] rows=37 cols=58 shell=109
+[TTY-GEOMETRY] rows=37 cols=79 shell=110
+[TTY-GEOMETRY] rows=37 cols=57 shell=109
+[TTY-GEOMETRY] rows=37 cols=80 shell=110
+[TTY-GEOMETRY] rows=37 cols=56 shell=109
+[TTY-GEOMETRY] rows=37 cols=81 shell=110
+[TTY-GEOMETRY] rows=37 cols=55 shell=109
+[TTY-GEOMETRY] rows=37 cols=82 shell=110
+[TTY-GEOMETRY] rows=37 cols=54 shell=109
+[TTY-GEOMETRY] rows=37 cols=83 shell=110
+[TTY-GEOMETRY] rows=37 cols=53 shell=109
+[TTY-GEOMETRY] rows=37 cols=84 shell=110
+[TTY-GEOMETRY] rows=37 cols=52 shell=109
+[TTY-GEOMETRY] rows=37 cols=85 shell=110
+[TTY]  cmd: id -> uid=0(root) gid=0(root)\n
+[TTY]  exit: btop -> 0
+[SCHED] process_reaped pid=156 name='sshl110' user_frames=421 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=109
+[SCHED] process_reaped pid=155 name='sshl109' user_frames=413 page_tables=10 swap_blocks=0 ipc_cleared=0
+[VFS-RPC] root stat parked caller=163 request=1587 epoch=1
+[VFS-RPC] root stat reply validated=true errno=0 bytes=80

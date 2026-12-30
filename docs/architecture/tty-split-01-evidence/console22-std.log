@@ -1,0 +1,29 @@
+[BOOT] framebuffer: 1280x800 pitch=5120 bpp=32 model=1
+[DISPLAY-SELECT] virtio absent/not-ready
+[DISPLAY-SELECT] vmware absent/not-ready
+[DISPLAY-SELECT] selected=Limine reason=firmware-fallback
+[DISPLAY] display_backend=Limine requested=1280x800 virtio_scanout=none svga=none final=1280x800 reason=no-virtio-gpu
+[DISPLAY] Limine buffer deferred while TTY owns framebuffer
+[TTY]  Login success: root (uid=0, gid=0)
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[TTY]  exit: ifconfig -> 0
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=101
+[TTY]  cmd: pwd -> /root
+[TTY-GEOMETRY] rows=18 cols=138 shell=0
+[TTY-GEOMETRY] rows=18 cols=138 shell=101
+[SCHED] process_mark_finished pid=148 name='top' reason=signal(SIGKILL) code=137 (external)
+[SCHED] process_reaped pid=148 name='top' user_frames=117 page_tables=12 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=147 name='sshl101' user_frames=413 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=102
+[TTY-GEOMETRY] rows=18 cols=138 shell=102
+[TTY-GEOMETRY] rows=18 cols=138 shell=103
+[SCHED] process_reaped pid=149 name='sshl102' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=150 name='sshl103' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=104
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=151 name='sshl104' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[DEV-RESOURCES] ticks=18832 fds=114 pending=1 replies=0 deferred=1 sessions=0 receipts=0 grants=0
+[DEV-MEM] ticks=18832 used=253476864 private=63803392 shared=8192 pt=1642496 fs=0 graphics=0 tasks=40 users=40 heap=4757816 reusable=12019400 ramfs=0 unknown=0

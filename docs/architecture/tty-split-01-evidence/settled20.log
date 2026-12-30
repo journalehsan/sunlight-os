@@ -1,0 +1,7 @@
+[TTY]  cmd: pwd -> /tmp
+[TTY]  cmd: pwd -> /root
+[TTY]  exit: top -> 0
+[TTY]  exit: top -> 0
+[TTY]  cmd: pwd -> /tmp
+[DEV-RESOURCES] ticks=203583 fds=117 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=203583 used=264278016 private=74473472 shared=8192 pt=1720320 fs=0 graphics=0 tasks=41 users=41 heap=4888856 reusable=11888360 ramfs=0 unknown=0

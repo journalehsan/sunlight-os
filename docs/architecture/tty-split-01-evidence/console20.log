@@ -1,0 +1,38 @@
+[TTY-GPU] ready 1280x800 pitch=5120 resource=3 backing_bytes=4096000
+[TTY]  Login screen ready
+[TTY]  Login success: root (uid=0, gid=0)
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=1
+[TTY]  cmd: pwd -> /tmp
+[TTY]  cmd: pwd -> /root
+[TTY]  cmd: id -> uid=0(root) gid=0(root)\n
+[TTY-GEOMETRY] rows=18 cols=138 shell=0
+[TTY-GEOMETRY] rows=18 cols=138 shell=1
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=1
+[TTY-GEOMETRY] rows=37 cols=70 shell=0
+[TTY-GEOMETRY] rows=37 cols=67 shell=1
+[TTY-GEOMETRY] rows=37 cols=71 shell=0
+[TTY-GEOMETRY] rows=37 cols=66 shell=1
+[TTY-GEOMETRY] rows=37 cols=72 shell=0
+[TTY-GEOMETRY] rows=37 cols=65 shell=1
+[TTY-GEOMETRY] rows=37 cols=73 shell=0
+[TTY-GEOMETRY] rows=37 cols=64 shell=1
+[TTY-GEOMETRY] rows=37 cols=74 shell=0
+[TTY-GEOMETRY] rows=37 cols=63 shell=1
+[TTY-GEOMETRY] rows=37 cols=75 shell=0
+[TTY-GEOMETRY] rows=37 cols=62 shell=1
+[TTY-GEOMETRY] rows=37 cols=76 shell=0
+[TTY-GEOMETRY] rows=37 cols=61 shell=1
+[TTY-GEOMETRY] rows=37 cols=77 shell=0
+[TTY-GEOMETRY] rows=37 cols=60 shell=1
+[TTY-GEOMETRY] rows=37 cols=78 shell=0
+[TTY-GEOMETRY] rows=37 cols=59 shell=1
+[TTY-GEOMETRY] rows=37 cols=79 shell=0
+[TTY-GEOMETRY] rows=37 cols=58 shell=1
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[TTY-GEOMETRY] rows=37 cols=79 shell=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=2
+[TTY-GEOMETRY] rows=18 cols=138 shell=2
+[TTY-GEOMETRY] rows=18 cols=138 shell=3

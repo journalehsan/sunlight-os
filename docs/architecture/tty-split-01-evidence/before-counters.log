@@ -1,0 +1,4 @@
+[DEV-RESOURCES] ticks=11269 fds=117 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=11269 used=241864704 private=71327744 shared=8192 pt=1699840 fs=0 graphics=0 tasks=41 users=41 heap=4805080 reusable=11972136 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=11369 fds=117 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=11369 used=241864704 private=71327744 shared=8192 pt=1699840 fs=0 graphics=0 tasks=41 users=41 heap=4805080 reusable=11972136 ramfs=0 unknown=0

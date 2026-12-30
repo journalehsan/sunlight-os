@@ -1,0 +1,700 @@
+[SCHED] CREATED process #59 'sshl1' idx=41 burst_score=256
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=1
+[SCHED] process_mark_finished pid=47 name='sshl1' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=47 name='sshl1' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #60 'sshl2' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=2
+[SCHED] process_mark_finished pid=48 name='sshl2' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=48 name='sshl2' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #61 'sshl3' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=3
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=49 name='sshl3' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=49 name='sshl3' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #62 'sshl4' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=4
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=50 name='sshl4' reason=exit code=0
+[SCHED] process_reaped pid=50 name='sshl4' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #63 'sshl5' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=5
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=51 name='sshl5' reason=exit code=0
+[SCHED] process_reaped pid=51 name='sshl5' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #64 'sshl6' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=6
+[SCHED] process_mark_finished pid=52 name='sshl6' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=52 name='sshl6' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #65 'sshl7' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=7
+[SCHED] process_mark_finished pid=53 name='sshl7' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=53 name='sshl7' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #66 'sshl8' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=8
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=54 name='sshl8' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=54 name='sshl8' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #67 'sshl9' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=9
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=55 name='sshl9' reason=exit code=0
+[SCHED] process_reaped pid=55 name='sshl9' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #68 'sshl10' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=10
+[SCHED] process_mark_finished pid=56 name='sshl10' reason=exit code=0
+[SCHED] process_reaped pid=56 name='sshl10' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #69 'sshl11' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=11
+[SCHED] process_mark_finished pid=57 name='sshl11' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=57 name='sshl11' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #70 'sshl12' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=12
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=58 name='sshl12' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=58 name='sshl12' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #71 'sshl13' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=13
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=59 name='sshl13' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=59 name='sshl13' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #72 'sshl14' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=14
+[SCHED] process_mark_finished pid=60 name='sshl14' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=60 name='sshl14' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #73 'sshl15' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=15
+[SCHED] process_mark_finished pid=61 name='sshl15' reason=exit code=0
+[SCHED] process_reaped pid=61 name='sshl15' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #74 'sshl16' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=16
+[SCHED] process_mark_finished pid=62 name='sshl16' reason=exit code=0
+[SCHED] process_reaped pid=62 name='sshl16' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #75 'sshl17' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=17
+[SCHED] process_mark_finished pid=63 name='sshl17' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=63 name='sshl17' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #76 'sshl18' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=18
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=64 name='sshl18' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=64 name='sshl18' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #77 'sshl19' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=19
+[SCHED] process_mark_finished pid=65 name='sshl19' reason=exit code=0
+[SCHED] process_reaped pid=65 name='sshl19' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #78 'sshl20' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=20
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=66 name='sshl20' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=66 name='sshl20' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #79 'sshl21' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=21
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=67 name='sshl21' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=67 name='sshl21' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #80 'sshl22' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=22
+[SCHED] process_mark_finished pid=68 name='sshl22' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=68 name='sshl22' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #81 'sshl23' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=23
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=69 name='sshl23' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=69 name='sshl23' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #82 'sshl24' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=24
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=70 name='sshl24' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=70 name='sshl24' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #83 'sshl25' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=25
+[SCHED] process_mark_finished pid=71 name='sshl25' reason=exit code=0
+[SCHED] process_reaped pid=71 name='sshl25' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #84 'sshl26' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=26
+[SCHED] process_mark_finished pid=72 name='sshl26' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=72 name='sshl26' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #85 'sshl27' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=27
+[SCHED] process_mark_finished pid=73 name='sshl27' reason=exit code=0
+[SCHED] process_reaped pid=73 name='sshl27' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #86 'sshl28' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=28
+[SCHED] process_mark_finished pid=74 name='sshl28' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=74 name='sshl28' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #87 'sshl29' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=29
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=75 name='sshl29' reason=exit code=0
+[SCHED] process_reaped pid=75 name='sshl29' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #88 'sshl30' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=30
+[SCHED] process_mark_finished pid=76 name='sshl30' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=76 name='sshl30' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #89 'sshl31' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=31
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=77 name='sshl31' reason=exit code=0
+[SCHED] process_reaped pid=77 name='sshl31' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #90 'sshl32' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=32
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=78 name='sshl32' reason=exit code=0
+[SCHED] process_reaped pid=78 name='sshl32' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #91 'sshl33' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=33
+[SCHED] process_mark_finished pid=79 name='sshl33' reason=exit code=0
+[SCHED] process_reaped pid=79 name='sshl33' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #92 'sshl34' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=34
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=80 name='sshl34' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=80 name='sshl34' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #93 'sshl35' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=35
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=81 name='sshl35' reason=exit code=0
+[SCHED] process_reaped pid=81 name='sshl35' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #94 'sshl36' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=36
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=82 name='sshl36' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=82 name='sshl36' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #95 'sshl37' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=37
+[SCHED] process_mark_finished pid=83 name='sshl37' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=83 name='sshl37' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #96 'sshl38' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=38
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=84 name='sshl38' reason=exit code=0
+[SCHED] process_reaped pid=84 name='sshl38' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #97 'sshl39' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=39
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=85 name='sshl39' reason=exit code=0
+[SCHED] process_reaped pid=85 name='sshl39' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #98 'sshl40' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=40
+[SCHED] process_mark_finished pid=86 name='sshl40' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=86 name='sshl40' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #99 'sshl41' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=41
+[SCHED] process_mark_finished pid=87 name='sshl41' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=87 name='sshl41' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #100 'sshl42' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=42
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=88 name='sshl42' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=88 name='sshl42' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #101 'sshl43' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=43
+[SCHED] process_mark_finished pid=89 name='sshl43' reason=exit code=0
+[SCHED] process_reaped pid=89 name='sshl43' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #102 'sshl44' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=44
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=90 name='sshl44' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=90 name='sshl44' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #103 'sshl45' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=45
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=91 name='sshl45' reason=exit code=0
+[SCHED] process_reaped pid=91 name='sshl45' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #104 'sshl46' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=46
+[SCHED] process_mark_finished pid=92 name='sshl46' reason=exit code=0
+[SCHED] process_reaped pid=92 name='sshl46' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #105 'sshl47' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=47
+[SCHED] process_mark_finished pid=93 name='sshl47' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=93 name='sshl47' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #106 'sshl48' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=48
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=94 name='sshl48' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=94 name='sshl48' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #107 'sshl49' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=49
+[SCHED] process_mark_finished pid=95 name='sshl49' reason=exit code=0
+[SCHED] process_reaped pid=95 name='sshl49' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #108 'sshl50' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=50
+[SCHED] process_mark_finished pid=96 name='sshl50' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=96 name='sshl50' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #109 'sshl51' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=51
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=97 name='sshl51' reason=exit code=0
+[SCHED] process_reaped pid=97 name='sshl51' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #110 'sshl52' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=52
+[SCHED] process_mark_finished pid=98 name='sshl52' reason=exit code=0
+[SCHED] process_reaped pid=98 name='sshl52' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #111 'sshl53' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=53
+[SCHED] process_mark_finished pid=99 name='sshl53' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=99 name='sshl53' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #112 'sshl54' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=54
+[SCHED] process_mark_finished pid=100 name='sshl54' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=100 name='sshl54' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #113 'sshl55' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=55
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=101 name='sshl55' reason=exit code=0
+[SCHED] process_reaped pid=101 name='sshl55' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #114 'sshl56' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=56
+[SCHED] process_mark_finished pid=102 name='sshl56' reason=exit code=0
+[SCHED] process_reaped pid=102 name='sshl56' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #115 'sshl57' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=57
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=103 name='sshl57' reason=exit code=0
+[SCHED] process_reaped pid=103 name='sshl57' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #116 'sshl58' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=58
+[SCHED] process_mark_finished pid=104 name='sshl58' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=104 name='sshl58' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #117 'sshl59' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=59
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=105 name='sshl59' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=105 name='sshl59' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #118 'sshl60' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=60
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=106 name='sshl60' reason=exit code=0
+[SCHED] process_reaped pid=106 name='sshl60' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #119 'sshl61' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=61
+[SCHED] process_mark_finished pid=107 name='sshl61' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=107 name='sshl61' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #120 'sshl62' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=62
+[SCHED] process_mark_finished pid=108 name='sshl62' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=108 name='sshl62' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #121 'sshl63' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=63
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=109 name='sshl63' reason=exit code=0
+[SCHED] process_reaped pid=109 name='sshl63' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #122 'sshl64' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=64
+[SCHED] process_mark_finished pid=110 name='sshl64' reason=exit code=0
+[SCHED] process_reaped pid=110 name='sshl64' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #123 'sshl65' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=65
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=111 name='sshl65' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=111 name='sshl65' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #124 'sshl66' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=66
+[SCHED] process_mark_finished pid=112 name='sshl66' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=112 name='sshl66' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #125 'sshl67' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=67
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=113 name='sshl67' reason=exit code=0
+[SCHED] process_reaped pid=113 name='sshl67' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #126 'sshl68' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=68
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=114 name='sshl68' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=114 name='sshl68' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #127 'sshl69' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=69
+[SCHED] process_mark_finished pid=115 name='sshl69' reason=exit code=0
+[SCHED] process_reaped pid=115 name='sshl69' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #128 'sshl70' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=70
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=116 name='sshl70' reason=exit code=0
+[SCHED] process_reaped pid=116 name='sshl70' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #129 'sshl71' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=71
+[SCHED] process_mark_finished pid=117 name='sshl71' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=117 name='sshl71' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #130 'sshl72' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=72
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=118 name='sshl72' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=118 name='sshl72' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #131 'sshl73' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=73
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=119 name='sshl73' reason=exit code=0
+[SCHED] process_reaped pid=119 name='sshl73' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #132 'sshl74' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=74
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=120 name='sshl74' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=120 name='sshl74' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #133 'sshl75' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=75
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=121 name='sshl75' reason=exit code=0
+[SCHED] process_reaped pid=121 name='sshl75' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #134 'sshl76' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=76
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=122 name='sshl76' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=122 name='sshl76' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #135 'sshl77' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=77
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=123 name='sshl77' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=123 name='sshl77' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #136 'sshl78' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=78
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=124 name='sshl78' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=124 name='sshl78' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #137 'sshl79' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=79
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=125 name='sshl79' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=125 name='sshl79' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #138 'sshl80' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=80
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=126 name='sshl80' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=126 name='sshl80' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #139 'sshl81' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=81
+[SCHED] process_mark_finished pid=127 name='sshl81' reason=exit code=0
+[SCHED] process_reaped pid=127 name='sshl81' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #140 'sshl82' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=82
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=128 name='sshl82' reason=exit code=0
+[SCHED] process_reaped pid=128 name='sshl82' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #141 'sshl83' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=83
+[SCHED] process_mark_finished pid=129 name='sshl83' reason=exit code=0
+[SCHED] process_reaped pid=129 name='sshl83' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #142 'sshl84' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=84
+[SCHED] process_mark_finished pid=130 name='sshl84' reason=exit code=0
+[SCHED] process_reaped pid=130 name='sshl84' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #143 'sshl85' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=85
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=131 name='sshl85' reason=exit code=0
+[SCHED] process_reaped pid=131 name='sshl85' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #144 'sshl86' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=86
+[SCHED] process_mark_finished pid=132 name='sshl86' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=132 name='sshl86' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #145 'sshl87' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=87
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=133 name='sshl87' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=133 name='sshl87' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #146 'sshl88' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=88
+[SCHED] process_mark_finished pid=134 name='sshl88' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=134 name='sshl88' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #147 'sshl89' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=89
+[SCHED] process_mark_finished pid=135 name='sshl89' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=135 name='sshl89' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #148 'sshl90' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=90
+[SCHED] process_mark_finished pid=136 name='sshl90' reason=exit code=0
+[SCHED] process_reaped pid=136 name='sshl90' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #149 'sshl91' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=91
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=137 name='sshl91' reason=exit code=0
+[SCHED] process_reaped pid=137 name='sshl91' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #150 'sshl92' idx=41 burst_score=256 (reused reaped slot)
+[TTY-IPC] shell cap lookup succeeded
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=92
+[SCHED] process_mark_finished pid=138 name='sshl92' reason=exit code=0
+[SCHED] process_reaped pid=138 name='sshl92' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #151 'sshl93' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=93
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=139 name='sshl93' reason=exit code=0
+[SCHED] process_reaped pid=139 name='sshl93' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #152 'sshl94' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=94
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=140 name='sshl94' reason=exit code=0
+[SCHED] process_reaped pid=140 name='sshl94' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #153 'sshl95' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=95
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=141 name='sshl95' reason=exit code=0
+[SCHED] process_reaped pid=141 name='sshl95' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #154 'sshl96' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=96
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=142 name='sshl96' reason=exit code=0
+[SCHED] process_reaped pid=142 name='sshl96' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #155 'sshl97' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=97
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=143 name='sshl97' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=143 name='sshl97' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #156 'sshl98' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=98
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=144 name='sshl98' reason=exit code=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] process_reaped pid=144 name='sshl98' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] CREATED process #157 'sshl99' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=99
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=145 name='sshl99' reason=exit code=0
+[SCHED] process_reaped pid=145 name='sshl99' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0
+[SCHED] CREATED process #158 'sshl100' idx=41 burst_score=256 (reused reaped slot)
+[TTY-GEOMETRY] rows=37 cols=69 shell=0
+[TTY-GEOMETRY] rows=37 cols=68 shell=100
+[TTY-IPC] shell cap lookup succeeded
+[SCHED] process_mark_finished pid=146 name='sshl100' reason=exit code=0
+[SCHED] process_reaped pid=146 name='sshl100' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[TTY-GEOMETRY] rows=37 cols=138 shell=0

@@ -1,0 +1,401 @@
+{
+  "milestone": "TTY-SPLIT-01",
+  "overall": "PARTIAL",
+  "transport": "existing numbered TTY shell processes, one ShellTab per panel",
+  "guest": {
+    "installation": "8be80a3d-5873-43d0-b1bd-2aee5cf96488",
+    "profile": "alpha-ssh",
+    "accelerator": "TCG",
+    "generations": {
+      "19": "pre-change console",
+      "20": "native functional and sustained workload",
+      "21": "selective painting and first registration failure",
+      "22": "registry and child receipt fixes",
+      "23": "resize reflow fix"
+    }
+  },
+  "hosted": {
+    "geometry": "PASS",
+    "minimum_and_odd_sizes": "PASS",
+    "focus_and_resize": "PASS",
+    "maximize_restore": "PASS",
+    "compaction_after_shell_death": "PASS",
+    "admission_limits": "PASS",
+    "ipc_spawn_failure_injection": "NOT_RUN",
+    "session_routing": "PARTIAL",
+    "prompt": "PASS",
+    "unicode_and_clipping": "PASS",
+    "pty": "PASS",
+    "terminal_regression": "PARTIAL",
+    "counts": {
+      "grid": 57,
+      "shaped_tui": 28,
+      "combined": 111,
+      "serialized_pty": 2,
+      "ignored_remaining": 3,
+      "sunshell": 43,
+      "sessiond": 27,
+      "pty_server": 14,
+      "keyboard": 18
+    }
+  },
+  "bytes": {
+    "release_executable_delta": 16848,
+    "full_image_delta": null,
+    "grid_with_history": {
+      "single": 518328,
+      "columns": 514572,
+      "rows": 722016
+    },
+    "history": {
+      "single": 211968,
+      "columns": 210432,
+      "rows": 423936
+    },
+    "gen20_second_panel_delta": {
+      "global_used": 1724416,
+      "private": 1683456,
+      "kernel_heap": 52840,
+      "descriptors": 3,
+      "tasks": 1,
+      "pty": 0
+    }
+  },
+  "stress": {
+    "gen20": {
+      "duration_seconds": 1802,
+      "dual_top": "PASS",
+      "orientation_changes": 212,
+      "focus_changes": 212,
+      "divider_steps": 212,
+      "maximize_restore_pairs": 106,
+      "tab_switches": 212,
+      "append_only_scroll_stress": "NOT_RUN",
+      "tasks": [
+        46,
+        46
+      ],
+      "fds": [
+        132,
+        132
+      ],
+      "sessions": [
+        1,
+        1
+      ],
+      "heap": [
+        5054800,
+        5063488
+      ],
+      "private": [
+        81547264,
+        82333696
+      ]
+    },
+    "gen21": {
+      "registration_at_shell_22": "FAIL",
+      "slot_reuse": "FAIL"
+    },
+    "gen22": {
+      "split_create_remove": "PASS",
+      "created": 100,
+      "shell_exit_cleanup": "PASS",
+      "reaped": 100,
+      "registry_recycling": "PASS",
+      "slot_reuse": "PASS",
+      "slots": [
+        41
+      ],
+      "descriptors": [
+        117,
+        117
+      ],
+      "private": [
+        74461184,
+        74461184
+      ],
+      "kernel_heap": [
+        4819504,
+        4822720
+      ],
+      "capacity_attempts": 310,
+      "limit_notice_frames": 172,
+      "distinct_rejections": "PARTIAL",
+      "capacity_preservation": "PASS",
+      "virtual_console_switches": 110,
+      "virtual_console": "PASS",
+      "tab_create_and_close": "PASS",
+      "tabs_reaped": 100,
+      "tab_heap": [
+        4773864,
+        4777080
+      ],
+      "tab_private": [
+        66007040,
+        66007040
+      ],
+      "incremental_shrink": "FAIL"
+    },
+    "gen23": {
+      "incremental_shrink": "PASS",
+      "min_cols": 16,
+      "uid": [
+        1000,
+        1000
+      ],
+      "gid": [
+        1000,
+        1000
+      ],
+      "sessions_after_logout": 0
+    }
+  },
+  "evidence": "tty-split-01-evidence/",
+  "timings_ms": {
+    "source": "gen22 QMP host to marker or changed pixels",
+    "columns": [
+      "n",
+      "min",
+      "p50",
+      "p95",
+      "max"
+    ],
+    "split": [
+      100,
+      144,
+      183,
+      212,
+      215
+    ],
+    "exit": [
+      100,
+      34,
+      37,
+      72,
+      74
+    ],
+    "input": [
+      20,
+      33,
+      39,
+      43,
+      44
+    ],
+    "resize": [
+      20,
+      155,
+      165,
+      177,
+      180
+    ],
+    "tab_creation": [
+      100,
+      102,
+      138,
+      141,
+      144
+    ],
+    "tab_cleanup": [
+      100,
+      67,
+      109,
+      113,
+      115
+    ]
+  },
+  "security": {
+    "same_account_login": "PASS",
+    "different_account_guard": "PASS",
+    "focused_input": "PASS",
+    "rapid_shortcuts": "PARTIAL",
+    "credential_isolation": "PARTIAL",
+    "non_admin_split": "PASS",
+    "private_handles": "PARTIAL",
+    "output_isolation": "PARTIAL",
+    "screen_lock": "NOT_RUN",
+    "uac": "NOT_RUN",
+    "proc_policy": "PARTIAL",
+    "logout": "PASS"
+  },
+  "terminal": {
+    "ansi": "PASS",
+    "vt_addressing": "PASS",
+    "attributes": "PASS",
+    "rgb": "PASS",
+    "wrapping": "PARTIAL",
+    "scrollback": "PARTIAL",
+    "alternate_screen": "PASS",
+    "cursor_visibility": "PARTIAL",
+    "clear": "PASS",
+    "geometry": "PASS",
+    "foreground_sigwinch": "PARTIAL",
+    "foreground_input": "PASS",
+    "utf8": "PASS",
+    "box_drawing": "PASS",
+    "powerline": "PASS",
+    "latin": "PASS",
+    "persian": "PASS",
+    "arabic": "PASS",
+    "mixed_script": "PASS",
+    "narrow_panel": "PASS",
+    "clipping": "PASS",
+    "top": "PASS",
+    "btop": "PASS"
+  },
+  "gates": {
+    "architecture": "PASS",
+    "appearance": "PASS",
+    "smart_bar": "PASS",
+    "columns": "PASS",
+    "rows": "PASS",
+    "independent_shells": "PASS",
+    "environment_isolation": "PASS",
+    "mouse": "PASS",
+    "keyboard": "PARTIAL",
+    "focus": "PASS",
+    "resize": "PASS",
+    "maximize_restore": "PASS",
+    "close_focused": "PASS",
+    "shell_exit": "PASS",
+    "unexpected_death": "PARTIAL",
+    "split_tab_close": "PASS",
+    "foreground_exit": "PASS",
+    "forced_foreground_cleanup": "PASS",
+    "tab_switch": "PASS",
+    "virtual_console": "PASS",
+    "logout": "PASS",
+    "authentication": "PARTIAL",
+    "sunrise": "PASS",
+    "custom_json_native": "NOT_RUN",
+    "font_fallback_native": "NOT_RUN",
+    "prompt_status_and_host": "PARTIAL",
+    "virtio": "PASS",
+    "desktop_return": "PASS",
+    "desktop_terminal_native": "NOT_RUN",
+    "ssh": "PASS",
+    "pty_regression": "PARTIAL",
+    "protected_guests": "PASS",
+    "server_profile": "BLOCKED",
+    "compositor_independence": "PARTIAL",
+    "recovery_console": "NOT_RUN",
+    "live_resolution_change": "BLOCKED",
+    "memory": "PARTIAL",
+    "cpu": "PARTIAL",
+    "heap_attribution": "PARTIAL",
+    "latency": "PARTIAL",
+    "descriptor_recovery": "PASS",
+    "buffer_accounting": "PASS",
+    "image_size": "PARTIAL",
+    "stress": "PARTIAL",
+    "hosted": "PARTIAL",
+    "native": "PARTIAL",
+    "tab_lifecycle": "PASS",
+    "limine_fallback": "PASS",
+    "native_screenshots": "PASS",
+    "poweroff": "PASS",
+    "cold_restart": "PASS",
+    "network_applet": "PASS",
+    "resolution_boot_change": "PASS",
+    "status_per_session": "PASS",
+    "final_generation_full_retest": "NOT_RUN"
+  },
+  "screenshots": [
+    {
+      "file": "before.png",
+      "status": "PASS"
+    },
+    {
+      "file": "sunrise.png",
+      "status": "PASS"
+    },
+    {
+      "file": "columns.png",
+      "status": "PASS"
+    },
+    {
+      "file": "rows.png",
+      "status": "PASS"
+    },
+    {
+      "file": "commands.png",
+      "status": "PASS"
+    },
+    {
+      "file": "btopid.png",
+      "status": "PASS"
+    },
+    {
+      "file": "resize.png",
+      "status": "PASS"
+    },
+    {
+      "file": "max.png",
+      "status": "PASS"
+    },
+    {
+      "file": "restore.png",
+      "status": "PASS"
+    },
+    {
+      "file": "tabs.png",
+      "status": "PASS"
+    },
+    {
+      "file": "persian.png",
+      "status": "PASS"
+    },
+    {
+      "file": "stdcolumns.png",
+      "status": "PASS"
+    }
+  ],
+  "server": {
+    "scope": "Alpha SSH with no desktop login, Display service still present",
+    "server_equivalence": "BLOCKED",
+    "login": "PASS",
+    "single_panel": "PASS",
+    "columns": "PASS",
+    "rows": "PASS",
+    "sunrise": "PASS",
+    "shells": "PASS",
+    "tabs": "PASS",
+    "tty_return": "PASS",
+    "ifconfig": "PASS",
+    "top": "PASS",
+    "framebuffer": "PASS",
+    "shutdown": "PASS",
+    "restart": "PASS",
+    "server_size": "NOT_RUN"
+  },
+  "performance": {
+    "idle_cpu": "PARTIAL",
+    "output_cpu": "PARTIAL",
+    "render_only": "NOT_RUN",
+    "input": "PARTIAL",
+    "resize": "PARTIAL",
+    "creation": "PARTIAL",
+    "cleanup": "PARTIAL",
+    "descriptor_counts": "PASS",
+    "tty_pty_delta": "PASS",
+    "scrollback_storage": "PASS",
+    "allocation_profiling": "PARTIAL",
+    "before_after_image": "PARTIAL",
+    "cpu_snapshots_percent": {
+      "before": 12,
+      "single": 13,
+      "columns": 16,
+      "dual_top": [
+        13,
+        15
+      ]
+    }
+  },
+  "limitations": [
+    "No verified Server profile or exclusion of all desktop services",
+    "Rapid modifier delivery and exact rejection count unresolved",
+    "Screen lock, UAC, private handle and hostile client matrix incomplete",
+    "No matched before/after timing or full image delta",
+    "Sustained workload on generation 20, lifecycle on 22, focused retest on 23",
+    "No runtime resolution change support"
+  ]
+}

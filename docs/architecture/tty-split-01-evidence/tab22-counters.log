@@ -1,0 +1,122 @@
+cycle=1 create_ms=106 cleanup_ms=109
+[DEV-RESOURCES] ticks=3330 fds=117 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=3330 used=255721472 private=66007040 shared=8192 pt=1683456 fs=0 graphics=0 tasks=41 users=41 heap=4773864 reusable=12003352 ramfs=0 unknown=0
+cycle=2 create_ms=138 cleanup_ms=111
+cycle=3 create_ms=141 cleanup_ms=113
+cycle=4 create_ms=109 cleanup_ms=108
+cycle=5 create_ms=140 cleanup_ms=112
+cycle=6 create_ms=139 cleanup_ms=111
+cycle=7 create_ms=141 cleanup_ms=106
+cycle=8 create_ms=106 cleanup_ms=114
+cycle=9 create_ms=106 cleanup_ms=109
+cycle=10 create_ms=141 cleanup_ms=111
+[DEV-RESOURCES] ticks=4030 fds=117 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=4030 used=255721472 private=66007040 shared=8192 pt=1683456 fs=0 graphics=0 tasks=41 users=41 heap=4775032 reusable=12002184 ramfs=0 unknown=0
+cycle=11 create_ms=108 cleanup_ms=106
+cycle=12 create_ms=141 cleanup_ms=109
+cycle=13 create_ms=140 cleanup_ms=112
+cycle=14 create_ms=140 cleanup_ms=108
+cycle=15 create_ms=141 cleanup_ms=112
+cycle=16 create_ms=140 cleanup_ms=111
+cycle=17 create_ms=139 cleanup_ms=112
+cycle=18 create_ms=106 cleanup_ms=109
+cycle=19 create_ms=107 cleanup_ms=109
+cycle=20 create_ms=143 cleanup_ms=112
+[DEV-RESOURCES] ticks=4830 fds=117 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=4830 used=255721472 private=66007040 shared=8192 pt=1683456 fs=0 graphics=0 tasks=41 users=41 heap=4775032 reusable=12002184 ramfs=0 unknown=0
+cycle=21 create_ms=138 cleanup_ms=75
+cycle=22 create_ms=141 cleanup_ms=99
+cycle=23 create_ms=107 cleanup_ms=74
+cycle=24 create_ms=106 cleanup_ms=113
+cycle=25 create_ms=140 cleanup_ms=109
+cycle=26 create_ms=108 cleanup_ms=111
+cycle=27 create_ms=140 cleanup_ms=112
+cycle=28 create_ms=141 cleanup_ms=67
+cycle=29 create_ms=132 cleanup_ms=74
+cycle=30 create_ms=141 cleanup_ms=77
+[DEV-RESOURCES] ticks=5631 fds=117 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=5631 used=255721472 private=66007040 shared=8192 pt=1683456 fs=0 graphics=0 tasks=41 users=41 heap=4775032 reusable=12002184 ramfs=0 unknown=0
+cycle=31 create_ms=139 cleanup_ms=114
+cycle=32 create_ms=109 cleanup_ms=113
+cycle=33 create_ms=134 cleanup_ms=111
+cycle=34 create_ms=140 cleanup_ms=111
+cycle=35 create_ms=106 cleanup_ms=109
+cycle=36 create_ms=139 cleanup_ms=109
+cycle=37 create_ms=103 cleanup_ms=108
+cycle=38 create_ms=132 cleanup_ms=71
+cycle=39 create_ms=140 cleanup_ms=112
+cycle=40 create_ms=139 cleanup_ms=114
+[DEV-RESOURCES] ticks=6431 fds=117 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=6431 used=255721472 private=66007040 shared=8192 pt=1683456 fs=0 graphics=0 tasks=41 users=41 heap=4775032 reusable=12002184 ramfs=0 unknown=0
+cycle=41 create_ms=106 cleanup_ms=114
+cycle=42 create_ms=108 cleanup_ms=113
+cycle=43 create_ms=141 cleanup_ms=112
+cycle=44 create_ms=109 cleanup_ms=110
+cycle=45 create_ms=104 cleanup_ms=101
+cycle=46 create_ms=131 cleanup_ms=108
+cycle=47 create_ms=140 cleanup_ms=100
+cycle=48 create_ms=135 cleanup_ms=108
+cycle=49 create_ms=139 cleanup_ms=103
+cycle=50 create_ms=138 cleanup_ms=105
+[DEV-RESOURCES] ticks=7231 fds=117 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=7231 used=255721472 private=66007040 shared=8192 pt=1683456 fs=0 graphics=0 tasks=41 users=41 heap=4775032 reusable=12002184 ramfs=0 unknown=0
+cycle=51 create_ms=102 cleanup_ms=104
+cycle=52 create_ms=134 cleanup_ms=110
+cycle=53 create_ms=141 cleanup_ms=111
+cycle=54 create_ms=138 cleanup_ms=108
+cycle=55 create_ms=134 cleanup_ms=111
+cycle=56 create_ms=130 cleanup_ms=110
+cycle=57 create_ms=104 cleanup_ms=103
+cycle=58 create_ms=106 cleanup_ms=106
+cycle=59 create_ms=132 cleanup_ms=102
+cycle=60 create_ms=135 cleanup_ms=103
+[DEV-RESOURCES] ticks=8031 fds=117 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=8031 used=255721472 private=66007040 shared=8192 pt=1683456 fs=0 graphics=0 tasks=41 users=41 heap=4775032 reusable=12002184 ramfs=0 unknown=0
+cycle=61 create_ms=135 cleanup_ms=107
+cycle=62 create_ms=141 cleanup_ms=107
+cycle=63 create_ms=136 cleanup_ms=109
+cycle=64 create_ms=135 cleanup_ms=105
+cycle=65 create_ms=140 cleanup_ms=107
+cycle=66 create_ms=141 cleanup_ms=76
+cycle=67 create_ms=108 cleanup_ms=109
+cycle=68 create_ms=105 cleanup_ms=106
+cycle=69 create_ms=106 cleanup_ms=110
+cycle=70 create_ms=138 cleanup_ms=75
+[DEV-RESOURCES] ticks=8831 fds=117 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=8831 used=255721472 private=66007040 shared=8192 pt=1683456 fs=0 graphics=0 tasks=41 users=41 heap=4775032 reusable=12002184 ramfs=0 unknown=0
+cycle=71 create_ms=107 cleanup_ms=112
+cycle=72 create_ms=107 cleanup_ms=108
+cycle=73 create_ms=141 cleanup_ms=109
+cycle=74 create_ms=139 cleanup_ms=99
+cycle=75 create_ms=144 cleanup_ms=108
+cycle=76 create_ms=140 cleanup_ms=110
+cycle=77 create_ms=139 cleanup_ms=72
+cycle=78 create_ms=108 cleanup_ms=74
+cycle=79 create_ms=138 cleanup_ms=113
+cycle=80 create_ms=108 cleanup_ms=111
+[DEV-RESOURCES] ticks=9631 fds=117 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=9631 used=255721472 private=66007040 shared=8192 pt=1683456 fs=0 graphics=0 tasks=41 users=41 heap=4777080 reusable=12000136 ramfs=0 unknown=0
+cycle=81 create_ms=140 cleanup_ms=113
+cycle=82 create_ms=141 cleanup_ms=74
+cycle=83 create_ms=138 cleanup_ms=110
+cycle=84 create_ms=107 cleanup_ms=111
+cycle=85 create_ms=107 cleanup_ms=111
+cycle=86 create_ms=140 cleanup_ms=73
+cycle=87 create_ms=139 cleanup_ms=111
+cycle=88 create_ms=109 cleanup_ms=111
+cycle=89 create_ms=107 cleanup_ms=109
+cycle=90 create_ms=142 cleanup_ms=74
+[DEV-RESOURCES] ticks=10432 fds=117 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=10432 used=255721472 private=66007040 shared=8192 pt=1683456 fs=0 graphics=0 tasks=41 users=41 heap=4777080 reusable=12000136 ramfs=0 unknown=0
+cycle=91 create_ms=141 cleanup_ms=113
+cycle=92 create_ms=139 cleanup_ms=115
+cycle=93 create_ms=138 cleanup_ms=108
+cycle=94 create_ms=142 cleanup_ms=109
+cycle=95 create_ms=139 cleanup_ms=106
+cycle=96 create_ms=107 cleanup_ms=113
+cycle=97 create_ms=139 cleanup_ms=111
+cycle=98 create_ms=110 cleanup_ms=75
+cycle=99 create_ms=139 cleanup_ms=103
+cycle=100 create_ms=109 cleanup_ms=113
+[DEV-RESOURCES] ticks=11332 fds=117 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=11332 used=255721472 private=66007040 shared=8192 pt=1683456 fs=0 graphics=0 tasks=41 users=41 heap=4777080 reusable=12000136 ramfs=0 unknown=0
