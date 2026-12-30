@@ -210,9 +210,102 @@ impl TerminalGrid {
         }
     }
 
-    pub fn clear_console_row(&mut self) {
-        self.carriage_return();
-        self.clear_line_all();
+    pub fn set_console_cursor(&mut self, x: u16, y: u16) {
+        self.set_cursor(y.into(), x.into());
+    }
+
+    pub fn clear_console_prompt(&mut self, wrapped_rows: usize) {
+        let last = self.cursor().0;
+        let first = last.saturating_sub(wrapped_rows);
+        for row in first..=last {
+            self.set_cursor(row, 0);
+            self.clear_line_all();
+        }
+        self.set_cursor(first, 0);
+    }
+
+    /// Console output is sequential. Preserve completed lines through the
+    /// cursor, wrapping long rows into the existing bounded history ring.
+    #[cfg(feature = "unicode-cells")]
+    pub fn resize_console(&mut self, cols: usize, rows: usize) -> bool {
+        if cols == 0 || rows == 0 || self.use_alt_screen {
+            return false;
+        }
+        if cols >= self.cols && rows > self.main_cursor_row {
+            return self.resize(cols, rows);
+        }
+        let old_cols = self.cols;
+        let old_row = self.main_cursor_row;
+        let old_col = self.main_cursor_col + usize::from(self.main_wrap_pending);
+        let history = self.scrollback_count;
+        let mut saved = Vec::new();
+        if saved
+            .try_reserve_exact((history + old_row + 1) * old_cols)
+            .is_err()
+        {
+            return false;
+        }
+        for offset in (1..=history).rev() {
+            saved.extend((0..old_cols).map(|col| self.viewport_cell(0, col, offset)));
+        }
+        saved.extend_from_slice(&self.main_cells[..(old_row + 1) * old_cols]);
+        if !self.resize(cols, rows) {
+            return false;
+        }
+        self.main_cells.fill(Cell::blank());
+        self.scrollback_count = 0;
+        self.scrollback_head = 0;
+        let mut row = 0;
+        for (i, line) in saved.chunks_exact(old_cols).enumerate() {
+            let current = i == history + old_row;
+            let len = line
+                .iter()
+                .rposition(|c| *c != Cell::blank())
+                .map_or(0, |n| n + 1)
+                .max(if current { old_col } else { 0 });
+            let mut start = 0;
+            loop {
+                let mut end = (start + cols).min(len);
+                if end < len && cols > 1 && line[end - 1].width == CellWidth::Wide {
+                    end -= 1;
+                }
+                let (cells, dst) = if i < history {
+                    let dst = self.next_history_slot() * cols;
+                    self.scrollback[dst..dst + cols].fill(Cell::blank());
+                    (&mut self.scrollback, dst)
+                } else {
+                    (&mut self.main_cells, row * cols)
+                };
+                if cols == 1 && line[start].width == CellWidth::Wide {
+                    cells[dst] = Cell {
+                        ch: char::REPLACEMENT_CHARACTER,
+                        width: CellWidth::Single,
+                        ..line[start]
+                    };
+                    end += 1;
+                } else {
+                    cells[dst..dst + end - start].copy_from_slice(&line[start..end]);
+                }
+                if current && end == len {
+                    let col = old_col.saturating_sub(start);
+                    self.set_cursor(row, col);
+                    self.main_wrap_pending = col >= cols;
+                    return true;
+                }
+                if i >= history {
+                    if row + 1 == rows {
+                        self.scroll_up();
+                    } else {
+                        row += 1;
+                    }
+                }
+                if end == len {
+                    break;
+                }
+                start = end;
+            }
+        }
+        true
     }
 
     pub fn feed(&mut self, bytes: &[u8]) {
@@ -782,7 +875,25 @@ impl TerminalGrid {
         self.cur_underline = false;
     }
 
+    fn next_history_slot(&mut self) -> usize {
+        if self.scrollback_count == SCROLLBACK_LINES {
+            let oldest = self.scrollback_head;
+            self.scrollback_head = (self.scrollback_head + 1) % SCROLLBACK_LINES;
+            oldest
+        } else {
+            let next = (self.scrollback_head + self.scrollback_count) % SCROLLBACK_LINES;
+            self.scrollback_count += 1;
+            next
+        }
+    }
+
     fn scroll_up(&mut self) {
+        let slot = if !self.use_alt_screen && self.margins == (0, self.rows) {
+            self.history_lines = self.history_lines.wrapping_add(1);
+            Some(self.next_history_slot())
+        } else {
+            None
+        };
         let cells = if self.use_alt_screen {
             &mut self.alt_cells
         } else {
@@ -790,17 +901,7 @@ impl TerminalGrid {
         };
 
         let (top, bottom) = self.margins;
-        if !self.use_alt_screen && (top, bottom) == (0, self.rows) {
-            self.history_lines = self.history_lines.wrapping_add(1);
-            let slot = if self.scrollback_count == SCROLLBACK_LINES {
-                let oldest = self.scrollback_head;
-                self.scrollback_head = (self.scrollback_head + 1) % SCROLLBACK_LINES;
-                oldest
-            } else {
-                let next = (self.scrollback_head + self.scrollback_count) % SCROLLBACK_LINES;
-                self.scrollback_count += 1;
-                next
-            };
+        if let Some(slot) = slot {
             let dst = slot * self.cols;
             for i in 0..self.cols {
                 self.scrollback[dst + i] = cells[i];

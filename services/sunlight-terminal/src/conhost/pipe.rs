@@ -9,7 +9,7 @@ use std::{
 };
 #[cfg(target_os = "none")]
 use sunlight_libc as libc;
-use sunlight_ui_terminal::{PollState, TerminalBackend};
+use sunlight_ui_terminal::{PhysicalKey, PollState, TerminalBackend};
 
 #[cfg(target_os = "none")]
 pub struct Owned(pub libc::Fd);
@@ -145,6 +145,17 @@ impl Service {
                     self.utf8.clear();
                     return Ok(Some(Event::CtrlCEvent));
                 }
+                3 => {
+                    return Ok(Some(Event::Physical(PhysicalKey {
+                        keycode: a,
+                        extended: b & 1 != 0,
+                        pressed: b & 2 != 0,
+                        shift: b & 4 != 0,
+                        ctrl: b & 8 != 0,
+                        alt: b & 16 != 0,
+                        super_key: b & 32 != 0,
+                    })))
+                }
                 _ => return Err(Error::Transport),
             }
         }
@@ -247,6 +258,22 @@ impl ConsoleBackend {
     }
 }
 impl TerminalBackend for ConsoleBackend {
+    fn ordered_resize(&self) -> bool {
+        self.cells.is_some()
+    }
+    fn physical_key(&mut self, key: PhysicalKey) -> Result<bool, Error> {
+        if self.cells.is_none() {
+            return Ok(false);
+        }
+        let flags = key.extended as u8
+            | (key.pressed as u8) << 1
+            | (key.shift as u8) << 2
+            | (key.ctrl as u8) << 3
+            | (key.alt as u8) << 4
+            | (key.super_key as u8) << 5;
+        self.control([3, key.keycode, flags, 0, 0])?;
+        Ok(true)
+    }
     fn write_input(&mut self, bytes: &[u8]) -> Result<usize, Error> {
         if self.closed || self.eof.is_some() {
             return Err(Error::Closed);

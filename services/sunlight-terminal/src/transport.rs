@@ -54,6 +54,12 @@ impl Transport {
     }
 }
 impl TerminalBackend for Transport {
+    fn ordered_resize(&self) -> bool {
+        matches!(self,Self::Console(c) if c.ordered_resize())
+    }
+    fn physical_key(&mut self, key: sunlight_ui_terminal::PhysicalKey) -> Result<bool, Error> {
+        self.inner().physical_key(key)
+    }
     fn raw_control_keys(&self) -> bool {
         matches!(self, Self::Stream(_))
     }

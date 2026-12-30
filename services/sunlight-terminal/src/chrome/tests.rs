@@ -570,14 +570,37 @@ fn prism_m1_tab() {
         h.update(Event::Key(c));
     }
     wait(&mut h, |h| {
-        grid(h).3 + grid(h).1 .0 as u64 == 74 && screen(&h.tabs[1]).trim_end().ends_with('>')
+        let Pane::Shell { term, .. } = &h.tabs[1].pane else {
+            panic!()
+        };
+        let g = term.core();
+        g.history_lines() + g.cursor().0 as u64 == 74
+            && screen(&h.tabs[1]).trim_end().ends_with('>')
     });
+    let history = |h: &Host| {
+        let Pane::Shell { term, .. } = &h.tabs[1].pane else {
+            panic!()
+        };
+        let g = term.core();
+        (1..=g.scrollback_len())
+            .rev()
+            .flat_map(|offset| (0..g.cols).map(move |col| g.viewport_cell(0, col, offset)))
+            .collect::<Vec<_>>()
+    };
+    let saved_history = history(&h);
+    assert!(!saved_history.is_empty());
     let saved = grid(&h);
     assert!(saved.3 > 0);
     h.desktop_shortcut(DesktopShortcut::CloseTab);
     assert_eq!(h.tabs.len(), 1);
     h.desktop_shortcut(DesktopShortcut::ReopenTab);
     assert_eq!(grid(&h), saved);
+    assert_eq!(history(&h), saved_history);
+    println!(
+        "Prism worker={:?} scrollback={} cells cols=112,132,160",
+        saved.2,
+        saved_history.len()
+    );
     for c in "exit 7\r".chars() {
         h.update(Event::Key(c));
     }
@@ -585,4 +608,33 @@ fn prism_m1_tab() {
         &mut h,
         |h| matches!(&h.tabs[1].pane,Pane::End(msg) if msg=="Process exited with status 7"),
     );
+}
+
+#[test]
+fn prism_m1_last_tab_keeps_live_child() {
+    let mut h = Host::new(Settings {
+        pixels: None,
+        ..Settings::default()
+    });
+    h.open(MENU[1]);
+    wait(&mut h, |h| screen(&h.tabs[0]).contains("> "));
+    for c in "/bin/sh -c 'echo start-$$; read reply; echo end-$$'\r".chars() {
+        h.update(Event::Key(c));
+    }
+    let pid = |h: &Host, prefix: &str| {
+        let text = screen(&h.tabs[0]);
+        text.split_whitespace()
+            .find_map(|s| s.strip_prefix(prefix)?.parse::<u32>().ok())
+    };
+    wait(&mut h, |h| pid(h, "start-").is_some());
+    let before = pid(&h, "start-").unwrap();
+    h.desktop_shortcut(DesktopShortcut::CloseTab);
+    assert!(h.tabs.is_empty());
+    h.update(Event::Tick);
+    paint(&mut h, 960, 560);
+    h.desktop_shortcut(DesktopShortcut::ReopenTab);
+    h.update(Event::Key('\n'));
+    wait(&mut h, |h| pid(h, "end-").is_some());
+    assert_eq!(pid(&h, "end-"), Some(before));
+    println!("Prism foreground child PID before={before} after={before}");
 }

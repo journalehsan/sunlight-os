@@ -19,7 +19,7 @@ mod winsize;
 pub use winsize::TerminalWinsize as Size;
 #[path = "../../../sunlight-ui-terminal/src/contract.rs"]
 mod contract;
-pub use contract::{Error, PollState, TerminalBackend};
+pub use contract::{Error, PhysicalKey, PollState, TerminalBackend};
 #[path = "../../../services/sunlight-terminal/src/conhost.rs"]
 pub mod conhost;
 #[path = "../../../sunlight-ui-terminal/src/osc.rs"]

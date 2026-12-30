@@ -37,6 +37,9 @@ impl<W: FnMut(&[u8])> ConsoleApi for Session<'_, W> {
     fn set_console_text_attribute(&mut self, attr: u8) {
         self.host.set_console_text_attribute(attr)
     }
+    fn begin_prompt(&mut self) {
+        self.host.begin_prompt()
+    }
     fn prompt_ready(&mut self) {
         self.host.prompt_ready()
     }
@@ -53,11 +56,13 @@ impl<W: FnMut(&[u8])> ConsoleApi for Session<'_, W> {
             let Ok(Some(event)) = self.service.borrow_mut().next_event(true) else {
                 return Input::Closed;
             };
+            if matches!(event, Event::Resize(..)) {
+                self.host.clear_prompt();
+            }
             if self.host.enqueue(event).is_err() {
                 return Input::Closed;
             }
             if matches!(event, Event::Resize(..)) {
-                self.host.clear_prompt();
                 return Input::Resized;
             }
         }
@@ -68,6 +73,7 @@ impl<W: FnMut(&[u8])> ConsoleApi for Session<'_, W> {
         };
         let mut bytes = [0; 4096];
         let mut carry = Vec::new();
+        let mut osc = sunlight_ui_terminal::osc::OscParser::new();
         let mut interrupted = false;
         loop {
             // Check input even under sustained child output. Keep shell editing
@@ -81,6 +87,11 @@ impl<W: FnMut(&[u8])> ConsoleApi for Session<'_, W> {
                     let _ = self.host.enqueue(e);
                 }
                 Ok(Some(Event::Key(c))) => child.key(c),
+                Ok(Some(Event::Physical(key))) => {
+                    if let Some(c) = crate::conhost::editing_char(key) {
+                        child.key(c)
+                    }
+                }
                 Ok(None) => {}
                 Err(_) => {
                     child.stop();
@@ -99,12 +110,14 @@ impl<W: FnMut(&[u8])> ConsoleApi for Session<'_, W> {
                     Err(e) if e.error_len().is_none() => e.valid_up_to(),
                     _ => carry.len(),
                 };
-                self.write_console_w(&String::from_utf8_lossy(&carry[..len]));
+                self.host
+                    .write_child(&mut osc, &String::from_utf8_lossy(&carry[..len]));
                 carry.drain(..len);
             }
             if let Some(code) = child.finished() {
                 if !carry.is_empty() {
-                    self.write_console_w(&String::from_utf8_lossy(&carry))
+                    self.host
+                        .write_child(&mut osc, &String::from_utf8_lossy(&carry))
                 }
                 if interrupted {
                     self.write_console_w("^C\r\n");

@@ -35,7 +35,7 @@ mod view;
 pub use view::*;
 
 mod contract;
-pub use contract::Error;
+pub use contract::{Error, PhysicalKey};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Status {
@@ -117,7 +117,18 @@ impl<S: TerminalBackend> Terminal<S> {
         if self.status != Status::Running {
             return Err(Error::Closed);
         }
+        self.flush_before_control()?;
         self.session.interrupt()
+    }
+    fn flush_before_control(&mut self) -> Result<(), Error> {
+        if !self.session.raw_control_keys() && !self.pending.is_empty() {
+            let n = self.session.write_input(self.pending.make_contiguous())?;
+            self.pending.drain(..n);
+            if !self.pending.is_empty() {
+                return Err(Error::Backpressure);
+            }
+        }
+        Ok(())
     }
     pub fn resize(&mut self, size: Size) -> Result<(), Error> {
         if !size.is_valid() {
@@ -125,7 +136,9 @@ impl<S: TerminalBackend> Terminal<S> {
         }
         if self.size != size {
             self.session.resize_window(size)?;
-            if !self.grid.resize(size.columns.into(), size.rows.into()) {
+            if !self.session.ordered_resize()
+                && !self.grid.resize(size.columns.into(), size.rows.into())
+            {
                 self.session.resize_window(self.size)?;
                 return Err(Error::Resize);
             }

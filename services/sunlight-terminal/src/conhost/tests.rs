@@ -221,3 +221,24 @@ fn prism_m1_fragmented_cells_and_titles() {
         (1, 0)
     );
 }
+
+#[test]
+fn prism_m1_child_title_is_session_local() {
+    let mut wire = Vec::new();
+    let mut host = Host::new(80, 24, |b| wire.extend_from_slice(b)).unwrap();
+    host.start_prism();
+    let mut parser = OscParser::new();
+    host.write_child(&mut parser, "a\x1b]0;child");
+    host.write_child(&mut parser, " title\x07b\x1b]52;c;AAAA\x07c");
+    let mut grid = TerminalCore::with_unicode_cells(80, 24);
+    let mut decoder = cells::Decoder::default();
+    decoder.apply(&mut grid, &wire).unwrap();
+    assert_eq!(decoder.osc.title(), Some("child title"));
+    assert_eq!(decoder.osc.title_revision(), 2);
+    assert_eq!(grid.cursor(), (0, 3));
+    assert_eq!(
+        (0..3).map(|c| grid.cell(0, c).ch).collect::<String>(),
+        "abc"
+    );
+    assert_eq!(cells::Decoder::default().osc.title(), None);
+}

@@ -127,9 +127,36 @@ pub fn parse_osc(body: &[u8]) -> OscCmd<'_> {
     OscCmd::Unknown
 }
 
+fn update_title(body: &[u8], title: &mut alloc::string::String, revision: &mut u64) {
+    if let Some(raw) = body
+        .strip_prefix(b"0;")
+        .or_else(|| body.strip_prefix(b"2;"))
+    {
+        if let Ok(value) = core::str::from_utf8(raw) {
+            if !value.chars().any(|c| {
+                c.is_control() || matches!(c,'\u{2028}'..='\u{202e}'|'\u{2066}'..='\u{2069}')
+            }) && value != *title
+            {
+                title.clear();
+                title.push_str(value);
+                *revision = revision.wrapping_add(1);
+            }
+        }
+    }
+}
+
 impl OscParser {
-    /// An interrupted foreground program may leave the alternate buffer active.
-    /// Restore the shell before processing the bytes after its completion marker.
+    /// Metadata-only input cannot write grid bytes or run shell controls.
+    pub fn feed_title(&mut self, bytes: &[u8]) {
+        let mut title = core::mem::take(&mut self.title);
+        let mut revision = self.revision;
+        self.feed(bytes, &mut [], &mut 0, |_, body| {
+            update_title(body, &mut title, &mut revision)
+        });
+        self.title = title;
+        self.revision = revision;
+    }
+
     pub fn title(&self) -> Option<&str> {
         (!self.title.is_empty()).then_some(self.title.as_str())
     }
@@ -138,6 +165,8 @@ impl OscParser {
         self.revision
     }
 
+    /// An interrupted foreground program may leave the alternate buffer active.
+    /// Restore the shell before processing the bytes after its completion marker.
     pub fn feed_stream(&mut self, grid: &mut crate::TerminalCore, bytes: &[u8]) {
         self.decode(grid, bytes, true)
     }
@@ -156,22 +185,7 @@ impl OscParser {
             let mut used = 0;
             self.feed(chunk, &mut scratch, &mut used, |text, body| {
                 grid.feed(text);
-                if let Some(raw) = body
-                    .strip_prefix(b"0;")
-                    .or_else(|| body.strip_prefix(b"2;"))
-                {
-                    if let Ok(value) = core::str::from_utf8(raw) {
-                        if !value.chars().any(|c| {
-                            c.is_control()
-                                || matches!(c,'\u{2028}'..='\u{202e}'|'\u{2066}'..='\u{2069}')
-                        }) && value != title
-                        {
-                            title.clear();
-                            title.push_str(value);
-                            revision = revision.wrapping_add(1);
-                        }
-                    }
-                }
+                update_title(body, &mut title, &mut revision);
                 if !shell_controls {
                     return;
                 }

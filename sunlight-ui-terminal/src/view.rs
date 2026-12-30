@@ -209,8 +209,41 @@ impl TerminalView {
         event: Event,
         t: &mut Terminal<S>,
     ) -> Result<bool, Error> {
+        self.sync(t.core());
+        // Preserve physical edges before the stream encoder translates them.
+        if let Event::KeyPress {
+            keycode,
+            extended,
+            pressed,
+            shift,
+            ctrl,
+            alt,
+            super_key,
+        } = event
+        {
+            let shortcut =
+                ctrl && !alt && !super_key && (keycode == 0x2e || (shift && keycode == 0x2f));
+            if self.focused() && !shortcut && !t.backend().raw_control_keys() {
+                t.flush_before_control()?;
+                if t.session.physical_key(PhysicalKey {
+                    keycode,
+                    extended,
+                    pressed,
+                    shift,
+                    ctrl,
+                    alt,
+                    super_key,
+                })? {
+                    let redraw = pressed && (self.offset != 0 || self.has_selection());
+                    if pressed {
+                        self.offset = 0;
+                        self.selection = None;
+                    }
+                    return Ok(redraw);
+                }
+            }
+        }
         let g = t.core();
-        self.sync(g);
         match event {
             Event::FocusChanged { focused } => {
                 self.active = focused;
@@ -271,6 +304,15 @@ impl TerminalView {
                 self.offset = 0;
                 self.selection = None;
             }
+            Event::KeyPress {
+                keycode: 0x2e,
+                pressed: false,
+                ctrl: true,
+                shift: false,
+                alt: false,
+                super_key: false,
+                ..
+            } if !t.backend().raw_control_keys() => return Ok(false),
             Event::KeyPress {
                 keycode,
                 pressed: true,

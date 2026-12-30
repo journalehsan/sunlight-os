@@ -3,6 +3,7 @@
 use alloc::{collections::VecDeque, format, string::String};
 use sunlight_tui::width::cells;
 use sunlight_ui_terminal::{osc::OscParser, Error, Size, TerminalCore};
+#[path = "conhost/cells.rs"]
 mod cells;
 #[path = "conhost/pipe.rs"]
 pub mod pipe;
@@ -21,6 +22,7 @@ pub fn validate(cols: u16, rows: u16) -> Result<(), Error> {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Event {
     Key(char),
+    Physical(sunlight_ui_terminal::PhysicalKey),
     CtrlCEvent,
     Resize(u16, u16),
 }
@@ -46,6 +48,7 @@ pub struct Host<W> {
     grid: TerminalCore,
     output: W,
     cell_output: bool,
+    prompt_start: u64,
     attributes: u8,
     osc: OscParser,
     queue: VecDeque<Event>,
@@ -62,6 +65,7 @@ impl<W: FnMut(&[u8])> Host<W> {
             grid: TerminalCore::with_unicode_cells(cols.into(), rows.into()),
             output,
             cell_output: false,
+            prompt_start: 0,
             attributes: 7,
             osc: OscParser::new(),
             queue: VecDeque::new(),
@@ -80,13 +84,36 @@ impl<W: FnMut(&[u8])> Host<W> {
     }
     pub fn start_prism(&mut self) {
         self.cell_output = true;
-        for &b in b"\x1b]2;Prism Shell\x07" {
+        self.send_title(b"2;Prism Shell");
+    }
+    fn send_title(&mut self, body: &[u8]) {
+        for &b in b"\x1b]".iter().chain(body).chain(b"\x07") {
             (self.output)(&cells::record(cells::TITLE, b.into()));
         }
     }
+    /// A foreground program may supply a title. Keep all other OSC commands
+    /// out of the console editor and preserve split sequences across reads.
+    pub fn write_child(&mut self, parser: &mut OscParser, text: &str) {
+        let mut buf = alloc::vec![0;text.len()+1];
+        let mut len = 0;
+        parser.feed(text.as_bytes(), &mut buf, &mut len, |plain, body| {
+            self.write_console_w(&String::from_utf8_lossy(plain));
+            if body.starts_with(b"0;") || body.starts_with(b"2;") {
+                self.send_title(body);
+            }
+        });
+        self.write_console_w(&String::from_utf8_lossy(&buf[..len]));
+    }
+    pub fn begin_prompt(&mut self) {
+        self.prompt_start = self.grid.history_lines() + self.grid.cursor().0 as u64;
+    }
     pub fn clear_prompt(&mut self) {
-        self.grid.clear_console_row();
-        (self.output)(&cells::record(cells::CLEAR_ROW, 0));
+        let row = self.grid.cursor().0;
+        let wrapped = (self.grid.history_lines() + row as u64)
+            .saturating_sub(self.prompt_start)
+            .min(row as u64);
+        self.grid.clear_console_prompt(wrapped as usize);
+        (self.output)(&cells::record(cells::CLEAR_ROW, wrapped as u32));
     }
     pub fn prompt_ready(&mut self) {
         self.write_console_w(&self.line.clone());
@@ -138,6 +165,14 @@ impl<W: FnMut(&[u8])> Host<W> {
     pub fn set_console_cursor_position(&mut self, x: u16, y: u16) -> Result<(), Error> {
         if x as usize >= self.grid.cols || y as usize >= self.grid.rows {
             return Err(Error::Resize);
+        }
+        if self.cell_output {
+            self.grid.set_console_cursor(x, y);
+            (self.output)(&cells::record(
+                cells::CURSOR,
+                u32::from(x) | (u32::from(y) << 16),
+            ));
+            return Ok(());
         }
         self.send(format!("\x1b[{};{}H", y + 1, x + 1).as_bytes());
         Ok(())
@@ -200,7 +235,7 @@ impl<W: FnMut(&[u8])> Host<W> {
                     if self.attributes != attr {
                         self.set_console_text_attribute(attr)
                     }
-                    self.send(ch.encode_utf8(&mut [0; 4]).as_bytes());
+                    self.write_console_w(ch.encode_utf8(&mut [0; 4]));
                     changed += span;
                 }
                 col += span;
@@ -218,7 +253,15 @@ impl<W: FnMut(&[u8])> Host<W> {
         match event {
             Event::Resize(x, y) => {
                 validate(x, y)?;
-                if !self.grid.resize(x.into(), y.into()) {
+                if self.cell_output {
+                    if !self.grid.resize_console(x.into(), y.into()) {
+                        return Err(Error::Resize);
+                    }
+                    (self.output)(&cells::record(
+                        cells::RESIZE,
+                        u32::from(x) | (u32::from(y) << 16),
+                    ));
+                } else if !self.grid.resize(x.into(), y.into()) {
                     return Err(Error::Resize);
                 }
             }
@@ -230,7 +273,7 @@ impl<W: FnMut(&[u8])> Host<W> {
                 }
                 self.queue.push_back(event)
             }
-            Event::Key(_) => {
+            Event::Key(_) | Event::Physical(_) => {
                 if self.queue.len() >= 8192 {
                     return Err(Error::Backpressure);
                 }
@@ -252,6 +295,10 @@ impl<W: FnMut(&[u8])> Host<W> {
                     return Read::CtrlCEvent;
                 }
                 Event::Key(c) => c,
+                Event::Physical(key) => match editing_char(key) {
+                    Some(c) => c,
+                    None => continue,
+                },
                 _ => continue,
             };
             if self.line_mode && matches!(c, '\x08' | '\x7f') {
@@ -281,5 +328,18 @@ impl<W: FnMut(&[u8])> Host<W> {
             }
         }
         Read::Pending
+    }
+}
+
+/// Only the cooked editor translates physical editing keys.
+pub fn editing_char(key: sunlight_ui_terminal::PhysicalKey) -> Option<char> {
+    if !key.pressed || key.ctrl || key.alt || key.super_key {
+        return None;
+    }
+    match key.keycode {
+        14 => Some('\x08'),
+        15 => Some('\t'),
+        28 => Some('\r'),
+        _ => None,
     }
 }
