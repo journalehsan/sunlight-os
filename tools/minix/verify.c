@@ -37,6 +37,8 @@ int main(int argc, char **argv) {
     int fd = open("keep.txt", O_RDONLY);
     int desktop = argc == 2 && !strcmp(argv[1], "desktop");
     int gui = argc == 2 && !strcmp(argv[1], "gui3a");
+    int native3b = argc == 2 && !strcmp(argv[1], "native3b");
+    int write3b = argc == 2 && !strcmp(argv[1], "writecopy03b");
     if (desktop || fd >= 0) {
         require(fd >= 0 && !fstat(fd, &s));
         require(read(fd, data, sizeof(data)) == 18 && !memcmp(data,"Sunlight MINIX 02\n",18));
@@ -54,7 +56,7 @@ int main(int argc, char **argv) {
         require(!stat("b/d/..",&s) && !stat("b",&alias) && s.st_ino == alias.st_ino && s.st_nlink == 3);
         puts("hard link, ownership, permissions, symlink chain and moved directory OK");
     } else if (argc == 2 && (!strcmp(argv[1], "native3") || !strcmp(argv[1], "native3a")
-                             || gui || !strcmp(argv[1], "writecopy"))) {
+                             || gui || native3b || write3b || !strcmp(argv[1], "writecopy"))) {
         struct stat alias;
         require(fd >= 0);
         close(fd);
@@ -73,19 +75,22 @@ int main(int argc, char **argv) {
         require(access("denied", F_OK) == -1 && errno == ENOENT);
         require(access("scratch", F_OK) == -1 && errno == ENOENT);
         require(access("other", F_OK) == -1 && errno == ENOENT);
-        const char *copies[] = {"New Text File.txt", "a/New Text File.txt"};
-        for (int i = 0; i < 2; i++) {
-            fd = open(copies[i], O_RDONLY | O_NOFOLLOW);
-            require(fd >= 0 && !fstat(fd, &s) && S_ISREG(s.st_mode) && s.st_size == 3);
-            require(read(fd, data, sizeof data) == 3 && !memcmp(data, "abc", 3));
-            printf("copy%d=%.*s\n", i, 3, data);
-            require(!close(fd));
-            fd = -1;
+        fd = -1;
+        if (!native3b && !write3b) {
+            const char *copies[] = {"New Text File.txt", "a/New Text File.txt"};
+            for (int i = 0; i < 2; i++) {
+                fd = open(copies[i], O_RDONLY | O_NOFOLLOW);
+                require(fd >= 0 && !fstat(fd, &s) && S_ISREG(s.st_mode) && s.st_size == 3);
+                require(read(fd, data, sizeof data) == 3 && !memcmp(data, "abc", 3));
+                printf("copy%d=%.*s\n", i, 3, data);
+                require(!close(fd));
+                fd = -1;
+            }
+            require(access("New Folder", F_OK) == -1 && errno == ENOENT);
+            require(access("a/New Text File (copy).txt", F_OK) == -1 && errno == ENOENT);
         }
-        require(access("New Folder", F_OK) == -1 && errno == ENOENT);
-        require(access("a/New Text File (copy).txt", F_OK) == -1 && errno == ENOENT);
         puts("native3 alias, ref, 0640 root, moved directory, Persian bytes and cleanup OK");
-        if (gui || !strcmp(argv[1], "native3a")) {
+        if (gui || native3b || !strcmp(argv[1], "native3a")) {
             const char *names[] = {"سلام.txt", "العربية.txt", "متن English ۱۲۳.txt",
                                    "سَلام.txt", "می‌روم (۱).txt"};
             const char *absent[] = {"shared03a", "alias03a", "link03a", "dir03a",
@@ -133,7 +138,7 @@ int main(int argc, char **argv) {
                 printf("gui3a 100 empty folders, ZWNJ copy inode=%lu original=%lu bytes=%zu\n",
                        s.st_ino, original, len);
             }
-        } else if (!strcmp(argv[1], "writecopy")) {
+        } else if (write3b || !strcmp(argv[1], "writecopy")) {
             require(!chdir("/") && !umount("/mnt"));
             require(!mount("/dev/vda", "/mnt", "minix", MS_NOATIME, NULL));
             fd = open("/mnt/linux-temp", O_WRONLY | O_CREAT | O_EXCL, 0600);

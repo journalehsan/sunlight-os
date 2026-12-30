@@ -132,6 +132,16 @@ pub(super) fn run(source: u64, mode: &[u8]) -> Result<(), i64> {
         b"bench" => bench(),
         b"metadata" => metadata(),
         b"multi" => multi(source),
+        b"processes" => {
+            let start = now();
+            for count in 1..=1000 {
+                overlap(source, id).map_err(|_| -5i64)?;
+                if count % 100 == 0 {
+                    diagnostic(format_args!("[MINIX] process_lifecycles={count} ms={}", now() - start));
+                }
+            }
+            Ok(())
+        }
         b"peer" => peer(),
         b"overlap" => overlap(source, id),
         b"holder" => holder(),
@@ -144,7 +154,13 @@ pub(super) fn run(source: u64, mode: &[u8]) -> Result<(), i64> {
             let mut count = 0;
             while now() - start < 1_800_000 {
                 posix(100).map_err(|_| -5i64)?;
+                overlap(source, id).map_err(|_| -5i64)?;
                 count += 100;
+                if count % 1000 == 0 {
+                    multi(source).map_err(|_| -5i64)?;
+                    metadata().map_err(|_| -5i64)?;
+                    transfers().map_err(|_| -5i64)?;
+                }
                 diagnostic(format_args!("[MINIX] mixed={count} ms={}", now() - start));
             }
             Ok(())
@@ -437,28 +453,34 @@ fn denied(source: u64) -> Result<(), i64> {
     }
     let mut buf = [0; 32];
     let link = b"/mnt/minix-test/ref";
-    let negative = [
-        open(KEEP).map(|_| ()),
-        open(link).map(|_| ()),
-        lstat(link).map(|_| ()),
-        readlink(link, &mut buf).map(|_| ()),
-        chmod(KEEP, 0o600),
-        mkdir(b"/mnt/minix-test/denied", 0o700),
-    ];
-    let owner = chown(KEEP, 1000, 1000);
-    let attach = mount(source, ROOT);
-    let detach = control(api::UNMOUNT, source, 0);
-    diagnostic(format_args!(
-        "[MINIX] uid={} open follow lstat readlink chmod mkdir={negative:?} chown={owner:?} mount={attach:?} unmount={detach:?}",
-        getuid()
-    ));
-    if negative.iter().any(|r| *r != Err(Errno::Access))
-        || owner != Err(Errno::Unsupported)
-        || attach != Err(-1)
-        || detach != Err(-1)
-    {
-        return Err(-5);
+    for attempt in 1..=32 {
+        let negative = [
+            open(KEEP).and_then(close),
+            open_with_flags(KEEP, O_WRONLY).and_then(close),
+            open(link).and_then(close),
+            lstat(link).map(|_| ()),
+            readlink(link, &mut buf).map(|_| ()),
+            chmod(KEEP, 0o600),
+            mkdir(b"/mnt/minix-test/denied", 0o700),
+        ];
+        let owner = chown(KEEP, 1000, 1000);
+        let attach = mount(source, ROOT);
+        let detach = control(api::UNMOUNT, source, 0);
+        if attempt == 1 {
+            diagnostic(format_args!(
+                "[MINIX] uid={} read write follow lstat readlink chmod mkdir={negative:?} chown={owner:?} mount={attach:?} unmount={detach:?}",
+                getuid()
+            ));
+        }
+        if negative.iter().any(|r| *r != Err(Errno::Access))
+            || owner != Err(Errno::Unsupported)
+            || attach != Err(-1)
+            || detach != Err(-1)
+        {
+            return Err(-5);
+        }
     }
+    diagnostic(format_args!("[MINIX] uid={} verified_denial_rounds=32", getuid()));
     Ok(())
 }
 

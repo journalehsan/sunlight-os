@@ -3,7 +3,7 @@ set -euo pipefail
 image=$(realpath "$1")
 mode=${2:-}
 case "$mode" in
-    ''|desktop|posix|native3|native3a|gui3a|writecopy) ;;
+    ''|desktop|posix|native3|native3a|native3b|gui3a|writecopy|writecopy03b) ;;
     *) echo "unknown MINIX verification mode" >&2; exit 2 ;;
 esac
 [[ -f $image && $image != *,* ]]
@@ -17,7 +17,7 @@ printf '%s\n' init minix.ko dev mnt | cpio -o -H newc > initrd
 sha256sum "$image" >before
 disk=$image
 readonly=on
-if [[ $mode == writecopy ]]; then
+if [[ $mode == writecopy || $mode == writecopy03b ]]; then
     disk="$d/linux-copy.img"
     cp --reflink=auto "$image" "$disk"
     readonly=off
