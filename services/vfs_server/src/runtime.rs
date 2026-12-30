@@ -323,6 +323,7 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
             create_mode: (flags & api::OPEN_CREATE != 0).then_some(mode),
             exclusive: flags & api::OPEN_EXCLUSIVE != 0,
             truncate: flags & api::OPEN_TRUNCATE != 0,
+            nofollow: flags & api::OPEN_NOFOLLOW != 0,
         };
         let entry = self.file_entry_mut(authenticated)?;
         entry.files.capacity().map_err(Error::Filesystem)?;

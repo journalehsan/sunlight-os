@@ -8497,8 +8497,6 @@ fn service_open_publish(
     use ::sunlight_ipc::vfs_rpc::file_transport as api;
     let parsed = if is_linux {
         sunlight_compat_linux::open_flags::parse(flags)
-    // The service namespace has no symlink objects. Preserve NOFOLLOW in the
-    // descriptor status as on the copied Linux path.
     } else if flags & !(O_ACCMODE | O_CREAT | O_EXCL | O_TRUNC | O_APPEND | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW) == 0 {
         sunlight_compat_linux::open_flags::parse(flags)
     } else {
@@ -8521,6 +8519,9 @@ fn service_open_publish(
         _ => api::ACCESS_WRITE,
     };
     let mut options = access;
+    if flags & O_NOFOLLOW != 0 {
+        options |= api::OPEN_NOFOLLOW;
+    }
     #[cfg(feature = "ssh_dev")]
     if !is_linux && crate::sched::with_scheduler(|sched| {
         let Some(index) = sched.current_process_index() else { return false };

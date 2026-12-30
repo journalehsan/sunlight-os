@@ -34,6 +34,7 @@ pub enum Seek {
 pub(crate) struct File<Device: BlockDevice> {
     filesystem: Arc<Mutex<Vfs<Device>>>,
     handle: FileHandle,
+    closed: bool,
     directory: bool,
     #[cfg(feature = "vfs-c2e-candidate")]
     staging: Option<alloc::string::String>,
@@ -79,6 +80,7 @@ impl<Device: BlockDevice> File<Device> {
         Self {
             filesystem,
             handle,
+            closed: false,
             directory: false,
             executable: None,
             #[cfg(feature = "vfs-c2e-candidate")]
@@ -93,6 +95,7 @@ impl<Device: BlockDevice> File<Device> {
         Self {
             filesystem,
             handle,
+            closed: false,
             directory: true,
             executable: None,
             #[cfg(feature = "vfs-c2e-candidate")]
@@ -159,8 +162,12 @@ impl<Device: BlockDevice> File<Device> {
         Ok(())
     }
 }
-impl<Device: BlockDevice> Drop for File<Device> {
-    fn drop(&mut self) {
+impl<Device: BlockDevice> File<Device> {
+    fn release(&mut self) -> Result<(), FsError> {
+        if self.closed {
+            return Ok(());
+        }
+        self.closed = true;
         let mut fs = self.filesystem.lock();
         #[cfg(feature = "vfs-c2e-candidate")]
         if let Some(path) = self.staging.as_deref() {
@@ -179,8 +186,7 @@ impl<Device: BlockDevice> Drop for File<Device> {
                 fs.tmpfs_resources(self.handle),
             )
         });
-        fs.close(self.handle)
-            .expect("private open handle remains owned");
+        let result = fs.close(self.handle);
         if option_env!("SUNLIGHT_QT27") == Some("1") {
             if let Some(counts) = fs.tmpfs_resources(self.handle) {
                 sunlight_ipc::debug_log(&alloc::format!("[QT27-CLOSE] resources={counts:?}"));
@@ -193,6 +199,17 @@ impl<Device: BlockDevice> Drop for File<Device> {
                     "[RUNTIME] close object={object:?} (inodes,data,index) {before:?} -> {after:?}"
                 ));
             }
+        }
+        result
+    }
+}
+impl<Device: BlockDevice> Drop for File<Device> {
+    fn drop(&mut self) {
+        // Exit and cancellation have no reply channel. The writer has
+        // already fenced any uncertain reclamation.
+        if self.release().is_err() {
+            #[cfg(target_os = "none")]
+            sunlight_ipc::debug_log("[VFS] failed to release description");
         }
     }
 }
@@ -584,7 +601,10 @@ impl<const N: usize, Device: BlockDevice> Table<N, Device> {
     }
     pub(crate) fn close(&mut self, owner: Caller, token: u64) -> Result<(), FsError> {
         let index = self.close_index(owner, token)?;
-        self.entries[index] = None;
+        let entry = self.entries[index].take().unwrap();
+        if let Ok(description) = Arc::try_unwrap(entry.description) {
+            return description.lock().file.release();
+        }
         Ok(())
     }
     /// Re-key one description to a replacement owner. The token and shared

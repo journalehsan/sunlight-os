@@ -642,6 +642,9 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
                     namespace.check_downloads_beneath(self.root, cwd, path, caller)?;
                 }
                 if directory_open {
+                    if options.nofollow {
+                        namespace.reject_final_link(self.root, cwd, path, caller)?;
+                    }
                     let handle = namespace.open_directory_beneath(self.root, cwd, path, caller)?;
                     return Ok(crate::open::File::directory(Arc::clone(fs), handle));
                 }

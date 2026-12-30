@@ -142,6 +142,35 @@ impl MinixFs {
         self.volume.borrow().writable()
     }
     fn remove(&mut self, path: &str, dir: bool) -> Result<(), FsError> {
+        if dir
+            && self
+                .slots
+                .iter()
+                .any(|(_, s)| s.as_ref().is_some_and(|o| o.path == path))
+        {
+            return Err(FsError::Busy);
+        }
+        self.remove_entry(path, dir)
+    }
+    pub(super) fn remove_guarded_directory(
+        &mut self,
+        path: &str,
+        guard: FileHandle,
+    ) -> Result<(), FsError> {
+        let id = self.get(guard)?.number;
+        if self
+            .slots
+            .iter()
+            .filter_map(|s| s.1.as_ref())
+            .filter(|o| o.number == id)
+            .count()
+            != 1
+        {
+            return Err(FsError::Busy);
+        }
+        self.remove_entry(path, true)
+    }
+    fn remove_entry(&mut self, path: &str, dir: bool) -> Result<(), FsError> {
         let slots = &self.slots;
         self.volume.get_mut().remove(path, dir, |id| {
             slots

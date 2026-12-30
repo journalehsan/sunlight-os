@@ -87,6 +87,7 @@ pub fn wiseowl_state_owner(path: &str) -> Option<u64> {
 
 pub const OPEN_TRANSFER: u64 = 4096;
 pub const OPEN_TIMED: u64 = 8192;
+pub const OPEN_NOFOLLOW: u64 = 16384;
 pub const TIMED_CONFIG: &str = "/state/timed.cfg";
 pub const BACKING_CAPACITY: usize = 32;
 pub const BACKING_PAGES: usize = 64;
@@ -727,18 +728,22 @@ fn validate(request: &Request<'_>) -> Result<(), ProtocolError> {
                     | OPEN_MEMORYDB
                     | OPEN_SHARED_TABLE
                     | OPEN_TRANSFER
+                    | OPEN_NOFOLLOW
                     | OPEN_TIMED)
                 != 0
                 || (request.arg0 & OPEN_TRUSTED_KV != 0
                     && (request.uid != 0
                         || request.token != 0
-                        || request.arg0 & !(OPEN_ACCESS | OPEN_CREATE | OPEN_TRUSTED_KV) != 0
+                        || request.arg0
+                            & !(OPEN_ACCESS | OPEN_CREATE | OPEN_TRUSTED_KV | OPEN_NOFOLLOW)
+                            != 0
                         || (request.arg0 & OPEN_CREATE != 0 && request.arg1 != 0o600)))
                 || (request.arg0 & OPEN_EXECUTABLE != 0
                     && (request.arg0 != ACCESS_READ | OPEN_EXECUTABLE || request.token != 0))
                 || (!transfer
                     && request.arg0 & OPEN_DIRECTORY != 0
-                    && request.arg0 & !OPEN_SHARED_TABLE != ACCESS_READ | OPEN_DIRECTORY)
+                    && request.arg0 & !(OPEN_SHARED_TABLE | OPEN_NOFOLLOW)
+                        != ACCESS_READ | OPEN_DIRECTORY)
                 || (!transfer
                     && request.token != 0
                     && (request.payload.is_empty() || request.payload.starts_with(b"/")))
@@ -767,7 +772,7 @@ fn validate(request: &Request<'_>) -> Result<(), ProtocolError> {
                 }
             }
             if request.arg0 & OPEN_PRIVATE != 0 {
-                let flags = request.arg0 & !OPEN_PRIVATE;
+                let flags = request.arg0 & !(OPEN_PRIVATE | OPEN_NOFOLLOW);
                 let valid = if path == HOST_IDENTITY {
                     request.uid == 0
                         && (flags == ACCESS_READ || flags == ACCESS_READ | ACCESS_WRITE)

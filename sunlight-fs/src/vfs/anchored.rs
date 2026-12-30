@@ -21,6 +21,7 @@ pub struct OpenOptions {
     pub create_mode: Option<u16>,
     pub exclusive: bool,
     pub truncate: bool,
+    pub nofollow: bool,
 }
 
 const LOOKUP_PATH_MAX: usize = crate::tmpfs::TMPFS_PATH_MAX;
@@ -238,8 +239,15 @@ impl<D: BlockDevice> Vfs<D> {
         let (index, local) = self.unpack_handle(object)?;
         let (visible, name) = self.resolve_mount(source)?;
         let filesystem = &mut self.mounts[index].as_mut().ok_or(FsError::BadHandle)?.fs;
-        if !matches!(filesystem, FsNode::Ram(_)) {
+        if !matches!(filesystem, FsNode::Ram(_) | FsNode::Minix(_)) {
             return Err(FsError::Unsupported);
+        }
+        if let FsNode::Minix(fs) = filesystem {
+            if index != visible
+                || fs.volume.get_mut().lookup_leaf(name)?.kind == crate::minix::Kind::Symlink
+            {
+                return Err(FsError::BadHandle);
+            }
         }
         if index != visible
             || filesystem.handle_object_id(local)? != Some(Self::path_id(filesystem, name)?)
@@ -257,8 +265,15 @@ impl<D: BlockDevice> Vfs<D> {
             }
         }
         let Some((target, directory)) = target else {
-            if stat.file_type != FileType::File {
-                return Err(FsError::IsDir);
+            if stat.file_type == FileType::Directory {
+                self.check_service_reservation(source)?;
+                self.check_downloads_mountpoint(source)?;
+                #[cfg(any(not(target_os = "none"), feature = "attachment-transactions"))]
+                self.check_attachment_ancestor(source)?;
+                if let FsNode::Minix(fs) = &mut self.mounts[index].as_mut().unwrap().fs {
+                    return fs.remove_guarded_directory(name, local);
+                }
+                return Err(FsError::Unsupported);
             }
             return self.unlink(source);
         };
@@ -297,7 +312,7 @@ impl<D: BlockDevice> Vfs<D> {
         if parent_mount != target_mount
             || !matches!(
                 self.mounts[parent_mount].as_ref().map(|mount| &mount.fs),
-                Some(FsNode::Ram(_))
+                Some(FsNode::Ram(_) | FsNode::Minix(_))
             )
         {
             return Err(FsError::Unsupported);
@@ -672,6 +687,46 @@ impl<D: BlockDevice> Vfs<D> {
         self.open_file_guarded_beneath(root, cwd, path, caller, options, |_| Ok(()), authorize)
     }
 
+    pub fn reject_final_link(
+        &mut self,
+        root: FileHandle,
+        cwd: FileHandle,
+        path: &str,
+        caller: Credential,
+    ) -> Result<(), FsError> {
+        let trimmed = path.trim_end_matches('/');
+        let (parent, leaf) = trimmed
+            .rsplit_once('/')
+            .map(|(p, l)| (if p.is_empty() { "/" } else { p }, l))
+            .unwrap_or((".", trimmed));
+        if matches!(leaf, "" | "." | "..") {
+            return Ok(());
+        }
+        let (mut current, meta) = self.resolve_beneath(root, cwd, parent, caller)?;
+        if meta.stat.file_type != FileType::Directory {
+            return Err(FsError::NotDir);
+        }
+        if !check_permission(&meta.stat, &caller, PermCheck::Execute) {
+            return Err(FsError::PermissionDenied);
+        }
+        if current.as_str() != "/" {
+            current.append("/")?
+        }
+        current.append(leaf)?;
+        self.check_private_user_data(current.as_str(), caller)?;
+        let (idx, local) = self.resolve_mount(current.as_str())?;
+        if let FsNode::Minix(fs) = &mut self.mounts[idx].as_mut().unwrap().fs {
+            match fs.volume.get_mut().lookup_leaf(local) {
+                Ok(n) if n.kind == crate::minix::Kind::Symlink => {
+                    return Err(FsError::OperationNotPermitted)
+                }
+                Ok(_) | Err(FsError::NotFound) => (),
+                Err(e) => return Err(e),
+            }
+        }
+        Ok(())
+    }
+
     pub fn open_file_guarded_beneath(
         &mut self,
         root: FileHandle,
@@ -687,6 +742,9 @@ impl<D: BlockDevice> Vfs<D> {
             || options.truncate && !options.write
         {
             return Err(FsError::InvalidPath);
+        }
+        if options.nofollow {
+            self.reject_final_link(root, cwd, path, caller)?;
         }
         let handle = match self.resolve_beneath(root, cwd, path, caller) {
             Ok((resolved, metadata)) => {

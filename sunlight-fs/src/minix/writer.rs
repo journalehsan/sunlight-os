@@ -555,7 +555,7 @@ impl Volume {
         }
         self.change(|fs, _| {
             let node = fs.inode(id)?;
-            if node.links != 0 || node.kind != Kind::Regular {
+            if node.links != 0 || !matches!(node.kind, Kind::Regular | Kind::Directory) {
                 return Err(Io);
             }
             fs.reclaim(node)
@@ -575,7 +575,7 @@ impl Volume {
         if node.links != 0 {
             self.save(&node)?;
         } else if open {
-            if node.kind != Kind::Regular {
+            if !matches!(node.kind, Kind::Regular | Kind::Directory) {
                 return Err(Busy);
             }
             self.save(&node)?;
@@ -617,7 +617,7 @@ impl Volume {
             let (mut parent, _, pos, node) = fs.slot(path)?;
             let node = node.ok_or(NotFound)?;
             let open = busy(node.number);
-            if node.number == 1 || open && node.kind == Kind::Directory {
+            if node.number == 1 {
                 return Err(Busy);
             }
             match node.kind {
