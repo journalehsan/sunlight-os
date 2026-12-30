@@ -1,0 +1,56 @@
+{
+  "milestone": "PRISM-02-M2",
+  "implementation": "d6d1f9a1a",
+  "tests_first": "72bb99870",
+  "date": "2026-12-30",
+  "gates": {
+    "object_model": true,
+    "format": true,
+    "cmdlets_path": true,
+    "cmdlets_file": true,
+    "cmdlets_errors": true,
+    "capability_scoped_mount": true,
+    "windows_bundle_broker_handoff": false,
+    "aliases": true,
+    "regression": true,
+    "m1_baseline_preserved": true,
+    "console_conformance": true,
+    "console_pressure_release": true,
+    "cargo_deny": true,
+    "terminal_release_build": true,
+    "native_deployment_verified": false
+  },
+  "hosted": {
+    "target": "x86_64-unknown-linux-gnu",
+    "m1_baseline": {"passed": 315, "failed": 0, "ignored": 8},
+    "suite": {"passed": 336, "failed": 0, "ignored": 8},
+    "terminal_subset": {"passed": 39, "failed": 0, "ignored": 3},
+    "m2_subset": {"passed": 19, "failed": 0, "ignored": 0},
+    "m2_passed_by_module": {
+      "object_model": 1, "format": 4, "cmdlets_path": 1, "cmdlets_file": 5,
+      "cmdlets_errors": 2, "capability": 4, "aliases": 1, "regression": 1
+    },
+    "separate_prism_test_package": {"passed": 2, "failed": 0, "ignored": 0},
+    "scrollback_cmp": 0,
+    "interrupts": 1,
+    "console_exit_status": 42,
+    "tab_exit_status": 7,
+    "release_pressure": {"history": 64, "rss_growth_bytes": 339968, "fresh_resize_allocations": 0}
+  },
+  "cargo_deny": {
+    "package": "tools/prism-test",
+    "allow": ["MIT"],
+    "advisories": true, "bans": true, "licenses": true, "sources": true,
+    "new_dependencies": 0
+  },
+  "release": {
+    "package": "sunlight-terminal",
+    "target": "x86_64-unknown-none",
+    "features": ["default-fira", "default-symbols"],
+    "sha256": "74bc216939d8bea65dc0dded7df1316267a4d3bee59f4357b963a931c24129bb"
+  },
+  "known_gaps": [
+    "M1 conhost has no Windows bundle grant handoff. Hosted read-only tests use the shared DriveAccess denial and an isolated Terminal namespace.",
+    "Native deployment remains unverified because DevVM generation 63 refuses filesystem synchronization on shutdown. No M2 deployment attempted."
+  ]
+}
