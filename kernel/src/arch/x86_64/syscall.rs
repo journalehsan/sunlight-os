@@ -3155,6 +3155,18 @@ fn sys_session_get_credentials(frame: &mut SyscallFrame) -> u64 {
     let target_pid = frame.rdi as usize;
     let mut sched = crate::sched::SCHEDULER.lock();
     let caller = sched.current_process();
+    if frame.rsi == ::sunlight_ipc::account_session::CHECK_TTY_MEMBER {
+        let reference = ::sunlight_ipc::account_session::SessionRef {
+            id: frame.rdx,
+            epoch: frame.r8,
+        };
+        return u64::from(caller.trusted_session_service && sched.processes.iter().any(|p| {
+            p.pid == target_pid && !p.is_exiting()
+                && p.address_space.identity().generation == frame.r9
+                && p.account_membership == Some(reference)
+                && p.tty_tab.is_some_and(|tab| u16::from(tab) < ::sunlight_ipc::PTY_TTY_TAB_BASE)
+        }));
+    }
     if frame.rsi == ::sunlight_ipc::supervision::SUBSCRIBE_REAP {
         let pid = caller.pid;
         let identity = crate::sched::Scheduler::supervision_identity(caller);

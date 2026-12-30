@@ -208,3 +208,69 @@ mod tests {
         assert!(p.tabs().is_empty());
     }
 }
+
+/// Low IDs are dedicated to the framebuffer console. Never alias a PTY ring.
+pub fn can_spawn(count: usize, next: u64) -> bool {
+    count < LIMIT && next < u64::from(sunlight_ipc::PTY_TTY_TAB_BASE)
+}
+
+#[cfg(test)]
+mod qualification {
+    extern crate std;
+    use super::*;
+    use crate::TerminalGrid;
+
+    #[test]
+    fn admission_does_not_replace_existing_shells() {
+        let mut p = Panels::default();
+        for id in 0..LIMIT {
+            assert!(can_spawn(id, id as u64));
+            p.add(id);
+        }
+        let original = p.clone();
+        for _ in 0..100 {
+            assert!(!can_spawn(LIMIT, 11));
+            assert!(!can_spawn(1, 128));
+            assert_eq!(p, original);
+        }
+        let active = p.remove(4, 8);
+        assert_eq!(active, 7);
+        assert_eq!(p.index(active), 7);
+    }
+
+    #[test]
+    fn terminal_storage_and_reflow() {
+        let mut a = TerminalGrid::new(138, 37);
+        let mut b = TerminalGrid::new(68, 37);
+        let measure = |label: &str, grids: &[&TerminalGrid]| {
+            let mut bytes = 0;
+            let mut history = 0;
+            for g in grids {
+                bytes += g.allocated_bytes();
+                history += g.scrollback_bytes();
+                assert_eq!(
+                    g.allocated_bytes(),
+                    TerminalGrid::storage_required(g.cols as u16, g.rows as u16)
+                );
+            }
+            std::println!("{label}: buffers={bytes} history={history}");
+        };
+        measure("single", &[&a]);
+        a.feed(&[b'a'; 120]);
+        b.feed("سلام".as_bytes());
+        assert!(a.resize_console(69, 37));
+        assert_eq!(a.cell(1, 50).ch, 'a');
+        assert_eq!(b.cell(0, 0).ch, 'س');
+        measure("columns", &[&a, &b]);
+        for _ in 0..100 {
+            assert!(a.resize_console(138, 18));
+            assert!(b.resize_console(138, 18));
+            assert!(a.resize_console(69, 37));
+            assert!(b.resize_console(68, 37));
+        }
+        measure("columns after cycles", &[&a, &b]);
+        assert!(a.resize_console(138, 18));
+        assert!(b.resize_console(138, 18));
+        measure("rows", &[&a, &b]);
+    }
+}

@@ -3111,7 +3111,7 @@ fn spawn_tab(
     next_shell_id: &mut u64,
     session_grant: CapabilityToken,
 ) -> bool {
-    if *tab_count >= MAX_TABS || *next_shell_id >= u64::from(sunlight_ipc::PTY_TTY_TAB_BASE) {
+    if !sunlight_tty::panels::can_spawn(*tab_count, *next_shell_id) {
         return false;
     }
 
@@ -3158,10 +3158,7 @@ fn spawn_tab_from_active_shell(
     next_shell_id: &mut u64,
     phase3_6_done: &mut bool,
 ) -> bool {
-    if *tab_count >= MAX_TABS
-        || *next_shell_id == 0
-        || *next_shell_id >= u64::from(sunlight_ipc::PTY_TTY_TAB_BASE)
-    {
+    if *next_shell_id == 0 || !sunlight_tty::panels::can_spawn(*tab_count, *next_shell_id) {
         return false;
     }
     let Some(parent) = active_shell_tab(tabs, *active_tab) else {
@@ -3172,6 +3169,9 @@ fn spawn_tab_from_active_shell(
         return false;
     };
 
+    let Some(sessiond) = nameserver_lookup(SESSION_ENDPOINT) else {
+        return false;
+    };
     let username = parent.username;
     let username_len = parent.username_len;
     let shell_id = *next_shell_id;
@@ -3187,6 +3187,16 @@ fn spawn_tab_from_active_shell(
         return false;
     }
 
+    let request = IpcMsg::with_label(SessionMsg::SESSION_TRACK_TTY)
+        .word(0, parent.pid)
+        .word(1, reply.words[0]);
+    if !ipc_call_timeout(sessiond, request, SESSION_QUERY_TIMEOUT_MS)
+        .is_ok_and(|r| r.label == SessionMsg::REPLY)
+    {
+        debug_log("[TTY] Cannot register inherited shell with sessiond");
+        let _ = kill(reply.words[0], 9);
+        return false;
+    }
     let index = *tab_count;
     tabs[index] = ShellTab::empty();
     unsafe {

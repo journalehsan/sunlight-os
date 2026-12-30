@@ -176,3 +176,34 @@ fn segments_require_conservation() {
     assert_eq!(screen.buffer[(1, 0)].fg, Color::Blue);
     assert_eq!(screen.buffer[(3, 0)].symbol(), "#");
 }
+
+#[cfg(feature = "shaped-grid")]
+#[test]
+fn panel_ink_stays_in_its_cell_rectangle() {
+    use super::{framebuffer::Framebuffer, paint_grid, terminal_cell_metrics, TermCell};
+    let (cw, ch) = terminal_cell_metrics();
+    for sample in ["abcلطفا", "test-سلام", "عربي", "─┌│┘", "\u{e430}\u{e0b0}"] {
+        let cells = sample
+            .chars()
+            .map(|ch| TermCell {
+                ch,
+                fg: 0xffffff,
+                bg: 0,
+            })
+            .collect::<Vec<_>>();
+        let width = cells.len() as u32 * cw;
+        let pitch = width + 13;
+        let mut pixels = std::vec![0x12345678;(pitch*(ch+8)) as usize];
+        let mut fb =
+            unsafe { Framebuffer::from_limine(pixels.as_mut_ptr(), width + 8, ch + 8, pitch * 4) };
+        paint_grid(&mut fb, 4, 4, cells.len(), 1, 1, &cells, (1, 0), true);
+        for (i, &pixel) in pixels.iter().enumerate() {
+            let (x, y) = (i as u32 % pitch, i as u32 / pitch);
+            assert_eq!(
+                pixel != 0x12345678,
+                (4..4 + width).contains(&x) && (4..4 + ch).contains(&y),
+                "{sample} at {x},{y}"
+            );
+        }
+    }
+}

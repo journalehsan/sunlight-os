@@ -148,7 +148,7 @@ struct ServiceState {
     system_release_generation: u32,
     wiseowl_consoles: Vec<WiseOwlConsoleRegistration, MAX_WISEOWL_CONSOLES_PER_SESSION>,
     delegated_console_fixture_launched: bool,
-    tty_sessions: Vec<(SessionProcessCredentials, PendingAccountSession), 8>,
+    tty_sessions: Vec<TtyLogin, 8>,
     #[cfg(feature = "ssh-shell-fixture")]
     ssh_shells: ssh_shell::Shells,
 }
@@ -900,6 +900,39 @@ fn decode_create(
 // TTY sessions use the same kernel authority and quota attachment as desktop
 // sessions, without graphical manifests or components. Keep authority until the
 // login shell exits; dropping the guard revokes descendants' launch authority.
+struct TtyLogin {
+    shells: Vec<SessionProcessCredentials, 10>,
+    authority: PendingAccountSession,
+}
+
+fn track_tty_shell(state: &mut ServiceState, msg: IpcMsg) -> IpcMsg {
+    if !validate_session_caller(msg.badge, SESSION_CALLER_TTY_SERVICE)
+        || msg.word_count != 2 || msg.cap_count != 0
+    {
+        return error(SessionMsg::ERR_UNAUTHORIZED);
+    }
+    let (Some(parent), Some(child)) =
+        (session_query_process(msg.words[0]), session_query_process(msg.words[1]))
+    else {
+        return error(SessionMsg::ERR_STALE);
+    };
+    let Some(login) = state.tty_sessions.iter_mut().find(|s| s.shells.contains(&parent))
+    else {
+        return error(SessionMsg::ERR_UNAUTHORIZED);
+    };
+    if parent.uid != child.uid || parent.gid != child.gid
+        || !login.authority.0.is_some_and(|reference| {
+            sunlight_ipc::account_session::tty_member(reference, child.pid, child.generation)
+        })
+    {
+        return error(SessionMsg::ERR_UNAUTHORIZED);
+    }
+    if !login.shells.contains(&child) && login.shells.push(child).is_err() {
+        return error(SessionMsg::ERR_LIMIT);
+    }
+    IpcMsg::with_label(SessionMsg::REPLY)
+}
+
 fn create_tty_session(state: &mut ServiceState, msg: IpcMsg) -> IpcMsg {
     if !validate_session_caller(msg.badge, SESSION_CALLER_TTY_SERVICE) {
         return error(SessionMsg::ERR_UNAUTHORIZED);
@@ -944,15 +977,18 @@ fn create_tty_session(state: &mut ServiceState, msg: IpcMsg) -> IpcMsg {
         return error(SessionMsg::ERR_INVALID_STATE);
     }
     // Capacity was checked before consuming the proof, and this loop is serial.
-    let _ = state.tty_sessions.push((process, authority));
+    let mut shells = Vec::new();
+    let _ = shells.push(process);
+    let _ = state.tty_sessions.push(TtyLogin { shells, authority });
     write_log("[SESSION] TTY shell launched with account session\n");
     IpcMsg::with_label(SessionMsg::REPLY).word(0, process.pid)
 }
 
 fn supervise_tty_sessions(state: &mut ServiceState) {
-    state
-        .tty_sessions
-        .retain(|(process, _)| session_query_process(process.pid) == Some(*process));
+    for login in &mut state.tty_sessions {
+        login.shells.retain(|process| session_query_process(process.pid) == Some(*process));
+    }
+    state.tty_sessions.retain(|login| !login.shells.is_empty());
 }
 
 fn create_session(state: &mut ServiceState, msg: IpcMsg) -> IpcMsg {
@@ -1943,6 +1979,7 @@ pub extern "C" fn _start(bootstrap_spawn: u64) -> ! {
                 }
             }
             SessionMsg::SESSION_CREATE => create_session(&mut state, message),
+            SessionMsg::SESSION_TRACK_TTY => track_tty_shell(&mut state, message),
             SessionMsg::SESSION_CREATE_TTY => create_tty_session(&mut state, message),
             SessionMsg::SESSION_CURRENT_IDENTITY => match state.active.as_ref() {
                 Some(active)

@@ -55,3 +55,22 @@ pub fn transition(session: SessionRef, operation: u64) -> bool {
     };
     ret == 0
 }
+
+/// Session Manager can check a particular inherited shell without exporting
+/// account references to TTY clients.
+pub const CHECK_TTY_MEMBER: u64 = 0x54545901;
+pub fn tty_member(session: SessionRef, pid: u64, generation: u64) -> bool {
+    unsafe {
+        raw_syscall(
+            SunlightSyscall::SessionGetCredentials,
+            pid,
+            CHECK_TTY_MEMBER,
+            session.id,
+            session.epoch,
+            generation,
+            0,
+            0,
+        )
+        .0 == 1
+    }
+}
