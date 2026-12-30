@@ -118,8 +118,10 @@ PENDING = Path("deployment.pending")
 TAG = "dev-previous"
 
 
-def identity(version, revision, dirty, hashes, home=None, applications=None):
-    value = dict(version=version, revision=revision, dirty=dirty, profile="alpha-ssh",
+def identity(version, revision, dirty, hashes, home=None, applications=None, *, profile="alpha-ssh"):
+    if profile not in ("alpha-ssh", "alpha-minix"):
+        raise ValueError("unknown development payload")
+    value = dict(version=version, revision=revision, dirty=dirty, profile=profile,
                  sha256=hashes)
     if home:
         value["home"] = home
@@ -136,7 +138,8 @@ def staged():
             if stream.read(len(magic)) != magic:
                 raise ValueError(f"invalid {name}")
     hashes = {name: digest(path) for name, path in STAGED.items()}
-    if record != identity(record["version"], record["revision"], record["dirty"], hashes, record.get("home"), record.get("applications")):
+    if record != identity(record["version"], record["revision"], record["dirty"], hashes, record.get("home"), record.get("applications"),
+                         profile=record["profile"]):
         raise ValueError("staging manifest mismatch")
     return record
 
@@ -243,6 +246,11 @@ def deploy(work, capacity, recover=False):
         record = before
     else:
         build = staged()
+        if build["profile"] == "alpha-minix":
+            config = json.loads(Path("vm.json").read_text())
+            if (config["network"] != "none" or build.get("home") or build.get("applications")
+                    or installed["installation_uuid"] != os.environ.get("SUNLIGHT_MINIX_INSTALLATION")):
+                raise ValueError("MINIX qualification requires the selected isolated installation")
         if shutil.disk_usage(work).free < 2 << 30:
             raise ValueError("need 2 GiB scratch and recovery space")
         extract(esp, ESP_START, ESP_SECTORS)
