@@ -844,13 +844,13 @@ pub extern "C" fn _start() -> ! {
             file.media_type,
             installation
         );
-        #[cfg(feature = "ssh_dev")]
-        {
+        if cfg!(feature = "ssh_dev") || option_env!("SUNLIGHT_MINIX_RW") == Some("1") {
             use sha2::{Digest, Sha256};
-            #[cfg(devvm_apps)]
+            #[cfg(all(feature = "ssh_dev", devvm_apps))]
             dev_apps::KERNEL.call_once(|| Sha256::digest(file.data()).into());
+            let profile = if cfg!(feature = "ssh_dev") { "alpha-ssh" } else { "alpha-minix" };
             serial_println!(
-                "[DEV-BUILD] {} {:x} profile=alpha-ssh",
+                "[DEV-BUILD] {} {:x} profile={profile}",
                 env!("CARGO_PKG_VERSION"),
                 Sha256::digest(file.data())
             );

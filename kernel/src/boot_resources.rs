@@ -25,8 +25,7 @@ impl Module {
             panic!("expected one boot resource module");
         };
         let bytes = file.data();
-        #[cfg(feature = "ssh_dev")]
-        {
+        if cfg!(feature = "ssh_dev") || option_env!("SUNLIGHT_MINIX_RW") == Some("1") {
             use sha2::{Digest, Sha256};
             crate::serial_println!("[DEV-RESOURCES] {:x}", Sha256::digest(bytes));
         }

@@ -12,7 +12,9 @@ import vm_install as vm
 def main():
     repo = vm.TARGET.parent
     guest = Path(os.environ["SUNLIGHT_VM_DIR"])
-    if not guest.is_absolute() or guest.resolve().is_relative_to(repo.resolve()):
+    if (not guest.is_absolute() or guest.resolve() == repo.resolve()
+            or guest.resolve().is_relative_to((repo / "vm").resolve())
+            or guest.resolve().is_relative_to(vm.TARGET.resolve())):
         raise ValueError("select a separate qualification guest")
     if (guest / "dev").is_symlink():
         raise ValueError("unexpected guest symlink")
@@ -22,7 +24,7 @@ def main():
     if (config["network"] != "none" or installed["installation_uuid"]
             != os.environ["SUNLIGHT_MINIX_INSTALLATION"]):
         raise ValueError("wrong installation")
-    source = vm.TARGET / "minix03a/staging"
+    source = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else vm.TARGET / "minix03a/staging"
     hashes = {}
     for name, path in vm.STAGED.items():
         # Prior qualification staging paths may be symlinks to historical evidence.
