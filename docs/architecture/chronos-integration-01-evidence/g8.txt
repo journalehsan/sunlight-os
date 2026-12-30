@@ -1,0 +1,22 @@
+108cbb047d22e5599257be5ad630a13e80d8a5009b150629b862fe0c640f5eaa  /home/ehsantor/Projects/sunlightos-kernel/.sunterm-02-vm/staging.elf
+815f07bb25c960b5748cdf9420a67e2b7d9cb53de9d431da11a1e87bd9903172  /home/ehsantor/Projects/sunlightos-kernel/.sunterm-02-vm/staging.resources
+built 5d0dd1734e5b93b075ee58fdcabae7d708a3857f8532a5ae66987ffed690e717
+verified generation 8
+running pid=116191
+VM running
+listener announced +16.96s
+running generation 8 matches staging
+desktop ready before probe: False
+SSH listener reachable; user prompt received
+SSH authenticated uid=1000 gid=1000
+authenticated shell +17.64s
+{"boot": {"pid": 116191, "source": "[BOOT-SOURCE] media=0 installation=8e5d2848-c29e-48b4-85e2-861406ec1b15", "images": ["disk.qcow2", "../ssh/state.raw", "home.raw", "/usr/share/edk2/x64/OVMF_CODE.4m.fd", "vars.fd"], "kvm": false}, "generation": 8, "build": "5d0dd1734e5b93b075ee58fdcabae7d708a3857f8532a5ae66987ffed690e717", "listener_reachable": true, "authenticated": true, "native_shell": true, "desktop_ready_at_probe": false, "post_desktop_ssh": null}
+{"app": "sunlight-terminal", "expected": null, "base": "6cd9f52c1b1fa46585b93f810206462f499677b0b51342ab839174a5bd95539f", "deployed": "6cd9f52c1b1fa46585b93f810206462f499677b0b51342ab839174a5bd95539f", "bank": 0, "running": {"51": "6cd9f52c1b1fa46585b93f810206462f499677b0b51342ab839174a5bd95539f"}}
+VM running
+listener announced +0.00s
+running generation 8 matches staging
+desktop ready before probe: True
+SSH listener reachable; user prompt received
+SSH authenticated uid=1000 gid=1000
+authenticated shell +0.67s
+{"boot": {"pid": 116191, "source": "[BOOT-SOURCE] media=0 installation=8e5d2848-c29e-48b4-85e2-861406ec1b15", "images": ["disk.qcow2", "../ssh/state.raw", "home.raw", "/usr/share/edk2/x64/OVMF_CODE.4m.fd", "vars.fd"], "kvm": false}, "generation": 8, "build": "5d0dd1734e5b93b075ee58fdcabae7d708a3857f8532a5ae66987ffed690e717", "listener_reachable": true, "authenticated": true, "native_shell": true, "desktop_ready_at_probe": true, "post_desktop_ssh": true}

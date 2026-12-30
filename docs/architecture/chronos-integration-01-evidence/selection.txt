@@ -1,0 +1,4 @@
+path 4e00 "S:\\*.*"
+path 3b12 "S:\\"
+path 3b12 "S:\\"
+CHILD TRAP UnsupportedOpcode { cs: 15572, ip: 5224, bytes: [245, 21, 0, 0], cpu: CpuState { gpr_upper: [0, 0, 57, 0, 0, 0, 0, 0], ax: 65535, bx: 65534, cx: 65535, dx: 255, si: 65535, di: 168, bp: 15038, sp: 15016, cs: 15572, ds: 19601, es: 19601, ss:

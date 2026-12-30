@@ -1,0 +1,22 @@
+running 1 test
+view 192 session 32 runtime 3720 rss/fds (3348, 4)
+attached (6384, 4)
+boot 58.844007ms retired 4507648
+10k guest slices 287.985988ms (6564, 4)
+100 full 107.104797ms (8588, 4)
+100 retained 795.419µs
+resize us 708/1021
+key to retained us 468/476
+cycle 10 (6444, 4)
+cycle 20 (6444, 4)
+cycle 30 (6444, 4)
+cycle 40 (6444, 4)
+cycle 50 (6444, 4)
+cycle 60 (6444, 4)
+cycle 70 (6444, 4)
+cycle 80 (6444, 4)
+cycle 90 (6444, 4)
+cycle 100 (6444, 4)
+test qualification::profile ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.91s

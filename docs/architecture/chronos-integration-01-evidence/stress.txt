@@ -1,0 +1,12 @@
+     Running tests/directories.rs (target/x86_64-unknown-linux-gnu/release/deps/directories-85ce0e9f907cc1f7)
+
+running 3 tests
+test isolation ... ok
+100 mount/unmount pairs 204.695µs
+test int21_open_busy_and_exit ... ok
+1200 calls with host comparisons 11.194099ms
+1MiB write 462.622µs read 479.223µs
+100 lists 537.562µs, total adapter path requests 4900
+test shared_workload ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s

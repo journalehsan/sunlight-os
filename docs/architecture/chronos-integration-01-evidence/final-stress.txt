@@ -1,0 +1,25 @@
+warning: certificatectl/Cargo.toml: file `/home/ehsantor/Projects/sunlightos-kernel/certificatectl/src/main.rs` found to be present in multiple build targets:
+  * `bin` target `certificatectl`
+  * `bin` target `certificatectrl`
+warning: `certificatectl` (manifest) generated 1 warning
+warning: services/sunlight-startup-fixture/Cargo.toml: file `/home/ehsantor/Projects/sunlightos-kernel/services/sunlight-startup-fixture/src/d2_fixture.rs` found to be present in multiple build targets:
+  * `bin` target `d2-fixture`
+  * `bin` target `d3-leaf`
+  * `bin` target `d3-parent`
+warning: `sunlight-startup-fixture` (manifest) generated 1 warning
+   Compiling chronos-core v0.3.12438-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/chronos-core)
+    Finished `release` profile [optimized] target(s) in 8.35s
+     Running tests/directories.rs (target/x86_64-unknown-linux-gnu/release/deps/directories-85ce0e9f907cc1f7)
+
+running 5 tests
+100 mount/unmount pairs 270.831µs
+test isolation ... ok
+test shell_copies_both_directions ... ok
+test int21_open_busy_and_exit ... ok
+1200 calls with host comparisons 9.648637ms
+1MiB write 458.16µs read 429.414µs
+100 lists 459.961µs, total adapter path requests 4900
+test shared_workload ... ok
+test navigator_switches_to_share_and_creates_directory ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.68s

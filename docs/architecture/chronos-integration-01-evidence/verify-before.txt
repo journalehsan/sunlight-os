@@ -1,0 +1,20 @@
+VM running
+listener announced +0.00s
+running generation 6 matches staging
+desktop ready before probe: False
+SSH listener reachable; user prompt received
+SSH authenticated uid=1000 gid=1000
+authenticated shell +0.67s
+{"boot": {"pid": 77765, "source": "[BOOT-SOURCE] media=0 installation=8e5d2848-c29e-48b4-85e2-861406ec1b15", "images": ["disk.qcow2", "../ssh/state.raw", "/usr/share/edk2/x64/OVMF_CODE.4m.fd", "vars.fd"], "kvm": false}, "generation": 6, "build": "ae93e8afd3e4d3675a3255a8a5cdc8c3554ecef7f30c3ce76f685905005044e2", "listener_reachable": true, "authenticated": true, "native_shell": true, "desktop_ready_at_probe": false, "post_desktop_ssh": null}
+[VFS-SHUTDOWN] service settlement complete
+[SHUTDOWN] kernel_entry at_ms=81830
+[SHUTDOWN] storage_reply at_ms=81830 errno=0
+[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+[KHEALTH] v=1 phase=shutdown cpu=0 tick=8183 last_timer=8182 switches=74310 source=ticks event=lapic-periodic
+[KHEALTH] v=1 phase=shutdown cpu=1 tick=8183 last_timer=8182 switches=71335 source=ticks event=lapic-periodic
+[ACPI] Shutdown: PM1a_CNT=0x604 SLP_TYPa=0x0
+[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+[SHUTDOWN] acpi_s5 at_ms=81830
+[ACPI] Shutdown initiated. Powering down..

@@ -1,0 +1,85 @@
+ Volume in drive : is SUNHOME
+ Volume Serial Number is AE0D-33A7
+Directory for ::/Documents/Chronos/Shared
+
+.            <DIR>     1980-00-00   0:00
+..           <DIR>     1980-00-00   0:00
+HOST     TXT        14 2026-12-30  10:24
+CHECK        <DIR>     2026-12-30  10:24
+DOS          <DIR>     2026-12-30  10:27
+DNMADE       <DIR>     2026-12-30  10:34
+ENT      TXT        14 2026-12-30  10:27
+AUTOEXEC BAT        53 2026-12-30  10:40
+UPDATED  TXT         7 2026-12-30  10:44
+        9 files                  88 bytes
+                        223 014 912 bytes free
+
+ Volume in drive : is SUNHOME
+ Volume Serial Number is AE0D-33A7
+Directory for ::/.config/sunlight/chronos/org.sunlight.chronos.shell/terminal
+
+.            <DIR>     1980-00-00   0:00
+..           <DIR>     1980-00-00   0:00
+HOME     MAP        12 2026-12-30  10:31  home.map
+DOS          <DIR>     2026-12-30  10:24  dos
+C1                  51 2026-12-30  10:46  c1
+C2                  83 2026-12-30  10:34  c2
+        6 files                 146 bytes
+                        223 014 912 bytes free
+
+::/Documents/Chronos/Shared/AUTOEXEC.BAT
+30d6ec3760449d2cb47bcc76e07b67b249ef1dc892e85783d6c7eab6c6d2f53d  -
+::/Documents/Chronos/Shared/UPDATED.TXT
+1bcf7c68833776600a6d27d659bf8e3781cf1270b9296540374b0086dfeb5549  -
+::/Documents/Chronos/Shared/HOST.TXT
+faaae4e9e1a60000d2ac19304cd0ad72e2749153342fa470a0a9dabfa321c0f3  -
+::/Documents/Chronos/Shared/ENT.TXT
+faaae4e9e1a60000d2ac19304cd0ad72e2749153342fa470a0a9dabfa321c0f3  -
+::/.config/sunlight/chronos/org.sunlight.chronos.shell/terminal/dos/APPS/MINES.EXE
+4b4e7415059ad5bfb66cbe0c7bd4e1eb86fc50f64d40859257c769b69770ee02  -
+::/.config/sunlight/chronos/org.sunlight.chronos.shell/terminal/c1
+6a0fead5eb728ca6dab5f720601b873b989171199bc6d7b109a8ee5b5d46d4ed  -
+::/.config/sunlight/chronos/org.sunlight.chronos.shell/terminal/home.map
+bbad349deec508d676e3c8d8f943bf324884ee27d4a2e78514dc7b7b3eccf654  -
+faaae4e9e1a60000d2ac19304cd0ad72e2749153342fa470a0a9dabfa321c0f3  -
+4b4e7415059ad5bfb66cbe0c7bd4e1eb86fc50f64d40859257c769b69770ee02  ChronosDosShell.sunapp/Program/TESTS/SUNMINE.EXE
+.sunterm-02-vm/dev/home.raw:
+No errors detected.
+Header version: 1.0
+Using 1 out of 128 partitions.
+A total of 2015 free sectors is available in 1 segment.
+No errors were found on the image.
+8195/262144 = 3.13% allocated, 0.06% fragmented, 0.00% compressed clusters
+Image end offset: 1653538816
+[VFS-SHUTDOWN] before parent=2 status=Active committed=Some(2) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0
+[SHUTDOWN] storage_dispatch at_ms=494140
+[VFS-SHUTDOWN] synchronized lease=1
+[VFS-N1O] settled lease=1 pending=0 mapping_users=0 queue=0x1168000 bounce=0x116c000 retained_bytes=20480
+[VFS-N1O] released lease=1
+[VFS-SHUTDOWN] released lease=1
+[VFS-SHUTDOWN] synchronized lease=2
+[VFS-N1O] settled lease=2 pending=0 mapping_users=0 queue=0x116d000 bounce=0x1171000 retained_bytes=20480
+[VFS-N1O] released lease=2
+[VFS-SHUTDOWN] released lease=2
+[VFS-SHUTDOWN] service settlement complete
+[SHUTDOWN] kernel_entry at_ms=494140
+[SHUTDOWN] storage_reply at_ms=494150 errno=0
+[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-S5 parent=2 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+[KHEALTH] v=1 phase=shutdown cpu=0 tick=49415 last_timer=49414 switches=536582 source=ticks event=lapic-periodic
+[KHEALTH] v=1 phase=shutdown cpu=1 tick=49415 last_timer=49414 switches=485174 source=ticks event=lapic-periodic
+[ACPI] Shutdown: PM1a_CNT=0x604 SLP_TYPa=0x0
+[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+[SHUTDOWN] acpi_s5 at_ms=494150
+[ACPI] Shutdown initiated. Powering down...
+1bcf7c68833776600a6d27d659bf8e3781cf1270b9296540374b0086dfeb5549  -
+30d6ec3760449d2cb47bcc76e07b67b249ef1dc892e85783d6c7eab6c6d2f53d  ChronosDosShell.sunapp/Program/AUTOEXEC.BAT
+0000000 78 54 45 53 54 0d 0a
+0000007
+[SUNTERM02] navigator opened=650ms tabs=2 live=4629814
+[SUNTERM02] closed tabs=1 live=967804
+[SUNTERM02] navigator opened=780ms tabs=2 live=4629814
+[SUNTERM02] closed tabs=0 live=2944

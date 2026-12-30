@@ -1,0 +1,49 @@
+{
+  "state": "stopped",
+  "config": {
+    "memory": 4096,
+    "cpu": 2,
+    "firmware": "uefi",
+    "gpu": "virtio",
+    "network": "user",
+    "resolution": "1280x800",
+    "size": 16,
+    "profile": "alpha",
+    "accel": "tcg",
+    "uuid": "027e2ea7-2a55-44ae-a3a2-34141f9a19cc",
+    "ssh_port": 22953
+  },
+  "virtual_bytes": 17179869184,
+  "boot": null,
+  "allocated_bytes": 1652862976,
+  "freshness": null,
+  "installation": {
+    "schema": 1,
+    "layout": 1,
+    "installation_uuid": "8e5d2848-c29e-48b4-85e2-861406ec1b15",
+    "installed_at": "2026-12-29T19:31:21.567859+00:00",
+    "profile": "alpha",
+    "build_iso_sha256": null,
+    "sha256": {
+      "boot/sunlight-kernel.elf": "108cbb047d22e5599257be5ad630a13e80d8a5009b150629b862fe0c640f5eaa",
+      "EFI/BOOT/BOOTX64.EFI": "f089fce8536f9a85fa1c2e5b4dff9a772c4137b8a1161b3515ee8f3299edddaf",
+      "boot/limine/limine-bios.sys": "2ffe34d4bf8e6f3baf91f37912ff8aa914d73ef10a407fc3093f5f37bfda1b1d",
+      "boot/sunlight-resources.bin": "815f07bb25c960b5748cdf9420a67e2b7d9cb53de9d431da11a1e87bd9903172",
+      "boot/limine/limine.conf": "4f210b1ee89bfdf7e11aa26f8085be17467ca1951f04562aad9195194c33ae57"
+    },
+    "bootloader": "Limine g5ed5674",
+    "build": {
+      "version": "0.3.12438-alpha.3",
+      "revision": "96ed7dde842a757a1625bf8e2b3f885c7be96aa3",
+      "dirty": true,
+      "profile": "alpha-ssh",
+      "sha256": {
+        "boot/sunlight-kernel.elf": "108cbb047d22e5599257be5ad630a13e80d8a5009b150629b862fe0c640f5eaa",
+        "boot/sunlight-resources.bin": "815f07bb25c960b5748cdf9420a67e2b7d9cb53de9d431da11a1e87bd9903172"
+      },
+      "home": "966353ea-2dde-4302-8dd8-046ffbbc8b2c",
+      "id": "5d0dd1734e5b93b075ee58fdcabae7d708a3857f8532a5ae66987ffed690e717"
+    },
+    "generation": 8
+  }
+}

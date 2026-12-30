@@ -1,0 +1,13 @@
+test result: ok. 206 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test isolation ... ok
+test shell_copies_both_directions ... ok
+test int21_open_busy_and_exit ... ok
+test shared_workload ... ok
+test navigator_switches_to_share_and_creates_directory ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.45s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+PASS: 63 byte-identical DOS files; manifest, icon and static install paths verified
+eb2700332ba6714f71f1ad1cbb00fa71ee387f075d2d37e42ea68440800efc65  ChronosDosShell.sunapp/Program/SUNSH.EXE
+4b4e7415059ad5bfb66cbe0c7bd4e1eb86fc50f64d40859257c769b69770ee02  ChronosDosShell.sunapp/Program/TESTS/SUNMINE.EXE
+ae0863550ec07f21c5cf8d208373a5022b868133e6f644757b1623cd8f7e9905  ChronosDosShell.sunapp/Program/DN.COM
+ac0024e269ecf0feb4a8db15f96181092604567a62cf00fb8453d9052c2862c3  ChronosDosShell.sunapp/Program/DN.PRG

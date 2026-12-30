@@ -1,0 +1,16 @@
+[DEV-RESOURCES] ticks=2953 fds=131 pending=2 replies=0 deferred=2 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=2953 used=284999680 private=110645248 shared=4112384 pt=1929216 fs=0 graphics=0 tasks=45 users=45 heap=5184560 reusable=11592656 ramfs=0 unknown=0
+[SUNTERM02] shell opened=50ms tabs=1 live=959688
+[SUNTERM02] navigator opened=630ms tabs=2 live=4628996
+[DEV-RESOURCES] ticks=10753 fds=137 pending=6 replies=0 deferred=3 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=10753 used=308047872 private=131391488 shared=6270976 pt=2072576 fs=0 graphics=0 tasks=47 users=47 heap=5400848 reusable=11376368 ramfs=0 unknown=0
+[SUNTERM02] chronos opened=640ms tabs=3 live=8302397
+[SUNTERM02] closed tabs=2 live=4633414
+[SUNTERM02] chronos opened=630ms tabs=3 live=8295280
+[SUNTERM02] closed tabs=2 live=4632795
+[SUNTERM02] navigator opened=600ms tabs=3 live=8294014
+[SUNTERM02] closed tabs=2 live=4632795
+[SUNTERM02] closed tabs=0 live=5888
+[SCHED] process_reaped pid=54 name='sunlight-terminal' user_frames=4659 page_tables=18 swap_blocks=0 ipc_cleared=0
+[DEV-RESOURCES] ticks=48988 fds=131 pending=2 replies=0 deferred=2 sessions=2 receipts=0 grants=0
+[DEV-MEM] ticks=48988 used=285024256 private=110669824 shared=4112384 pt=1929216 fs=0 graphics=0 tasks=45 users=45 heap=5444552 reusable=11332664 ramfs=0 unknown=0
