@@ -4585,6 +4585,7 @@ mod sunlight {
             debug_log("[TTY]  sunshell registered as 'sshl'");
         } else {
             debug_log("[TTY]  FATAL: sunshell nameserver registration failed");
+            sunlight_libc::exit(1);
         }
         if TRACE_SHELL_IPC {
             debug_log("[SSHL-IPC] registered with nameserver");

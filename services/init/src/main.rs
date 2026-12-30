@@ -1019,13 +1019,25 @@ fn register_new(
     endpoint_id: u32,
     owner_pid: usize,
 ) -> IpcMsg {
-    let Some(slot) = registry.iter_mut().find(|entry| entry.is_empty()) else {
+    // Numbered TTY names are deliberately never reused within a boot.
+    // On pressure reclaim only an endpoint the kernel has invalidated.
+    let available = registry
+        .iter()
+        .position(|entry| entry.is_empty())
+        .or_else(|| {
+            let stale = registry.iter().position(|entry| !entry.is_live())?;
+            if emit_diagnostics {
+                nameserver_note_diagnostic(NameserverDiagnosticEvent::STALE_REMOVAL);
+            }
+            Some(stale)
+        });
+    let Some(index) = available else {
         if emit_diagnostics {
             nameserver_note_diagnostic(NameserverDiagnosticEvent::REGISTRY_FULL);
         }
         return deny(InitStatus::REGISTRY_FULL);
     };
-    *slot = RegistryEntry {
+    registry[index] = RegistryEntry {
         name,
         public_cap,
         endpoint_id,

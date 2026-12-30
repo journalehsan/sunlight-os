@@ -2731,6 +2731,9 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                     last_liveness = now;
                     for slot in (0..tab_count).rev() {
                         if !process_is_alive(tabs[slot].pid) {
+                            if tabs[slot].cap.is_none() {
+                                tabs.notice = Some("Shell startup failed");
+                            }
                             close_panel(&mut tabs, &mut tab_count, &mut active_tab, slot, true);
                             changed = true;
                         }
