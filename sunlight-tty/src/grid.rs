@@ -22,6 +22,8 @@ pub struct Cell {
     pub bold: bool,
     pub inverse: bool,
     pub underline: bool,
+    // Last cell before a soft break introduced by console reflow.
+    panel_wrap: bool,
 }
 
 #[cfg(feature = "unicode-cells")]
@@ -46,6 +48,7 @@ impl Cell {
             bold: false,
             inverse: false,
             underline: false,
+            panel_wrap: false,
         }
     }
 
@@ -241,7 +244,7 @@ impl TerminalGrid {
         if cols == 0 || rows == 0 || self.use_alt_screen {
             return false;
         }
-        if cols >= self.cols && rows > self.main_cursor_row {
+        if self.rows == 0 || self.cols == 0 || (cols == self.cols && rows > self.main_cursor_row) {
             return self.resize(cols, rows);
         }
         let old_cols = self.cols;
@@ -266,13 +269,41 @@ impl TerminalGrid {
         self.scrollback_count = 0;
         self.scrollback_head = 0;
         let mut row = 0;
-        for (i, line) in saved.chunks_exact(old_cols).enumerate() {
+        let mut next = 0;
+        while next <= history + old_row {
+            // Reassemble only our own soft breaks, including breaks at the
+            // history boundary. Compact in the existing scratch allocation.
+            let base = next * old_cols;
+            let mut len = 0;
+            let mut cursor = 0;
+            loop {
+                let src = next * old_cols;
+                let physical = &saved[src..src + old_cols];
+                let used = physical
+                    .iter()
+                    .rposition(|c| *c != Cell::blank())
+                    .map_or(0, |n| n + 1);
+                let current = next == history + old_row;
+                let take = if current {
+                    cursor = len + old_col;
+                    used.max(old_col)
+                } else {
+                    used
+                };
+                let join = used > 0 && physical[used - 1].panel_wrap && !current;
+                if join {
+                    saved[src + used - 1].panel_wrap = false;
+                }
+                saved.copy_within(src..src + take, base + len);
+                len += take;
+                next += 1;
+                if !join {
+                    break;
+                }
+            }
+            let i = next - 1;
             let current = i == history + old_row;
-            let len = line
-                .iter()
-                .rposition(|c| *c != Cell::blank())
-                .map_or(0, |n| n + 1)
-                .max(if current { old_col } else { 0 });
+            let line = &saved[base..base + len];
             let mut start = 0;
             loop {
                 let mut end = (start + cols).min(len);
@@ -290,7 +321,7 @@ impl TerminalGrid {
                 #[cfg(not(feature = "unicode-cells"))]
                 cells[dst..dst + end - start].copy_from_slice(&line[start..end]);
                 #[cfg(feature = "unicode-cells")]
-                if cols == 1 && line[start].width == CellWidth::Wide {
+                if cols == 1 && start < len && line[start].width == CellWidth::Wide {
                     cells[dst] = Cell {
                         ch: char::REPLACEMENT_CHARACTER,
                         width: CellWidth::Single,
@@ -300,8 +331,11 @@ impl TerminalGrid {
                 } else {
                     cells[dst..dst + end - start].copy_from_slice(&line[start..end]);
                 }
+                if end < len {
+                    cells[dst + (end - start).min(cols) - 1].panel_wrap = true;
+                }
                 if current && end == len {
-                    let col = old_col.saturating_sub(start);
+                    let col = cursor.saturating_sub(start);
                     self.set_cursor(row, col);
                     self.main_wrap_pending = col >= cols;
                     return true;
@@ -558,6 +592,7 @@ impl TerminalGrid {
             bold: self.cur_bold,
             inverse: self.cur_inverse,
             underline: self.cur_underline,
+            panel_wrap: false,
         };
         if row >= self.rows || col >= self.cols {
             return;

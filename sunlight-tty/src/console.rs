@@ -146,6 +146,21 @@ mod tests {
     }
 
     #[test]
+    fn divider_steps_rejoin_only_resize_breaks() {
+        let mut c = Console::new(42, 8);
+        c.feed(b"Type commands at the prompt below.\r\nnext");
+        for width in (16..42).rev() {
+            assert!(c.resize_panel(width, 8, true));
+        }
+        assert_eq!(c.cursor(), (3, 4));
+        assert!(c.resize_panel(42, 8, true));
+        assert_eq!(c.cursor(), (1, 4));
+        let cells = c.to_term_cells(&PALETTE);
+        let text: alloc::string::String = cells[..42].iter().map(|cell| cell.ch).collect();
+        assert_eq!(text.trim_end(), "Type commands at the prompt below.");
+    }
+
+    #[test]
     fn exit_markers_preserve_output_and_survive_scrollback() {
         let mut console = Console::new(32, 3);
         console.feed(b"done\n");
