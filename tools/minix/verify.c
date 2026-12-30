@@ -27,7 +27,17 @@ int main(int argc, char **argv) {
         require(s.st_uid == 0 && s.st_gid == 0 && (s.st_mode & 0777) == 0644);
         printf("native keep.txt size=%ld mode=%o uid=%u gid=%u\n",s.st_size,s.st_mode,s.st_uid,s.st_gid);
     }
-    if (desktop) {
+    if (argc == 2 && !strcmp(argv[1], "posix")) {
+        struct stat alias;
+        require(!stat("b/d/file", &s) && !stat("hard", &alias));
+        require(s.st_ino == alias.st_ino && s.st_nlink == 2 && s.st_uid == 101 && s.st_gid == 102);
+        require((s.st_mode & 0777) == 0640 && s.st_size == 6);
+        require(readlink("chain", data, sizeof data) == 6 && !memcmp(data,"s/file",6));
+        fd = open("a/rel", O_RDONLY);
+        require(fd >= 0 && read(fd, data, sizeof data) == 6 && !memcmp(data,"linked",6));
+        require(!stat("b/d/..",&s) && !stat("b",&alias) && s.st_ino == alias.st_ino && s.st_nlink == 3);
+        puts("hard link, ownership, permissions, symlink chain and moved directory OK");
+    } else if (desktop) {
         close(fd);
         fd = open("خورشید.txt", O_RDONLY);
         require(fd >= 0 && read(fd, data, sizeof(data)) == 8 && !memcmp(data,"Unicode\n",8));

@@ -2,7 +2,7 @@
 set -euo pipefail
 image=$(realpath "$1")
 mode=${2:-}
-[[ -z $mode || $mode == desktop ]]
+[[ -z $mode || $mode == desktop || $mode == posix ]]
 [[ -f $image && $image != *,* ]]
 cd "$(dirname "$0")/../.."
 d=$(mktemp -d "$PWD/target/minix-linux.XXXXXXXX")

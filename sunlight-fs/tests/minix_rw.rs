@@ -414,12 +414,29 @@ fn faults() {
     let mut rows = File::create_new(scratch("faults.tsv")).unwrap();
     writeln!(
         rows,
-        "operation\tfailure\tnth\tlba\tresult\tmount\tfsck\treopen\tdiagnostic"
+        "operation\tfailure\tnth\tlba\tresult\tmount\tfsck\treopen\tdiagnostic\tpending_inode2\toffline\tinode2_mode_links_size\tallocated_inode_bits\tallocated_zone_bits\troot_entries"
     )
     .unwrap();
     let mut count = 0;
     for op in [
-        "create", "mkdir", "direct", "indirect", "truncate", "unlink", "rmdir", "sync",
+        "create",
+        "mkdir",
+        "direct",
+        "indirect",
+        "truncate",
+        "unlink",
+        "rmdir",
+        "sync",
+        "rename",
+        "move_dir",
+        "replace",
+        "link",
+        "symlink",
+        "open_unlink",
+        "last_close",
+        "chmod",
+        "chown",
+        "resize",
     ] {
         for kind in [
             Fault::Read,
@@ -442,6 +459,16 @@ fn faults() {
                     point: point.clone(),
                 };
                 let mut f = Volume::mount_rw(Box::new(d), clock).unwrap();
+                match op {
+                    "last_close" => f.remove("/file", false, |_| true).unwrap(),
+                    "replace" => {
+                        f.create("/new", 0, 0, 0o600, false).unwrap();
+                    }
+                    "move_dir" => {
+                        f.create("/new", 0, 0, 0o755, true).unwrap();
+                    }
+                    _ => {}
+                }
                 point.lock().unwrap().left = nth;
                 let r = match op {
                     "create" => f.create("/new", 0, 0, 0o600, false).map(|_| ()),
@@ -453,6 +480,16 @@ fn faults() {
                     "truncate" => f.truncate(2, 0),
                     "unlink" => f.remove("/file", false, |_| false),
                     "rmdir" => f.remove("/dir", true, |_| false),
+                    "rename" => f.rename("/file", "/dir/new", |_| false).map(|_| ()),
+                    "replace" => f.rename("/new", "/file", |_| false).map(|_| ()),
+                    "move_dir" => f.rename("/dir", "/new/child", |_| false).map(|_| ()),
+                    "link" => f.link("/file", "/new"),
+                    "symlink" => f.symlink("file", "/new", 0, 0),
+                    "open_unlink" => f.remove("/file", false, |_| true),
+                    "last_close" => f.last_close(2),
+                    "chmod" => f.chmod("/file", 0o644),
+                    "chown" => f.chown("/file", 123, 456),
+                    "resize" => f.truncate(2, 513),
                     _ => f.sync(),
                 };
                 let state = point.lock().unwrap();
@@ -463,11 +500,12 @@ fn faults() {
                 let lba = state.lba;
                 drop(state);
                 assert_eq!(r, Err(Io));
-                let fenced = kind != Fault::Read;
+                let fenced = kind != Fault::Read || op == "last_close";
                 assert_eq!(f.sync().is_err(), fenced);
                 if fenced {
                     assert_eq!(f.create("/barred", 0, 0, 0, false), Err(Io))
                 }
+                let pending = f.pending_unlink(2);
                 drop(f);
                 let o = Command::new("fsck.minix")
                     .arg("-f")
@@ -487,11 +525,37 @@ fn faults() {
                 if !fenced {
                     assert!(reopen && o.status.success())
                 }
+                // Independent byte oracle for the 16-inode, 256-zone mkfs fixture.
+                let raw = fs::read(&trial).unwrap();
+                let inode = &raw[4096 + 64..];
+                let info = (
+                    u16::from_le_bytes(inode[..2].try_into().unwrap()),
+                    u16::from_le_bytes(inode[2..4].try_into().unwrap()),
+                    u32::from_le_bytes(inode[8..12].try_into().unwrap()),
+                );
+                let used = |at: usize, end: usize| {
+                    (1..=end)
+                        .filter(|i| raw[at + i / 8] & (1 << (i % 8)) != 0)
+                        .count()
+                };
+                let entries = raw[5120..6144]
+                    .chunks_exact(64)
+                    .filter(|e| e[0] != 0)
+                    .map(|e| {
+                        format!(
+                            "{}={}",
+                            String::from_utf8_lossy(e[4..].split(|b| *b == 0).next().unwrap()),
+                            e[0]
+                        )
+                    })
+                    .collect::<Vec<_>>()
+                    .join(",");
+                let offline = !reopen || !o.status.success();
                 writeln!(
                     rows,
-                    "{op}\t{kind:?}\t{nth}\t{lba}\t{r:?}\t{}\t{}\t{reopen}\t{msg}",
+                    "{op}\t{kind:?}\t{nth}\t{lba}\t{r:?}\t{}\t{}\t{reopen}\t{msg}\t{pending}\t{offline}\t{info:?}\t{}\t{}\t{entries}",
                     if fenced { "fenced" } else { "unchanged" },
-                    o.status.code().unwrap()
+                    o.status.code().unwrap(),used(2048,16),used(3072,251)
                 )
                 .unwrap();
                 count += 1;
@@ -581,4 +645,400 @@ fn corrupt_ownership() {
         assert!(Volume::mount_rw(disk(&p), clock).is_err(), "case {i}");
         assert_eq!(fs::read(p).unwrap(), b);
     }
+}
+
+#[test]
+#[ignore]
+fn names_and_references() {
+    let p = small("posix.img");
+    let mut v = namespace();
+    let id = v.mount_minix_rw(ROOT, 42, disk(&p), clock).unwrap();
+    let root = v.open("/").unwrap();
+    let admin = Credential { uid: 0, gid: 0 };
+    let path = |name: &str| format!("{ROOT}/{name}");
+    for dir in ["a", "b", "a/c", "b/d"] {
+        v.mkdir(&path(dir), 0, 0, 0o755).unwrap()
+    }
+    let anchor = v.open(&path("a/c")).unwrap();
+    assert_eq!(v.rename(&path("a"), &path("a/c/sub")), Err(InvalidPath));
+    assert_eq!(v.rename(&path("a/c"), &path("b")), Err(NotEmpty));
+    v.rename(&path("a/c"), &path("b/d")).unwrap();
+    assert_eq!(v.stat(&path("a")).unwrap().nlinks, 2);
+    assert_eq!(v.stat(&path("b")).unwrap().nlinks, 3);
+    assert_eq!(
+        v.canonical_path_beneath(root, anchor, ".", admin, true)
+            .unwrap(),
+        path("b/d").as_bytes()
+    );
+    v.close(anchor).unwrap();
+    let base = v.minix_usage(id).unwrap();
+    let v_root = v.open(ROOT).unwrap();
+    let (guard, _) = v
+        .guarded_transfer_create(
+            (root, root),
+            (v_root, &path("stage")),
+            admin,
+            0o700,
+            true,
+            |_, _| Ok(()),
+        )
+        .unwrap();
+    v.guard_file_mutation(
+        (root, root),
+        (guard, &path("stage")),
+        None,
+        admin,
+        |_, _, _| Ok(()),
+    )
+    .unwrap();
+    v.close(guard).unwrap();
+    v.close(v_root).unwrap();
+    assert_eq!(v.minix_usage(id).unwrap(), base);
+    let mut seed = 42u32;
+    let start = Instant::now();
+    for i in 0..1000u32 {
+        seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+        let source = path(&format!(
+            "{}/{}",
+            if seed & 128 == 0 { "a" } else { "b" },
+            seed
+        ));
+        let target = path("b/d/سلام");
+        let alias = path("b/link");
+        let h = v.create_file_exclusive(&source, 123, 456, 0o640).unwrap();
+        let other = v.open(&source).unwrap();
+        let inode = v.metadata_handle(h).unwrap().object_id;
+        v.write(h, 0, &i.to_le_bytes()).unwrap();
+        v.link_beneath(root, root, &source, &alias, admin, |_, _, _| Ok(()))
+            .unwrap();
+        assert_eq!(v.stat(&alias).unwrap().nlinks, 2);
+        v.rename(&source, &alias).unwrap();
+        assert_eq!(v.metadata(&source).unwrap().object_id, inode);
+        let victim = v.create_file_exclusive(&target, 0, 0, 0o644).unwrap();
+        v.rename(&source, &target).unwrap();
+        assert_eq!(v.metadata_handle(victim).unwrap().native.nlinks, 0);
+        v.close(victim).unwrap();
+        assert_eq!(v.metadata(&target).unwrap().object_id, inode);
+        v.unlink(&alias).unwrap();
+        v.unlink(&target).unwrap();
+        assert_eq!(v.stat(&target), Err(NotFound));
+        let fresh = v.create_file_exclusive(&target, 0, 0, 0o644).unwrap();
+        assert_ne!(v.metadata_handle(fresh).unwrap().object_id, inode);
+        v.write(h, 4, b"x").unwrap();
+        v.close(h).unwrap();
+        assert_eq!(v.read(h, 0, &mut [0]), Err(BadHandle));
+        let mut bytes = [0; 5];
+        assert_eq!(v.read(other, 0, &mut bytes), Ok(5));
+        assert_eq!(&bytes[..4], &i.to_le_bytes());
+        assert_eq!(bytes[4], b'x');
+        assert_eq!(v.stat(&target).unwrap().size, 0);
+        assert_eq!(v.unmount(id), Err(Busy));
+        v.close(other).unwrap();
+        v.close(fresh).unwrap();
+        v.unlink(&target).unwrap();
+        assert_eq!(v.minix_usage(id).unwrap(), base);
+    }
+    println!(
+        "seed=42 rename/link/open-unlink cycles=1000 baseline=final {base:?} elapsed={:?}",
+        start.elapsed()
+    );
+    let file = path("b/d/file");
+    let h = v.create_file_exclusive(&file, 123, 456, 0o640).unwrap();
+    assert_eq!(v.rename(&file, "/outside"), Err(Unsupported));
+    assert_eq!(v.chown(&file, 65536, 1), Err(Unsupported));
+    assert_eq!(v.chmod(&file, 0o4755), Err(OperationNotPermitted));
+    v.chown(&file, 101, 102).unwrap();
+    v.chmod(&file, 0o640).unwrap();
+    for (uid, gid, read, write) in [
+        (101, 8, true, true),
+        (8, 102, true, false),
+        (8, 8, false, false),
+    ] {
+        let user = Credential { uid, gid };
+        for writable in [false, true] {
+            let result = v.open_file_beneath(root, root, &file, user, !writable, writable);
+            if if writable { write } else { read } {
+                v.close(result.unwrap()).unwrap()
+            } else {
+                assert_eq!(result, Err(PermissionDenied))
+            }
+        }
+        if uid != 101 {
+            assert_eq!(
+                v.chmod_beneath(root, root, &file, user, 0o777, |_, _| Ok(())),
+                Err(OperationNotPermitted)
+            )
+        }
+    }
+    for block in [7, 263, 65799] {
+        let n = block * 1024;
+        v.write(h, n - 2, b"abcdef").unwrap();
+        v.truncate_to(h, n - 1).unwrap();
+        v.truncate_to(h, n + 4).unwrap();
+        let mut b = [9; 6];
+        assert_eq!(v.read(h, n - 2, &mut b), Ok(6));
+        assert_eq!(&b, b"a\0\0\0\0\0");
+    }
+    v.truncate_to(h, 0).unwrap();
+    v.write(h, 0, b"linked").unwrap();
+    v.close(h).unwrap();
+    v.link_beneath(root, root, &file, &path("hard"), admin, |_, _, _| Ok(()))
+        .unwrap();
+    for (name, target) in [
+        ("s", "b/d"),
+        ("chain", "s/file"),
+        ("abs", &file),
+        ("loop", "loop"),
+        ("escape", "/mnt"),
+        ("gone", "missing"),
+        ("a/rel", "../chain"),
+    ] {
+        v.symlink_beneath(root, root, target, &path(name), admin, |_, _| Ok(()))
+            .unwrap();
+    }
+    assert_eq!(
+        v.open_file_options_beneath(
+            root,
+            root,
+            &path("chain"),
+            admin,
+            vfs::OpenOptions {
+                read: true,
+                nofollow: true,
+                ..Default::default()
+            },
+            |_, _| Ok(())
+        ),
+        Err(OperationNotPermitted)
+    );
+    let expected = v.stat_beneath(root, root, &file, admin).unwrap();
+    for n in 0..1000 {
+        assert_eq!(
+            v.stat_beneath(
+                root,
+                root,
+                &path(["chain", "abs", "s/file", "a/rel"][n % 4]),
+                admin
+            )
+            .unwrap(),
+            expected
+        );
+    }
+    for (name, e) in [
+        ("loop", InvalidPath),
+        ("escape", PermissionDenied),
+        ("gone", NotFound),
+    ] {
+        assert_eq!(v.stat_beneath(root, root, &path(name), admin), Err(e));
+    }
+    v.rename_beneath(
+        root,
+        root,
+        &path("gone"),
+        &path("gone2"),
+        admin,
+        false,
+        |_, _, _| Ok(()),
+    )
+    .unwrap();
+    v.unlink_beneath(root, root, &path("gone2"), admin, |_, _| Ok(()))
+        .unwrap();
+    v.close(root).unwrap();
+    v.unmount(id).unwrap();
+    check(&p);
+    Volume::mount_rw(disk(&p), clock).unwrap();
+}
+
+#[test]
+#[ignore]
+fn unicode_bytes() {
+    let p = small("unicode.img");
+    let mut f = Volume::mount_rw(disk(&p), clock).unwrap();
+    let long = "ش".repeat(30);
+    let names = [
+        "ascii",
+        "خورشید.txt",
+        "العربية",
+        "متن 1.txt",
+        "two words",
+        "e\u{301}",
+        "a—b",
+        "🐇",
+        &long,
+    ];
+    for name in names {
+        f.create(&format!("/{name}"), 1, 1, 0o600, false).unwrap();
+    }
+    assert_eq!(
+        f.create(&format!("/{long}a"), 1, 1, 0o600, false),
+        Err(NameTooLong)
+    );
+    drop(f);
+    check(&p);
+    let mut f = Volume::mount_rw(disk(&p), clock).unwrap();
+    let mut actual = vec![];
+    f.list("/", &mut |name, _| {
+        actual.push(name.as_bytes().to_vec());
+        true
+    })
+    .unwrap();
+    assert_eq!(actual, names.map(str::as_bytes));
+}
+
+#[test]
+#[ignore]
+fn serialized_namespace_model() {
+    // All clients use the same namespace lock, as in the service. Readers
+    // must always see one complete generation at the publication name.
+    let p = small("serialized.img");
+    let mut v = namespace();
+    let id = v.mount_minix_rw(ROOT, 42, disk(&p), clock).unwrap();
+    let baseline = v.minix_usage(id).unwrap();
+    let init = v.create_file_exclusive(FILE, 0, 0, 0o644).unwrap();
+    v.write(init, 0, &[0; 32]).unwrap();
+    v.close(init).unwrap();
+    let shared = Mutex::new(v);
+    let barrier = std::sync::Barrier::new(3);
+    std::thread::scope(|scope| {
+        for _ in 0..2 {
+            scope.spawn(|| {
+                barrier.wait();
+                for _ in 0..1000 {
+                    let h = shared.lock().unwrap().open(FILE).unwrap();
+                    std::thread::yield_now();
+                    let mut fs = shared.lock().unwrap();
+                    let mut bytes = [0; 32];
+                    assert_eq!(fs.read(h, 0, &mut bytes), Ok(32));
+                    assert_eq!(bytes, [bytes[0]; 32]);
+                    fs.close(h).unwrap();
+                }
+            });
+        }
+        barrier.wait();
+        for i in 1..=100 {
+            let mut fs = shared.lock().unwrap();
+            let temp = "/mnt/minix-test/.next";
+            let h = fs.create_file_exclusive(temp, 0, 0, 0o644).unwrap();
+            fs.write(h, 0, &[i; 32]).unwrap();
+            fs.close(h).unwrap();
+            fs.rename(temp, FILE).unwrap();
+        }
+    });
+    let mut v = shared.into_inner().unwrap();
+    v.unlink(FILE).unwrap();
+    assert_eq!(v.minix_usage(id).unwrap(), baseline);
+    let mut model = std::collections::BTreeMap::new();
+    let mut seed = 42u32;
+    for i in 0..1000u32 {
+        seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+        let a = format!("{ROOT}/{}", seed >> 29);
+        let b = format!("{ROOT}/{}", (seed >> 26) & 7);
+        if !model.contains_key(&a) {
+            let h = v.create_file_exclusive(&a, 0, 0, 0o644).unwrap();
+            v.write(h, 0, &i.to_le_bytes()).unwrap();
+            v.close(h).unwrap();
+            model.insert(a, i);
+        } else if seed & 1 == 0 {
+            v.unlink(&a).unwrap();
+            model.remove(&a);
+        } else {
+            v.rename(&a, &b).unwrap();
+            let value = model.remove(&a).unwrap();
+            model.insert(b, value);
+        }
+        for n in 0..8 {
+            let path = format!("{ROOT}/{n}");
+            if let Some(value) = model.get(&path) {
+                let h = v.open(&path).unwrap();
+                let mut bytes = [0; 4];
+                assert_eq!(v.read(h, 0, &mut bytes), Ok(4));
+                assert_eq!(u32::from_le_bytes(bytes), *value);
+                v.close(h).unwrap();
+            } else {
+                assert_eq!(v.open(&path), Err(NotFound));
+            }
+        }
+    }
+    for path in model.keys() {
+        v.unlink(path).unwrap()
+    }
+    assert_eq!(v.minix_usage(id).unwrap(), baseline);
+    v.unmount(id).unwrap();
+    check(&p);
+}
+
+#[derive(Default, Clone, Copy)]
+struct Metrics {
+    writes: u64,
+    flushes: u64,
+    wait_ns: u128,
+    io_ns: u128,
+}
+struct Metered(Box<Disk>, Arc<Mutex<Metrics>>);
+impl BlockDevice for Metered {
+    fn block_count(&self) -> u64 {
+        self.0.block_count()
+    }
+    fn read_block(&mut self, l: u64, b: &mut [u8; 512]) -> Result<(), BlockError> {
+        let start = Instant::now();
+        let result = self.0.read_block(l, b);
+        self.1.lock().unwrap().io_ns += start.elapsed().as_nanos();
+        result
+    }
+    fn write_block(&mut self, l: u64, b: &[u8; 512]) -> Result<(), BlockError> {
+        let start = Instant::now();
+        let result = self.0.write_block(l, b);
+        let mut m = self.1.lock().unwrap();
+        m.writes += 1;
+        m.io_ns += start.elapsed().as_nanos();
+        result
+    }
+    fn flush(&mut self) -> Result<(), BlockError> {
+        let start = Instant::now();
+        let result = self.0.flush();
+        let mut m = self.1.lock().unwrap();
+        m.flushes += 1;
+        m.wait_ns += start.elapsed().as_nanos();
+        result
+    }
+}
+#[test]
+#[ignore]
+fn barriers() {
+    let p = small("barriers.img");
+    let mut v = namespace();
+    let counts = Arc::new(Mutex::new(Metrics::default()));
+    let device = Box::new(Metered(disk(&p), counts.clone()));
+    let mut start = Instant::now();
+    let mut sample = |name: &str| {
+        let elapsed = start.elapsed().as_nanos();
+        let m = std::mem::take(&mut *counts.lock().unwrap());
+        println!(
+            "barrier {name} writes={} flushes={} wait_ns={} io_ns={} total_ns={elapsed}",
+            m.writes, m.flushes, m.wait_ns, m.io_ns
+        );
+        assert_eq!(
+            m.flushes,
+            m.writes + u64::from(matches!(name, "mount" | "sync" | "unmount"))
+        );
+        start = Instant::now();
+    };
+    let id = v.mount_minix_rw(ROOT, 42, device, clock).unwrap();
+    sample("mount");
+    let h = v.create_file_exclusive(FILE, 0, 0, 0o644).unwrap();
+    sample("create");
+    v.write(h, 0, b"abc").unwrap();
+    sample("write3");
+    v.rename(FILE, "/mnt/minix-test/b").unwrap();
+    sample("rename");
+    v.truncate_to(h, 1).unwrap();
+    sample("truncate1");
+    v.sync_file(h).unwrap();
+    sample("sync");
+    v.close(h).unwrap();
+    v.unlink("/mnt/minix-test/b").unwrap();
+    sample("unlink");
+    v.unmount(id).unwrap();
+    sample("unmount");
+    check(&p);
 }
