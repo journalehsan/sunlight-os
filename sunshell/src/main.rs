@@ -4608,6 +4608,9 @@ mod sunlight {
         // TTY handshake to wedge after sshl registration — both sides waited forever.
         let mut msg = ipc_recv(ep);
         debug_ipc_msg("[SSHL-IPC] after first ipc_recv", &msg);
+        // Only this parent can consume its panel children’s wait receipts.
+        // Never wait on foreground jobs here. At most one PID per low ring.
+        let mut panel_children = alloc::vec::Vec::<u64>::new();
         loop {
             if !sunlight_ipc::validate_session_caller(
                 msg.badge,
@@ -4615,6 +4618,11 @@ mod sunlight {
             ) {
                 msg = ipc_reply_and_wait(ep, IpcMsg::with_label(ShellMsg::ERROR));
                 continue;
+            }
+            if msg.label == ShellMsg::SPAWN_TAB
+                || (msg.label == ShellMsg::PROMPT && msg.words[0] == 0)
+            {
+                panel_children.retain(|pid| matches!(sunlight_libc::try_waitpid(*pid), Ok(None)));
             }
             // Spawn additional TTY tabs from this already-authenticated shell.
             // The normal spawn syscall inherits uid/gid, environment, and the
@@ -4648,7 +4656,10 @@ mod sunlight {
                     let path_len =
                         prefix.len() + fmt_u64_into(&mut path[prefix.len()..], new_shell_id);
                     match sunlight_libc::spawn(&path[..path_len], &[&path[..path_len]], None) {
-                        Ok(pid) => IpcMsg::with_label(ShellMsg::TAB_SPAWNED).word(0, pid),
+                        Ok(pid) => {
+                            panel_children.push(pid);
+                            IpcMsg::with_label(ShellMsg::TAB_SPAWNED).word(0, pid)
+                        }
                         Err(_) => IpcMsg::with_label(ShellMsg::ERROR),
                     }
                 };
