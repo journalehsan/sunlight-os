@@ -113,6 +113,19 @@ pub struct TerminalGrid {
 }
 
 impl TerminalGrid {
+    /// Storage for both screens, the history ring and the paint cache.
+    pub fn storage_required(cols: u16, rows: u16) -> usize {
+        let n = usize::from(cols) * usize::from(rows);
+        (2 * n + SCROLLBACK_LINES * usize::from(cols)) * core::mem::size_of::<Cell>()
+            + n * core::mem::size_of::<TermCell>()
+    }
+
+    pub fn allocated_bytes(&self) -> usize {
+        (self.main_cells.capacity() + self.alt_cells.capacity() + self.scrollback.capacity())
+            * core::mem::size_of::<Cell>()
+            + self.term_cells.capacity() * core::mem::size_of::<TermCell>()
+    }
+
     pub fn new(cols: usize, rows: usize) -> Self {
         let mut main_cells = Vec::new();
         main_cells.resize(cols * rows, Cell::blank());

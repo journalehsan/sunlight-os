@@ -8,6 +8,7 @@ use sunlight_ui::{
 };
 use sunlight_ui_terminal::TerminalSession;
 mod chrome;
+pub mod conhost;
 mod pane;
 mod profile;
 #[cfg(target_os = "none")]

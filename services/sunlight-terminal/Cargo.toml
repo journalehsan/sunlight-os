@@ -624,6 +624,7 @@ name = "sunlight-terminal"
 path = "src/main.rs"
 
 [target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"
 sunlight-ui-terminal = { path = "../../sunlight-ui-terminal", default-features=false, features=["hosted"] }
 
 [dependencies]
