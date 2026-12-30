@@ -3,9 +3,30 @@ use super::*;
 use alloc::{collections::BTreeSet, string::String, vec, vec::Vec};
 
 type Sector = [u8; 512];
+/// Completed barriers only. Initialization clears both sectors of a new zone.
+#[derive(Clone, Copy, Debug)]
+pub enum Purpose {
+    Data,
+    Inode,
+    Bitmap,
+    Directory,
+    Indirect,
+    Initialize,
+    Mount,
+    Explicit,
+}
+
+#[derive(Clone, Copy, Default, Debug)]
+pub struct Diagnostics {
+    pub barriers: [u64; 8],
+    pub orphans: usize,
+    pub staged: usize,
+}
+
 pub(super) struct Writer {
+    barriers: [u64; 8],
     pub(super) failed: bool,
-    pub(super) pending: Vec<(u32, Box<Sector>)>,
+    pub(super) pending: Vec<(u32, Box<Sector>, Purpose)>,
     orphans: BTreeSet<u32>,
     clock: fn() -> u64,
 }
@@ -38,12 +59,13 @@ impl Volume {
         }
         fs.verify()?;
         fs.writer = Some(Writer {
+            barriers: [0; 8],
             orphans: BTreeSet::new(),
             failed: false,
             pending: Vec::new(),
             clock,
         });
-        fs.sync()?;
+        fs.barrier(Purpose::Mount)?;
         Ok(fs)
     }
     pub fn writable(&self) -> bool {
@@ -198,11 +220,25 @@ impl Volume {
         }
         Io
     }
+    pub fn diagnostics(&self) -> Result<Diagnostics> {
+        let w = self.writer.as_ref().ok_or(Unsupported)?;
+        Ok(Diagnostics {
+            barriers: w.barriers,
+            orphans: w.orphans.len(),
+            staged: w.pending.len(),
+        })
+    }
+
     pub fn sync(&mut self) -> Result<()> {
-        if let Some(w) = &self.writer {
+        self.barrier(Purpose::Explicit)
+    }
+    fn barrier(&mut self, purpose: Purpose) -> Result<()> {
+        if let Some(w) = &mut self.writer {
             if w.failed || !self.device.available() || self.device.flush().is_err() {
                 return Err(self.fence());
             }
+            let count = &mut w.barriers[purpose as usize];
+            *count = count.saturating_add(1);
         }
         Ok(())
     }
@@ -219,15 +255,15 @@ impl Volume {
         let result = f(self, now);
         let pending = core::mem::take(&mut self.writer.as_mut().unwrap().pending);
         let value = result?;
-        for (lba, data) in pending {
+        for (lba, data, purpose) in pending {
             if self.device.write_block(lba.into(), &data).is_err() {
                 return Err(self.fence());
             }
-            self.sync()?;
+            self.barrier(purpose)?;
         }
         Ok(value)
     }
-    fn stage(&mut self, z: u32, h: u32, b: Sector) -> Result<()> {
+    fn stage(&mut self, z: u32, h: u32, b: Sector, purpose: Purpose) -> Result<()> {
         if z < 2 || z >= self.zones || h > 1 {
             return Err(Io);
         }
@@ -235,7 +271,7 @@ impl Volume {
         if p.len() >= 64 {
             return Err(NoMemory);
         }
-        p.push((z * 2 + h, Box::new(b)));
+        p.push((z * 2 + h, Box::new(b), purpose));
         Ok(())
     }
     fn allocate(&mut self, map: u32) -> Result<u32> {
@@ -250,13 +286,13 @@ impl Volume {
             for i in start.max(if map == 2 { 2 } else { 1 })..=end.min(start + 4095) {
                 if !bit(&b, i) {
                     b[(i / 8 % 512) as usize] |= 1 << (i % 8);
-                    self.stage(z, h, b)?;
+                    self.stage(z, h, b, Purpose::Bitmap)?;
                     if map == 2 {
                         return Ok(i);
                     }
                     let zone = self.first + i - 1;
                     for half in 0..2 {
-                        self.stage(zone, half, [0; 512])?
+                        self.stage(zone, half, [0; 512], Purpose::Initialize)?
                     }
                     return Ok(zone);
                 }
@@ -276,7 +312,7 @@ impl Volume {
                 }
                 b[(i / 8 % 512) as usize] &= !(1 << (i % 8));
             }
-            self.stage(z, h, b)?;
+            self.stage(z, h, b, Purpose::Bitmap)?;
         }
         Ok(())
     }
@@ -298,7 +334,7 @@ impl Volume {
                 s.copy_from_slice(&v.to_le_bytes())
             }
         }
-        self.stage(z, h, b)
+        self.stage(z, h, b, Purpose::Inode)
     }
     fn branch(&mut self, mut z: u32, depth: usize, index: u32) -> Result<(u32, u32)> {
         if z == 0 {
@@ -314,7 +350,7 @@ impl Volume {
         let (child, leaf) = self.branch(old, depth - 1, index)?;
         if old == 0 {
             put(&mut b, at, child);
-            self.stage(z, i / 128, b)?
+            self.stage(z, i / 128, b, Purpose::Indirect)?
         }
         Ok((z, leaf))
     }
@@ -330,7 +366,16 @@ impl Volume {
         let mut b = self.sector(z, h)?;
         let i = (offset % 512) as usize;
         b[i..i + bytes.len()].copy_from_slice(bytes);
-        self.stage(z, h, b)?;
+        self.stage(
+            z,
+            h,
+            b,
+            if node.kind == Kind::Directory {
+                Purpose::Directory
+            } else {
+                Purpose::Data
+            },
+        )?;
         node.size = node.size.max(end);
         Ok(())
     }
@@ -343,7 +388,7 @@ impl Volume {
                     let mut b = self.sector(z, h)?;
                     let start = (n.size % 1024).saturating_sub(h * 512) as usize;
                     b[start..].fill(0);
-                    self.stage(z, h, b)?;
+                    self.stage(z, h, b, Purpose::Data)?;
                 }
             }
         }
@@ -410,7 +455,7 @@ impl Volume {
                     }
                 }
                 if changed && base < keep {
-                    self.stage(z, h, b)?
+                    self.stage(z, h, b, Purpose::Indirect)?
                 }
             }
             if retained {

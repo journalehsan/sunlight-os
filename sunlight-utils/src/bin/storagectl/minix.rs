@@ -127,6 +127,7 @@ pub(super) fn run(source: u64, mode: &[u8]) -> Result<(), i64> {
         b"check" => verify(),
         b"unicode" => unicode(),
         b"bench" => bench(),
+        b"metadata" => metadata(),
         b"posix" => posix(1000),
         b"mixed" => {
             let start = now();
@@ -367,4 +368,38 @@ fn namespace() -> Result<(), Errno> {
         return Err(Errno::Failed);
     }
     dir_sync(ROOT)
+}
+
+fn metadata() -> Result<(), Errno> {
+    const REF: &[u8] = b"/mnt/minix-test/metadata-ref";
+    let fd = open_with_flags_mode(TEMP, O_RDWR | O_CREAT | O_EXCL, 0o600)?;
+    symlink(b"scratch", REF)?;
+    let start = now();
+    let mut seed = 0x03au32;
+    for _ in 0..1000 {
+        seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+        let mode = 0o600 | ((seed >> 16) as u16 & 0o177);
+        chmod(TEMP, mode)?;
+        let a = stat(REF)?;
+        let b = fstat(fd)?;
+        if a.mode & 0o777 != mode
+            || a.mode != b.mode
+            || a.uid != b.uid
+            || a.gid != b.gid
+            || a.nlinks != 1
+            || b.nlinks != 1
+            || a.size != b.size
+        {
+            return Err(Errno::Failed);
+        }
+    }
+    close(fd)?;
+    unlink(REF)?;
+    unlink(TEMP)?;
+    dir_sync(ROOT)?;
+    diagnostic(format_args!(
+        "[MINIX] metadata=1000 symlink_stats=1000 seed=58 ms={}",
+        now() - start
+    ));
+    Ok(())
 }

@@ -71,6 +71,20 @@ impl<D: BlockDevice> Vfs<D> {
         let id = fs.get(local)?.number;
         fs.volume.get_mut().truncate(id, size)
     }
+    /// Owner-only snapshot, without disk reads or an additional barrier.
+    pub fn minix_diagnostics(&self, id: u64) -> Result<crate::minix::Diagnostics, FsError> {
+        let m = self
+            .mounts
+            .iter()
+            .flatten()
+            .find(|m| u64::from(m.tag) + 1 == id)
+            .ok_or(FsError::NotFound)?;
+        let FsNode::Minix(fs) = &m.fs else {
+            return Err(FsError::Unsupported);
+        };
+        fs.volume.borrow().diagnostics()
+    }
+
     /// Open mount references and exact inode and zone use, under the VFS lock.
     pub fn minix_usage(&mut self, id: u64) -> Result<(usize, u32, u32), FsError> {
         let m = self

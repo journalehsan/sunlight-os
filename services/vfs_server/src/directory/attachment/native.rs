@@ -867,6 +867,8 @@ impl RetainedStorage {
             if owner.is_minix_mount(id) {
                 if option_env!("SUNLIGHT_MINIX_RW")==Some("1") {
                     let usage=owner.minix_usage(id);
+                    let snapshot = owner.minix_diagnostics(id);
+                    sunlight_ipc::debug_log(&alloc::format!("[MINIX] pre-release shutdown={shutdown} {snapshot:?}"));
                     let heap=sunlight_libc::alloc::heap_stats().requested_user_bytes;
                     sunlight_ipc::debug_log(&alloc::format!("[MINIX] teardown id={id} refs,inodes,zones={usage:?} handles={} heap={heap}",owner.open_handle_count()));
                 }

@@ -6,6 +6,7 @@ use crate::{
     FsError::{self, *},
 };
 use alloc::boxed::Box;
+pub use writer::{Diagnostics, Purpose};
 
 type Result<T> = core::result::Result<T, FsError>;
 const ZONE: usize = 1024;
@@ -110,7 +111,12 @@ impl Volume {
             if w.failed || !self.device.available() {
                 return Err(Io);
             }
-            if let Some((_, b)) = w.pending.iter().rev().find(|(l, _)| *l == zone * 2 + half) {
+            if let Some((_, b, _)) = w
+                .pending
+                .iter()
+                .rev()
+                .find(|(l, _, _)| *l == zone * 2 + half)
+            {
                 return Ok(**b);
             }
         }
