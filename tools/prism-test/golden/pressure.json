@@ -1,0 +1,5 @@
+{
+  "scroll": {"lines": 1000, "columns": 80, "max_lines": 10000, "max_bytes": 3200000, "max_rss_growth_bytes": 3200000},
+  "wrap": {"cells": 400, "rows": 5, "cursor": [4, 79]},
+  "resize": {"widths": [112, 178, 132, 160], "border": true, "cursor_in_range": true, "oldest_preserved": true, "second_screen": false}
+}
