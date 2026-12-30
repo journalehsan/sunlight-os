@@ -813,3 +813,6 @@ impl<const N: usize, Device: BlockDevice> Table<N, Device> {
         Ok(position)
     }
 }
+
+#[cfg(all(test, target_os = "linux"))]
+mod minix_tests;
