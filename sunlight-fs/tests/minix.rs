@@ -248,6 +248,23 @@ fn namespace() {
             vfs.open_file_beneath(root, root, HARD, owner, false, true),
             Err(FsError::ReadOnlyFilesystem)
         );
+        let dir = vfs.open(ROOT).unwrap();
+        let stage = "/mnt/minix-test/.stage";
+        for directory in [false, true] {
+            assert_eq!(
+                vfs.guarded_transfer_create(
+                    (root, root),
+                    (dir, stage),
+                    Credential { uid: 0, gid: 0 },
+                    0o600,
+                    directory,
+                    |_, _| Ok(()),
+                ),
+                Err(FsError::ReadOnlyFilesystem)
+            );
+            assert_eq!(vfs.stat(stage), Err(FsError::NotFound));
+        }
+        vfs.close(dir).unwrap();
         vfs.close(root).unwrap();
         for r in [
             vfs.write(h, 0, b"x").map(|_| ()),

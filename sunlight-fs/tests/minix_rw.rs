@@ -1600,3 +1600,144 @@ fn rejected_publication_preserves_the_whole_volume() {
     v.unmount(mount).unwrap();
     check(&image);
 }
+
+#[test]
+#[ignore]
+fn guarded_full_destination_releases_staging_and_keeps_source() {
+    let image = small("transfer-full.img");
+    let mut v = namespace();
+    let admin = Credential { uid: 0, gid: 0 };
+    let mount = v.mount_minix_rw(ROOT, 42, disk(&image), clock).unwrap();
+    let root = v.open("/").unwrap();
+    let dir = v.open(ROOT).unwrap();
+    let baseline = v.minix_usage(mount).unwrap();
+    let source = v.create_file_exclusive("/source", 0, 0, 0o600).unwrap();
+    let data: Vec<u8> = (0..256 * 1024).map(|i| (i * 31) as u8).collect();
+    assert_eq!(v.write(source, 0, &data), Ok(data.len()));
+    let stage = "/mnt/minix-test/.partial";
+    let (pin, _) = v
+        .guarded_transfer_create((root, root), (dir, stage), admin, 0o600, false, |_, _| {
+            Ok(())
+        })
+        .unwrap();
+    let mut bytes = vec![0; data.len()];
+    assert_eq!(v.read(source, 0, &mut bytes), Ok(data.len()));
+    let n = v.write(pin, 0, &bytes).unwrap();
+    assert!(n > 7 * 1024 && n < data.len());
+    assert_eq!(v.write(pin, n, &bytes[n..]), Err(NoSpace));
+    v.guard_file_mutation((root, root), (pin, stage), None, admin, |_, _, _| Ok(()))
+        .unwrap();
+    v.close(pin).unwrap();
+    assert_eq!(v.stat(stage), Err(NotFound));
+    assert_eq!(v.stat(FILE), Err(NotFound));
+    assert_eq!(v.minix_usage(mount).unwrap(), baseline);
+    v.close(source).unwrap();
+    let reopened = v.open("/source").unwrap();
+    bytes.fill(0);
+    assert_eq!(v.read(reopened, 0, &mut bytes), Ok(data.len()));
+    assert_eq!(bytes, data);
+    fs::write(scratch("source-after-enospc"), bytes).unwrap();
+    for h in [reopened, dir, root] {
+        v.close(h).unwrap();
+    }
+    v.unmount(mount).unwrap();
+    check(&image);
+}
+
+#[test]
+#[ignore]
+fn guarded_nested_utf8_roundtrip_and_move() {
+    let image = small("transfer-names.img");
+    let mut v = namespace();
+    let admin = Credential { uid: 0, gid: 0 };
+    let mount = v.mount_minix_rw(ROOT, 42, disk(&image), clock).unwrap();
+    let root = v.open("/").unwrap();
+    let nested = "/mnt/minix-test/a/b";
+    let moved = "/mnt/minix-test/moved";
+    for path in ["/from", "/to", "/mnt/minix-test/a", nested, moved] {
+        v.mkdir(path, 0, 0, 0o700).unwrap();
+    }
+    let dir = v.open(nested).unwrap();
+    let tmp = v.open("/to").unwrap();
+    let names = [
+        "سلام.txt",
+        "العربية.txt",
+        "متن English ۱۲۳.txt",
+        "سَلام.txt",
+        "می‌روم (۱).txt",
+    ];
+    for name in names {
+        let input = format!("/from/{name}");
+        let source = v.create_file_exclusive(&input, 0, 0, 0o600).unwrap();
+        assert_eq!(v.write(source, 0, name.as_bytes()), Ok(name.len()));
+        v.close(source).unwrap();
+        for (src, base, parent) in [("/from", nested, dir), (nested, "/to", tmp)] {
+            let source = v.open(&format!("{src}/{name}")).unwrap();
+            let mut data = [0; 60];
+            let size = v.read(source, 0, &mut data).unwrap();
+            assert_eq!(&data[..size], name.as_bytes());
+            let stage = format!("{base}/.stage");
+            let dest = format!("{base}/{name}");
+            let (pin, _) = v
+                .guarded_transfer_create(
+                    (root, root),
+                    (parent, &stage),
+                    admin,
+                    0o600,
+                    false,
+                    |_, _| Ok(()),
+                )
+                .unwrap();
+            assert_eq!(v.write(pin, 0, &data[..size]), Ok(size));
+            if parent == dir {
+                v.sync_file(pin).unwrap();
+            }
+            v.guard_file_mutation(
+                (root, root),
+                (pin, &stage),
+                Some((&dest, parent)),
+                admin,
+                |_, _, _| Ok(()),
+            )
+            .unwrap();
+            v.close(pin).unwrap();
+            v.close(source).unwrap();
+            assert_eq!(v.stat(&stage), Err(NotFound));
+            let out = v.open(&dest).unwrap();
+            data.fill(0);
+            assert_eq!(v.read(out, 0, &mut data), Ok(size));
+            assert_eq!(&data[..size], name.as_bytes());
+            v.close(out).unwrap();
+        }
+        let old = format!("{nested}/{name}");
+        v.rename_no_replace(&old, &format!("{moved}/{name}"))
+            .unwrap();
+        assert_eq!(v.stat(&old), Err(NotFound));
+    }
+    for h in [dir, tmp, root] {
+        v.close(h).unwrap();
+    }
+    v.unmount(mount).unwrap();
+    let mount = v.mount_minix_rw(ROOT, 42, disk(&image), clock).unwrap();
+    for base in ["/from", "/to", moved] {
+        let mut actual = vec![];
+        v.read_dir(base, &mut |entry| {
+            actual.push(entry.name[..entry.name_len as usize].to_vec());
+            true
+        })
+        .unwrap();
+        actual.sort();
+        let mut expected = names.map(str::as_bytes);
+        expected.sort();
+        assert_eq!(actual, expected);
+        for name in names {
+            let file = v.open(&format!("{base}/{name}")).unwrap();
+            let mut bytes = [0; 60];
+            let n = v.read(file, 0, &mut bytes).unwrap();
+            assert_eq!(&bytes[..n], name.as_bytes());
+            v.close(file).unwrap();
+        }
+    }
+    v.unmount(mount).unwrap();
+    check(&image);
+}
