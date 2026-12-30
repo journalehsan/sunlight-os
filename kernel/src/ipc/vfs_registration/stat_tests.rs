@@ -211,6 +211,7 @@ fn successful_metadata_is_owned_until_exact_caller_takes_result() {
         gid: 100,
         links: 1,
         size: 42,
+        atime_ns: 0,
         mtime_ns: 0,
         ctime_ns: 0,
     };
@@ -574,6 +575,7 @@ fn native_stat_record_preserves_layout_types_and_rejects_invalid_metadata() {
             gid: 456,
             links: 7,
             size: u64::MAX - 4,
+            atime_ns: 0,
             mtime_ns: 0,
             ctime_ns: 0,
         };
@@ -648,6 +650,7 @@ fn linux_stat_record_uses_object_identity_and_checks_signed_size() {
             gid: 456,
             links: 7,
             size: 513,
+            atime_ns: 0,
             mtime_ns: 0,
             ctime_ns: 0,
         };

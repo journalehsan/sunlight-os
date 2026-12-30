@@ -9623,7 +9623,7 @@ fn fill_linux_stat(stat: &sunlight_fs::vfs::FileStat, ino: u64) -> [u8; 144] {
     record[48..56].copy_from_slice(&(stat.size as u64).to_le_bytes());
     record[56..64].copy_from_slice(&4096u64.to_le_bytes());
     record[64..72].copy_from_slice(&((stat.size as u64 + 511) / 512).to_le_bytes());
-    crate::ipc::vfs_registration::write_linux_times(&mut record, stat.mtime_ns, stat.ctime_ns);
+    crate::ipc::vfs_registration::write_linux_times(&mut record, stat.atime_ns, stat.mtime_ns, stat.ctime_ns);
     record
 }
 
@@ -9631,7 +9631,7 @@ fn fill_linux_stat(stat: &sunlight_fs::vfs::FileStat, ino: u64) -> [u8; 144] {
 /// `struct stat` layout for compat callers. The native record already encodes
 /// the file-type bits in `mode`, so it maps directly; the inode has no path to
 /// hash, so the caller passes a stable per-description value.
-fn fill_linux_stat_from_native(record: &[u8; 40], ino: u64) -> [u8; 144] {
+fn fill_linux_stat_from_native(record: &[u8; ::sunlight_ipc::vfs_rpc::file_transport::STAT_BYTES], ino: u64) -> [u8; 144] {
     let size = u64::from_le_bytes(record[0..8].try_into().unwrap());
     let uid = u32::from_le_bytes(record[8..12].try_into().unwrap());
     let gid = u32::from_le_bytes(record[12..16].try_into().unwrap());
@@ -9650,7 +9650,8 @@ fn fill_linux_stat_from_native(record: &[u8; 40], ino: u64) -> [u8; 144] {
     linux[64..72].copy_from_slice(&((size + 511) / 512).to_le_bytes());
     let mtime_ns = u64::from_le_bytes(record[24..32].try_into().unwrap());
     let ctime_ns = u64::from_le_bytes(record[32..40].try_into().unwrap());
-    crate::ipc::vfs_registration::write_linux_times(&mut linux, mtime_ns, ctime_ns);
+    let atime_ns = u64::from_le_bytes(record[40..48].try_into().unwrap());
+    crate::ipc::vfs_registration::write_linux_times(&mut linux, atime_ns, mtime_ns, ctime_ns);
     linux
 }
 
@@ -14778,7 +14779,7 @@ fn sys_fstat_with_times(frame: &mut SyscallFrame, timestamps: bool) -> u64 {
                         Err(error) => error,
                     }
                 } else {
-                    let length = if timestamps { api::STAT_BYTES } else { api::NATIVE_STAT_BYTES };
+                    let length = if timestamps { api::NATIVE_TIMED_BYTES } else { api::NATIVE_STAT_BYTES };
                     match copy_to_user(frame.rsi, &completion.payload[..length]) {
                         Ok(()) => 0,
                         Err(error) => error,

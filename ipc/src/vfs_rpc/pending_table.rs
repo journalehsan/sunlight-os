@@ -561,6 +561,7 @@ mod tests {
             gid: 6,
             links: 1,
             size: 99,
+            atime_ns: 0,
             mtime_ns: 0,
             ctime_ns: 0,
         };

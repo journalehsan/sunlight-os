@@ -14,7 +14,7 @@ pub struct ReplyMessage<'a> {
     pub output: &'a [u8],
 }
 
-pub const METADATA_BYTES: usize = 72;
+pub const METADATA_BYTES: usize = 80;
 pub const OPEN_BYTES: usize = 8 + METADATA_BYTES;
 pub const DIRECTORY_HEADER_BYTES: usize = 16;
 pub const MAX_NAME_BYTES: usize = 255;
@@ -94,6 +94,7 @@ pub struct Metadata {
     pub size: u64,
     pub mtime_ns: u64,
     pub ctime_ns: u64,
+    pub atime_ns: u64,
 }
 impl Metadata {
     fn decode(r: &mut Reader<'_>) -> Result<Self, ProtocolError> {
@@ -107,6 +108,7 @@ impl Metadata {
             size: r.u64()?,
             mtime_ns: r.u64()?,
             ctime_ns: r.u64()?,
+            atime_ns: r.u64()?,
         };
         if value.mode & !0o7777 != 0 {
             return Err(ProtocolError::Encoding);
@@ -125,7 +127,8 @@ impl Metadata {
         w.u32(self.links)?;
         w.u64(self.size)?;
         w.u64(self.mtime_ns)?;
-        w.u64(self.ctime_ns)
+        w.u64(self.ctime_ns)?;
+        w.u64(self.atime_ns)
     }
 }
 
@@ -424,6 +427,7 @@ mod tests {
         size: u64::MAX,
         mtime_ns: 12_340_000_000,
         ctime_ns: 23_450_000_000,
+        atime_ns: 34_560_000_000,
     };
     fn success(bytes: &[u8]) -> Completion {
         Completion {

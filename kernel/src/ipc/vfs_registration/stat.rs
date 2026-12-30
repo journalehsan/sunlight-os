@@ -496,13 +496,13 @@ fn linux_record(bytes: &[u8]) -> Result<[u8; 144], u64> {
     record[48..56].copy_from_slice(&metadata.size.to_le_bytes());
     record[56..64].copy_from_slice(&4096u64.to_le_bytes());
     record[64..72].copy_from_slice(&metadata.size.div_ceil(512).to_le_bytes());
-    write_linux_times(&mut record, metadata.mtime_ns, metadata.ctime_ns);
+    write_linux_times(&mut record, metadata.atime_ns, metadata.mtime_ns, metadata.ctime_ns);
     Ok(record)
 }
 
-pub(crate) fn write_linux_times(record: &mut [u8; 144], mtime_ns: u64, ctime_ns: u64) {
+pub(crate) fn write_linux_times(record: &mut [u8; 144], atime_ns: u64, mtime_ns: u64, ctime_ns: u64) {
     const NS: u64 = 1_000_000_000;
-    for (offset, time) in [(88, mtime_ns), (104, ctime_ns)] {
+    for (offset, time) in [(72, atime_ns), (88, mtime_ns), (104, ctime_ns)] {
         record[offset..offset + 8].copy_from_slice(&(time / NS).to_le_bytes());
         record[offset + 8..offset + 16].copy_from_slice(&(time % NS).to_le_bytes());
     }

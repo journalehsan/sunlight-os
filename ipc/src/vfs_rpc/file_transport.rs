@@ -31,6 +31,7 @@ pub const INVENTORY_STORAGE: u64 = 15;
 pub const UNMOUNT_STORAGE: u64 = 16;
 pub const MOUNTINFO: u64 = 17;
 pub const STATFS: u64 = 18;
+pub const STATFS_MINIX3: u32 = 0x4d5a;
 pub const STATFS_VFAT: u32 = 0x4d44;
 pub const STATFS_TMPFS: u32 = 0x0102_1994;
 pub const MKDIR: u64 = 19;
@@ -220,7 +221,7 @@ pub fn valid_volume_info(payload: &[u8]) -> bool {
         return false;
     }
     let kind = u32::from_le_bytes(payload[12..16].try_into().unwrap());
-    matches!(kind, STATFS_VFAT | STATFS_TMPFS)
+    matches!(kind, STATFS_VFAT | STATFS_TMPFS | STATFS_MINIX3)
         && (valid_statfs(&payload[..16]) || (payload[..12] == [0; 12] && kind == STATFS_VFAT))
         && payload[16] <= 1
         && payload[17..21] == [0; 4]
@@ -238,7 +239,7 @@ fn valid_statfs(payload: &[u8]) -> bool {
     }
     let mut word = || u32::from_le_bytes(words.next().unwrap().try_into().unwrap());
     let (unit, blocks, free, kind) = (word(), word(), word(), word());
-    unit.is_power_of_two() && free <= blocks && matches!(kind, STATFS_VFAT | STATFS_TMPFS)
+    unit.is_power_of_two() && free <= blocks && matches!(kind, STATFS_VFAT | STATFS_TMPFS | STATFS_MINIX3)
 }
 
 pub fn mount_mutation(op: u64) -> bool {
@@ -325,7 +326,9 @@ pub const SEEK_END: u64 = 2;
 /// Native 24-byte fstat record. This is the same layout returned by the
 /// existing native `fstat` syscall, so a copied reply needs no ABI change.
 pub const NATIVE_STAT_BYTES: usize = 24;
-pub const STAT_BYTES: usize = NATIVE_STAT_BYTES + 16;
+pub const NATIVE_TIMED_BYTES: usize = NATIVE_STAT_BYTES + 16;
+// Append access time only to the coordinated service reply.
+pub const STAT_BYTES: usize = NATIVE_TIMED_BYTES + 8;
 pub const TRANSFER_BYTES: usize = 24;
 
 /// Structural request view. Authentication remains a transport prerequisite.
@@ -1154,7 +1157,7 @@ pub fn encode_native_stat(
     mode: u16,
     kind: u8,
     links: u32,
-    times_ns: [u64; 2],
+    times_ns: [u64; 3],
 ) -> [u8; STAT_BYTES] {
     let mut record = [0; STAT_BYTES];
     record[..8].copy_from_slice(&size.to_le_bytes());
@@ -1169,6 +1172,7 @@ pub fn encode_native_stat(
     record[20..24].copy_from_slice(&links.to_le_bytes());
     record[24..32].copy_from_slice(&times_ns[0].to_le_bytes());
     record[32..40].copy_from_slice(&times_ns[1].to_le_bytes());
+    record[40..48].copy_from_slice(&times_ns[2].to_le_bytes());
     record
 }
 
@@ -1704,7 +1708,8 @@ mod tests {
 
     #[test]
     fn native_stat_record_matches_existing_layout() {
-        let record = encode_native_stat(6, 71, 72, 0o600, 1, 1, [0; 2]);
+        let record = encode_native_stat(6, 71, 72, 0o600, 1, 1, [0, 0, 42]);
+        assert_eq!(&record[40..], &42u64.to_le_bytes());
         assert_eq!(&record[..8], &6u64.to_le_bytes());
         assert_eq!(&record[8..12], &71u32.to_le_bytes());
         assert_eq!(&record[12..16], &72u32.to_le_bytes());

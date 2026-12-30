@@ -1263,7 +1263,7 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
                         stat.mode,
                         kind,
                         stat.nlinks,
-                        [stat.mtime_ns, stat.ctime_ns],
+                        [stat.mtime_ns, stat.ctime_ns, stat.atime_ns],
                     );
                     reply(0, 0, 0, &record)
                 }
