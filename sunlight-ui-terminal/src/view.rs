@@ -246,6 +246,20 @@ impl TerminalView {
                     .min(g.scrollback_len().min(self.scrollback_limit));
                 self.selection = None;
             }
+            Event::Key('\x03')
+            | Event::KeyPress {
+                keycode: 0x2e,
+                ctrl: true,
+                shift: false,
+                alt: false,
+                super_key: false,
+                pressed: true,
+                ..
+            } if self.focused() && !t.backend().raw_control_keys() => {
+                t.interrupt()?;
+                self.offset = 0;
+                self.selection = None;
+            }
             Event::Key(ch) if self.focused() => {
                 let ch = match ch {
                     '\n' => '\r',

@@ -1,9 +1,11 @@
 use super::*;
+use crate::transport::Transport;
 use sunlight_ui_chronos::{ChronosView, GuestState};
 #[cfg(target_os = "linux")]
 use sunlight_ui_terminal::hosted::LinuxPtyBackend as Backend;
 #[cfg(target_os = "none")]
 use sunlight_ui_terminal::native::NativePtyBackend as Backend;
+use sunlight_ui_terminal::TerminalBackend;
 use sunlight_ui_terminal::{Error, Status, Terminal, TerminalView};
 
 pub struct Guest {
@@ -33,7 +35,7 @@ impl Guest {
 pub enum Pane {
     Shell {
         view: TerminalView,
-        term: Terminal<Backend>,
+        term: Terminal<Transport>,
         due: u64,
     },
     Guest(Guest),
@@ -64,8 +66,7 @@ impl Pane {
                     save_failed: false,
                 }))
             }
-            Launch::Console => return Err(Error::Launch),
-            Launch::Ssh | Launch::Pty => {
+            Launch::Console | Launch::Ssh | Launch::Pty => {
                 #[cfg(feature = "font-pilot")]
                 let font = settings
                     .pixels
@@ -79,6 +80,26 @@ impl Pane {
                 let mut view = TerminalView::new(font);
                 view.scrollback_limit = settings.history;
                 let size = view.layout(area);
+                if matches!(profile.backend, Launch::Console) {
+                    if profile.theme != "moonlight" || profile.default_program != "prism" {
+                        return Err(Error::Launch);
+                    }
+                    let palette = moonlight();
+                    view.palette = Some(palette.ansi);
+                    view.selection_color = Some(palette.selection);
+                    view.cursor_color = Some(palette.cursor);
+                    use crate::conhost::pipe::ConsoleBackend;
+                    #[cfg(target_os = "linux")]
+                    let mut backend = ConsoleBackend::spawn(crate::conhost::run)?;
+                    #[cfg(target_os = "none")]
+                    let mut backend = ConsoleBackend::spawn()?;
+                    backend.resize(size.columns, size.rows)?;
+                    return Ok(Self::Shell {
+                        term: Terminal::new(Transport::Console(backend), size)?,
+                        view,
+                        due: 0,
+                    });
+                }
                 #[cfg(target_os = "none")]
                 let backend = {
                     if profile.kind == Kind::Ssh {
@@ -114,7 +135,7 @@ impl Pane {
                     Backend::spawn(&mut cmd, size).map_err(|_| Error::Launch)?
                 };
                 Ok(Self::Shell {
-                    term: Terminal::new(backend, size)?,
+                    term: Terminal::new(Transport::Stream(backend), size)?,
                     view,
                     due: 0,
                 })
@@ -191,7 +212,11 @@ impl Pane {
                         {
                             0
                         } else {
-                            u64::MAX
+                            if matches!(term.backend(), Transport::Console(_)) {
+                                time + 75
+                            } else {
+                                u64::MAX
+                            }
                         };
                     }
                     #[cfg(target_os = "linux")]
@@ -206,6 +231,9 @@ impl Pane {
                     let input_only = matches!(event, Event::Key(_) | Event::KeyPress { .. })
                         && view.offset() == 0
                         && !view.has_selection();
+                    if matches!(event, Event::Key(_) | Event::KeyPress { pressed: true, .. }) {
+                        *due = 0;
+                    }
                     let r = view.update(event, term);
                     if term.pending() > before {
                         *due = 0;
@@ -230,7 +258,7 @@ impl Pane {
                     Ok(dirty) => dirty,
                     Err(Error::Clipboard | Error::Backpressure) => false,
                     Err(e) => {
-                        *self = Self::End(format!("PTY error: {e:?}"));
+                        *self = Self::End(format!("Terminal error: {e:?}"));
                         true
                     }
                 }
@@ -269,7 +297,7 @@ impl Pane {
         match self {
             Self::Shell { term, view, .. } => {
                 if term.resize(view.layout(area)).is_err() {
-                    *self = Self::End("PTY resize failed".into());
+                    *self = Self::End("Terminal resize failed".into());
                     self.draw(c, t, area);
                 } else {
                     view.draw(c, t, term.core())

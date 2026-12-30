@@ -19,6 +19,11 @@ pub trait TerminalBackend {
     fn close(&mut self) -> Result<(), Error>;
     fn poll(&mut self, out: &mut dyn FnMut(&[u8])) -> Result<PollState, Error>;
 
+    /// Raw stream editors own their control keys. Console sessions use
+    /// the out-of-band interrupt action for the physical Ctrl+C chord.
+    fn raw_control_keys(&self) -> bool {
+        false
+    }
     fn resize_window(&mut self, size: Size) -> Result<(), Error> {
         self.resize(size.columns, size.rows)
     }
@@ -34,6 +39,9 @@ pub trait TerminalBackend {
 
 /// Compatibility for stream transports with pixel sizes and OSC framing.
 impl<T: crate::TerminalSession> TerminalBackend for T {
+    fn raw_control_keys(&self) -> bool {
+        true
+    }
     fn write_input(&mut self, data: &[u8]) -> Result<usize, Error> {
         self.write(data)
     }

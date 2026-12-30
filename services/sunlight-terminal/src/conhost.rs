@@ -182,6 +182,9 @@ impl<W: FnMut(&[u8])> Host<W> {
             Event::CtrlCEvent => {
                 self.line.clear();
                 self.queue.retain(|e| *e == Event::CtrlCEvent);
+                if self.queue.len() >= 8192 {
+                    return Err(Error::Backpressure);
+                }
                 self.queue.push_back(event)
             }
             Event::Key(_) => {
@@ -232,3 +235,6 @@ impl<W: FnMut(&[u8])> Host<W> {
         Read::Pending
     }
 }
+
+mod runtime;
+pub use runtime::run;

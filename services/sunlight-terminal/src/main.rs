@@ -6,13 +6,14 @@ use sunlight_ui::{
     request_close, App, Canvas, Color, DesktopShortcut, Event, Point, Rect, Theme, WindowAction,
     WindowConfig, WindowDecoration, WindowEvent,
 };
-use sunlight_ui_terminal::TerminalSession;
 mod chrome;
 pub mod conhost;
 mod pane;
+mod prism;
 mod profile;
 #[cfg(target_os = "none")]
 mod storage;
+mod transport;
 use chrome::*;
 use pane::Pane;
 use profile::*;
@@ -508,6 +509,13 @@ pub extern "C" fn _start(argc: u64, argv: *const *const u8, env: *const *const u
             continue;
         }
         let arg = unsafe { core::slice::from_raw_parts(ptr, n) };
+        if arg == b"--prism-conhost" {
+            ProcessExit::exit(conhost::run(conhost::pipe::Service::native()).into())
+        }
+        if arg == b"--profile=prism" {
+            host.settings.default = PROFILES[3];
+            continue;
+        }
         if arg == b"--profile=chronos"
             || arg.starts_with(libc::sun_exec::TERMINAL_APP_ARG)
             || arg.starts_with(b"--cwd=/")

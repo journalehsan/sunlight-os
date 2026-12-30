@@ -435,3 +435,69 @@ fn wide_title_boundary() {
     assert_eq!(clipped_title("0界x", 1, 2 * unit), "0");
     assert_eq!(clipped_title("0界x", 1, 3 * unit), "0界");
 }
+
+#[test]
+fn prism_profile_builtins_child_interrupt_and_exit() {
+    let mut h = Host::new(Settings::default());
+    h.on_ready();
+    h.menu = Some(1);
+    h.update(Event::Key('\r'));
+    assert_eq!(h.tabs[1].profile.kind, Kind::Windows);
+    let Pane::Shell { term, view, .. } = &h.tabs[1].pane else {
+        panic!("missing console")
+    };
+    assert!(matches!(
+        term.backend(),
+        crate::transport::Transport::Console(_)
+    ));
+    assert_eq!(view.palette, Some(moonlight().ansi));
+    let send = |h: &mut Host, s: &str| {
+        for c in s.chars().chain(['\r']) {
+            h.update(Event::Key(c));
+        }
+    };
+    wait(&mut h, |h| screen(&h.tabs[1]).contains("> "));
+    send(&mut h, "echo hello");
+    wait(&mut h, |h| screen(&h.tabs[1]).matches("hello").count() == 2);
+    send(&mut h, "cd /tmp");
+    wait(&mut h, |h| screen(&h.tabs[1]).contains("/tmp +"));
+    send(&mut h, "help");
+    wait(&mut h, |h| screen(&h.tabs[1]).contains("set NAME=value"));
+    send(&mut h, "pwd");
+    send(&mut h, "set FOO=bar");
+    send(&mut h, "set");
+    wait(&mut h, |h| {
+        screen(&h.tabs[1]).matches("FOO=bar").count() == 2
+    });
+    send(&mut h, "/bin/sh -c 'exit 23'");
+    wait(&mut h, |h| screen(&h.tabs[1]).contains("!23"));
+    send(&mut h, "/bin/sh -c 'echo running-$FOO; exec sleep 30'");
+    wait(&mut h, |h| screen(&h.tabs[1]).contains("running-bar"));
+    h.update(Event::key_press(0x2e, true, false, true, false, false));
+    wait(&mut h, |h| screen(&h.tabs[1]).contains("!130"));
+    send(&mut h, "echo resumed");
+    wait(&mut h, |h| {
+        screen(&h.tabs[1]).matches("resumed").count() == 2
+    });
+    assert!(h.poll_timeout_ms() > 0);
+    h.select(0);
+    h.select(1);
+    assert!(screen(&h.tabs[1]).contains("!130"));
+    let Pane::Shell { term, .. } = &h.tabs[1].pane else {
+        panic!()
+    };
+    let grid = term.core();
+    for row in 0..grid.rows {
+        let text = (0..grid.cols)
+            .map(|col| grid.cell(row, col).ch)
+            .collect::<String>();
+        if !text.trim().is_empty() {
+            println!("{}", text.trim_end())
+        }
+    }
+    send(&mut h, "exit 7");
+    wait(
+        &mut h,
+        |h| matches!(&h.tabs[1].pane,Pane::End(msg) if msg=="Process exited with status 7"),
+    );
+}

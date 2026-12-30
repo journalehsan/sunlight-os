@@ -84,3 +84,48 @@ fn view_is_transport_independent() {
         );
     }
 }
+
+#[test]
+fn ctrl_c_is_a_single_event_without_input_bytes() {
+    use sunlight_ui::{Event, Rect};
+    use sunlight_ui_terminal::TerminalView;
+    let mut view = TerminalView::new(None);
+    view.set_focus(true);
+    let mut t =
+        TerminalSession::new(Fake::default(), view.layout(Rect::new(0, 0, 800, 400))).unwrap();
+    for pressed in [true, false] {
+        view.update(
+            Event::key_press(0x2e, pressed, false, true, false, false),
+            &mut t,
+        )
+        .unwrap();
+    }
+    assert_eq!(t.backend().signals, 1);
+    assert_eq!(t.pending(), 0);
+}
+
+#[cfg(all(target_os = "linux", feature = "hosted"))]
+#[test]
+fn explicit_interrupt_signals_the_pty_foreground_group() {
+    use sunlight_ui_terminal::{hosted::LinuxPtyBackend, Status};
+    let size = Size::new(80, 24, 0, 0);
+    let backend = LinuxPtyBackend::spawn(
+        std::process::Command::new("/bin/sh")
+            .args(["-c", "trap 'exit 42' INT; echo ready; read line"]),
+        size,
+    )
+    .unwrap();
+    let mut session = TerminalSession::new(backend, size).unwrap();
+    let end = std::time::Instant::now() + std::time::Duration::from_secs(3);
+    let mut signalled = false;
+    while session.status() == Status::Running {
+        session.pump().unwrap();
+        if !signalled && session.core().cell(0, 0).ch == 'r' {
+            session.interrupt().unwrap();
+            signalled = true;
+        }
+        assert!(std::time::Instant::now() < end);
+        std::thread::sleep(std::time::Duration::from_millis(2));
+    }
+    assert_eq!(session.status(), Status::Exited(Some(42)));
+}
