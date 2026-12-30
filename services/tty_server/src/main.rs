@@ -1494,6 +1494,8 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
     let mut phase3_6_done = false;
     let mut local_input = sunlight_kbd::Keyboard::default();
     let mut local_uid = None;
+    let mut seat_owner = sunlight_tty::login::InputField::new();
+    let mut seat_uid = 0;
     let mut local_focus = None;
     let mut session_keys = sunlight_tty::session_keys::SessionKeys::default();
     loop {
@@ -1636,6 +1638,22 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                         if pressed && _ctrl {
                             match keycode {
                                 KEY_F1 => {
+                                    if tab_count > 0
+                                        && active_vt == VirtualTerminal::Desktop
+                                        && !desktop_session.is_some_and(|handle| {
+                                            matches!(
+                                                query_desktop_session(
+                                                    handle,
+                                                    SESSION_QUERY_TIMEOUT_MS
+                                                ),
+                                                Some(
+                                                    SessionState::Running | SessionState::Degraded
+                                                )
+                                            )
+                                        })
+                                    {
+                                        break 'kbd;
+                                    }
                                     let switching_to_tty = active_vt != VirtualTerminal::Tty;
                                     if switching_to_tty {
                                         let deactivated = send_display_request(
@@ -1651,6 +1669,10 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                     desktop_pointer_release_gate = false;
                                     mouse.activate(fb32_w, fb32_h);
                                     if tab_count > 0 {
+                                        login.password.clear();
+                                        login.password_visible = false;
+                                        local_input = sunlight_kbd::Keyboard::load(seat_uid);
+                                        local_uid = Some(seat_uid);
                                         logged_in = true; // do not redraw the login over the shell
                                         state = TtyState::Shell;
                                         if has_fb {
@@ -1727,6 +1749,15 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                         }
 
                         if pressed {
+                            if (tab_count != 0 || desktop_session.is_some())
+                                && !login.allow_retained_login(
+                                    &seat_owner,
+                                    tab_count != 0,
+                                    ascii_opt,
+                                )
+                            {
+                                break 'kbd;
+                            }
                             match login
                                 .handle_key_event_with_shift(keycode, pressed, shift, ascii_opt)
                             {
@@ -1787,6 +1818,8 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                                 break 'kbd;
                                             }
 
+                                            seat_owner = login.users[login.selected_user_idx];
+                                            seat_uid = uid;
                                             local_input = sunlight_kbd::Keyboard::load(uid);
                                             local_uid = Some(uid);
                                             state = TtyState::Shell;
@@ -1848,6 +1881,8 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                             if session_foundation_gate_enabled() {
                                                 session_foundation_log("LOGIN_HANDOFF PASS");
                                             }
+                                            seat_owner = login.users[login.selected_user_idx];
+                                            seat_uid = uid;
                                             activate_desktop_session(
                                                 handle,
                                                 &mut display_cap,
@@ -2026,6 +2061,22 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                         if pressed && ctrl {
                             match keycode {
                                 KEY_F1 => {
+                                    if tab_count > 0
+                                        && active_vt == VirtualTerminal::Desktop
+                                        && !desktop_session.is_some_and(|handle| {
+                                            matches!(
+                                                query_desktop_session(
+                                                    handle,
+                                                    SESSION_QUERY_TIMEOUT_MS
+                                                ),
+                                                Some(
+                                                    SessionState::Running | SessionState::Degraded
+                                                )
+                                            )
+                                        })
+                                    {
+                                        break 'kbd;
+                                    }
                                     let switching_to_tty = active_vt != VirtualTerminal::Tty;
                                     if switching_to_tty {
                                         let deactivated = send_display_request(

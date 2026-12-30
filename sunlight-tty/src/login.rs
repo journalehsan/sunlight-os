@@ -166,6 +166,36 @@ impl LoginScreen {
         }
     }
 
+    /// A second login on a seat with retained sessions must not merge
+    /// different accounts or introduce another independent TTY login.
+    /// Check before requesting an authentication proof.
+    pub fn allow_retained_login(
+        &mut self,
+        owner: &InputField,
+        has_tty: bool,
+        ascii: Option<u8>,
+    ) -> bool {
+        if !matches!(ascii, Some(b'\n' | b'\r'))
+            || !matches!(self.focus, FocusArea::Password | FocusArea::Dropdown)
+        {
+            return true;
+        }
+        let selected = &self.users[self.selected_user_idx];
+        if selected.buf[..selected.len] == owner.buf[..owner.len]
+            && !(has_tty && self.session == SessionType::Tty)
+        {
+            return true;
+        }
+        self.password.clear();
+        self.password_visible = false;
+        self.message = if has_tty {
+            "TTY retained. Ctrl+F1 to return or log out."
+        } else {
+            "Log out of the current desktop first."
+        };
+        false
+    }
+
     /// Handle a key event. Returns the login result.
     pub fn handle_key_ascii(&mut self, ascii: u8) -> LoginResult {
         self.handle_key_event_with_shift(0, true, false, Some(ascii))
@@ -448,6 +478,23 @@ mod tests {
     };
     use sunlight_ipc::CapabilityToken;
     use sunlight_uac::auth::AuthSuccess;
+
+    #[test]
+    fn retained_panels_reject_another_account_before_authentication() {
+        let mut login = LoginScreen::new();
+        let owner = login.users[0];
+        login.focus = FocusArea::Password;
+        login.session = SessionType::Desktop;
+        login.selected_user_idx = 1;
+        login.password.push(b'x');
+        assert!(!login.allow_retained_login(&owner, true, Some(b'\n')));
+        assert_eq!(login.password.len, 0);
+        login.selected_user_idx = 0;
+        assert!(login.allow_retained_login(&owner, true, Some(b'\n')));
+        login.session = SessionType::Tty;
+        assert!(!login.allow_retained_login(&owner, true, Some(b'\r')));
+        assert!(login.allow_retained_login(&owner, false, Some(b'\r')));
+    }
 
     #[test]
     fn desktop_default_and_explicit_tty_preserve_authenticated_identity() {
