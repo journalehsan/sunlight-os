@@ -824,7 +824,7 @@ impl Runtime {
             .drives
             .read_file(&path)
             .map_err(|_| LoaderError::UnsupportedExecutableFormat)?
-            .to_vec();
+            .into_owned();
         let parent_psp = self.active_process.psp_segment;
         let inherited_environment = self.environment_bytes(requested_environment)?;
         // Reserve the environment before the executable can request the largest block.
@@ -1002,6 +1002,33 @@ impl Runtime {
         self.pending_input = None;
         self.dos_scan_tail = None;
         self.state = GuestState::Running;
+    }
+
+    pub fn mount_directory(
+        &mut self,
+        letter: crate::DosDrive,
+        access: crate::DriveAccess,
+        backend: alloc::rc::Rc<dyn crate::DirectoryBackend>,
+    ) -> Result<(), crate::DosError> {
+        self.check_drive_idle(letter)?;
+        self.drives.mount(letter, access, backend)
+    }
+
+    fn check_drive_idle(&self, letter: crate::DosDrive) -> Result<(), crate::DosError> {
+        if self.handles.uses(letter)
+            || self
+                .parents
+                .iter()
+                .any(|p| p.handles.uses(letter) || p.current_drive == letter)
+        {
+            return Err(crate::DosError::AccessDenied);
+        }
+        Ok(())
+    }
+
+    pub fn unmount_directory(&mut self, letter: crate::DosDrive) -> Result<(), crate::DosError> {
+        self.check_drive_idle(letter)?;
+        self.drives.unmount(letter)
     }
 
     pub fn drives(&self) -> &DriveTable {
@@ -3586,7 +3613,7 @@ fn environment_paragraphs() -> Result<u16, LoaderError> {
     })
 }
 
-fn civil_from_days(days: i64) -> (i32, u8, u8) {
+pub(crate) fn civil_from_days(days: i64) -> (i32, u8, u8) {
     let days = days + 719_468;
     let era = if days >= 0 { days } else { days - 146_096 } / 146_097;
     let day_of_era = days - era * 146_097;

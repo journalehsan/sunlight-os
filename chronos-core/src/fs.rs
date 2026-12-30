@@ -2,12 +2,15 @@
 //! and bytes; host paths, descriptors, and capabilities stay in the native
 //! Chronos adapter.
 
+mod directory;
 use alloc::{
     collections::{BTreeMap, BTreeSet},
+    rc::Rc,
     string::{String, ToString},
     vec,
     vec::Vec,
 };
+pub use directory::DirectoryBackend;
 
 pub const MAX_DOS_PATH: usize = 240;
 pub const MAX_DOS_COMPONENT: usize = 63;
@@ -33,6 +36,7 @@ pub enum DosError {
     InvalidMemoryBlock = 9,
     InvalidDrive = 15,
     NoMoreFiles = 18,
+    FileExists = 80,
 }
 
 impl DosError {
@@ -45,6 +49,9 @@ impl DosError {
 pub enum DosDrive {
     C,
     D,
+    H,
+    R,
+    S,
     T,
 }
 
@@ -53,6 +60,9 @@ impl DosDrive {
         match self {
             Self::C => 2,
             Self::D => 3,
+            Self::H => 7,
+            Self::R => 17,
+            Self::S => 18,
             Self::T => 19,
         }
     }
@@ -61,6 +71,9 @@ impl DosDrive {
         match self {
             Self::C => b'C',
             Self::D => b'D',
+            Self::H => b'H',
+            Self::R => b'R',
+            Self::S => b'S',
             Self::T => b'T',
         }
     }
@@ -69,6 +82,9 @@ impl DosDrive {
         match number {
             2 => Some(Self::C),
             3 => Some(Self::D),
+            7 => Some(Self::H),
+            17 => Some(Self::R),
+            18 => Some(Self::S),
             19 => Some(Self::T),
             _ => None,
         }
@@ -78,6 +94,9 @@ impl DosDrive {
         match byte.to_ascii_uppercase() {
             b'C' => Some(Self::C),
             b'D' => Some(Self::D),
+            b'H' => Some(Self::H),
+            b'R' => Some(Self::R),
+            b'S' => Some(Self::S),
             b'T' => Some(Self::T),
             _ => None,
         }
@@ -275,7 +294,8 @@ pub struct MountedDrive {
     space: Option<DriveSpace>,
     /// Read-only Program + Dependencies content.  `C:` uses this map; direct
     /// launches may use it with an empty persistent overlay.
-    base: BTreeMap<String, DosEntry>,
+    base: Rc<BTreeMap<String, DosEntry>>,
+    directory: Option<directory::Directory>,
     overlay: BTreeMap<String, DosEntry>,
     tombstones: BTreeSet<String>,
 }
@@ -286,7 +306,8 @@ impl MountedDrive {
             access,
             current_directory: String::new(),
             space: None,
-            base: BTreeMap::new(),
+            base: Rc::default(),
+            directory: None,
             overlay: BTreeMap::new(),
             tombstones: BTreeSet::new(),
         }
@@ -364,7 +385,9 @@ impl DriveTable {
 
     pub fn set_access(&mut self, drive: DosDrive, access: DriveAccess) {
         if let Some(mounted) = self.drives.get_mut(&drive) {
-            mounted.access = access;
+            if drive != DosDrive::R && mounted.directory.is_none() {
+                mounted.access = access;
+            }
         }
     }
 
@@ -386,7 +409,15 @@ impl DriveTable {
     }
 
     pub fn mounted_count(&self) -> u8 {
-        self.drives.len().min(u8::MAX as usize) as u8
+        self.drives.len() as u8
+    }
+
+    pub fn drive_limit(&self) -> u8 {
+        self.drives
+            .keys()
+            .map(|d| d.number() + 1)
+            .max()
+            .unwrap_or(0)
     }
 
     pub fn select(&mut self, drive: DosDrive) -> Result<(), DosError> {
@@ -410,6 +441,18 @@ impl DriveTable {
             .drives
             .get_mut(&path.drive)
             .ok_or(DosError::InvalidDrive)?;
+        if let Some(d) = &mounted.directory {
+            if d.resolve(&path.relative, false)?.1.attributes & ATTR_DIRECTORY == 0 {
+                return Err(DosError::PathNotFound);
+            }
+            mounted.current_directory = path.relative.clone();
+            return Ok(());
+        }
+        if path.relative.is_empty() {
+            mounted.current_directory.clear();
+            return Ok(());
+        }
+
         let entry = mounted
             .visible_entry(&path.relative)
             .ok_or(DosError::PathNotFound)?;
@@ -464,7 +507,7 @@ impl DriveTable {
             }
         }
         mounted.space = None;
-        mounted.base.insert(path, entry);
+        Rc::make_mut(&mut mounted.base).insert(path, entry);
         Ok(())
     }
 
@@ -501,15 +544,35 @@ impl DriveTable {
             .collect())
     }
 
-    pub fn read_file(&self, path: &DosPath) -> Result<&[u8], DosError> {
+    pub fn read_file(&self, path: &DosPath) -> Result<alloc::borrow::Cow<'_, [u8]>, DosError> {
+        self.read_range(path, 0, usize::MAX)
+    }
+
+    pub fn read_range(
+        &self,
+        path: &DosPath,
+        offset: usize,
+        limit: usize,
+    ) -> Result<alloc::borrow::Cow<'_, [u8]>, DosError> {
         let mounted = self.drives.get(&path.drive).ok_or(DosError::InvalidDrive)?;
+        if let Some(d) = &mounted.directory {
+            let (name, _) = d.file(&path.relative, false)?;
+            return d
+                .0
+                .read(&name, offset, limit)
+                .map(alloc::borrow::Cow::Owned);
+        }
+
         let entry = mounted
             .visible_entry(&path.relative)
             .ok_or(DosError::FileNotFound)?;
         if entry.is_directory {
             return Err(DosError::AccessDenied);
         }
-        Ok(&entry.data)
+        let start = offset.min(entry.data.len());
+        Ok(alloc::borrow::Cow::Borrowed(
+            &entry.data[start..entry.data.len().min(start.saturating_add(limit))],
+        ))
     }
 
     pub fn create_file(&mut self, path: &DosPath, attributes: u8) -> Result<(), DosError> {
@@ -518,6 +581,10 @@ impl DriveTable {
             .get_mut(&path.drive)
             .ok_or(DosError::InvalidDrive)?;
         mounted.ensure_writable()?;
+        if let Some(d) = &mounted.directory {
+            return d.0.create(&d.resolve(&path.relative, true)?.0, false);
+        }
+
         mounted.parent_is_directory(path)?;
         if path.relative.is_empty() {
             return Err(DosError::AccessDenied);
@@ -537,6 +604,10 @@ impl DriveTable {
             .get_mut(&path.drive)
             .ok_or(DosError::InvalidDrive)?;
         mounted.ensure_writable()?;
+        if let Some(d) = &mounted.directory {
+            return d.file(&path.relative, true).map(|_| ());
+        }
+
         let entry = mounted
             .visible_entry(&path.relative)
             .ok_or(DosError::FileNotFound)?;
@@ -554,6 +625,16 @@ impl DriveTable {
         data: &[u8],
         truncate_at_position: bool,
     ) -> Result<usize, DosError> {
+        let m = self.drives.get(&path.drive).ok_or(DosError::InvalidDrive)?;
+        if let Some(d) = &m.directory {
+            m.ensure_writable()?;
+            let (name, item) = d.file(&path.relative, true)?;
+            if truncate_at_position && position != item.size as usize {
+                return Err(DosError::AccessDenied);
+            }
+            return d.0.write(&name, position, data);
+        }
+
         self.open_for_write(path)?;
         let mounted = self
             .drives
@@ -581,7 +662,24 @@ impl DriveTable {
         Ok(data.len())
     }
 
+    pub fn modified(&self, path: &DosPath) -> Result<u32, DosError> {
+        let m = self.drives.get(&path.drive).ok_or(DosError::InvalidDrive)?;
+        if let Some(d) = &m.directory {
+            return Ok(d.file(&path.relative, false)?.1.modified);
+        }
+        Ok(0)
+    }
+
     pub fn file_len(&self, path: &DosPath) -> Result<usize, DosError> {
+        if let Some(d) = &self
+            .drives
+            .get(&path.drive)
+            .ok_or(DosError::InvalidDrive)?
+            .directory
+        {
+            return Ok(d.file(&path.relative, false)?.1.size as usize);
+        }
+
         Ok(self.read_file(path)?.len())
     }
 
@@ -591,6 +689,10 @@ impl DriveTable {
             .get_mut(&path.drive)
             .ok_or(DosError::InvalidDrive)?;
         mounted.ensure_writable()?;
+        if let Some(d) = &mounted.directory {
+            return d.0.remove(&d.file(&path.relative, true)?.0);
+        }
+
         let entry = mounted
             .visible_entry(&path.relative)
             .ok_or(DosError::FileNotFound)?;
@@ -611,6 +713,10 @@ impl DriveTable {
             .get_mut(&path.drive)
             .ok_or(DosError::InvalidDrive)?;
         mounted.ensure_writable()?;
+        if let Some(d) = &mounted.directory {
+            return d.0.create(&d.resolve(&path.relative, true)?.0, true);
+        }
+
         mounted.parent_is_directory(path)?;
         if path.relative.is_empty() || mounted.visible_entry(&path.relative).is_some() {
             return Err(DosError::AccessDenied);
@@ -664,6 +770,13 @@ impl DriveTable {
             .get_mut(&old.drive)
             .ok_or(DosError::InvalidDrive)?;
         mounted.ensure_writable()?;
+        if let Some(d) = &mounted.directory {
+            return d.0.rename(
+                &d.file(&old.relative, true)?.0,
+                &d.resolve(&new.relative, true)?.0,
+            );
+        }
+
         mounted.parent_is_directory(new)?;
         if mounted.visible_entry(&new.relative).is_some() {
             return Err(DosError::AccessDenied);
@@ -685,6 +798,16 @@ impl DriveTable {
     }
 
     pub fn get_attributes(&self, path: &DosPath) -> Result<u8, DosError> {
+        let m = self.drives.get(&path.drive).ok_or(DosError::InvalidDrive)?;
+        if let Some(d) = &m.directory {
+            return Ok(d.resolve(&path.relative, false)?.1.attributes
+                | if m.access == DriveAccess::ReadOnly {
+                    ATTR_READ_ONLY
+                } else {
+                    0
+                });
+        }
+
         self.drives
             .get(&path.drive)
             .ok_or(DosError::InvalidDrive)?
@@ -699,6 +822,9 @@ impl DriveTable {
             .drives
             .get_mut(&path.drive)
             .ok_or(DosError::InvalidDrive)?;
+        if mounted.directory.is_some() {
+            return Err(DosError::AccessDenied);
+        }
         let entry = mounted
             .overlay
             .get_mut(&path.relative)
@@ -718,6 +844,15 @@ impl DriveTable {
             .drives
             .get(&directory.drive)
             .ok_or(DosError::InvalidDrive)?;
+        if let Some(d) = &mounted.directory {
+            return d.list(
+                &directory.relative,
+                pattern,
+                attribute_mask,
+                mounted.access == DriveAccess::ReadOnly,
+            );
+        }
+
         if !directory.relative.is_empty()
             && !mounted
                 .visible_entry(&directory.relative)
@@ -752,6 +887,7 @@ impl DriveTable {
                 suffix.to_string(),
                 DirectoryEntry {
                     name: suffix.to_string(),
+                    modified: 0,
                     attributes: entry.attributes,
                     size: entry.data.len().min(u32::MAX as usize) as u32,
                 },
@@ -855,6 +991,8 @@ pub struct DirectoryEntry {
     pub name: String,
     pub attributes: u8,
     pub size: u32,
+    /// Packed DOS UTC date (high word) and time, zero if unavailable.
+    pub modified: u32,
 }
 
 #[derive(Clone, Debug)]
@@ -888,6 +1026,16 @@ impl DosHandleTable {
         Self { entries }
     }
 
+    pub(crate) fn has_slot(&self) -> bool {
+        self.entries.iter().skip(5).any(Option::is_none)
+    }
+
+    pub(crate) fn uses(&self, drive: DosDrive) -> bool {
+        self.entries
+            .iter()
+            .flatten()
+            .any(|h| matches!(h,DosHandle::File{path,..} if path.drive==drive))
+    }
     pub fn open(&mut self, path: DosPath, mode: OpenMode) -> Result<u16, DosError> {
         for index in 5..self.entries.len() {
             if self.entries[index].is_none() {
@@ -1119,11 +1267,11 @@ mod tests {
             .unwrap();
         let readme = path(&table, b"C:\\README.TXT");
         table.write_file(&readme, 0, b"overlay", false).unwrap();
-        assert_eq!(table.read_file(&readme).unwrap(), b"overlay");
+        assert_eq!(table.read_file(&readme).unwrap().as_ref(), b"overlay");
 
         let renamed = path(&table, b"C:\\RENAMED.TXT");
         table.rename(&readme, &renamed).unwrap();
-        assert_eq!(table.read_file(&renamed).unwrap(), b"overlay");
+        assert_eq!(table.read_file(&renamed).unwrap().as_ref(), b"overlay");
         assert_eq!(table.read_file(&readme), Err(DosError::FileNotFound));
         assert_eq!(
             table
@@ -1174,13 +1322,15 @@ fn overlay_survives_base_revision() {
     assert_eq!(
         after
             .read_file(&after.parse_path(b"SAVE.DAT").unwrap())
-            .unwrap(),
+            .unwrap()
+            .as_ref(),
         [42]
     );
     assert_eq!(
         after
             .read_file(&after.parse_path(b"NEW.TXT").unwrap())
-            .unwrap(),
+            .unwrap()
+            .as_ref(),
         [2]
     );
     assert!(after

@@ -427,13 +427,15 @@ fn dispatch_dos(runtime: &mut Runtime) -> Result<(), Trap> {
                 Ok(())
             }
         },
+        // Disk reset. Maps have no DOS sector cache. Directory writes finish synchronously.
+        0x0d => dos_success(runtime),
         0x0e => {
             let Some(drive) = DosDrive::from_number(runtime.cpu.dl()) else {
                 return dos_error(runtime, DosError::InvalidDrive);
             };
             match runtime.drives.select(drive) {
                 Ok(()) => {
-                    runtime.cpu.set_al(runtime.drives.mounted_count());
+                    runtime.cpu.set_al(runtime.drives.drive_limit());
                     dos_success(runtime)
                 }
                 Err(error) => dos_error(runtime, error),
@@ -565,10 +567,31 @@ fn dispatch_dos(runtime: &mut Runtime) -> Result<(), Trap> {
             runtime.cpu.bx = 0;
             Ok(())
         }
+        0x6c => extended_open(runtime),
         0x71 => dos_error(runtime, DosError::InvalidFunction),
         0x4e => find_first(runtime),
         0x4f => find_next(runtime),
         0x56 => rename_file(runtime),
+        0x57 => {
+            if runtime.cpu.al() != 0 {
+                return dos_error(runtime, DosError::AccessDenied);
+            }
+            let Ok(DosHandle::File { path, .. }) = runtime.handles.get(runtime.cpu.bx) else {
+                return dos_error(runtime, DosError::InvalidHandle);
+            };
+            match runtime.drives.modified(path) {
+                Ok(stamp) => {
+                    runtime.cpu.cx = stamp as u16;
+                    runtime.cpu.dx = (stamp >> 16) as u16;
+                    dos_success(runtime)
+                }
+                Err(e) => dos_error(runtime, e),
+            }
+        }
+        0x68 => match runtime.handles.get(runtime.cpu.bx) {
+            Ok(DosHandle::File { .. }) => dos_success(runtime),
+            _ => dos_error(runtime, DosError::InvalidHandle),
+        },
         0x59 => {
             runtime.cpu.ax = 0;
             runtime.cpu.set_bh(0);
@@ -959,6 +982,9 @@ fn read_dos_path_at(runtime: &Runtime, segment: u16, offset: u16) -> Result<DosP
 fn create_file(runtime: &mut Runtime) -> Result<(), Trap> {
     let attributes = runtime.cpu.cx as u8;
     match read_dos_path(runtime).and_then(|path| {
+        if !runtime.handles.has_slot() {
+            return Err(DosError::TooManyOpenFiles);
+        }
         runtime.drives.create_file(&path, attributes)?;
         runtime.handles.open(path, OpenMode::ReadWrite)
     }) {
@@ -970,17 +996,65 @@ fn create_file(runtime: &mut Runtime) -> Result<(), Trap> {
     }
 }
 
+fn open_existing(runtime: &mut Runtime, path: &DosPath, mode: OpenMode) -> Result<(), DosError> {
+    if mode.can_write() {
+        runtime.drives.open_for_write(path)
+    } else {
+        runtime.drives.file_len(path).map(|_| ())
+    }
+}
+
+/// DOS 4+ extended open. DS:SI points to the name. The low nibble
+/// selects the existing-file action, the high nibble the absent-file action.
+fn extended_open(runtime: &mut Runtime) -> Result<(), Trap> {
+    let action = runtime.cpu.dx;
+    if runtime.cpu.al() != 0 || !matches!(action, 1 | 2 | 0x10 | 0x11 | 0x12) {
+        return dos_error(runtime, DosError::InvalidFunction);
+    }
+    let result = read_dos_path_at(runtime, runtime.cpu.ds, runtime.cpu.si).and_then(|path| {
+        let mode = OpenMode::from_dos(runtime.cpu.bl())?;
+        if !runtime.handles.has_slot() {
+            return Err(DosError::TooManyOpenFiles);
+        }
+        let status = match runtime.drives.get_attributes(&path) {
+            Ok(_) if action & 15 == 0 => return Err(DosError::FileExists),
+            Ok(_) if action & 15 == 1 => {
+                open_existing(runtime, &path, mode)?;
+                1
+            }
+            Ok(attrs)
+                if mode.can_write()
+                    && attrs & (crate::ATTR_DIRECTORY | crate::ATTR_READ_ONLY) == 0 =>
+            {
+                runtime.drives.create_file(&path, runtime.cpu.cx as u8)?;
+                3
+            }
+            Ok(_) => return Err(DosError::AccessDenied),
+            Err(DosError::FileNotFound) if action & 0x10 != 0 => {
+                runtime.drives.create_file(&path, runtime.cpu.cx as u8)?;
+                2
+            }
+            Err(e) => return Err(e),
+        };
+        Ok((runtime.handles.open(path, mode)?, status))
+    });
+    match result {
+        Ok((handle, status)) => {
+            runtime.cpu.ax = handle;
+            runtime.cpu.cx = status;
+            dos_success(runtime)
+        }
+        Err(e) => dos_error(runtime, e),
+    }
+}
+
 fn open_file(runtime: &mut Runtime) -> Result<(), Trap> {
     let mode = match OpenMode::from_dos(runtime.cpu.al()) {
         Ok(mode) => mode,
         Err(error) => return dos_error(runtime, error),
     };
     match read_dos_path(runtime).and_then(|path| {
-        if mode.can_write() {
-            runtime.drives.open_for_write(&path)?;
-        } else {
-            runtime.drives.read_file(&path)?;
-        }
+        open_existing(runtime, &path, mode)?;
         runtime.handles.open(path, mode)
     }) {
         Ok(handle) => {
@@ -1016,21 +1090,20 @@ fn read_handle(runtime: &mut Runtime) -> Result<(), Trap> {
             if !mode.can_read() {
                 return dos_error(runtime, DosError::AccessDenied);
             }
-            let data = match runtime.drives.read_file(&path) {
+            let data = match runtime.drives.read_range(&path, position, requested) {
                 Ok(data) => data,
                 Err(error) => return dos_error(runtime, error),
             };
-            let start = position.min(data.len());
-            let count = requested.min(data.len() - start);
+            let count = data.len();
             if runtime
                 .memory
-                .write_slice(runtime.cpu.ds, runtime.cpu.dx, &data[start..start + count])
+                .write_slice(runtime.cpu.ds, runtime.cpu.dx, &data)
                 .is_err()
             {
                 return dos_error(runtime, DosError::InsufficientMemory);
             }
             if let Ok(DosHandle::File { position, .. }) = runtime.handles.get_mut(handle) {
-                *position = start + count;
+                *position += count;
             }
             runtime.cpu.ax = count as u16;
             dos_success(runtime)
@@ -1225,7 +1298,7 @@ fn get_current_directory(runtime: &mut Runtime) -> Result<(), Trap> {
         runtime.memory.write_u8(
             runtime.cpu.ds,
             runtime.cpu.si.wrapping_add(index as u16),
-            *byte,
+            if *byte == b'/' { b'\\' } else { *byte },
         );
     }
     runtime.memory.write_u8(
@@ -1281,7 +1354,7 @@ fn write_next_search(runtime: &mut Runtime) -> Result<(), Trap> {
     };
     let mut result = [0u8; DTA_RESULT_SIZE];
     result[21] = entry.attributes;
-    // The file map does not carry modification times. Leave both fields unset.
+    result[22..26].copy_from_slice(&entry.modified.to_le_bytes());
     result[26..30].copy_from_slice(&entry.size.to_le_bytes());
     let name = entry.name.as_bytes();
     result[30..30 + name.len()].copy_from_slice(name);
@@ -2312,6 +2385,40 @@ mod tests {
     }
 
     #[test]
+    fn extended_open_checks_exclusive_create_and_resource_write() {
+        let mut r = Runtime::from_com(&[0xf4]).unwrap();
+        r.drives
+            .add_base_file(DosDrive::C, "BASE.TXT", vec![42])
+            .unwrap();
+        r.drives.mount_resources().unwrap();
+        for (name, action, result) in [
+            ("C:NEW.TXT", 0x10, Ok(2)),
+            ("C:NEW.TXT", 0x10, Err(DosError::FileExists)),
+            ("C:NEW.TXT", 0x11, Ok(1)),
+            ("C:NEW.TXT", 0x12, Ok(3)),
+            ("R:BASE.TXT", 0x12, Err(DosError::AccessDenied)),
+            ("R:MISSING", 0x11, Err(DosError::AccessDenied)),
+            ("H:NEW.TXT", 0x10, Err(DosError::InvalidDrive)),
+        ] {
+            path(&mut r, name.as_bytes());
+            r.cpu.si = r.cpu.dx;
+            r.cpu.dx = action;
+            r.cpu.ax = 0x6c00;
+            r.cpu.bx = 0x42;
+            r.cpu.cx = 0;
+            dispatch(&mut r, 0x21).unwrap();
+            assert_eq!(r.cpu.flags & CpuState::FLAG_CF != 0, result.is_err());
+            match result {
+                Ok(status) => {
+                    assert_eq!(r.cpu.cx, status);
+                    r.handles.close(r.cpu.ax).unwrap();
+                }
+                Err(error) => assert_eq!(r.cpu.ax, error.code()),
+            }
+        }
+    }
+
+    #[test]
     fn file_services_use_handles_carry_and_guest_buffers() {
         let mut runtime = Runtime::from_com(&[0xf4]).unwrap();
         path(&mut runtime, b"C:\\DATA.TXT");
@@ -2777,7 +2884,10 @@ mod tests {
         dispatch(&mut runtime, 0x21).unwrap();
 
         let file = runtime.drives().parse_path(b"C:\\OUT.TXT").unwrap();
-        assert_eq!(runtime.drives().read_file(&file).unwrap(), b"guest");
+        assert_eq!(
+            runtime.drives().read_file(&file).unwrap().as_ref(),
+            b"guest"
+        );
 
         runtime
             .memory
