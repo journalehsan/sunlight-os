@@ -78,8 +78,12 @@ impl Publication {
 
     fn single_delivery(&self) -> bool {
         self.mutation()
-            || (self.op == api::CLOSE && self.woken && !self.compensation)
+            || (self.close_obligation() && !self.compensation)
             || matches!(self.op, api::PUBLISH_STORAGE | api::PUBLISH_PRIVATE)
+    }
+
+    fn close_obligation(&self) -> bool {
+        self.op == api::CLOSE && self.woken
     }
 
     fn mapping_settled(&self) -> bool {
@@ -435,14 +439,16 @@ impl Runtime {
         let busy = self.file_publications.iter().flatten()
             .find(|p| p.mutation_pending()).map(|p| p.identity.registration);
         for publication in self.file_publications.iter_mut().flatten() {
-            // A close/transfer queued behind a slow mutation still owes the
-            // service its token. Charge its wait only while it can be pulled.
-            if busy == Some(publication.identity.registration) && matches!(publication.op, api::CLOSE | api::TRANSFER) {
+            // Charge a transfer's wait only while it can be pulled.
+            if busy == Some(publication.identity.registration) && publication.op == api::TRANSFER {
                 publication.started_tick = now_tick;
             }
+            // The final kernel fd reference is already gone. Timing out its
+            // close would discard the only copy of the pending release.
             if publication.cleanup.is_none()
                 && !publication.mutation_pending()
                 && !publication.compensation
+                && !publication.close_obligation()
                 && !publication.replied
                 && now_tick.wrapping_sub(publication.started_tick) >= TIMEOUT_TICKS
             {
@@ -461,10 +467,7 @@ impl Runtime {
                 publication.buffer.clear();
             }
         }
-        // Kernel-origin transfers and fire-and-forget closes have no caller to
-        // take their terminal result. Once terminal (success, refusal or
-        // timeout) the slot is free; the barrier may then proceed and close
-        // anything left untransferred.
+        // Kernel-origin transfers have no caller to consume a timeout result.
         for slot in &mut self.file_publications {
             if slot.as_ref().is_some_and(|publication| {
                 matches!(publication.op, api::TRANSFER | api::CLOSE) && publication.replied
@@ -886,7 +889,8 @@ impl Runtime {
     /// reference was just dropped. The caller has already consumed the fd and
     /// must not park: re-executing `close(2)` would find the fd gone. The
     /// service still owns the exact token and performs the teardown; no caller
-    /// takes the terminal result, so the slot is released on reply or timeout.
+    /// takes the terminal result. A reply or registration retirement settles
+    /// the slot.
     pub(super) fn publish_file_close(
         &mut self,
         registration: Registration,
@@ -1137,6 +1141,14 @@ impl Runtime {
         }) else { return };
         let publication = slot.as_mut().unwrap();
         match (request.op, publication.cleanup) {
+            (api::CLOSE, None) if publication.close_obligation()
+                && publication.dispatched && !publication.replied && publication.buffer == bytes =>
+            {
+                // NEXT copyout failed. The service did not accept the frame,
+                // and the kernel still owes this exact token release.
+                publication.dispatched = false;
+                publication.fresh_wake = true;
+            }
             (_, None) if publication.mutation_pending() && publication.buffer == bytes => {
                 // NEXT failed before the service could execute. Do not retry.
                 if publication.detached {

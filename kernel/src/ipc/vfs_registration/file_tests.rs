@@ -100,6 +100,31 @@ fn undelivered_close_survives_issuer_exit_once() {
     assert!(runtime.file_publications.iter().all(Option::is_none));
 }
 
+#[test]
+fn final_close_survives_queue_deadline_and_failed_copyout() {
+    let (mut runtime, mut sched, identity) = setup();
+    let registration = identity.registration;
+    runtime.publish_file_close(registration, identity.caller, 119, 0).unwrap();
+    runtime.expire_files(TIMEOUT_TICKS);
+
+    let mut frame = [0; api::FRAME_BYTES];
+    let id = runtime.next_file(registration, &mut frame).unwrap().unwrap();
+    let close = api::Request::decode(&frame).unwrap();
+    assert_eq!((close.caller, close.op, close.token), (identity.caller, api::CLOSE, 119));
+    let ack = reply_frame(identity, id, api::CLOSE, 0, 0, &[]);
+    runtime.backing_copy_failed(&frame);
+    assert_eq!(runtime.reply_file(registration, &ack, &mut sched), Err(Error::Identity));
+
+    let mut retry = [0; api::FRAME_BYTES];
+    assert_eq!(runtime.next_file(registration, &mut retry), Ok(Some(id)));
+    assert_eq!(retry, frame);
+    runtime.expire_files(2 * TIMEOUT_TICKS);
+    assert_eq!(runtime.next_file(registration, &mut retry), Ok(None));
+    runtime.reply_file(registration, &ack, &mut sched).unwrap();
+    assert_eq!(runtime.reply_file(registration, &ack, &mut sched), Err(Error::Identity));
+    assert!(runtime.file_publications.iter().all(Option::is_none));
+}
+
 fn reserve_backing(runtime: &mut Runtime, sched: &mut Scheduler, identity: AdmissionIdentity) -> u64 {
     reserve_range(runtime, sched, identity, 4096)
 }
