@@ -1,0 +1,415 @@
+{
+  "milestone": "MINIX-03A",
+  "status": "PARTIAL",
+  "next": "BLOCKED",
+  "experimental": true,
+  "installer_defaults_changed": false,
+  "previous": "d1de47eef",
+  "source_reviewed_through": "e0bb53d05",
+  "evidence": "minix-03a-evidence/",
+  "isolation": {
+    "status": "PASS",
+    "protected_vm_targeted": false,
+    "network": "none",
+    "installation": "4225ec53-199d-4ad4-a5f8-a4cd40937f7f",
+    "vm": "e6cdc0e7-be48-441c-b652-cc25cc205ac6",
+    "partuuid": "49D40DCA-131B-4878-AE25-408EE11E9001",
+    "partition_lba": 2048,
+    "sectors": 16384,
+    "profile": "alpha-minix",
+    "generations": {
+      "1": "a21841eb7",
+      "2": "9faee5b2d",
+      "3": "2e280150a",
+      "4": "c25dd06b2"
+    }
+  },
+  "incident": {
+    "status": "BLOCKED",
+    "domain": "qcow2 host allocation",
+    "observed_clusters": [
+      3352,
+      8222
+    ],
+    "refcount": 1,
+    "references": 0,
+    "guest_bytes_equal": true,
+    "synthetic_preflush_writeback_leaks": 1,
+    "synthetic_after_flush_leaks": 0,
+    "synthetic_directsync_leaks": 0,
+    "historical_termination_cause": "unresolved",
+    "evidence": [
+      "incident.txt",
+      "publication.txt",
+      "aborted.txt",
+      "qcow-probe.txt"
+    ]
+  },
+  "hosted": {
+    "status": "PASS",
+    "target": "x86_64-unknown-linux-gnu",
+    "offline": true,
+    "core": 499,
+    "breakdown": {
+      "fs": 160,
+      "ipc": 204,
+      "vfs": 113,
+      "vfs_ignored_selected": 1,
+      "minix": 4,
+      "minix_rw": 17
+    },
+    "separate_overlapping_runs": {
+      "SUNLIGHT_MINIX_RW=0": 1,
+      "SUNLIGHT_MINIX_RW=1": 1,
+      "vfs-c2e-candidate": {
+        "ipc": 204,
+        "vfs": 118,
+        "ignored": 1
+      },
+      "vfs-c2e-candidate,vfs-c1e2-test": {
+        "vfs": 120,
+        "include_ignored": true
+      },
+      "libc": 161,
+      "files:native-svg,files-icons": {
+        "passed": 40,
+        "ignored": 1
+      }
+    },
+    "evidence": [
+      "hosted.txt",
+      "rerun.txt"
+    ]
+  },
+  "faults": {
+    "status": "PARTIAL",
+    "retained": 559,
+    "added": 100,
+    "total": 659,
+    "io_errors": 659,
+    "clean_failure": 254,
+    "recoverable_runtime_state": 0,
+    "offline_inspection_required": 286,
+    "confirmed_corruption": 0,
+    "unresolved": 119,
+    "request_cancellation": "NOT_RUN",
+    "power_loss": "NOT_RUN",
+    "evidence": "faults.tsv"
+  },
+  "native": {
+    "status": "PARTIAL",
+    "generation2": {
+      "metadata": {
+        "status": "PASS",
+        "seed": 58,
+        "chmod": 1000,
+        "stat_fstat_pairs": 1000,
+        "ms": 18770
+      },
+      "link_resolution": {
+        "status": "PASS",
+        "stat_through_symlink": 1000
+      },
+      "multi": {
+        "status": "PARTIAL",
+        "pids": [
+          44,
+          45
+        ],
+        "ordered_records": [
+          500,
+          500
+        ],
+        "ms": 2640,
+        "termination_in_pending_request": "NOT_RUN"
+      },
+      "remounts": {
+        "status": "PASS",
+        "cycles": 200,
+        "batch_ms": [
+          1320,
+          1370
+        ]
+      },
+      "guarded_transfers": {
+        "status": "PASS",
+        "completed": 1000,
+        "cancelled": 100,
+        "ms": 43600,
+        "lengths": [
+          0,
+          3,
+          1536
+        ],
+        "comparison": "SHA-256 and bytes",
+        "directions": [
+          "tmpfs to MINIX",
+          "MINIX to tmpfs"
+        ]
+      },
+      "interrupted": {
+        "status": "FAIL",
+        "last_reported": 900,
+        "ms": 140760,
+        "host_exit": 143
+      },
+      "sustained": {
+        "status": "PASS",
+        "posix_cycles": 9300,
+        "elapsed_ms": 1807160,
+        "slow_batch_ms": 127190,
+        "failures": 0,
+        "includes_concurrent_files_activity": true
+      }
+    },
+    "census": {
+      "status": "FAIL",
+      "before_during_after": {
+        "kernel_fds": [
+          114,
+          120,
+          114
+        ],
+        "kernel_service_rows": [
+          0,
+          2,
+          0
+        ],
+        "refs": [
+          0,
+          3,
+          0
+        ],
+        "file_slots": [
+          0,
+          1,
+          0
+        ],
+        "stat_slots": [
+          0,
+          0,
+          0
+        ]
+      },
+      "detach_samples": 201,
+      "rows": 0,
+      "descriptions": 0,
+      "handles": 4,
+      "refs": 0,
+      "orphans": 0,
+      "staged": 0,
+      "inodes": 16,
+      "zones": 16,
+      "heap_requested_bytes_histogram": {
+        "193223": 199,
+        "193279": 2
+      },
+      "block_queue_depth": "NOT_RUN",
+      "cache_attribution": "NOT_RUN",
+      "separate_zone_counts": "NOT_RUN",
+      "quiescent_heap": "NOT_RUN",
+      "unattributed": {
+        "before_fds": 114,
+        "after_fds": 128,
+        "heap_before": 193223,
+        "heap_after": 195298,
+        "desktop_session_changed": true
+      }
+    },
+    "generation3": {
+      "links": "FAIL",
+      "negative_errno": "FAIL",
+      "overlap": "PASS",
+      "shutdown": "PASS"
+    },
+    "generation4": {
+      "links": "PASS",
+      "overlap": {
+        "status": "PASS",
+        "ms": 70,
+        "orphan_count_while_busy": 1,
+        "after": 0
+      },
+      "append": {
+        "status": "PASS",
+        "pids": [
+          47,
+          48
+        ],
+        "records": 1000,
+        "ms": 2480
+      },
+      "census": {
+        "busy": [
+          1,
+          120,
+          126
+        ],
+        "released": [
+          0,
+          119,
+          125
+        ],
+        "fields": [
+          "references",
+          "inodes",
+          "zones"
+        ]
+      },
+      "security": {
+        "status": "PARTIAL",
+        "uid": 1000,
+        "private_mount": "PASS",
+        "chmod": "PASS",
+        "chown": "BLOCKED",
+        "copy_out_denied": "PASS",
+        "actual_unmount_denied": "PASS",
+        "byte_identical": true
+      }
+    },
+    "evidence": [
+      "run2.txt",
+      "retry.txt",
+      "cold.txt",
+      "third.txt",
+      "fourth.txt",
+      "security.txt",
+      "stopped.txt"
+    ],
+    "graphical": {
+      "status": "PARTIAL",
+      "verified_empty_folders": 100,
+      "completed_jobs": 4,
+      "cancelled_jobs": 1,
+      "refused_jobs": 1,
+      "evidence": [
+        "gui100.png",
+        "conflict.png",
+        "cancel.png",
+        "nonempty.png",
+        "move-cross.png",
+        "retained.png",
+        "moved.png",
+        "grid.png",
+        "list.png",
+        "names.png",
+        "terminal-both.png"
+      ]
+    }
+  },
+  "gates": {
+    "symlinks": "PARTIAL",
+    "metadata": "PARTIAL",
+    "native_inode_number": "BLOCKED",
+    "native_chown": "BLOCKED",
+    "explicit_timestamps": "BLOCKED",
+    "files_properties": "NOT_RUN",
+    "multiprocess": "PARTIAL",
+    "resources": "FAIL",
+    "security": "PARTIAL",
+    "cross_filesystem": "PARTIAL",
+    "native_exdev": "BLOCKED",
+    "shell_tmpfs": "PARTIAL",
+    "files_tmpfs": "PARTIAL",
+    "fat32_both_directions": "BLOCKED",
+    "minix_to_minix": "BLOCKED",
+    "cross_volume_move": "BLOCKED",
+    "graphics": "PARTIAL",
+    "gui_create_100": "PASS",
+    "gui_local_move": "PASS",
+    "gui_delete_file_empty_dir": "PASS",
+    "gui_nonempty_denial": "PASS",
+    "gui_conflict_cancel": "PASS",
+    "gui_rename": "NOT_RUN",
+    "gui_full_readonly_invalid_denied_interruption": "NOT_RUN",
+    "unicode": "FAIL",
+    "tty_marks_zwnj": "FAIL",
+    "terminal": "PARTIAL",
+    "files_grid_list": "PARTIAL",
+    "clipboard_file_list": "PARTIAL",
+    "fat32_names": "BLOCKED",
+    "editor_reopen": "NOT_RUN",
+    "flush_attribution": "PARTIAL",
+    "crash_consistency": "NOT_RUN",
+    "orderly_persistence": "PASS"
+  },
+  "flush": {
+    "status": "PARTIAL",
+    "purposes": [
+      "data",
+      "inode",
+      "bitmap",
+      "directory",
+      "indirect",
+      "initialization",
+      "mount",
+      "explicit"
+    ],
+    "hosted": {
+      "writes": 18,
+      "bytes": 9216,
+      "flushes": 21,
+      "aggregate_flush_ns": 12956071,
+      "bucket_limits_us": [
+        10,
+        100,
+        1000,
+        10000,
+        100000
+      ],
+      "counts": [
+        1,
+        0,
+        20,
+        0,
+        0,
+        0
+      ],
+      "pre_unmount": [
+        1,
+        8,
+        4,
+        3,
+        0,
+        2,
+        1,
+        1
+      ],
+      "unmount": 1
+    },
+    "native": {
+      "writes": 531086,
+      "bytes": 271916032,
+      "flushes": 531182,
+      "aggregate_flush_ns": 381726274622,
+      "pre_release": [
+        55803,
+        223429,
+        111820,
+        84014,
+        0,
+        56020,
+        1,
+        96
+      ],
+      "writes_per_cycle": 57.10602150537635,
+      "flushes_per_cycle": 57.116344086021506,
+      "includes_files": true
+    }
+  },
+  "offline": {
+    "status": "PASS",
+    "inodes": 119,
+    "zones_including_reserved": 193,
+    "linux_read": "PASS",
+    "linux_disposable_write": "PASS",
+    "esp": "PASS",
+    "cold_restart": "PASS",
+    "sha256_post_workload": "2f5d89ac5e8e94e5f19ceb5a94d62dbde0a3778ac2a10f16b964e839ecbfdbe6",
+    "sha256_before_after_uid1000": "18ec722ded9e61186e7bcce8009bb9dbfa9fdbd7d8b3dc73bdecd85996eddf05"
+  },
+  "recommendations": {
+    "MINIX-04": "Blocked pending closure of resource, incident, security, transfer, UI and POSIX gates.",
+    "MINIX-05": "Measure adjacent initialization and clean sync barriers after durability qualification."
+  }
+}

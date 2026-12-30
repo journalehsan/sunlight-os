@@ -1,5 +1,10 @@
 # Kernel and user-space ownership
 
+[MINIX-03A](MINIX-03A.md) keeps link inspection, no-replace publication,
+open descriptions and mount reference checks in the Ring 3 VFS. The native
+syscall boundary authenticates the caller, retains directory receipts and
+copies bounded results. Writable MINIX remains experimental and opt-in.
+
 [HELIOS-PULSE-01A](../apps/HELIOS-PULSE-01A.md) keeps the Pulse wire
 protocol and cookie verification in the session gateway. Sessiond starts
 the embedded helper and provisions the runtime directory through VFS.
