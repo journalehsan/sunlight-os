@@ -9,11 +9,28 @@ struct Open {
     path: String,
 }
 
+#[derive(Debug, PartialEq, Eq)]
+pub struct MinixOpenCensus {
+    pub mount_handles: usize,
+    pub inode_references: usize,
+    pub distinct_inodes: usize,
+    pub path_capacity_bytes: usize,
+}
+
 pub struct MinixFs {
     pub(super) volume: RefCell<Volume>,
     pub(super) private_owner: Option<u32>,
     pub(super) settle: Option<Settlement>,
     slots: [(u32, Option<Open>); 16],
+}
+
+impl MinixFs {
+    pub(super) fn sync_teardown(&mut self, shutdown: bool) -> Result<(), FsError> {
+        if self.stat("/")?.file_type != FileType::Directory {
+            return Err(FsError::NotDir);
+        }
+        self.volume.get_mut().sync_teardown(shutdown)
+    }
 }
 
 impl<D: BlockDevice> Vfs<D> {
@@ -83,6 +100,33 @@ impl<D: BlockDevice> Vfs<D> {
             return Err(FsError::Unsupported);
         };
         fs.volume.borrow().diagnostics()
+    }
+
+    /// Read the actual MINIX slots independently of VFS's mount reference count.
+    pub fn minix_open_census(&self, id: u64) -> Result<MinixOpenCensus, FsError> {
+        let mount = self.mounts.iter().flatten()
+            .find(|mount| u64::from(mount.tag) + 1 == id)
+            .ok_or(FsError::NotFound)?;
+        let FsNode::Minix(fs) = &mount.fs else {
+            return Err(FsError::Unsupported);
+        };
+        let mut census = MinixOpenCensus {
+            mount_handles: mount.open_handles,
+            inode_references: 0,
+            distinct_inodes: 0,
+            path_capacity_bytes: 0,
+        };
+        for (index, (_, slot)) in fs.slots.iter().enumerate() {
+            let Some(open) = slot else { continue };
+            census.inode_references += 1;
+            census.path_capacity_bytes += open.path.capacity();
+            if !fs.slots[..index].iter().filter_map(|(_, slot)| slot.as_ref())
+                .any(|previous| previous.number == open.number)
+            {
+                census.distinct_inodes += 1;
+            }
+        }
+        Ok(census)
     }
 
     /// Open mount references and exact inode and zone use, under the VFS lock.

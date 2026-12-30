@@ -7631,13 +7631,23 @@ fn sys_storage_ctl(frame: &mut SyscallFrame) -> u64 {
                 if option_env!("SUNLIGHT_MINIX_RW") == Some("1")
                     && (!inventory || frame.rsi == 0) && has_storage_admin()
                 {
-                    let fds: usize = crate::sched::with_scheduler(|sched| {
-                        sched.processes.iter().map(|p| p.fd_table.open_count()).sum()
+                    let (owner_fds, worker_fds, ipc_calls, ipc_reply_waits) = crate::sched::with_scheduler(|sched| {
+                        let (mut owner_fds, mut worker_fds, mut ipc_calls, mut ipc_reply_waits) = (0, 0, 0, 0);
+                        for (idx, process) in sched.processes.iter().enumerate() {
+                            if sched.shared_process_index(idx) == idx {
+                                owner_fds += process.fd_table.open_count();
+                            } else {
+                                worker_fds += process.fd_table.open_count();
+                            }
+                            ipc_calls += usize::from(process.pending_call.is_some());
+                            ipc_reply_waits += usize::from(process.pending_reply_wait.is_some());
+                        }
+                        (owner_fds, worker_fds, ipc_calls, ipc_reply_waits)
                     });
                     let (rows, refs) = crate::process::fd_table::FdTable::service_description_counts();
                     let (stat, file) = crate::ipc::vfs_registration::publication_counts();
                     crate::serial_println!(
-                        "[MINIX-CENSUS] inventory={inventory} fds={fds} service_rows={rows} refs={refs} stat_slots={stat} file_slots={file}"
+                        "[MINIX-CENSUS] inventory={inventory} owner_fds={owner_fds} worker_fds={worker_fds} ipc_calls={ipc_calls} ipc_reply_waits={ipc_reply_waits} service_rows={rows} refs={refs} stat_slots={stat} file_slots={file}"
                     );
                 }
                 if completion.errno != 0 || !inventory {

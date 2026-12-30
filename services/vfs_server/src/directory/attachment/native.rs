@@ -865,16 +865,30 @@ impl RetainedStorage {
             // Writable MINIX settles its lease after the final barrier.
             // Keep storage authorization, epoch validation and busy checks.
             if owner.is_minix_mount(id) {
-                if option_env!("SUNLIGHT_MINIX_RW")==Some("1") {
-                    let usage=owner.minix_usage(id);
+                let census = option_env!("SUNLIGHT_MINIX_RW") == Some("1");
+                if census {
+                    let usage = owner.minix_usage(id);
                     let snapshot = owner.minix_diagnostics(id);
-                    sunlight_ipc::debug_log(&alloc::format!("[MINIX] pre-release shutdown={shutdown} {snapshot:?}"));
-                    let heap=sunlight_libc::alloc::heap_stats().requested_user_bytes;
-                    sunlight_ipc::debug_log(&alloc::format!("[MINIX] teardown id={id} refs,inodes,zones={usage:?} handles={} heap={heap}",owner.open_handle_count()));
+                    let opens = owner.minix_open_census(id);
+                    let heap = sunlight_libc::alloc::heap_stats().requested_user_bytes;
+                    sunlight_ipc::debug_log(&alloc::format!(
+                        "[MINIX-CENSUS] pre-release id={id} shutdown={shutdown} usage={usage:?} global_handles={} heap={heap}",
+                        owner.open_handle_count()
+                    ));
+                    sunlight_ipc::debug_log(&alloc::format!("[MINIX-CENSUS] opens id={id} {opens:?}"));
+                    sunlight_ipc::debug_log(&alloc::format!("[MINIX-CENSUS] before barrier id={id} {snapshot:?}"));
                 }
-                owner
-                    .unmount(id)
+                let final_diagnostics = owner
+                    .unmount_minix(id, shutdown)
                     .map_err(|error| storage_errno(error.into()))?;
+                if census {
+                    let heap = sunlight_libc::alloc::heap_stats().requested_user_bytes;
+                    sunlight_ipc::debug_log(&alloc::format!(
+                        "[MINIX-CENSUS] post-release id={id} shutdown={shutdown} global_handles={} heap={heap}",
+                        owner.open_handle_count()
+                    ));
+                    sunlight_ipc::debug_log(&alloc::format!("[MINIX-CENSUS] after barrier id={id} {final_diagnostics:?}"));
+                }
                 #[cfg(feature = "minix-test")]
                 sunlight_ipc::debug_log("[MINIX] storage unmounted, no open mount handles");
                 return Ok(());

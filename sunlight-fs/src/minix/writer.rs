@@ -14,17 +14,22 @@ pub enum Purpose {
     Initialize,
     Mount,
     Explicit,
+    Unmount,
+    Shutdown,
 }
 
 #[derive(Clone, Copy, Default, Debug)]
 pub struct Diagnostics {
-    pub barriers: [u64; 8],
+    pub barriers: [u64; Purpose::Shutdown as usize + 1],
+    pub orphan_reclaim_barriers: u64,
     pub orphans: usize,
     pub staged: usize,
+    pub staged_payload_bytes: usize,
 }
 
 pub(super) struct Writer {
-    barriers: [u64; 8],
+    barriers: [u64; Purpose::Shutdown as usize + 1],
+    orphan_reclaim_barriers: u64,
     pub(super) failed: bool,
     pub(super) pending: Vec<(u32, Box<Sector>, Purpose)>,
     orphans: BTreeSet<u32>,
@@ -59,7 +64,8 @@ impl Volume {
         }
         fs.verify()?;
         fs.writer = Some(Writer {
-            barriers: [0; 8],
+            barriers: [0; Purpose::Shutdown as usize + 1],
+            orphan_reclaim_barriers: 0,
             orphans: BTreeSet::new(),
             failed: false,
             pending: Vec::new(),
@@ -71,7 +77,7 @@ impl Volume {
     pub fn writable(&self) -> bool {
         self.writer.is_some()
     }
-    /// Exact data-zone accounting for bounded writable volumes.
+    /// Allocated inode and zone bitmap entries, including indirect zones.
     pub fn allocation(&mut self) -> Result<(u32, u32)> {
         if !self.writable() {
             return Err(Unsupported);
@@ -224,13 +230,19 @@ impl Volume {
         let w = self.writer.as_ref().ok_or(Unsupported)?;
         Ok(Diagnostics {
             barriers: w.barriers,
+            orphan_reclaim_barriers: w.orphan_reclaim_barriers,
             orphans: w.orphans.len(),
             staged: w.pending.len(),
+            staged_payload_bytes: w.pending.len() * core::mem::size_of::<Sector>(),
         })
     }
 
     pub fn sync(&mut self) -> Result<()> {
         self.barrier(Purpose::Explicit)
+    }
+
+    pub(crate) fn sync_teardown(&mut self, shutdown: bool) -> Result<()> {
+        self.barrier(if shutdown { Purpose::Shutdown } else { Purpose::Unmount })
     }
     fn barrier(&mut self, purpose: Purpose) -> Result<()> {
         if let Some(w) = &mut self.writer {
@@ -598,14 +610,19 @@ impl Volume {
         if !self.pending_unlink(id) {
             return Ok(());
         }
-        self.change(|fs, _| {
+        let before = self.writer.as_ref().unwrap().barriers;
+        let result = self.change(|fs, _| {
             let node = fs.inode(id)?;
             if node.links != 0 || !matches!(node.kind, Kind::Regular | Kind::Directory) {
                 return Err(Io);
             }
             fs.reclaim(node)
-        })
-        .map_err(|_| self.fence())?;
+        });
+        let writer = self.writer.as_mut().unwrap();
+        for (after, before) in writer.barriers.into_iter().zip(before) {
+            writer.orphan_reclaim_barriers = writer.orphan_reclaim_barriers.saturating_add(after - before);
+        }
+        result.map_err(|_| self.fence())?;
         self.writer.as_mut().unwrap().orphans.remove(&id);
         Ok(())
     }

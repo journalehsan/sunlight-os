@@ -46,6 +46,8 @@ fn independent_callers_append_dup_and_retirement() {
         )
         .unwrap();
     let baseline = fs.minix_usage(mount).unwrap();
+    let initial_opens = fs.minix_open_census(mount).unwrap();
+    std::println!("census before usage={baseline:?} opens={initial_opens:?}");
     let first = fs.create_file_exclusive(PATH, 123, 456, 0o660).unwrap();
     let second = fs.open(PATH).unwrap();
     let shared = Arc::new(Mutex::new(fs));
@@ -74,6 +76,9 @@ fn independent_callers_append_dup_and_retirement() {
     assert_eq!(table.close(a, y), Err(FsError::BadHandle));
     assert_eq!(table.truncate(b, alias, 0), Err(FsError::BadHandle));
     assert_eq!(shared.lock().minix_usage(mount).unwrap().0, 2);
+    let both_open = shared.lock().minix_open_census(mount).unwrap();
+    assert_eq!((both_open.mount_handles, both_open.inode_references, both_open.distinct_inodes), (2, 2, 1));
+    std::println!("census during opens={both_open:?}");
     const MOVED: &str = "/mnt/minix-test/moved";
     shared.lock().rename(PATH, MOVED).unwrap();
     assert_eq!(table.write_with_mode(a, x, b"before", false), Ok(6));
@@ -124,11 +129,20 @@ fn independent_callers_append_dup_and_retirement() {
     assert_eq!(table.stat(a, alias), Err(FsError::BadHandle));
     assert_eq!(table.stat(b, y).unwrap().nlinks, 0);
     assert_eq!(shared.lock().minix_usage(mount).unwrap().0, 1);
+    let last_open = shared.lock().minix_open_census(mount).unwrap();
+    assert_eq!((last_open.mount_handles, last_open.inode_references, last_open.distinct_inodes), (1, 1, 1));
+    std::println!("census after first retirement opens={last_open:?}");
     assert_eq!(shared.lock().unmount(mount), Err(FsError::Busy));
     table.retire_caller(b);
     #[cfg(feature = "vfs-c1e2-test")]
     assert_eq!(table.census(), (0, 0));
     assert_eq!(table.entries.iter().flatten().count(), 0);
     assert_eq!(shared.lock().minix_usage(mount).unwrap(), baseline);
+    assert_eq!(shared.lock().minix_open_census(mount).unwrap(), initial_opens);
+    let settled = shared.lock().minix_diagnostics(mount).unwrap();
+    assert_eq!((settled.orphans, settled.staged, settled.staged_payload_bytes), (0, 0, 0));
+    assert!(settled.orphan_reclaim_barriers > 0);
+    std::println!("census after final retirement usage={baseline:?} opens={initial_opens:?} {settled:?}");
     shared.lock().unmount(mount).unwrap();
+    assert_eq!(shared.lock().minix_open_census(mount), Err(FsError::NotFound));
 }

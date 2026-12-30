@@ -8,6 +8,7 @@ mod storage_tests;
 
 mod lookup;
 mod minix;
+pub use minix::MinixOpenCensus;
 mod mountinfo;
 pub use lookup::{
     BackendCapabilities, LegacyCwd, Metadata, MetadataSource, ResolvedPath, RESOLVE_PATH_MAX,
@@ -1746,6 +1747,26 @@ impl<D: BlockDevice> Vfs<D> {
     }
 
     pub fn unmount(&mut self, id: u64) -> Result<(), FsError> {
+        self.unmount_inner(id, false).map(|_| ())
+    }
+
+    /// Return the final MINIX barrier sample after lease settlement.
+    pub fn unmount_minix(
+        &mut self,
+        id: u64,
+        shutdown: bool,
+    ) -> Result<Option<crate::minix::Diagnostics>, FsError> {
+        if !self.is_minix_mount(id) {
+            return Err(FsError::NotFound);
+        }
+        self.unmount_inner(id, shutdown)
+    }
+
+    fn unmount_inner(
+        &mut self,
+        id: u64,
+        shutdown: bool,
+    ) -> Result<Option<crate::minix::Diagnostics>, FsError> {
         let index = self
             .mounts
             .iter()
@@ -1769,13 +1790,15 @@ impl<D: BlockDevice> Vfs<D> {
         #[cfg(target_os = "none")]
         let volatile = false;
         // Keep the complete mount/cache installed on any barrier failure.
-        if !volatile {
-            mount.fs.sync_dir("/")?;
-            if let FsNode::Minix(fs) = &mut mount.fs {
-                if let Some(settle) = &mut fs.settle {
-                    settle()?
-                }
+        let mut diagnostics = None;
+        if let FsNode::Minix(fs) = &mut mount.fs {
+            fs.sync_teardown(shutdown)?;
+            if let Some(settle) = &mut fs.settle {
+                settle()?;
             }
+            diagnostics = fs.volume.borrow().diagnostics().ok();
+        } else if !volatile {
+            mount.fs.sync_dir("/")?;
         }
         self.mounts[index] = None;
         self.count -= 1;
@@ -1783,7 +1806,7 @@ impl<D: BlockDevice> Vfs<D> {
         {
             self.topology_revision = revision;
         }
-        Ok(())
+        Ok(diagnostics)
     }
 
     pub fn open(&mut self, path: &str) -> Result<FileHandle, FsError> {

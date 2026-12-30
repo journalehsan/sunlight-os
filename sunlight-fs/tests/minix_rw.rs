@@ -7,7 +7,7 @@ use std::{
     sync::{Arc, Mutex},
     time::Instant,
 };
-use sunlight_fs::{minix::Volume, FsError::*, *};
+use sunlight_fs::{minix::{Purpose, Volume}, FsError::*, *};
 const ROOT: &str = "/mnt/minix-test";
 const FILE: &str = "/mnt/minix-test/new";
 
@@ -1040,7 +1040,7 @@ fn barriers() {
         );
         assert_eq!(
             m.flushes,
-            m.writes + u64::from(matches!(name, "mount" | "sync" | "unmount"))
+            m.writes + u64::from(matches!(name, "mount" | "sync" | "unmount" | "shutdown"))
         );
         start = Instant::now();
     };
@@ -1063,8 +1063,23 @@ fn barriers() {
     println!("attribution {snapshot:?}");
     assert_eq!(snapshot.barriers.iter().sum::<u64>(), 20);
     assert_eq!((snapshot.staged, snapshot.orphans), (0, 0));
-    v.unmount(id).unwrap();
+    let detached = v.unmount_minix(id, false).unwrap().unwrap();
     sample("unmount");
+    assert_eq!(detached.barriers[Purpose::Unmount as usize], 1);
+    assert_eq!(detached.barriers[Purpose::Shutdown as usize], 0);
+    assert_eq!(detached.barriers.iter().sum::<u64>(), 21);
+    assert_eq!(v.minix_open_census(id), Err(NotFound));
+
+    let device = Box::new(Metered(disk(&p), counts.clone()));
+    let remount = v.mount_minix_rw(ROOT, 42, device, clock).unwrap();
+    sample("mount");
+    assert_ne!(id, remount);
+    let reopened = v.minix_open_census(remount).unwrap();
+    assert_eq!((reopened.mount_handles, reopened.inode_references, reopened.path_capacity_bytes), (0, 0, 0));
+    let shutdown = v.unmount_minix(remount, true).unwrap().unwrap();
+    sample("shutdown");
+    assert_eq!(shutdown.barriers[Purpose::Shutdown as usize], 1);
+    assert_eq!(shutdown.barriers[Purpose::Unmount as usize], 0);
     check(&p);
 }
 
