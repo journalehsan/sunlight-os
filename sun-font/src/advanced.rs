@@ -7,6 +7,10 @@ use unicode_bidi::BidiInfo;
 use unicode_script::{Script, UnicodeScript};
 use unicode_segmentation::UnicodeSegmentation;
 mod cache;
+#[cfg(feature = "multilingual")]
+pub(crate) mod desktop;
+#[cfg(feature = "grid")]
+pub mod grid;
 #[cfg(feature = "rich-label")]
 mod widget;
 pub use cache::*;

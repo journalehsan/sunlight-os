@@ -99,7 +99,15 @@ impl TextEditState {
 /// Uses the same `measure_text_width` helper employed by rendering, so the
 /// caret always sits at a position consistent with the visible glyphs.
 pub fn caret_x_at_byte(font: Option<&dyn VecText>, text: &str, byte_offset: usize) -> u32 {
-    let clamped = byte_offset.min(text.len());
+    let clamped = text.floor_char_boundary(byte_offset.min(text.len()));
+    #[cfg(feature = "rich-label")]
+    if let Some(line) = font.and_then(|f| f.editing_line(text)) {
+        return (0..line.stops())
+            .map(|i| line.stop(i))
+            .filter(|&(byte, _)| byte <= clamped)
+            .max_by_key(|&(byte, _)| byte)
+            .map_or(0, |(_, x)| x.max(0) as u32);
+    }
     if clamped == 0 {
         return 0;
     }
@@ -114,6 +122,10 @@ pub fn caret_x_at_byte(font: Option<&dyn VecText>, text: &str, byte_offset: usiz
 /// point of a glyph, the offset immediately after that glyph is returned
 /// (closest-nearest behaviour).
 pub fn byte_offset_at_x(font: Option<&dyn VecText>, text: &str, target_x: i32) -> usize {
+    #[cfg(feature = "rich-label")]
+    if let Some(line) = font.and_then(|f| f.editing_line(text)) {
+        return line.stop(line.hit(target_x)).0;
+    }
     if target_x <= 0 || text.is_empty() {
         return 0;
     }
@@ -179,11 +191,12 @@ pub fn layout_text_lines(
         let mut last_space_end: Option<usize> = None;
         let mut ends_with_newline = false;
 
-        for (idx, ch) in text[byte_start..].char_indices() {
+        use unicode_segmentation::UnicodeSegmentation;
+        for (idx, ch) in text[byte_start..].grapheme_indices(true) {
             let abs_idx = byte_start + idx;
-            let next = abs_idx + ch.len_utf8();
+            let next = abs_idx + ch.len();
 
-            if ch == '\n' {
+            if ch.ends_with('\n') {
                 line_end = next;
                 ends_with_newline = true;
                 break;
@@ -200,7 +213,7 @@ pub fn layout_text_lines(
                 break;
             }
 
-            if ch == ' ' {
+            if ch == " " {
                 last_space_end = Some(next);
             }
             line_end = next;
@@ -1662,29 +1675,72 @@ impl<'a> DocumentCanvas<'a> {
                                 let start = selection_start.max(line.byte_start).min(line_end);
                                 let end = selection_end.max(line.byte_start).min(line_end);
                                 if end > start {
-                                    let x1 = if let (Some(fonts), Some(editor)) =
-                                        (self.rich_text_fonts, editor)
-                                    {
-                                        rich_caret_x_on_line(fonts, editor.document(), line, start)
-                                    } else {
-                                        caret_x_on_line(style.font, text, line, start)
-                                    };
-                                    let x2 = if let (Some(fonts), Some(editor)) =
-                                        (self.rich_text_fonts, editor)
-                                    {
-                                        rich_caret_x_on_line(fonts, editor.document(), line, end)
-                                    } else {
-                                        caret_x_on_line(style.font, text, line, end)
-                                    };
-                                    if let Some(selection_rect) = Rect::new(
-                                        line_x + x1 as i32,
-                                        ly,
-                                        x2.saturating_sub(x1).max(1),
-                                        line_h,
-                                    )
-                                    .intersect(content)
-                                    {
-                                        canvas.fill_rect(selection_rect, theme.chrome.selection);
+                                    #[cfg(feature = "rich-label")]
+                                    let shaped = self.rich_text_fonts.is_none()
+                                        && style
+                                            .font
+                                            .and_then(|font| {
+                                                font.editing_line(line_visible_text(text, line))
+                                            })
+                                            .is_some_and(|layout| {
+                                                layout.highlight(
+                                                    start - line.byte_start..end - line.byte_start,
+                                                    &mut |left, width| {
+                                                        if let Some(rect) = Rect::new(
+                                                            line_x + left,
+                                                            ly,
+                                                            width,
+                                                            line_h,
+                                                        )
+                                                        .intersect(content)
+                                                        {
+                                                            canvas.fill_rect(
+                                                                rect,
+                                                                theme.chrome.selection,
+                                                            );
+                                                        }
+                                                    },
+                                                );
+                                                true
+                                            });
+                                    #[cfg(not(feature = "rich-label"))]
+                                    let shaped = false;
+                                    if !shaped {
+                                        let x1 = if let (Some(fonts), Some(editor)) =
+                                            (self.rich_text_fonts, editor)
+                                        {
+                                            rich_caret_x_on_line(
+                                                fonts,
+                                                editor.document(),
+                                                line,
+                                                start,
+                                            )
+                                        } else {
+                                            caret_x_on_line(style.font, text, line, start)
+                                        };
+                                        let x2 = if let (Some(fonts), Some(editor)) =
+                                            (self.rich_text_fonts, editor)
+                                        {
+                                            rich_caret_x_on_line(
+                                                fonts,
+                                                editor.document(),
+                                                line,
+                                                end,
+                                            )
+                                        } else {
+                                            caret_x_on_line(style.font, text, line, end)
+                                        };
+                                        if let Some(selection_rect) = Rect::new(
+                                            line_x + x1 as i32,
+                                            ly,
+                                            x2.saturating_sub(x1).max(1),
+                                            line_h,
+                                        )
+                                        .intersect(content)
+                                        {
+                                            canvas
+                                                .fill_rect(selection_rect, theme.chrome.selection);
+                                        }
                                     }
                                 } else if selection_start < line.byte_end
                                     && selection_end >= line.byte_end

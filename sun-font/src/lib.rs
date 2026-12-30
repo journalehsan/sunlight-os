@@ -24,6 +24,10 @@
 
 #[cfg(feature = "advanced")]
 pub mod advanced;
+#[cfg(feature = "multilingual")]
+extern crate alloc;
+#[cfg(feature = "multilingual")]
+use sunlight_ui::VecText;
 
 pub use sunlight_ui::geom::{Rect, Size};
 pub use sunlight_ui::paint::Canvas;
@@ -471,6 +475,10 @@ pub fn line_height(role: FontRole) -> u32 {
 /// Height is always `line_height(role)`.  Does not account for sub-pixel
 /// advance rounding — use this for layout, not pixel-perfect clipping.
 pub fn measure_text(text: &str, role: FontRole) -> Size {
+    #[cfg(feature = "multilingual")]
+    if let Some(w) = advanced::desktop::shaped(text, role, |font| font.measure_w(text)) {
+        return Size::new(w, line_height(role));
+    }
     let mut w = 0u32;
     let mut offset = 0usize;
     while offset < text.len() {
@@ -491,6 +499,12 @@ pub fn measure_text(text: &str, role: FontRole) -> Size {
 /// canvas.  Returns the x coordinate immediately after the last glyph so the
 /// caller can continue rendering on the same line.
 pub fn draw_text(canvas: &mut Canvas, text: &str, x: i32, y: i32, style: &TextStyle) -> i32 {
+    #[cfg(feature = "multilingual")]
+    if let Some(end) = advanced::desktop::shaped(text, style.role, |font| {
+        font.draw_vcenter(canvas, text, x, y, line_height(style.role), style.color)
+    }) {
+        return end;
+    }
     let asc = ascent(style.role) as i32;
     let baseline_y = y + asc;
     let mut cx = x;
@@ -617,6 +631,13 @@ pub fn vcenter_ink_bounds(text: &str, x: i32, y: i32, height: u32, role: FontRol
 pub struct VecFont(pub FontRole);
 
 impl sunlight_ui::font::VecText for VecFont {
+    #[cfg(feature = "multilingual")]
+    fn editing_line(
+        &self,
+        text: &str,
+    ) -> Option<alloc::rc::Rc<dyn sunlight_ui::font::EditingLine>> {
+        advanced::desktop::shaped(text, self.0, |font| font.editing_line(text)).flatten()
+    }
     fn draw(&self, canvas: &mut Canvas, text: &str, x: i32, y: i32, color: Color) -> i32 {
         draw_text(canvas, text, x, y, &TextStyle::new(self.0, color))
     }

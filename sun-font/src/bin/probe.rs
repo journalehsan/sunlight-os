@@ -176,7 +176,7 @@ fn main() {
         });
         let render = |canvas: &mut Canvas,
                       line: &sun_font::advanced::Line,
-                      masks: &[std::rc::Rc<(sun_font::advanced::Metrics, Vec<u8>)>],
+                      masks: &[std::sync::Arc<(sun_font::advanced::Metrics, Vec<u8>)>],
                       baseline: i32| {
             for (glyph, mask) in line.glyphs.iter().zip(masks) {
                 let (metrics, coverage) = mask.as_ref();

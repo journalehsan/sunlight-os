@@ -25,10 +25,9 @@ fn eviction_and_face_size_identity() {
 }
 
 #[test]
-#[ignore = "set FONT_ARABIC to the licensed Noto Naskh Arabic test face"]
 fn script_fallback_and_visual_editing() {
-    let arabic = std::fs::read(std::env::var("FONT_ARABIC").unwrap()).unwrap();
-    let mut cache = FontCache::new(&[INTER, &arabic]).unwrap();
+    let arabic = &include_bytes!("../../sunlight-clipman/fonts/NotoNaskhArabic-Regular.ttf")[..];
+    let mut cache = FontCache::new(&[INTER, arabic]).unwrap();
     let text = "ABC فارسی عَرَبِيّ e\u{301} لا";
     let mixed = cache.line(text, 27, 0).unwrap();
     assert!(mixed.glyphs.iter().all(|glyph| glyph.id != 0));
@@ -70,4 +69,56 @@ fn script_fallback_and_visual_editing() {
     assert!(same_run.glyphs.iter().all(|g| g.rtl));
     assert!(same_run.glyphs.iter().any(|g| g.face == 0));
     assert!(same_run.glyphs.iter().any(|g| g.face == 1));
+}
+
+#[test]
+fn multilingual_workload() {
+    use std::time::{Duration, Instant};
+    let seconds = std::env::var("SUN_FONT_STRESS_SECONDS")
+        .ok()
+        .and_then(|value| value.parse().ok())
+        .unwrap_or(0);
+    let start = Instant::now();
+    let mut cache = FontCache::new(&[
+        INTER,
+        include_bytes!("../../sunlight-clipman/fonts/NotoNaskhArabic-Regular.ttf"),
+    ])
+    .unwrap();
+    println!("registration {:?}", start.elapsed());
+    let mut count = 0;
+    let mut next = 0;
+    loop {
+        let text = format!("خورشید-{} می‌روم ۱۲۳ عَرَبِيّ e\u{301}", count % 71);
+        let pixels = 12 + (count % 7) as u8;
+        let begin = Instant::now();
+        for pass in 0..2 {
+            let line = cache.line(&text, pixels, 0).unwrap();
+            if count == 0 && pass == 0 {
+                println!("first shape {:?}", begin.elapsed());
+            }
+            for glyph in &line.glyphs {
+                assert_ne!(glyph.id, 0);
+                let mask = cache.mask(glyph.face, glyph.id, pixels).unwrap();
+                std::hint::black_box(&mask.1);
+            }
+            if count == 0 {
+                println!("cumulative pass {pass} {:?}", begin.elapsed());
+            }
+        }
+        count += 1;
+        let elapsed = start.elapsed();
+        let done = count >= 1000 && elapsed >= Duration::from_secs(seconds);
+        if elapsed.as_secs() >= next || done {
+            let (lines, masks) = cache.stats();
+            assert!(lines.bytes <= 131072 && masks.bytes <= 131072);
+            println!("{elapsed:?} {count} lines={lines:?} masks={masks:?}");
+            next += 60;
+        }
+        if done {
+            break;
+        }
+        if seconds > 0 {
+            std::thread::sleep(Duration::from_millis(4));
+        }
+    }
 }

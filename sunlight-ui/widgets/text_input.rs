@@ -82,7 +82,7 @@ impl<'a, const N: usize> TextInput<'a, N> {
     }
     #[cfg(feature = "rich-label")]
     fn editing_line(&self) -> Option<alloc::rc::Rc<dyn crate::font::EditingLine>> {
-        if !self.advanced {
+        if N > 4096 {
             return None;
         }
         self.font?.editing_line(self.value())
@@ -385,7 +385,9 @@ impl<'a, const N: usize> TextInput<'a, N> {
                     true
                 } else if ctrl {
                     #[cfg(feature = "rich-label")]
-                    if self.advanced && matches!(keycode, KEY_LEFT | KEY_RIGHT) {
+                    if matches!(keycode, KEY_LEFT | KEY_RIGHT)
+                        && (self.advanced || self.editing_line().is_some())
+                    {
                         let old = self.cursor;
                         if keycode == KEY_LEFT {
                             self.move_left();
@@ -705,8 +707,7 @@ impl<'a, const N: usize> TextInput<'a, N> {
     }
 
     fn previous_boundary(&self) -> usize {
-        #[cfg(feature = "rich-label")]
-        if self.advanced {
+        if !self.value().is_ascii() {
             use unicode_segmentation::UnicodeSegmentation;
             return self
                 .value()
@@ -719,8 +720,7 @@ impl<'a, const N: usize> TextInput<'a, N> {
         previous_char_boundary(self.value(), self.cursor)
     }
     fn next_boundary(&self) -> usize {
-        #[cfg(feature = "rich-label")]
-        if self.advanced {
+        if !self.value().is_ascii() {
             use unicode_segmentation::UnicodeSegmentation;
             return self
                 .value()

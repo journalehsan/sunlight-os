@@ -569,6 +569,7 @@ description = "SunlightOS build-time rasterized Inter/MiniType font abstraction"
 license = "MIT"
 
 [dependencies]
+spin = { version = "0.9", optional = true, default-features = false, features = ["mutex", "spin_mutex"] }
 ab_glyph_rasterizer = { version = "0.1.10", optional = true, default-features = false, features = ["libm"] }
 unicode-segmentation = { version = "=1.13.3", optional = true }
 unicode-script = { version = "0.5", optional = true }
@@ -583,6 +584,8 @@ rustybuzz = "0.10"
 serde_json = "1"
 
 [features]
+multilingual = ["rich-label", "dep:spin"]
+grid = ["advanced", "dep:spin"]
 rich-label = ["advanced", "sunlight-ui/rich-label"]
 default = []
 advanced = ["dep:rustybuzz", "dep:ab_glyph_rasterizer", "dep:unicode-bidi", "dep:unicode-segmentation", "dep:unicode-script"]

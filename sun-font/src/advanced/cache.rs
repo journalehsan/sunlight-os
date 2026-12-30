@@ -1,5 +1,5 @@
 use super::*;
-use alloc::{boxed::Box, collections::VecDeque, rc::Rc};
+use alloc::{boxed::Box, collections::VecDeque, sync::Arc};
 use core::mem::size_of;
 #[derive(Default, Debug, Copy, Clone)]
 pub struct Stats {
@@ -8,7 +8,7 @@ pub struct Stats {
     pub bytes: usize,
 }
 struct Lru<K, V> {
-    items: VecDeque<(K, Rc<V>, usize)>,
+    items: VecDeque<(K, Arc<V>, usize)>,
     stats: Stats,
     capacity: usize,
 }
@@ -25,7 +25,7 @@ impl<K, V> Lru<K, V> {
             capacity,
         }
     }
-    fn get(&mut self, matches: impl Fn(&K) -> bool) -> Option<Rc<V>> {
+    fn get(&mut self, matches: impl Fn(&K) -> bool) -> Option<Arc<V>> {
         if let Some(i) = self.items.iter().rposition(|(k, _, _)| matches(k)) {
             let entry = self.items.remove(i)?;
             let value = entry.1.clone();
@@ -37,9 +37,9 @@ impl<K, V> Lru<K, V> {
             None
         }
     }
-    fn insert(&mut self, key: K, value: V, bytes: usize, budget: usize) -> Rc<V> {
+    fn insert(&mut self, key: K, value: V, bytes: usize, budget: usize) -> Arc<V> {
         let bytes = bytes + size_of::<V>() + 2 * size_of::<usize>();
-        let value = Rc::new(value);
+        let value = Arc::new(value);
         if bytes <= budget {
             while self.items.len() == self.capacity || self.stats.bytes + bytes > budget {
                 self.stats.bytes -= self.items.pop_front().unwrap().2;
@@ -82,7 +82,7 @@ impl<'a> FontCache<'a> {
     pub fn faces(&self) -> &[RegisteredFace<'a>] {
         &self.faces
     }
-    pub fn line(&mut self, text: &str, size: u8, first: usize) -> Option<Rc<Line>> {
+    pub fn line(&mut self, text: &str, size: u8, first: usize) -> Option<Arc<Line>> {
         if let Some(line) = self
             .lines
             .get(|(t, s, f)| t.as_ref() == text && *s == size && *f == first)
@@ -102,7 +102,7 @@ impl<'a> FontCache<'a> {
                 .insert((text.into(), size, first), line, bytes, 128 * 1024),
         )
     }
-    pub fn mask(&mut self, face: usize, id: u16, size: u8) -> Option<Rc<(Metrics, Vec<u8>)>> {
+    pub fn mask(&mut self, face: usize, id: u16, size: u8) -> Option<Arc<(Metrics, Vec<u8>)>> {
         let key = (face, id, size);
         if let Some(mask) = self.masks.get(|k| *k == key) {
             return Some(mask);

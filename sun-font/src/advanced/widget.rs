@@ -1,4 +1,4 @@
-use super::alloc::{boxed::Box, rc::Rc, vec::Vec};
+use super::alloc::{boxed::Box, rc::Rc, sync::Arc, vec::Vec};
 use super::FontCache;
 use super::{resolved_line, Line};
 use core::cell::RefCell;
@@ -45,11 +45,11 @@ impl<'ctx, 'bytes> SizedFont<'ctx, 'bytes> {
 
 impl VecText for SizedFont<'_, '_> {
     fn editing_line(&self, text: &str) -> Option<Rc<dyn sunlight_ui::font::EditingLine>> {
-        Some(
+        Some(Rc::new(Snapshot(
             self.context
                 .borrow_mut()
                 .line(text, self.size, self.first)?,
-        )
+        )))
     }
     fn paragraph_rows(
         &self,
@@ -92,7 +92,7 @@ impl VecText for SizedFont<'_, '_> {
                     if libm_ceil(line.width) > width && last.is_some() {
                         break;
                     }
-                    last = Some((end, Rc::new(line)));
+                    last = Some((end, Arc::new(line)));
                     if grapheme
                         .chars()
                         .any(|ch| ch.is_whitespace() || matches!(ch, '_' | '-' | '.'))
@@ -148,7 +148,14 @@ impl VecText for SizedFont<'_, '_> {
         )
     }
 }
-impl sunlight_ui::font::EditingLine for Line {
+struct Snapshot(Arc<Line>);
+impl core::ops::Deref for Snapshot {
+    type Target = Line;
+    fn deref(&self) -> &Line {
+        &self.0
+    }
+}
+impl sunlight_ui::font::EditingLine for Snapshot {
     fn stops(&self) -> usize {
         self.carets.len()
     }
@@ -157,7 +164,7 @@ impl sunlight_ui::font::EditingLine for Line {
         (caret.byte, round(caret.x))
     }
     fn hit(&self, x: i32) -> usize {
-        self.hit(x as f32)
+        Line::hit(self, x as f32)
     }
     fn highlight(&self, range: core::ops::Range<usize>, emit: &mut dyn FnMut(i32, u32)) {
         for (left, right) in self.selection(range) {
@@ -165,7 +172,7 @@ impl sunlight_ui::font::EditingLine for Line {
         }
     }
 }
-struct Row<'font, 'ctx, 'bytes>(&'font SizedFont<'ctx, 'bytes>, Rc<Line>);
+struct Row<'font, 'ctx, 'bytes>(&'font SizedFont<'ctx, 'bytes>, Arc<Line>);
 impl PreparedRow for Row<'_, '_, '_> {
     fn width(&self) -> u32 {
         libm_ceil(self.1.width)
