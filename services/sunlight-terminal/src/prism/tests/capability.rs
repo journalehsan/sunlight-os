@@ -61,3 +61,46 @@ fn readonly_mount_attenuates_session() {
     std::fs::set_permissions(&f.0, std::fs::Permissions::from_mode(0o700)).unwrap();
     assert_eq!(out, "Set-Content: Access denied.\nkeep\n");
 }
+
+#[test]
+fn bundle_handoff_and_revocation() {
+    use crate::scoped::Broker;
+    let first = Fixture::new();
+    first.run(&[
+        "New-Item a -ItemType Directory",
+        "New-Item b -ItemType Directory",
+    ]);
+    let a = Broker::grant(
+        "a",
+        first.0.join("a").to_str().unwrap(),
+        DriveAccess::ReadWrite,
+    )
+    .unwrap();
+    let b = Broker::grant(
+        "b",
+        first.0.join("b").to_str().unwrap(),
+        DriveAccess::ReadWrite,
+    )
+    .unwrap();
+    let run_bundle = |broker: &Broker, id, revoked| {
+        let grant = Namespace::connect(Some(broker), id, Some(broker.handle()));
+        if revoked {
+            broker.close();
+        }
+        let mut console = Console {
+            lines: vec!["$?".into(), "Set-Content file scoped -NoNewline".into()],
+            out: String::new(),
+            prompt: false,
+            interactive: false,
+        };
+        run(&mut console, &crate::profile::moonlight().prompt, grant);
+        console.out.replace("\r\n", "\n")
+    };
+    assert_eq!(run_bundle(&a, "a", false), "True\n");
+    assert_eq!(
+        run_bundle(&b, "b", true),
+        "Set-Content: Access denied.\nFalse\n"
+    );
+    assert_eq!(first.run(&["cat a/file"]), "scoped\n");
+    assert_eq!(first.run(&["Test-Path b/file"]), "False\n");
+}

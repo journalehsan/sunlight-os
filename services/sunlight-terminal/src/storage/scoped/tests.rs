@@ -42,8 +42,8 @@ fn scoped_round_trip() {
     call("new", Rename("moved", false)).unwrap();
     let mut bytes = Vec::new();
     call("moved", Read(&mut bytes)).unwrap();
-    assert_eq!(bytes, b"b");
     call("moved", Remove(false)).unwrap();
+    assert_eq!(bytes, b"b");
     assert!(!tree.0.join("one/moved").exists());
     tree.intact();
 }
@@ -151,6 +151,31 @@ fn invalid_handoffs_never_write() {
         tree.grant("one", DriveAccess::ReadWrite)
             .dispatch(&h, write()),
         Err(Failure::Stale)
+    ));
+    tree.intact();
+}
+
+#[test]
+fn bundle_name_does_not_authorize_child_or_another_root() {
+    let tree = Tree::new();
+    let b = Broker::grant(
+        "prism",
+        tree.0.join("one").to_str().unwrap(),
+        DriveAccess::ReadOnly,
+    )
+    .unwrap();
+    let ns = Namespace::connect(Some(&b), "prism", Some(b.handle())).unwrap();
+    assert_eq!(ns.read("/file").unwrap(), b"one");
+    assert!(matches!(ns.child_cwd("/"), Err(Failure::Denied)));
+    symlink("two", tree.0.join("redirect")).unwrap();
+    fs::create_dir(tree.0.join("two/nested")).unwrap();
+    assert!(matches!(
+        Broker::grant(
+            "other",
+            tree.0.join("redirect/nested").to_str().unwrap(),
+            DriveAccess::ReadWrite
+        ),
+        Err(Failure::Denied)
     ));
     tree.intact();
 }
