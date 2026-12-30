@@ -1,0 +1,3 @@
+[BOOT-SOURCE] media=1 installation=none
+[LOGIN-TUI] input ready
+qemu-system-x86_64: terminating on signal 15 from pid 52425 (timeout)

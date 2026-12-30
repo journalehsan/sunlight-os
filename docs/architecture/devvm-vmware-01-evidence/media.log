@@ -1,0 +1,9 @@
+2026-12-30T20:18:53.236Z -INFO vmware-vmx 58379 [ws@4413 threadName="vmx"] DISK: OPEN sata0:0 '/home/ehsantor/Projects/sunlightos-kernel/vm/vmware/sunlight-vmware-dev/system.vmdk' persistent R[]
+2026-12-30T20:18:53.297Z -INFO vmware-vmx 58379 [ws@4413 threadName="vcpu-0"] CDROM: Connecting sata0:1 to '/home/ehsantor/Projects/sunlightos-kernel/target/sunlightos.iso'. type=2 remote=0
+2026-12-30T20:18:54.452Z -INFO vmware-vmx 58379 [ws@4413 threadName="vcpu-0"] Guest: About to do EFI boot: EFI VMware Virtual SATA CDROM Drive (1.0)
+2026-12-30T20:20:03.082Z -INFO vmware-vmx 61812 [ws@4413 threadName="vmx"] DISK: OPEN sata0:2 '/home/ehsantor/Projects/sunlightos-kernel/vm/vmware/sunlight-vmware-dev/minix-test.vmdk' persistent R[]
+2026-12-30T20:20:03.082Z -INFO vmware-vmx 61812 [ws@4413 threadName="worker-61865"] DISK: OPEN sata0:0 '/home/ehsantor/Projects/sunlightos-kernel/vm/vmware/sunlight-vmware-dev/system.vmdk' persistent R[]
+2026-12-30T20:20:03.960Z -INFO vmware-vmx 61812 [ws@4413 threadName="vcpu-0"] Guest: About to do EFI boot: EFI VMware Virtual SATA Hard Drive (0.0)
+2026-12-30T20:22:09.865Z -INFO vmware-vmx 66136 [ws@4413 threadName="vmx"] DISK: OPEN sata0:2 '/home/ehsantor/Projects/sunlightos-kernel/vm/vmware/sunlight-vmware-dev/minix-test.vmdk' persistent R[]
+2026-12-30T20:22:09.865Z -INFO vmware-vmx 66136 [ws@4413 threadName="worker-66189"] DISK: OPEN sata0:0 '/home/ehsantor/Projects/sunlightos-kernel/vm/vmware/sunlight-vmware-dev/system.vmdk' persistent R[]
+2026-12-30T20:22:10.755Z -INFO vmware-vmx 66136 [ws@4413 threadName="vcpu-0"] Guest: About to do EFI boot: EFI VMware Virtual SATA Hard Drive (0.0)

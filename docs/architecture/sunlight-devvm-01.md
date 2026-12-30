@@ -1,5 +1,7 @@
 # SUNLIGHT-DEVVM-01 — PARTIAL · 2026-12-24
 
+See [DEVVM-VMWARE-01](DEVVM-VMWARE-01.md) for the independent Workstation runner and its qualification limits.
+
 **Servicing boundary:** This is a developer host workflow, not the production
 System Updater. Its stopped-VM QCOW2 snapshot protects one prior boot payload
 but excludes SUNSTATE and firmware; it supplies no signed release admission,

@@ -1,0 +1,32 @@
+86f5a844-2cb7-4836-89b1-d641d00ef2cf.log
+[BOOT-SOURCE] media=1 installation=none
+[BLK]  No virtio-blk found — /boot will be unavailable
+[VMXNET3] ACTIVATE_DEV succeeded
+[LOGIN-TUI] input ready
+[DISPLAY] display_backend=VMwareSVGA requested=1024x768 virtio_scanout=none svga=1024x768 final=1024x768 reason=vmware-svga-ok-policy-mode
+[DHCP] lease acquired address=172.16.215.131/24 gateway=172.16.215.2 dns=172.16.215.2
+[SESSION] switched to F2 GraphicalDesktop
+3849ca9d-0585-4903-a142-ea03ebac073b.log
+[BOOT-SOURCE] media=1 installation=none
+[BLK]  No virtio-blk found — /boot will be unavailable
+[VMXNET3] ACTIVATE_DEV succeeded
+[LOGIN-TUI] input ready
+[DISPLAY] display_backend=VMwareSVGA requested=1024x768 virtio_scanout=none svga=1024x768 final=1024x768 reason=vmware-svga-ok-policy-mode
+[DHCP] lease acquired address=172.16.215.132/24 gateway=172.16.215.2 dns=172.16.215.2
+[SHUTDOWN] acpi_s5 at_ms=37630
+626852e3-8375-4d4d-8c94-9d21c7010971.log
+[BOOT-SOURCE] media=0 installation=fb4d00df-30fd-4604-8192-2bc32a76fc03
+[BLK]  No virtio-blk found — /boot will be unavailable
+[VMXNET3] ACTIVATE_DEV succeeded
+[LOGIN-TUI] input ready
+[DISPLAY] display_backend=VMwareSVGA requested=1024x768 virtio_scanout=none svga=1024x768 final=1024x768 reason=vmware-svga-ok-policy-mode
+[DHCP] lease acquired address=172.16.215.132/24 gateway=172.16.215.2 dns=172.16.215.2
+[SHUTDOWN] acpi_s5 at_ms=78260
+b6984525-b25b-4c76-8d8a-ef93e84092a4.log
+[BOOT-SOURCE] media=0 installation=fb4d00df-30fd-4604-8192-2bc32a76fc03
+[BLK]  No virtio-blk found — /boot will be unavailable
+[VMXNET3] ACTIVATE_DEV succeeded
+[LOGIN-TUI] input ready
+[DISPLAY] display_backend=VMwareSVGA requested=1024x768 virtio_scanout=none svga=1024x768 final=1024x768 reason=vmware-svga-ok-policy-mode
+[DHCP] lease acquired address=172.16.215.132/24 gateway=172.16.215.2 dns=172.16.215.2
+[SESSION] switched to F2 GraphicalDesktop

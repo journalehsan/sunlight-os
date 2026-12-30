@@ -1,0 +1,57 @@
+{
+  "name": "sunlight-vmware-dev",
+  "uuid": "564dc5d9-fb7b-3234-5680-a95c8fbe586b",
+  "hardware": {
+    "cpu": 4,
+    "ram": 2048,
+    "firmware": "efi",
+    "nic": "vmxnet3",
+    "mac": "00:50:56:39:d7:fd",
+    "connection": "nat",
+    "resolution": "1920x1080",
+    "accelerate": false
+  },
+  "created": "2026-12-30T20:13:17.669039+00:00",
+  "disks": [
+    {
+      "name": "system",
+      "id": "6000c291-310c-c96d-4d2a-dfbce53afc43",
+      "inode": 48254054,
+      "capacity": 8589934592,
+      "slot": 0,
+      "attached": true,
+      "active": "system.vmdk"
+    },
+    {
+      "name": "minix-test",
+      "id": "6000c29c-3468-0119-a6f7-b66da5a47e1d",
+      "inode": 48254224,
+      "capacity": 2147483648,
+      "slot": 2,
+      "attached": true,
+      "active": "minix-test.vmdk"
+    }
+  ],
+  "serial": "logs/b6984525-b25b-4c76-8d8a-ef93e84092a4.log",
+  "iso": null,
+  "state": "verified",
+  "generation": 0,
+  "installation": {
+    "schema": 1,
+    "layout": 1,
+    "installation_uuid": "fb4d00df-30fd-4604-8192-2bc32a76fc03",
+    "installed_at": "2026-12-30T20:19:48.981460+00:00",
+    "profile": "alpha",
+    "build_iso_sha256": "6a1069236360cbe4e31281c20178e4c06feb7a4add623a830066ba649f04f342",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "39fcb9cddad6565160f1993e721264b90e3e4a42a9fd2b1ef8c69c09b37d92de",
+      "EFI/BOOT/BOOTX64.EFI": "f089fce8536f9a85fa1c2e5b4dff9a772c4137b8a1161b3515ee8f3299edddaf",
+      "boot/limine/limine-bios.sys": "2ffe34d4bf8e6f3baf91f37912ff8aa914d73ef10a407fc3093f5f37bfda1b1d",
+      "boot/sunlight-resources.bin": "04df0c3605c3e94fae980c362f8c94457cab755545d0fc958cd43332bfff8e69",
+      "boot/limine/limine.conf": "1075af1d5df8d3b5f58a29781300a45bc17a872735f4f0d1fab428912fd2127f"
+    },
+    "bootloader": "Limine g5ed5674"
+  },
+  "launch_utc": "2026-12-30T20:22:09.051161+00:00",
+  "headless": true
+}
