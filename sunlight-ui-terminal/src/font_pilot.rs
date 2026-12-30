@@ -148,20 +148,9 @@ pub fn paint_geometry(canvas: &mut Canvas, glyph: char, color: Color) -> bool {
             Rect::new((width - count) as i32, 0, count, height)
         }
         '\u{e0b0}' | '\u{e0b2}' => {
-            if height > 1 {
-                let radius = (height - 1).div_ceil(2);
-                let middle = (height - 1) / 2;
-                for row in 0..height {
-                    let distance = row.abs_diff(middle).min(row.abs_diff(radius));
-                    let count = 1 + (width.saturating_sub(1) * (radius - distance)) / radius;
-                    let left = if glyph == '\u{e0b0}' {
-                        0
-                    } else {
-                        width - count
-                    };
-                    canvas.hbar(left as i32, row as i32, count, 1, color);
-                }
-            }
+            sun_font::advanced::grid::powerline(glyph, width, height, |left, row, count| {
+                canvas.hbar(left as i32, row as i32, count, 1, color);
+            });
             return true;
         }
         _ => return false,

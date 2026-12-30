@@ -10,6 +10,19 @@ pub struct Icon(usize, u32);
 include!(concat!(env!("OUT_DIR"), "/console.rs"));
 
 impl Icon {
+    #[cfg(feature = "shaped-grid")]
+    pub(crate) fn draw_cell(self, fb: &mut Framebuffer, x: u32, y: u32, size: u32, ink: u32) {
+        let masks = include_bytes!(concat!(env!("OUT_DIR"), "/console.mask"));
+        for row in 0..size {
+            for col in 0..size {
+                let src = (row * self.1 / size) * self.1 + col * self.1 / size;
+                let alpha = masks[self.0 + src as usize];
+                let bg = fb.get_pixel(x + col, y + row);
+                fb.put_pixel(x + col, y + row, alpha_blend(bg, ink, alpha));
+            }
+        }
+    }
+
     pub fn draw(self, fb: &mut Framebuffer, left: u32, center: u32, ink: u32) {
         let masks = include_bytes!(concat!(env!("OUT_DIR"), "/console.mask"));
         let top = center.saturating_sub(self.1 / 2);

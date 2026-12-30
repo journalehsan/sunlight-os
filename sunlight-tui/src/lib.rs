@@ -98,6 +98,27 @@ fn draw_terminal_glyph(
     {
         return;
     }
+    #[cfg(feature = "shaped-grid")]
+    if !ch.is_ascii() {
+        use icons::{Icon, MaterialV1, SymbolProfile};
+        if MaterialV1
+            .symbol(Icon::PowerlineRight)
+            .is_some_and(|s| s.glyph == ch)
+        {
+            sun_font::advanced::grid::powerline(ch, width, height, |left, row, count| {
+                fb.fill_rect(x + left, y + row, count, 1, color)
+            });
+            return;
+        }
+        if MaterialV1
+            .symbol(Icon::Sunlight)
+            .is_some_and(|s| s.glyph == ch)
+        {
+            let size = width.min(height);
+            chrome::SUN_22.draw_cell(fb, x, y + (height - size) / 2, size, color);
+            return;
+        }
+    }
     let ascii = match ch {
         '!'..='~' => ch as u8,
         '⁰' => b'0',
@@ -498,6 +519,164 @@ pub fn terminal_dims(fb_width: u32, fb_height: u32) -> (usize, usize) {
 }
 
 #[cfg(feature = "framebuffer")]
+pub fn terminal_origin(height: u32) -> (u32, u32) {
+    (
+        16,
+        layout::Layout::new(0, height).main.y + TERMINAL_TAB_H + 4,
+    )
+}
+
+#[cfg(feature = "framebuffer")]
+pub fn paint_grid(
+    fb: &mut framebuffer::Framebuffer,
+    left: u32,
+    content_y: u32,
+    cols: usize,
+    rows: usize,
+    max_visible: usize,
+    cells: &[TermCell],
+    (cursor_row, cursor_col): (usize, usize),
+    shape: bool,
+) {
+    use chrome::*;
+    let (cell_w, cell_h) = terminal_cell_metrics();
+    #[cfg(not(feature = "shaped-grid"))]
+    let _ = shape;
+    // Only show the last `max_visible` rows
+    let start_row = if rows > max_visible {
+        rows - max_visible
+    } else {
+        0
+    };
+    for row in start_row..rows {
+        let screen_row = row - start_row;
+        let y = content_y + (screen_row as u32) * cell_h;
+
+        #[cfg(feature = "shaped-grid")]
+        let mut painted_until = 0;
+        for col in 0..cols {
+            #[cfg(feature = "shaped-grid")]
+            if col < painted_until {
+                continue;
+            }
+            let cell_idx = row * cols + col;
+            if cell_idx >= cells.len() {
+                break;
+            }
+            let cell = cells[cell_idx];
+            let x = left + (col as u32) * cell_w;
+
+            // Only shell output has a separate prompt. Foreground
+            // programs retain their original cell-by-cell renderer.
+            #[cfg(feature = "shaped-grid")]
+            if shape && sun_font::advanced::grid::arabic_cell(cell.ch) {
+                let span = cells[cell_idx..]
+                    .iter()
+                    .take(cols - col)
+                    .take_while(|next| next.fg == cell.fg && next.bg == cell.bg)
+                    .map(|next| (next.ch, None));
+                if let Some(run) = sun_font::advanced::grid::GridRun::shape(
+                    span,
+                    cell_w,
+                    cell_h,
+                    cell_h.min(16) as u8,
+                ) {
+                    fb.fill_rect(x, y, cell_w * run.cells as u32, cell_h, cell.bg);
+                    run.paint(|dx, dy, alpha| {
+                        let pixel =
+                            fontatlas::alpha_blend(fb.get_pixel(x + dx, y + dy), cell.fg, alpha);
+                        fb.put_pixel(x + dx, y + dy, pixel);
+                    });
+                    painted_until = col + run.cells;
+                    continue;
+                }
+            }
+            // Fill cell background first, then alpha-blend the glyph on top
+            fb.fill_rect(x, y, cell_w, cell_h, cell.bg);
+            let icon = match cell.ch {
+                '✓' => Some(SUCCESS_16),
+                '⚠' => Some(WARNING_16),
+                '✕' => Some(FAILURE_16),
+                _ => None,
+            };
+            if let Some(icon) = icon.filter(|_| col > 0 && cells[cell_idx - 1].ch == ' ') {
+                icon.draw(fb, x - cell_w, y + cell_h / 2, cell.fg);
+            } else {
+                draw_terminal_glyph(fb, x, y, cell_w, cell_h, cell.ch, cell.fg);
+            }
+        }
+    }
+
+    // Draw the grid cursor only when the caller is not rendering a separate
+    // prompt/input area. The TTY shell keeps the live prompt in the footer.
+    if cols > 0 && cursor_col < cols && cursor_row >= start_row && cursor_row < rows {
+        let screen_row = cursor_row - start_row;
+        let y = content_y + (screen_row as u32) * cell_h;
+        let x = left + (cursor_col as u32) * cell_w;
+
+        // Inverted: swap fg/bg for cursor cell
+        let cell_idx = cursor_row * cols + cursor_col.min(cols - 1);
+        if cell_idx < cells.len() {
+            let cell = cells[cell_idx];
+            fb.fill_rect(x, y, cell_w, cell_h, cell.fg); // fg becomes bg
+            draw_terminal_glyph(fb, x, y, cell_w, cell_h, cell.ch, cell.bg);
+        } else {
+            // Empty cell: just draw inverted space
+            fb.fill_rect(x, y, cell_w, cell_h, layout::palette::TEXT);
+        }
+    }
+}
+
+#[cfg(feature = "framebuffer")]
+pub fn paint_footer(
+    fb: &mut framebuffer::Framebuffer,
+    width: u32,
+    height: u32,
+    cells: &[TermCell],
+    cursor: usize,
+    menu: bool,
+) {
+    use chrome::*;
+    let center = layout::Layout::new(width, height).footer.y + layout::FOOTER_HEIGHT / 2;
+    let (cw, ch) = terminal_cell_metrics();
+    PROMPT_18.draw(fb, 16, center, layout::palette::ACCENT);
+    let capacity = (width.saturating_sub(58) / cw) as usize;
+    let offset = (cursor + 1).saturating_sub(capacity).min(cells.len());
+    let count = capacity.min(cells.len() - offset);
+    paint_grid(
+        fb,
+        42,
+        center.saturating_sub(ch / 2),
+        count,
+        1,
+        1,
+        &cells[offset..],
+        (1, count),
+        true,
+    );
+    let pen = Some(42 + count as u32 * cw);
+    if menu {
+        shortcuts(
+            fb,
+            &[
+                ("Ctrl+T", "New tab"),
+                ("Ctrl+W", "Close tab"),
+                ("Ctrl+Alt+V/H", "Split"),
+                ("Ctrl+Alt+N", "Focus"),
+                ("Esc", "Back"),
+            ],
+            pen,
+        );
+    } else {
+        shortcuts(
+            fb,
+            &[("Tab", "Autocomplete"), ("Up", "History"), ("Esc", "Menu")],
+            pen,
+        );
+    }
+}
+
+#[cfg(feature = "framebuffer")]
 pub unsafe fn render_terminal_grid_interactive(
     fb_addr: *mut u32,
     fb_width: u32,
@@ -626,102 +805,23 @@ pub unsafe fn render_terminal_grid_interactive(
         },
     );
 
-    // Content area: render the grid using Fira Code mono atlas.
-    // cell_h must match terminal_dims() exactly so rows aren't clipped off the top.
-    const MARGIN: u32 = 16;
     let content_y = tab_y + TERMINAL_TAB_H + 4;
-    let avail_h = layout.footer.y.saturating_sub(content_y + 4);
-    let max_visible = (avail_h / cell_h) as usize;
-
-    // Only show the last `max_visible` rows
-    let start_row = if rows > max_visible {
-        rows - max_visible
-    } else {
-        0
-    };
-    for row in start_row..rows {
-        let screen_row = row - start_row;
-        let y = content_y + (screen_row as u32) * cell_h;
-
-        #[cfg(feature = "shaped-grid")]
-        let mut painted_until = 0;
-        for col in 0..cols {
-            #[cfg(feature = "shaped-grid")]
-            if col < painted_until {
-                continue;
-            }
-            let cell_idx = row * cols + col;
-            if cell_idx >= cells.len() {
-                break;
-            }
-            let cell = cells[cell_idx];
-            let x = MARGIN + (col as u32) * cell_w;
-
-            // Only shell output has a separate prompt. Foreground
-            // programs retain their original cell-by-cell renderer.
-            #[cfg(feature = "shaped-grid")]
-            if !prompt.is_empty() && sun_font::advanced::grid::arabic_cell(cell.ch) {
-                let span = cells[cell_idx..]
-                    .iter()
-                    .take(cols - col)
-                    .take_while(|next| next.fg == cell.fg && next.bg == cell.bg)
-                    .map(|next| (next.ch, None));
-                if let Some(run) = sun_font::advanced::grid::GridRun::shape(
-                    span,
-                    cell_w,
-                    cell_h,
-                    cell_h.min(16) as u8,
-                ) {
-                    fb.fill_rect(x, y, cell_w * run.cells as u32, cell_h, cell.bg);
-                    run.paint(|dx, dy, alpha| {
-                        let pixel =
-                            fontatlas::alpha_blend(fb.get_pixel(x + dx, y + dy), cell.fg, alpha);
-                        fb.put_pixel(x + dx, y + dy, pixel);
-                    });
-                    painted_until = col + run.cells;
-                    continue;
-                }
-            }
-            // Fill cell background first, then alpha-blend the glyph on top
-            fb.fill_rect(x, y, cell_w, cell_h, cell.bg);
-            let icon = match cell.ch {
-                '✓' => Some(SUCCESS_16),
-                '⚠' => Some(WARNING_16),
-                '✕' => Some(FAILURE_16),
-                _ => None,
-            };
-            if let Some(icon) = icon.filter(|_| col > 0 && cells[cell_idx - 1].ch == ' ') {
-                icon.draw(&mut fb, x - cell_w, y + cell_h / 2, cell.fg);
-            } else {
-                draw_terminal_glyph(&mut fb, x, y, cell_w, cell_h, cell.ch, cell.fg);
-            }
-        }
-    }
-
-    // Draw the grid cursor only when the caller is not rendering a separate
-    // prompt/input area. The TTY shell keeps the live prompt in the footer.
-    if cols > 0
-        && prompt.is_empty()
-        && input_line.is_empty()
-        && cursor_row >= start_row
-        && cursor_row < rows
-    {
-        let screen_row = cursor_row - start_row;
-        let y = content_y + (screen_row as u32) * cell_h;
-        let x = MARGIN + (cursor_col as u32) * cell_w;
-
-        // Inverted: swap fg/bg for cursor cell
-        let cell_idx = cursor_row * cols + cursor_col.min(cols - 1);
-        if cell_idx < cells.len() {
-            let cell = cells[cell_idx];
-            fb.fill_rect(x, y, cell_w, cell_h, cell.fg); // fg becomes bg
-            draw_terminal_glyph(&mut fb, x, y, cell_w, cell_h, cell.ch, cell.bg);
+    let max_visible = terminal_dims(fb_width, fb_height).1;
+    paint_grid(
+        &mut fb,
+        16,
+        content_y,
+        cols,
+        rows,
+        max_visible,
+        cells,
+        if prompt.is_empty() && input_line.is_empty() {
+            (cursor_row, cursor_col)
         } else {
-            // Empty cell: just draw inverted space
-            fb.fill_rect(x, y, cell_w, cell_h, layout::palette::TEXT);
-        }
-    }
-
+            (rows, cols)
+        },
+        !prompt.is_empty(),
+    );
     if prompt.is_empty() && input_line.is_empty() {
         return;
     }

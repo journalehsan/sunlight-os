@@ -95,3 +95,21 @@ impl GridRun {
         }
     }
 }
+
+/// The same edge-to-edge separator for both terminal surfaces.
+pub fn powerline(glyph: char, width: u32, height: u32, mut line: impl FnMut(u32, u32, u32)) {
+    if height > 1 {
+        let radius = (height - 1).div_ceil(2);
+        let middle = (height - 1) / 2;
+        for row in 0..height {
+            let distance = row.abs_diff(middle).min(row.abs_diff(radius));
+            let count = 1 + (width.saturating_sub(1) * (radius - distance)) / radius;
+            let left = if glyph == '\u{e0b0}' {
+                0
+            } else {
+                width - count
+            };
+            line(left, row, count);
+        }
+    }
+}
