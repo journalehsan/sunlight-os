@@ -2,6 +2,8 @@
 #![no_main]
 
 extern crate alloc;
+mod panels;
+use panels::Sessions;
 
 #[cfg(feature = "input-diagnostics")]
 mod input_diagnostics;
@@ -107,7 +109,7 @@ const IPC_OUTPUT_BYTES: usize = 16;
 const INPUT_LINE_MAX: usize = 256;
 const PENDING_INPUT_MAX: usize = 128;
 const FG_CAPTURE_MAX: usize = 1024;
-const MAX_TABS: usize = 10;
+const MAX_TABS: usize = sunlight_tty::panels::LIMIT;
 const DISPLAY_IPC_TIMEOUT_MS: u64 = 100;
 // Keyboard events cannot be reconstructed after an IPC deadline cancels them.
 // Full desktop redraws under TCG routinely exceed the ordinary 100 ms budget.
@@ -1279,8 +1281,9 @@ static mut TERMINAL_GEOMETRY: [TerminalGeometry; MAX_TABS] = [TerminalGeometry {
 }; MAX_TABS];
 
 struct ShellTab {
-    prompt: [u8; 56],
-    prompt_len: usize,
+    prompt: alloc::vec::Vec<u8>,
+    prompt_cells: alloc::vec::Vec<sunlight_tui::TermCell>,
+    columns: usize,
     shell_id: u64,
     pid: u64,
     session_pid: u64,
@@ -1353,8 +1356,9 @@ impl ShellTab {
             pending_len: 0,
             username: [0; 32],
             username_len: 0,
-            prompt: [0; 56],
-            prompt_len: 0,
+            prompt: Default::default(),
+            prompt_cells: Default::default(),
+            columns: 80,
             fg_pid: None,
             fg_app_name: [0; 24],
             fg_app_name_len: 0,
@@ -1434,11 +1438,12 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
     let mut display_cap: Option<CapabilityToken> = None;
 
     let mut state = TtyState::Login;
-    let mut tabs = core::array::from_fn(|_| ShellTab::empty());
+    let mut tabs = Sessions::new();
     let mut tab_count = 0usize;
     let mut active_tab = 0usize;
     let mut next_shell_id = 0u64;
     let mut logged_initial_spawn = false;
+    let mut last_liveness = 0;
     // Set to true only after a successful Desktop login. Ctrl+F2 is blocked
     // while this is false so an unauthenticated user cannot bypass the login
     // screen by switching to the graphical desktop session.
@@ -1606,7 +1611,7 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                         fb32_w,
                         fb32_h,
                         fb32_p,
-                        &tabs,
+                        &mut tabs,
                         tab_count,
                         active_tab,
                         true,
@@ -1655,7 +1660,7 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                                 fb32_w,
                                                 fb32_h,
                                                 fb32_p,
-                                                &tabs,
+                                                &mut tabs,
                                                 tab_count,
                                                 active_tab,
                                                 true,
@@ -1793,7 +1798,7 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                                     fb32_w,
                                                     fb32_h,
                                                     fb32_p,
-                                                    &tabs,
+                                                    &mut tabs,
                                                     tab_count,
                                                     active_tab,
                                                     true,
@@ -1963,7 +1968,7 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                             fb32_w,
                             fb32_h,
                             &labels[..label_count],
-                            active_tab,
+                            tabs.layout.index(active_tab),
                             tab_count < MAX_TABS,
                         );
                         let outcome = mouse.handle_report(
@@ -1975,10 +1980,16 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                             fb32_h,
                             tab_layout.widgets(),
                         );
+                        if !outcome.ignored_duplicate
+                            && tabs.pointer(&mouse, report.buttons, fb32_w, fb32_h, &mut active_tab)
+                        {
+                            needs_render = true;
+                            force_shell_render = true;
+                        }
                         if let Some(clicked) = outcome.clicked {
                             if let Some(index) = sunlight_tui::terminal_tab_index(clicked) {
-                                if index < tab_count && index != active_tab {
-                                    active_tab = index;
+                                if let Some(target) = tabs.layout.tabs().get(index) {
+                                    active_tab = target.focus;
                                     mouse.clear_interaction();
                                     force_shell_render = true;
                                 }
@@ -1992,6 +2003,7 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                 )
                             {
                                 mouse.clear_interaction();
+                                needs_render = true;
                                 force_shell_render = true;
                             }
                         }
@@ -2036,7 +2048,7 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                             fb32_w,
                                             fb32_h,
                                             fb32_p,
-                                            &tabs,
+                                            &mut tabs,
                                             tab_count,
                                             active_tab,
                                             true,
@@ -2089,7 +2101,7 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                                     fb32_w,
                                                     fb32_h,
                                                     fb32_p,
-                                                    &tabs,
+                                                    &mut tabs,
                                                     tab_count,
                                                     active_tab,
                                                     true,
@@ -2144,6 +2156,25 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                             break 'kbd;
                         }
 
+                        if pressed {
+                            needs_render |= tabs.notice.take().is_some();
+                            if ctrl
+                                && _alt
+                                && tabs.shortcut(
+                                    keycode,
+                                    sunlight_tui::terminal_dims(fb32_w, fb32_h),
+                                    &mut tab_count,
+                                    &mut active_tab,
+                                    &mut next_shell_id,
+                                    &mut phase3_6_done,
+                                )
+                            {
+                                local_text = None;
+                                needs_render = true;
+                                force_shell_render = true;
+                                break 'kbd;
+                            }
+                        }
                         // Numeric keypad positions share these codes. Prefer a
                         // produced scalar over the navigation action:
                         //   Up=0x48 Down=0x50 Left=0x4B Right=0x4D
@@ -2198,6 +2229,7 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                             &mut phase3_6_done,
                                         ) {
                                             needs_render = true;
+                                            force_shell_render = true;
                                         } else if !fg_active {
                                             if let Some(tab) =
                                                 active_shell_tab_mut(&mut tabs, active_tab)
@@ -2343,18 +2375,13 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                     line[..line_len].copy_from_slice(&tab.input_line[..line_len]);
 
                                     // Echo prompt + line + newline into scrollback.
-                                    let mut prompt_buf = [0u8; 56];
-                                    let prompt_len = build_prompt(tab, &mut prompt_buf);
+
                                     append_term(
                                         &mut tab.output,
                                         &mut tab.output_len,
                                         b"\x1b[38;2;245;165;79m",
                                     );
-                                    append_term(
-                                        &mut tab.output,
-                                        &mut tab.output_len,
-                                        &prompt_buf[..prompt_len],
-                                    );
+                                    append_term(&mut tab.output, &mut tab.output_len, &tab.prompt);
                                     append_term(&mut tab.output, &mut tab.output_len, b"\x1b[0m");
                                     append_term(
                                         &mut tab.output,
@@ -2392,24 +2419,39 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                                             &mut tab.output_len,
                                         ) {
                                             ShellKeyResult::Exited => {
-                                                state = TtyState::Login;
-                                                reset_login(&mut login);
-                                                mouse.clear_interaction();
-                                                reset_tabs(
-                                                    &mut tabs,
-                                                    &mut tab_count,
-                                                    &mut active_tab,
-                                                );
-                                                logged_initial_spawn = false;
-                                                if has_fb
-                                                    && vt_is_active(active_vt, VirtualTerminal::Tty)
-                                                {
-                                                    render_login_fb(
-                                                        &login, fb_addr, fb32_w, fb32_h, fb32_p,
-                                                        &mut mouse, &login_bg,
+                                                if tab_count > 1 {
+                                                    let closing = active_tab;
+                                                    close_panel(
+                                                        &mut tabs,
+                                                        &mut tab_count,
+                                                        &mut active_tab,
+                                                        closing,
+                                                        true,
                                                     );
+                                                    force_shell_render = true;
+                                                } else {
+                                                    state = TtyState::Login;
+                                                    reset_login(&mut login);
+                                                    mouse.clear_interaction();
+                                                    reset_tabs(
+                                                        &mut tabs,
+                                                        &mut tab_count,
+                                                        &mut active_tab,
+                                                    );
+                                                    logged_initial_spawn = false;
+                                                    if has_fb
+                                                        && vt_is_active(
+                                                            active_vt,
+                                                            VirtualTerminal::Tty,
+                                                        )
+                                                    {
+                                                        render_login_fb(
+                                                            &login, fb_addr, fb32_w, fb32_h,
+                                                            fb32_p, &mut mouse, &login_bg,
+                                                        );
+                                                    }
+                                                    continue;
                                                 }
-                                                continue;
                                             }
                                             ShellKeyResult::ForegroundStarted(
                                                 pid,
@@ -2474,7 +2516,7 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                             fb32_w,
                             fb32_h,
                             fb32_p,
-                            &tabs,
+                            &mut tabs,
                             tab_count,
                             active_tab,
                             !active_fg || force_shell_render,
@@ -2628,116 +2670,132 @@ pub extern "C" fn _start(fb_addr: u64, fb_width: u64, fb_height: u64, fb_pitch: 
                 && matches!(state, TtyState::Shell)
                 && vt_is_active(active_vt, VirtualTerminal::Tty)
             {
-                let fg = active_shell_tab(&tabs, active_tab).and_then(|t| t.fg_pid);
-                if let Some(pid) = fg {
-                    let mut drained = false;
-                    if let Some(tab) = active_shell_tab_mut(&mut tabs, active_tab) {
-                        let mut buf = [0u8; 1024];
-                        for _ in 0..16 {
-                            let n = tty_stdout_pull(tab.shell_id as u32, &mut buf);
-                            if n == 0 {
-                                break;
-                            }
-                            capture_foreground_bytes(tab, &buf[..n]);
-                            append_term(&mut tab.output, &mut tab.output_len, &buf[..n]);
-                            drained = true;
+                let mut changed = false;
+                let now = monotonic_millis();
+                if now.saturating_sub(last_liveness) >= 500 {
+                    last_liveness = now;
+                    for slot in (0..tab_count).rev() {
+                        if !process_is_alive(tabs[slot].pid) {
+                            close_panel(&mut tabs, &mut tab_count, &mut active_tab, slot, true);
+                            changed = true;
                         }
                     }
-
-                    if !process_is_alive(pid) {
-                        // The app exited. Final drain to catch any output written
-                        // just before exit (between the drain above and now).
-                        if let Some(tab) = active_shell_tab_mut(&mut tabs, active_tab) {
+                    if tab_count == 0 {
+                        state = TtyState::Login;
+                        reset_login(&mut login);
+                        mouse.clear_interaction();
+                        render_login_fb(
+                            &login, fb_addr, fb32_w, fb32_h, fb32_p, &mut mouse, &login_bg,
+                        );
+                        continue;
+                    }
+                    if tabs[active_tab].cap.is_none() {
+                        resolve_active_shell(&mut tabs, active_tab, &mut logged_initial_spawn);
+                        changed |= tabs[active_tab].cap.is_some();
+                    }
+                }
+                let visible = tabs
+                    .layout
+                    .tab(active_tab)
+                    .views(sunlight_tui::terminal_dims(fb32_w, fb32_h));
+                for slot in 0..tab_count {
+                    let show = visible.iter().flatten().any(|v| v.0 == slot);
+                    let fg = active_shell_tab(&tabs, slot).and_then(|t| t.fg_pid);
+                    if let Some(pid) = fg {
+                        let mut drained = false;
+                        if let Some(tab) = active_shell_tab_mut(&mut tabs, slot) {
                             let mut buf = [0u8; 1024];
-                            loop {
+                            for _ in 0..16 {
                                 let n = tty_stdout_pull(tab.shell_id as u32, &mut buf);
                                 if n == 0 {
                                     break;
                                 }
                                 capture_foreground_bytes(tab, &buf[..n]);
                                 append_term(&mut tab.output, &mut tab.output_len, &buf[..n]);
+                                drained = true;
                             }
                         }
-                        // Tell the shell to reap it and record $?; leave
-                        // foreground mode and redraw with the prompt.
-                        let cap = active_shell_tab(&tabs, active_tab).and_then(|t| t.cap);
-                        if let Some(cap) = cap {
-                            let done = IpcMsg::with_label(FG_DONE_LABEL);
-                            debug_ipc_msg("[TTY-IPC] before shell ipc_call FG_DONE_LABEL", &done);
-                            match ipc_call_timeout(cap, done, SHELL_IPC_TIMEOUT_MS) {
-                                Ok(reply) => {
-                                    let exit_code = reply.words[0];
-                                    if let Some(tab) = active_shell_tab_mut(&mut tabs, active_tab) {
-                                        refresh_prompt(tab, cap);
-                                        if reply.label == FG_DONE_LABEL {
-                                            if let Some(console) = tab.output.get_mut().as_mut() {
-                                                console.finish_command(exit_code);
+
+                        if !process_is_alive(pid) {
+                            // The app exited. Final drain to catch any output written
+                            // just before exit (between the drain above and now).
+                            if let Some(tab) = active_shell_tab_mut(&mut tabs, slot) {
+                                let mut buf = [0u8; 1024];
+                                loop {
+                                    let n = tty_stdout_pull(tab.shell_id as u32, &mut buf);
+                                    if n == 0 {
+                                        break;
+                                    }
+                                    capture_foreground_bytes(tab, &buf[..n]);
+                                    append_term(&mut tab.output, &mut tab.output_len, &buf[..n]);
+                                }
+                            }
+                            // Tell the shell to reap it and record $?; leave
+                            // foreground mode and redraw with the prompt.
+                            let cap = active_shell_tab(&tabs, slot).and_then(|t| t.cap);
+                            if let Some(cap) = cap {
+                                let done = IpcMsg::with_label(FG_DONE_LABEL);
+                                debug_ipc_msg(
+                                    "[TTY-IPC] before shell ipc_call FG_DONE_LABEL",
+                                    &done,
+                                );
+                                match ipc_call_timeout(cap, done, SHELL_IPC_TIMEOUT_MS) {
+                                    Ok(reply) => {
+                                        let exit_code = reply.words[0];
+                                        if let Some(tab) = active_shell_tab_mut(&mut tabs, slot) {
+                                            refresh_prompt(tab, cap);
+                                            if reply.label == FG_DONE_LABEL {
+                                                if let Some(console) = tab.output.get_mut().as_mut()
+                                                {
+                                                    console.finish_command(exit_code);
+                                                }
                                             }
                                         }
-                                    }
-                                    if let Some(tab) = active_shell_tab(&tabs, active_tab) {
-                                        debug_log_foreground_command(
-                                            &tab.fg_cmd[..tab.fg_cmd_len],
-                                            &tab.fg_capture[..tab.fg_capture_len],
-                                            tab.fg_capture_truncated,
-                                            exit_code,
+                                        if let Some(tab) = active_shell_tab(&tabs, slot) {
+                                            debug_log_foreground_command(
+                                                &tab.fg_cmd[..tab.fg_cmd_len],
+                                                &tab.fg_capture[..tab.fg_capture_len],
+                                                tab.fg_capture_truncated,
+                                                exit_code,
+                                            );
+                                        }
+                                        debug_ipc_msg(
+                                            "[TTY-IPC] after shell FG_DONE reply",
+                                            &reply,
                                         );
                                     }
-                                    debug_ipc_msg("[TTY-IPC] after shell FG_DONE reply", &reply);
-                                }
-                                Err(_) => {
-                                    debug_log("[TTY] shell FG_DONE IPC timeout\n");
+                                    Err(_) => {
+                                        debug_log("[TTY] shell FG_DONE IPC timeout\n");
+                                    }
                                 }
                             }
+                            if let Some(tab) = active_shell_tab_mut(&mut tabs, slot) {
+                                tab.fg_pid = None;
+                                tab.fg_app_name_len = 0;
+                                tab.fg_cmd_len = 0;
+                                tab.fg_capture_len = 0;
+                                tab.fg_capture_truncated = false;
+                            }
+                            changed = true;
+                        } else if drained && show {
+                            changed = true;
                         }
-                        if let Some(tab) = active_shell_tab_mut(&mut tabs, active_tab) {
-                            tab.fg_pid = None;
-                            tab.fg_app_name_len = 0;
-                            tab.fg_cmd_len = 0;
-                            tab.fg_capture_len = 0;
-                            tab.fg_capture_truncated = false;
-                        }
-                        render_active_shell_fb(
-                            local_input.indicator(),
-                            fb_addr,
-                            fb32_w,
-                            fb32_h,
-                            fb32_p,
-                            &tabs,
-                            tab_count,
-                            active_tab,
-                            true,
-                            &mut mouse,
-                        );
-                    } else if drained {
-                        // Foreground app owns the screen: render without a prompt.
-                        render_active_shell_fb(
-                            local_input.indicator(),
-                            fb_addr,
-                            fb32_w,
-                            fb32_h,
-                            fb32_p,
-                            &tabs,
-                            tab_count,
-                            active_tab,
-                            false,
-                            &mut mouse,
-                        );
                     }
                 }
                 // Also refresh while a foreground application is idle. Preserve
                 // its prompt ownership and output grid on the periodic redraw.
-                if unsafe { refresh_header(&mut session_telemetry) } {
+                if unsafe { refresh_header(&mut session_telemetry) } || changed {
+                    let prompt = tabs[active_tab].fg_pid.is_none();
                     render_active_shell_fb(
                         local_input.indicator(),
                         fb_addr,
                         fb32_w,
                         fb32_h,
                         fb32_p,
-                        &tabs,
+                        &mut tabs,
                         tab_count,
                         active_tab,
-                        active_shell_tab(&tabs, active_tab).is_some_and(|tab| tab.fg_pid.is_none()),
+                        prompt,
                         &mut mouse,
                     );
                 }
@@ -2789,20 +2847,21 @@ fn redraw_mouse_overlay(fb_addr: u64, fb_w: u32, fb_h: u32, fb_p: u32, mouse: &m
 }
 
 fn build_tab_labels(
-    tabs: &[ShellTab; MAX_TABS],
-    tab_count: usize,
+    tabs: &Sessions,
+    _tab_count: usize,
     labels: &mut [sunlight_tui::TabLabel; MAX_TABS],
 ) -> usize {
     *labels = [sunlight_tui::TabLabel::empty(); MAX_TABS];
-    let count = tab_count.max(1).min(MAX_TABS);
-    for (index, tab) in tabs.iter().enumerate().take(count) {
-        if tab.pid == 0 {
-            continue;
-        }
+    let count = tabs.layout.tabs().len();
+    for (index, group) in tabs.layout.tabs().iter().enumerate() {
+        let tab = &tabs[group.focus];
         let len = tab.fg_app_name_len.min(24);
         labels[index].name[..len].copy_from_slice(&tab.fg_app_name[..len]);
         labels[index].name_len = len;
-        labels[index].running = tab.fg_pid.is_some();
+        labels[index].running = tab.fg_pid.is_some()
+            || group
+                .other()
+                .is_some_and(|slot| tabs[slot].fg_pid.is_some());
     }
     count
 }
@@ -2888,91 +2947,19 @@ fn render_active_shell_fb(
     fb_w: u32,
     fb_h: u32,
     fb_p: u32,
-    tabs: &[ShellTab; MAX_TABS],
+    tabs: &mut Sessions,
     tab_count: usize,
     active_tab: usize,
-    show_prompt: bool,
+    _show_prompt: bool,
     mouse: &mut PointerSurface,
 ) {
     unsafe {
         mouse.erase_overlay(fb_addr as *mut u32, fb_w, fb_h, fb_p);
     }
 
-    // Size the grid with the exact same formula the renderer uses, so every
-    // row is shown from the top of the content area with no clipping. Computing
-    // this independently here (it previously used a different glyph height and
-    // chrome height) made the grid taller than the viewport, so the renderer
-    // dropped the top rows.
-    let (cols, rows) = sunlight_tui::terminal_dims(fb_w, fb_h);
-
-    // Update terminal geometry state
-    let geometry_changed = unsafe {
-        let viewport_offset = SCROLLBACK_STATE[active_tab].viewport_offset;
-        TERMINAL_GEOMETRY[active_tab].update(cols as u32, rows as u32, viewport_offset)
-    };
-    if geometry_changed {
-        if let Some(tab) = active_shell_tab(tabs, active_tab) {
-            let (cell_width, cell_height) = sunlight_tui::terminal_cell_metrics();
-            let packed = u16::try_from(cols)
-                .ok()
-                .zip(u16::try_from(rows).ok())
-                .and_then(|(columns, rows)| {
-                    let pixel_width = u32::from(columns).checked_mul(cell_width)?;
-                    let pixel_height = u32::from(rows).checked_mul(cell_height)?;
-                    Some(TerminalWinsize::new(
-                        columns,
-                        rows,
-                        u16::try_from(pixel_width).ok()?,
-                        u16::try_from(pixel_height).ok()?,
-                    ))
-                });
-            if let Some(size) = packed.filter(|size| size.is_valid()) {
-                if tty_publish_winsize(tab.shell_id, 0, Some(size)) {
-                    debug_log(&alloc::format!(
-                        "[TTY-GEOMETRY] rows={} cols={}\n",
-                        size.rows,
-                        size.columns
-                    ));
-                }
-            }
-        }
-    }
-
-    // A foreground app owns the screen, so suppress the shell prompt/input line.
-    let mut prompt_buf = [0u8; 56];
-    let Some(tab) = active_shell_tab(tabs, active_tab) else {
+    let Some(tab) = tabs.get(active_tab).filter(|t| t.pid != 0) else {
         return;
     };
-    let (input_line, prompt_slice, input_cursor) = if show_prompt {
-        let prompt_len = build_prompt(tab, &mut prompt_buf);
-        (
-            &tab.input_line[..tab.input_line_len],
-            &prompt_buf[..prompt_len],
-            tab.input_cursor,
-        )
-    } else {
-        (&[][..], &[][..], 0)
-    };
-    let mut output = tab.output.borrow_mut();
-    let grid = output.get_or_insert_with(|| Console::new(cols, rows));
-    if !grid.resize(cols, rows) {
-        return;
-    }
-    let viewport_offset = unsafe {
-        let offset = SCROLLBACK_STATE[active_tab]
-            .viewport_offset
-            .min(grid.scrollback_len());
-        SCROLLBACK_STATE[active_tab].viewport_offset = offset;
-        offset
-    };
-    grid.set_scroll_offset(viewport_offset);
-    let (cursor_row, cursor_col) = if grid.cursor_visible() {
-        grid.cursor()
-    } else {
-        (rows, cols)
-    };
-    let term_cells = grid.to_term_cells_with_offset(&ANSI_COLORS, viewport_offset);
-
     // Copy the status prepared by maintenance; rendering performs no status IPC.
     let (clock, length) = unsafe { HEADER };
     let mut clock_buf = [0; 70];
@@ -2996,24 +2983,31 @@ fn render_active_shell_fb(
             fb_h,
             fb_p,
             &labels[..n_tabs],
-            active_tab,
-            cols,
-            rows,
-            term_cells,
-            cursor_row,
-            cursor_col,
-            input_line,
-            prompt_slice,
+            tabs.layout.index(active_tab),
+            0,
+            0,
+            &[],
+            0,
+            0,
+            &[],
+            &[],
             &clock_buf[..clock_len],
-            input_cursor,
+            0,
             sunlight_tui::TerminalPointerVisual {
                 hovered: mouse.hovered(),
                 pressed: mouse.pressed(),
             },
             tab_count < MAX_TABS,
             core::str::from_utf8(&tab.username[..tab.username_len]).unwrap_or(""),
-            tab.shortcut_menu,
+            false,
         );
+        let mut fb = sunlight_tui::framebuffer::Framebuffer::from_limine(
+            fb_addr as *mut u32,
+            fb_w,
+            fb_h,
+            fb_p,
+        );
+        tabs.paint(&mut fb, fb_w, fb_h, active_tab);
     }
     unsafe {
         mouse.draw_overlay(fb_addr as *mut u32, fb_w, fb_h, fb_p);
@@ -3026,7 +3020,7 @@ fn reset_login(login: &mut LoginScreen) {
     login.message = "Logged out. Please log in.";
 }
 
-fn reset_tabs(tabs: &mut [ShellTab; MAX_TABS], tab_count: &mut usize, active_tab: &mut usize) {
+fn reset_tabs(tabs: &mut Sessions, tab_count: &mut usize, active_tab: &mut usize) {
     for (index, tab) in tabs.iter_mut().enumerate() {
         if tab.pid != 0 {
             let _ = tty_publish_winsize(tab.shell_id, 0, None);
@@ -3039,51 +3033,85 @@ fn reset_tabs(tabs: &mut [ShellTab; MAX_TABS], tab_count: &mut usize, active_tab
         *tab = ShellTab::empty();
         unsafe {
             TERMINAL_GEOMETRY[index] = TerminalGeometry::new();
+            SCROLLBACK_STATE[index] = TabScrollback::new();
         }
     }
+    tabs.layout = Default::default();
+    tabs.notice = None;
     *tab_count = 0;
     *active_tab = 0;
 }
 
-fn active_shell_tab(tabs: &[ShellTab; MAX_TABS], active_tab: usize) -> Option<&ShellTab> {
+fn active_shell_tab(tabs: &Sessions, active_tab: usize) -> Option<&ShellTab> {
     tabs.get(active_tab).filter(|tab| tab.pid != 0)
 }
 
-fn active_shell_tab_mut(
-    tabs: &mut [ShellTab; MAX_TABS],
-    active_tab: usize,
-) -> Option<&mut ShellTab> {
+fn active_shell_tab_mut(tabs: &mut Sessions, active_tab: usize) -> Option<&mut ShellTab> {
     tabs.get_mut(active_tab).filter(|tab| tab.pid != 0)
 }
 
 fn refresh_prompt(tab: &mut ShellTab, cap: CapabilityToken) {
-    let request = IpcMsg::with_label(ShellMsg::PROMPT);
-    if let Ok(reply) = ipc_call_timeout(cap, request, SHELL_IPC_TIMEOUT_MS) {
-        if reply.label == ShellMsg::PROMPT && reply.words[0] <= 55 {
-            tab.prompt_len = reply.words[0] as usize;
-            for (index, byte) in tab.prompt[..tab.prompt_len].iter_mut().enumerate() {
-                *byte = (reply.words[1 + index / 8] >> (index % 8 * 8)) as u8;
+    let mut bytes = alloc::vec::Vec::new();
+    if sunlight_tui::fontatlas::atlas_is_valid(sunlight_tui::fontatlas::FontSize::MonoRegular) {
+        let mut total = 0;
+        loop {
+            let req = IpcMsg::with_label(ShellMsg::PROMPT)
+                .word(0, tab.columns as u64)
+                .word(1, bytes.len() as u64);
+            let Ok(reply) = ipc_call_timeout(cap, req, SHELL_IPC_TIMEOUT_MS) else {
+                bytes.clear();
+                break;
+            };
+            if bytes.is_empty() {
+                total = reply.words[0] as usize;
             }
-            tab.prompt[tab.prompt_len] = b' ';
-            tab.prompt_len += 1;
+            if reply.label != ShellMsg::PROMPT
+                || total == 0
+                || total > 1024
+                || total != reply.words[0] as usize
+            {
+                bytes.clear();
+                break;
+            }
+            for i in 0..(total - bytes.len()).min(24) {
+                bytes.push((reply.words[1 + i / 8] >> (i % 8 * 8)) as u8);
+            }
+            if bytes.len() == total {
+                break;
+            }
         }
     }
-}
-
-fn build_prompt(tab: &ShellTab, buf: &mut [u8]) -> usize {
-    let len = tab.prompt_len.min(buf.len());
-    buf[..len].copy_from_slice(&tab.prompt[..len]);
-    len
+    if bytes.is_empty() {
+        if let Ok(reply) = ipc_call_timeout(
+            cap,
+            IpcMsg::with_label(ShellMsg::PROMPT),
+            SHELL_IPC_TIMEOUT_MS,
+        ) {
+            if reply.label == ShellMsg::PROMPT && reply.words[0] <= 24 {
+                for i in 0..reply.words[0] as usize {
+                    bytes.push((reply.words[1 + i / 8] >> (i % 8 * 8)) as u8);
+                }
+                bytes.push(b' ');
+            }
+        }
+    }
+    let mut line = sunlight_tty::TerminalGrid::new(tab.columns + 2, 1);
+    line.feed(&bytes);
+    let len = line.cursor().1;
+    tab.prompt_cells.clear();
+    tab.prompt_cells
+        .extend_from_slice(&line.to_term_cells(&ANSI_COLORS)[..len]);
+    tab.prompt = bytes;
 }
 
 fn spawn_tab(
-    tabs: &mut [ShellTab; MAX_TABS],
+    tabs: &mut Sessions,
     tab_count: &mut usize,
     active_tab: &mut usize,
     next_shell_id: &mut u64,
     session_grant: CapabilityToken,
 ) -> bool {
-    if *tab_count >= MAX_TABS {
+    if *tab_count >= MAX_TABS || *next_shell_id >= u64::from(sunlight_ipc::PTY_TTY_TAB_BASE) {
         return false;
     }
 
@@ -3108,10 +3136,12 @@ fn spawn_tab(
     tabs[index] = ShellTab::empty();
     unsafe {
         TERMINAL_GEOMETRY[index] = TerminalGeometry::new();
+        SCROLLBACK_STATE[index] = TabScrollback::new();
     }
     tabs[index].shell_id = shell_id;
     tabs[index].pid = spawn_reply.words[0];
     tabs[index].session_pid = spawn_reply.words[0];
+    tabs.layout.add(index);
     *active_tab = index;
     *tab_count += 1;
     true
@@ -3122,13 +3152,16 @@ fn spawn_tab(
 /// verified uid/gid and restricted capability profile without replaying the
 /// one-time login grant.
 fn spawn_tab_from_active_shell(
-    tabs: &mut [ShellTab; MAX_TABS],
+    tabs: &mut Sessions,
     tab_count: &mut usize,
     active_tab: &mut usize,
     next_shell_id: &mut u64,
     phase3_6_done: &mut bool,
 ) -> bool {
-    if *tab_count >= MAX_TABS || *next_shell_id == 0 || *next_shell_id > u8::MAX as u64 {
+    if *tab_count >= MAX_TABS
+        || *next_shell_id == 0
+        || *next_shell_id >= u64::from(sunlight_ipc::PTY_TTY_TAB_BASE)
+    {
         return false;
     }
     let Some(parent) = active_shell_tab(tabs, *active_tab) else {
@@ -3142,6 +3175,8 @@ fn spawn_tab_from_active_shell(
     let username = parent.username;
     let username_len = parent.username_len;
     let shell_id = *next_shell_id;
+    // Never retry an ambiguous spawn on the same ring.
+    *next_shell_id += 1;
     let request = IpcMsg::with_label(ShellMsg::SPAWN_TAB).word(0, shell_id);
     let Ok(reply) = ipc_call_timeout(cap, request, SHELL_IPC_TIMEOUT_MS) else {
         debug_log("[TTY]  New-tab shell request timed out");
@@ -3156,15 +3191,16 @@ fn spawn_tab_from_active_shell(
     tabs[index] = ShellTab::empty();
     unsafe {
         TERMINAL_GEOMETRY[index] = TerminalGeometry::new();
+        SCROLLBACK_STATE[index] = TabScrollback::new();
     }
     tabs[index].shell_id = shell_id;
     tabs[index].pid = reply.words[0];
     tabs[index].session_pid = reply.words[0];
     tabs[index].username = username;
     tabs[index].username_len = username_len;
+    tabs.layout.add(index);
     *active_tab = index;
     *tab_count += 1;
-    *next_shell_id += 1;
 
     if !*phase3_6_done {
         debug_log("[TTY]  New authenticated shell tab OK");
@@ -3176,7 +3212,7 @@ fn spawn_tab_from_active_shell(
 
 fn handle_ctrl_key(
     ascii: u8,
-    tabs: &mut [ShellTab; MAX_TABS],
+    tabs: &mut Sessions,
     tab_count: &mut usize,
     active_tab: &mut usize,
     next_shell_id: &mut u64,
@@ -3184,29 +3220,29 @@ fn handle_ctrl_key(
 ) -> bool {
     match ascii {
         b't' | b'T' => {
-            let _ = spawn_tab_from_active_shell(
+            if !spawn_tab_from_active_shell(
                 tabs,
                 tab_count,
                 active_tab,
                 next_shell_id,
                 phase3_6_done,
-            );
+            ) {
+                tabs.notice = Some("Cannot open tab: session limit or shell unavailable");
+            }
             return true;
         }
         b'w' | b'W' => {
             close_active_tab(tabs, tab_count, active_tab);
             return true;
         }
-        b'1'..=b'9' => {
-            let idx = (ascii - b'1') as usize;
-            if idx < *tab_count {
-                *active_tab = idx;
-                return true;
-            }
-        }
-        b'0' => {
-            if *tab_count >= 10 {
-                *active_tab = 9;
+        b'0'..=b'9' => {
+            let idx = if ascii == b'0' {
+                9
+            } else {
+                (ascii - b'1') as usize
+            };
+            if let Some(t) = tabs.layout.tabs().get(idx) {
+                *active_tab = t.focus;
                 return true;
             }
         }
@@ -3226,23 +3262,51 @@ fn terminate_tab_session(session_pid: u64) {
     }
 }
 
-fn close_active_tab(
-    tabs: &mut [ShellTab; MAX_TABS],
-    tab_count: &mut usize,
-    active_tab: &mut usize,
-) {
-    if *tab_count <= 1 {
+fn close_active_tab(tabs: &mut Sessions, tab_count: &mut usize, active_tab: &mut usize) {
+    if tabs.layout.tabs().len() <= 1 {
         return;
     }
-
-    let session_pid = tabs[*active_tab].session_pid;
-    let closing_shell_id = tabs[*active_tab].shell_id;
-    if tabs[*active_tab].pid != 0 {
-        let _ = tty_publish_winsize(closing_shell_id, 0, None);
+    if let Some(peer) = tabs.layout.tab(*active_tab).other() {
+        close_panel(tabs, tab_count, active_tab, peer, false);
+        if tabs.layout.tab(*active_tab).second.is_some() {
+            return;
+        }
     }
-    terminate_tab_session(session_pid);
+    close_panel(tabs, tab_count, active_tab, *active_tab, false);
+}
 
-    for i in *active_tab..(*tab_count - 1) {
+fn close_panel(
+    tabs: &mut Sessions,
+    tab_count: &mut usize,
+    active_tab: &mut usize,
+    slot: usize,
+    exited: bool,
+) {
+    let tab = &tabs[slot];
+    if let Some(pid) = tab.fg_pid.filter(|pid| process_is_alive(*pid)) {
+        terminate_tab_session(pid);
+    }
+    // The shell can be the parent of other tabs. Never terminate its tree.
+    if !exited {
+        let closed = tab
+            .cap
+            .and_then(|cap| {
+                ipc_call_timeout(
+                    cap,
+                    IpcMsg::with_label(ShellMsg::EXIT),
+                    SHELL_IPC_TIMEOUT_MS,
+                )
+                .ok()
+            })
+            .is_some_and(|r| r.label == ShellMsg::EXIT);
+        if !closed && !kill(tab.pid, 9) && process_is_alive(tab.pid) {
+            tabs.notice = Some("Cannot close shell");
+            return;
+        }
+    }
+    let _ = tty_publish_winsize(tab.shell_id, 0, None);
+    *active_tab = tabs.layout.remove(slot, *active_tab);
+    for i in slot..(*tab_count - 1) {
         tabs.swap(i, i + 1);
         unsafe {
             TERMINAL_GEOMETRY[i] = TERMINAL_GEOMETRY[i + 1];
@@ -3255,16 +3319,9 @@ fn close_active_tab(
         SCROLLBACK_STATE[*tab_count - 1].viewport_offset = 0;
     }
     *tab_count -= 1;
-    if *active_tab >= *tab_count {
-        *active_tab = *tab_count - 1;
-    }
 }
 
-fn resolve_active_shell(
-    tabs: &mut [ShellTab; MAX_TABS],
-    active_tab: usize,
-    logged_initial_spawn: &mut bool,
-) {
+fn resolve_active_shell(tabs: &mut Sessions, active_tab: usize, logged_initial_spawn: &mut bool) {
     let Some(tab) = active_shell_tab_mut(tabs, active_tab) else {
         return;
     };
