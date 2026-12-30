@@ -318,3 +318,168 @@ fn titles_never_reach_the_grid() {
         assert_eq!(line(t.core(), 0), "AB");
     }
 }
+
+#[test]
+#[ignore = "requires bubblewrap with user namespaces and the packaged x86_64 btop"]
+fn packaged_btop_proc_and_memory() {
+    let size = Size::new(160, 48, 1440, 960);
+    let mut cmd = Command::new("bwrap");
+    // Keep host processes out of the results. Only the meminfo file is synthetic.
+    cmd.args([
+        "--die-with-parent",
+        "--unshare-pid",
+        "--proc",
+        "/proc",
+        "--dev",
+        "/dev",
+    ]);
+    for path in ["/usr", "/bin", "/lib", "/lib64", "/etc/passwd", "/sys"] {
+        cmd.args(["--ro-bind", path, path]);
+    }
+    cmd.args(["--ro-bind", "../Btop.sunapp/Program/btop", "/btop"])
+        .args(["--ro-bind", "tests/btop_meminfo.txt", "/proc/meminfo"])
+        .args(["--tmpfs", "/tmp", "--", "/bin/sh", "-c"])
+        .arg(
+            r#"
+export TERM=xterm-256color HOME=/tmp LANG=C.UTF-8
+setsid sleep 30 & sleeper=$!
+setsid sh -c 'sleep 20; exit' & shell=$!
+(sleep 1; sleep 15; exit) &
+printf '\033]2;%s %s %s %s\007' "$$" "$sleeper" "$shell" "$(id -un)"
+exec /btop
+"#,
+        );
+    let mut t = Terminal::new(LinuxPtyBackend::spawn(&mut cmd, size).unwrap(), size).unwrap();
+    let screen = |t: &Terminal<LinuxPtyBackend>| {
+        (0..t.core().rows)
+            .map(|r| line(t.core(), r))
+            .collect::<Vec<_>>()
+            .join("\n")
+    };
+    until(&mut t, |t| {
+        let text = screen(t);
+        text.contains("sleep 30")
+            && text.contains("Cached:")
+            && text.contains("sleep 1 ")
+            && text.contains("Free:")
+    });
+    let first = screen(&t);
+    let ids = t
+        .backend()
+        .title()
+        .unwrap()
+        .split_whitespace()
+        .collect::<Vec<_>>();
+    for (pid, program, command) in [
+        (ids[0], "btop", "/btop"),
+        (ids[1], "sleep", "sleep 30"),
+        (ids[2], "sh", "sh -c sleep 20"),
+    ] {
+        let row = first
+            .lines()
+            .find(|row| {
+                row.contains(&format!(" {pid} {program} "))
+                    && row.contains(command)
+                    && row.contains(ids[3])
+            })
+            .expect(&first);
+        println!("{}", row.split('│').rev().nth(1).unwrap());
+    }
+    for (key, value) in [
+        ("Total:", "8.00"),
+        ("Used:", "5.00"),
+        ("Available:", "3.00"),
+        ("Cached:", "2.00"),
+        ("Free:", "1.00"),
+    ] {
+        let row = first.lines().find(|row| row.contains(key)).expect(&first);
+        assert!(
+            row.split_once(key)
+                .unwrap()
+                .1
+                .split_once("GiB")
+                .unwrap()
+                .0
+                .contains(value),
+            "{row}"
+        );
+        println!("{key} {value} GiB");
+    }
+    until(&mut t, |t| {
+        let text = screen(t);
+        text.contains("sleep 15 ") && !text.contains("sleep 1 ")
+    });
+    println!("exit observed");
+    for cols in [112, 178, 132, 160] {
+        t.resize(Size::new(cols, 48, cols * 9, 960)).unwrap();
+        let start = Instant::now();
+        until(&mut t, |t| {
+            assert!(start.elapsed() < Duration::from_secs(4), "{}", screen(t));
+            line(t.core(), 0).ends_with('╮')
+                && line(t.core(), 0).chars().count() == cols as usize
+                && screen(t).contains("btop")
+        });
+        println!("redrawn CPU border at {cols}");
+    }
+    t.submit(b"q").unwrap();
+    until(&mut t, |t| t.status() != Status::Running);
+}
+
+#[test]
+fn resize_redraw_matches_fresh_cells_and_pixels() {
+    let code = r#"
+stty -echo
+printf '\033[?1049h\033[?25lREADY'
+while read token; do
+    set -- $(stty size)
+    printf '\033[H\033[2J%s\033[%s;%sH#' "$token" "$1" "$2"
+done
+"#;
+    let mut t = Terminal::new(shell(code), SIZE).unwrap();
+    until(&mut t, |t| line(t.core(), 0) == "READY");
+    let mut view = TerminalView::new(None);
+    let mut pixels = vec![0; 1200 * 720];
+    for (w, h, pattern) in [
+        (900, 504, "048597.63"),
+        (580, 324, "X"),
+        (1100, 650, "CPU"),
+        (734, 414, "Y"),
+    ] {
+        let rect = Rect::new(0, 0, w, h);
+        let size = view.layout(rect);
+        t.resize(size).unwrap();
+        t.submit(format!("{pattern}\n").as_bytes()).unwrap();
+        let (cols, rows) = (size.columns as usize, size.rows as usize);
+        until(&mut t, |t| {
+            line(t.core(), 0) == pattern && t.core().cell(rows - 1, cols - 1).ch == '#'
+        });
+        let mut fresh = TerminalCore::with_unicode_cells(cols, rows);
+        fresh.feed(format!("\x1b[?1049h\x1b[?25l{pattern}\x1b[{rows};{cols}H#").as_bytes());
+        for r in 0..rows {
+            for c in 0..cols {
+                assert_eq!(
+                    t.core().cell(r, c),
+                    fresh.cell(r, c),
+                    "{cols}x{rows} at {r},{c}"
+                );
+            }
+        }
+        let mut expected = vec![0; pixels.len()];
+        let mut reference = TerminalView::new(None);
+        reference.layout(rect);
+        let draw = |v: &mut TerminalView, g: &TerminalCore, p: &mut [u32]| {
+            v.draw(
+                &mut Canvas::new(p, 1200, 1200, 720),
+                &Theme::sunlight_dark(),
+                g,
+            )
+        };
+        draw(&mut view, t.core(), &mut pixels);
+        draw(&mut reference, &fresh, &mut expected);
+        for y in 0..h as usize {
+            let span = y * 1200..y * 1200 + w as usize;
+            assert_eq!(pixels[span.clone()], expected[span]);
+        }
+    }
+    t.close().unwrap();
+}
