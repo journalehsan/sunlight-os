@@ -65,7 +65,11 @@ pub struct Path {
 }
 impl Root {
     pub fn open(path: &str) -> Result<Self> {
-        Ok(Self(directory(path.as_ref())?))
+        let mut dir = directory("/".as_ref())?;
+        for component in path.strip_prefix('/').ok_or(Denied)?.split('/') {
+            dir = directory(&fd(&dir).join(component))?;
+        }
+        Ok(Self(dir))
     }
     pub fn resolve(&self, relative: &str) -> Result<Path> {
         let (parent, leaf) = relative.rsplit_once('/').unwrap_or(("", relative));

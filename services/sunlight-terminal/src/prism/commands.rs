@@ -71,7 +71,13 @@ fn error(path: &str, f: Failure) -> Object {
                 &format!("Cannot find path '{path}' because it does not exist."),
             )
         }
-        Failure::Denied => ("PermissionDenied", "AccessDenied", "Access denied."),
+        Failure::Unavailable => ("PermissionDenied", "BrokerUnavailable", "Access denied."),
+        Failure::UnknownBundle => ("PermissionDenied", "UnknownBundle", "Access denied."),
+        Failure::Stale => ("PermissionDenied", "StaleHandle", "Access denied."),
+        Failure::Malformed => ("PermissionDenied", "MalformedReply", "Access denied."),
+        Failure::ReadOnly | Failure::Denied => {
+            ("PermissionDenied", "AccessDenied", "Access denied.")
+        }
         Failure::Exists => (
             "ResourceExists",
             "AlreadyExists",

@@ -1,5 +1,5 @@
 use super::*;
-use crate::storage::directory::{ensure, owned, Native};
+use crate::storage::directory::{owned, Native};
 use alloc::format;
 use sunlight_libc as fs;
 use Failure::*;
@@ -17,13 +17,20 @@ pub fn session_root() -> Result<String> {
     let n = fs::account::home_path(&mut buf)?;
     let home = core::str::from_utf8(&buf[..n]).map_err(|_| Denied)?;
     let uid = fs::getuid();
-    if !home.starts_with('/') || home == "/" || !owned(fs::stat(home.as_bytes())?, uid, fs::FT_DIR)
+    if !home.starts_with('/')
+        || home == "/"
+        || !owned(fs::lstat(home.as_bytes())?.timed.stat, uid, fs::FT_DIR)
     {
         return Err(Denied);
     }
     let root = format!("{home}/Documents/Prism");
     for d in [&format!("{home}/Documents"), &root] {
-        ensure(d, uid).ok_or(Denied)?;
+        if matches!(fs::lstat(d.as_bytes()), Err(fs::Errno::NoEntry)) {
+            let _ = fs::mkdir(d.as_bytes(), 0o700);
+        }
+        if !owned(fs::lstat(d.as_bytes())?.timed.stat, uid, fs::FT_DIR) {
+            return Err(Denied);
+        }
     }
     Ok(root)
 }
@@ -34,12 +41,18 @@ impl Root {
         Native::scoped(path).map(Self).ok_or(Denied)
     }
     pub fn resolve(&self, relative: &str) -> Result<Path> {
-        self.0.resolve(relative).map(Path).map_err(|_| Denied)
+        let path = self.0.resolve(relative).map_err(|_| Denied)?;
+        for (i, _) in path.match_indices('/').skip(1) {
+            if fs::lstat(&path.as_bytes()[..i])?.timed.stat.file_type != fs::FT_DIR {
+                return Err(Denied);
+            }
+        }
+        Ok(Path(path))
     }
 }
 impl Path {
     pub fn info(&self) -> Result<Info> {
-        let stat = fs::stat_timed(self.0.as_bytes())?;
+        let stat = fs::lstat(self.0.as_bytes())?.timed;
         let s = stat.stat;
         if !matches!(s.file_type, fs::FT_DIR | fs::FT_FILE) || !owned(s, fs::getuid(), s.file_type)
         {
@@ -76,6 +89,9 @@ impl Path {
         }
     }
     pub fn cwd(&self) -> Result<String> {
+        if !self.info()?.directory {
+            return Err(Denied);
+        }
         fs::chdir(self.0.as_bytes())?;
         Ok(self.0.clone())
     }

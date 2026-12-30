@@ -11,6 +11,11 @@ mod platform;
 mod platform;
 #[derive(Debug)]
 pub enum Failure {
+    Unavailable,
+    UnknownBundle,
+    Stale,
+    Malformed,
+    ReadOnly,
     Missing,
     Denied,
     Exists,
@@ -24,59 +29,6 @@ pub struct Info {
     pub time: i64,
     pub readonly: bool,
 }
-pub struct Namespace {
-    root: platform::Root,
-    access: DriveAccess,
-}
-impl Namespace {
-    pub fn open(root: &str, access: DriveAccess) -> Result<Self> {
-        let root = platform::Root::open(root)?;
-        let access = if root.resolve("")?.info()?.readonly {
-            DriveAccess::ReadOnly
-        } else {
-            access
-        };
-        Ok(Self { root, access })
-    }
-    pub fn session() -> Result<Self> {
-        let root = platform::session_root()?;
-        let ns = Self::open(&root, DriveAccess::ReadWrite)?;
-        if ns.access.ensure_writable().is_ok() && matches!(ns.info("/tmp"), Err(Failure::Missing)) {
-            if ns.mkdir("/tmp").is_err() && !ns.info("/tmp")?.directory {
-                return Err(Failure::Denied);
-            }
-        }
-        Ok(ns)
-    }
-    fn resolve(&self, path: &str) -> Result<platform::Path> {
-        let relative = path.strip_prefix('/').ok_or(Failure::Denied)?;
-        if !relative.is_empty()
-            && relative
-                .split('/')
-                .any(|c| matches!(c, "" | "." | "..") || c.contains(char::is_control))
-        {
-            return Err(Failure::Denied);
-        }
-        self.root.resolve(relative)
-    }
-    pub fn info(&self, path: &str) -> Result<Info> {
-        self.resolve(path)?.info()
-    }
-    pub fn entries(&self, path: &str) -> Result<Vec<String>> {
-        let mut names = self.resolve(path)?.entries()?;
-        names.retain(|s| {
-            !matches!(s.as_str(), "" | "." | "..")
-                && !s.contains('/')
-                && !s.contains(char::is_control)
-        });
-        names.sort_unstable();
-        Ok(names)
-    }
-    pub fn child_cwd(&self, path: &str) -> Result<String> {
-        self.resolve(path)?.cwd()
-    }
-}
-
 const MAX_BYTES: usize = 1024 * 1024;
 #[derive(Clone, Copy, PartialEq)]
 pub enum WriteMode {
@@ -84,59 +36,131 @@ pub enum WriteMode {
     Replace,
     Append,
 }
-impl Namespace {
-    fn writable(&self, path: &str) -> Result<platform::Path> {
-        self.access.ensure_writable().map_err(|_| Failure::Denied)?;
-        if path == "/" {
-            return Err(Failure::Denied);
-        }
-        self.resolve(path)
-    }
-    pub fn read(&self, path: &str) -> Result<Vec<u8>> {
-        let file = self.resolve(path)?;
-        let meta = file.info()?;
-        if meta.directory {
-            return Err(Failure::Denied);
-        }
-        if meta.length > MAX_BYTES as i64 {
-            return Err(Failure::Limit);
-        }
-        file.read()
-    }
-    pub fn write(&self, path: &str, bytes: &[u8], mode: WriteMode) -> Result<()> {
-        let file = self.writable(path)?;
-        match file.info() {
-            Ok(_) if mode == WriteMode::Create => return Err(Failure::Exists),
-            Ok(i) if i.directory => return Err(Failure::Denied),
-            Ok(_) | Err(Failure::Missing) => {}
-            Err(e) => return Err(e),
-        }
-        file.write(bytes, mode)
-    }
-    pub fn mkdir(&self, path: &str) -> Result<()> {
-        self.writable(path)?.mkdir()
-    }
-    pub fn remove(&self, path: &str, force: bool) -> Result<()> {
-        let file = self.writable(path)?;
-        let info = file.info()?;
-        if info.readonly && !force {
-            return Err(Failure::Denied);
-        }
-        file.remove(info.directory)
-    }
-    pub fn rename(&self, path: &str, dest: &str, force: bool) -> Result<()> {
-        let source = self.writable(path)?;
-        source.info()?;
-        let target = self.writable(dest)?;
-        match target.info() {
-            Ok(_) if !force => return Err(Failure::Exists),
-            Ok(_) | Err(Failure::Missing) => {}
-            Err(e) => return Err(e),
-        }
-        source.rename(&target, force)
-    }
-}
-
 #[cfg(all(test, target_os = "linux"))]
 #[path = "scoped/tests.rs"]
 mod tests;
+
+#[path = "scoped/broker.rs"]
+mod broker;
+use crate::prism::object::{PipelineObject, PropertyValue as Value};
+pub(crate) use broker::{Broker, Handle};
+use broker::{Operation, Request};
+
+/// Only conhost provisions the built-in Windows profile. A failed
+/// connection must never be retried with this profile's authority.
+pub fn windows_session() -> Result<Namespace> {
+    let root = platform::session_root()?;
+    let b = Broker::profile(&root, DriveAccess::ReadWrite)?;
+    let ns = Namespace::connect(Some(&b), "prism", Some(b.handle()))?;
+    if b.writable() && matches!(ns.info("/tmp"), Err(Failure::Missing)) {
+        if ns.mkdir("/tmp").is_err() && !ns.info("/tmp")?.directory {
+            return Err(Failure::Denied);
+        }
+    }
+    Ok(ns)
+}
+
+pub struct Namespace {
+    broker: Broker,
+    handle: Handle,
+}
+impl Drop for Namespace {
+    fn drop(&mut self) {
+        self.broker.close();
+    }
+}
+
+fn relative(path: &str) -> Result<&str> {
+    path.strip_prefix('/').ok_or(Failure::Denied)
+}
+
+impl Namespace {
+    #[cfg(test)]
+    pub fn open(root: &str, access: DriveAccess) -> Result<Self> {
+        let b = Broker::profile(root, access)?;
+        Self::connect(Some(&b), "prism", Some(b.handle()))
+    }
+
+    pub(crate) fn connect(
+        endpoint: Option<&Broker>,
+        bundle: &str,
+        reply: Option<Handle>,
+    ) -> Result<Self> {
+        let broker = endpoint.ok_or(Failure::Unavailable)?;
+        let handle = reply.ok_or(Failure::Malformed)?;
+        broker.validate(bundle, &handle)?;
+        Ok(Self {
+            broker: broker.clone(),
+            handle,
+        })
+    }
+
+    fn call(&self, path: &str, op: Operation<'_>) -> Result<PipelineObject> {
+        self.broker.dispatch(
+            &self.handle,
+            Request {
+                path: relative(path)?,
+                op,
+            },
+        )
+    }
+
+    pub fn info(&self, path: &str) -> Result<Info> {
+        let row = self.call(path, Operation::Info)?;
+        match (
+            row.get("PSIsContainer"),
+            row.get("Length"),
+            row.get("LastWriteTime"),
+            row.get("ReadOnly"),
+        ) {
+            (
+                Some(Value::Bool(directory)),
+                Some(Value::Int(length)),
+                Some(Value::DateTime(time)),
+                Some(Value::Bool(readonly)),
+            ) => Ok(Info {
+                directory: *directory,
+                length: *length,
+                time: *time,
+                readonly: *readonly,
+            }),
+            _ => Err(Failure::Malformed),
+        }
+    }
+    pub fn entries(&self, path: &str) -> Result<Vec<String>> {
+        let mut names = Vec::new();
+        self.complete(path, Operation::Entries(&mut names))?;
+        Ok(names)
+    }
+    pub fn child_cwd(&self, path: &str) -> Result<String> {
+        let row = self.call(path, Operation::ChildCwd)?;
+        match row.get("Path") {
+            Some(Value::String(s)) => Ok(s.clone()),
+            _ => Err(Failure::Malformed),
+        }
+    }
+    fn complete(&self, path: &str, op: Operation<'_>) -> Result<()> {
+        let reply = self.call(path, op)?;
+        if reply.type_name != "Completed" || !reply.properties.is_empty() {
+            return Err(Failure::Malformed);
+        }
+        Ok(())
+    }
+    pub fn read(&self, path: &str) -> Result<Vec<u8>> {
+        let mut bytes = Vec::new();
+        self.complete(path, Operation::Read(&mut bytes))?;
+        Ok(bytes)
+    }
+    pub fn write(&self, path: &str, bytes: &[u8], mode: WriteMode) -> Result<()> {
+        self.complete(path, Operation::Write(bytes, mode))
+    }
+    pub fn mkdir(&self, path: &str) -> Result<()> {
+        self.complete(path, Operation::Mkdir)
+    }
+    pub fn remove(&self, path: &str, force: bool) -> Result<()> {
+        self.complete(path, Operation::Remove(force))
+    }
+    pub fn rename(&self, path: &str, dest: &str, force: bool) -> Result<()> {
+        self.complete(path, Operation::Rename(relative(dest)?, force))
+    }
+}

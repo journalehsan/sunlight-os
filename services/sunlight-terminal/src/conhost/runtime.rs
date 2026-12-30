@@ -28,7 +28,11 @@ pub fn run(mut service: Service) -> u8 {
         host,
         service: &service,
     };
-    prism::run(&mut session, &crate::profile::moonlight().prompt)
+    prism::run(
+        &mut session,
+        &crate::profile::moonlight().prompt,
+        crate::scoped::windows_session(),
+    )
 }
 impl<W: FnMut(&[u8])> ConsoleApi for Session<'_, W> {
     fn write_console_w(&mut self, text: &str) {

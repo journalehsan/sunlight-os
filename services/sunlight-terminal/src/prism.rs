@@ -1,7 +1,7 @@
 //! Prism Shell client. Console operations and process services are injected.
 #![forbid(unsafe_code)]
 mod format;
-mod object;
+pub(crate) mod object;
 use alloc::{collections::BTreeMap, format, string::String, vec::Vec};
 use sunshell::{
     parser::{parse_line, AstNode},
@@ -117,8 +117,12 @@ fn statements(line: &str, pending: &mut String, ready: &mut alloc::collections::
         ready.push_back(core::mem::take(pending))
     }
 }
-pub fn run(api: &mut impl ConsoleApi, colors: &Palette) -> u8 {
-    match Namespace::session() {
+pub fn run(
+    api: &mut impl ConsoleApi,
+    colors: &Palette,
+    grant: Result<Namespace, crate::scoped::Failure>,
+) -> u8 {
+    match grant {
         Ok(ns) => run_with(api, colors, ns),
         Err(_) => {
             api.write_console_w("Prism: Storage unavailable.\r\n");
