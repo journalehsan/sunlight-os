@@ -404,13 +404,7 @@ impl FilesApp {
     pub(super) fn localized_font(&self, pixels: u8) -> sun_font::advanced::SizedFont<'_, 'static> {
         use sun_font::advanced::{FontCache, SizedFont};
         let fonts = self.localized_fonts.get_or_init(|| {
-            core::cell::RefCell::new(
-                FontCache::new(&[
-                    include_bytes!("../../docs/fonts/Inter/static/Inter_18pt-Regular.ttf"),
-                    include_bytes!("../../sunlight-clipman/fonts/NotoNaskhArabic-Regular.ttf"),
-                ])
-                .expect("bundled Files fonts"),
-            )
+            core::cell::RefCell::new(FontCache::desktop().expect("bundled Files fonts"))
         });
         SizedFont::new(fonts, pixels, 0).expect("Files label size")
     }

@@ -512,7 +512,7 @@ sunlight-ipc = { path = "../ipc" }
 sunlight-libc = { path = "../sunlight-libc", features = ["adaptive-heap"] }
 sunlight-ui = { path = "../sunlight-ui", features = ["app"] }
 sunlight-clipd = { path = "../services/sunlight-clipd" }
-sun-font = { path = "../sun-font", features = ["rich-label"] }
+sun-font = { path = "../sun-font", features = ["multilingual"] }
 
 [features]
 light-theme = []

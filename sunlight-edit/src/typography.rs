@@ -11,21 +11,14 @@ pub(super) struct EditorFont(OnceCell<RefCell<FontCache<'static>>>);
 
 impl EditorFont {
     pub fn shaped(&self, text: &str) -> Option<SizedFont<'_, 'static>> {
-        let arabic_script = |ch| matches!(ch, '\u{0600}'..='\u{06ff}' | '\u{0750}'..='\u{077f}' | '\u{08a0}'..='\u{08ff}');
-        if text.len() > 4096 || !text.chars().any(arabic_script) {
+        if !sun_font::advanced::needs_shaping(text) {
             return None;
         }
         Some(self.localized())
     }
     pub fn localized(&self) -> SizedFont<'_, 'static> {
         let cache = self.0.get_or_init(|| {
-            RefCell::new(
-                FontCache::new(&[
-                    include_bytes!("../../docs/fonts/Inter/static/Inter_18pt-Regular.ttf"),
-                    include_bytes!("../../sunlight-clipman/fonts/NotoNaskhArabic-Regular.ttf"),
-                ])
-                .expect("bundled edit fonts"),
-            )
+            RefCell::new(FontCache::desktop().expect("bundled edit fonts"))
         });
         SizedFont::new(cache, 15, 0).expect("editor fallback size")
     }

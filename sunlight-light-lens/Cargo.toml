@@ -338,7 +338,7 @@ sun-img = { path = "../sun-img", default-features = false }
 sunlight-dialogs = { path = "../sunlight-dialogs" }
 libm = "0.2"
 sunlight-ui = { path = "../sunlight-ui", features = ["app"] }
-sun-font = { path = "../sun-font" }
+sun-font = { path = "../sun-font", features = ["multilingual"] }
 
 [build-dependencies]
 fontdue = "0.7"

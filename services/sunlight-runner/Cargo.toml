@@ -623,6 +623,6 @@ path = "src/main.rs"
 sunlight-ipc = { path = "../../ipc" }
 sunlight-libc = { path = "../../sunlight-libc", features = ["global-alloc"] }
 sunlight-ui = { path = "../../sunlight-ui", features = ["app"] }
-sun-font = { path = "../../sun-font" }
+sun-font = { path = "../../sun-font", features = ["multilingual"] }
 sunlight-dialogs = { path = "../../sunlight-dialogs" }
 spin = { version = "0.9", default-features = false, features = ["mutex", "spin_mutex"] }

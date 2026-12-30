@@ -1689,7 +1689,7 @@ impl App for TasksApp {
             core::str::from_utf8(&status_meta[..n]).unwrap_or(""),
             self.hw_info_str(),
         )
-        .draw(canvas, theme);
+        .draw_with_font(canvas, theme, Some(&F_SMALL));
     }
 
     fn update(&mut self, event: Event) -> bool {

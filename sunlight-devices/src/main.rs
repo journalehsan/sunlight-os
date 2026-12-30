@@ -1120,7 +1120,7 @@ impl App for DevicesApp {
             .refresh_error
             .as_deref()
             .unwrap_or(self.status_text.as_str());
-        StatusBar::new(status, left, "", right).draw(canvas, theme);
+        StatusBar::new(status, left, "", right).draw_with_font(canvas, theme, Some(&FONT_SMALL));
     }
 
     fn update(&mut self, event: Event) -> bool {

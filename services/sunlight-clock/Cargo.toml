@@ -31,7 +31,7 @@ version = "0.3.12458-alpha.3"
 edition = "2021"
 
 [dependencies]
-sun-font = { path = "../../sun-font" }
+sun-font = { path = "../../sun-font", features = ["multilingual"] }
 sunlight-ipc = { path = "../../ipc" }
 sunlight-libc = { path = "../../sunlight-libc", features = ["global-alloc"] }
 sunlight-tz = { path = "../../sunlight-tz" }

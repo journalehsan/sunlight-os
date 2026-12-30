@@ -405,7 +405,7 @@ name = "sunlight-devices"
 path = "src/main.rs"
 
 [dependencies]
-sun-font = { path = "../sun-font" }
+sun-font = { path = "../sun-font", features = ["multilingual"] }
 sunlight-deviced = { path = "../services/sunlight-deviced" }
 sunlight-ipc = { path = "../ipc" }
 sunlight-libc = { path = "../sunlight-libc", features = ["global-alloc", "dynamic-heap"] }

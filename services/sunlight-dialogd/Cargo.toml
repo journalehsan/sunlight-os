@@ -505,7 +505,7 @@ edition = "2021"
 
 [dependencies]
 heapless = "0.8"
-sun-font = { path = "../../sun-font", features = ["rich-label"] }
+sun-font = { path = "../../sun-font", features = ["multilingual"] }
 sunlight-dialogs = { path = "../../sunlight-dialogs" }
 sunlight-audiod = { path = "../sunlight-audiod" }
 sunlight-ipc = { path = "../../ipc" }

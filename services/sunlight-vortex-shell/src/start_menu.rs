@@ -1670,13 +1670,17 @@ impl StartMenuState {
         } else {
             theme.text_dim
         };
-        let mut buf = [0u8; 20];
-        let label = truncate_ascii(slot.entry.name, 14, &mut buf);
         let label_rect = Rect::new(r.x + 2, icon_rect.bottom() + 3, r.w.saturating_sub(4), 14);
+        let label = sunlight_ui::font::label::LabelLayout::new(
+            slot.entry.name,
+            label_rect.w,
+            1,
+            &sun_font::Typography::UI_SMALL,
+        );
         draw_text_centered(
             canvas,
             label_rect,
-            label,
+            &label.lines[0],
             &TextStyle::new(FontRole::UiSmall, label_color),
         );
 
@@ -1799,36 +1803,18 @@ fn draw_power_button(
     } else {
         action.label()
     };
-    let mut buf = [0u8; 16];
-    let shown = truncate_ascii(shown, 10, &mut buf);
+    let label = sunlight_ui::font::label::LabelLayout::new(
+        shown,
+        label_rect.w,
+        1,
+        &sun_font::Typography::UI_SMALL,
+    );
     draw_text_centered(
         canvas,
         label_rect,
-        shown,
+        &label.lines[0],
         &TextStyle::new(FontRole::UiSmall, text_color),
     );
-}
-
-fn truncate_ascii<'a>(text: &str, max_chars: usize, buf: &'a mut [u8]) -> &'a str {
-    let mut len = 0usize;
-    let char_count = text.chars().count();
-    let keep = if char_count > max_chars {
-        max_chars.saturating_sub(1)
-    } else {
-        max_chars
-    };
-    for ch in text.chars().take(keep) {
-        if !ch.is_ascii() || len >= buf.len() {
-            break;
-        }
-        buf[len] = ch as u8;
-        len += 1;
-    }
-    if char_count > max_chars && len < buf.len() {
-        buf[len] = b'.';
-        len += 1;
-    }
-    core::str::from_utf8(&buf[..len]).unwrap_or("")
 }
 
 #[cfg(test)]

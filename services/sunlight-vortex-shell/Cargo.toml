@@ -636,7 +636,7 @@ sunlight-audio = { path = "../../sunlight-audio" }
 sunlight-telemetry = { path = "../../sunlight-telemetry" }
 sunlight-icons = { path = "../../sunlight-icons", features = ["vortex"] }
 sunlight-ui = { path = "../../sunlight-ui", features = ["app"] }
-sun-font = { path = "../../sun-font", features = ["advanced"] }
+sun-font = { path = "../../sun-font", features = ["multilingual"] }
 sunlight-wallpaper = { path = "../../sunlight-wallpaper" }
 sunlight-locale = { path = "../../sunlight-locale" }
 sunlight-tz = { path = "../../sunlight-tz" }

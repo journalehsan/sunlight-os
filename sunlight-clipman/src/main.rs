@@ -447,7 +447,7 @@ impl App for ClipmanApp<'_> {
 #[no_mangle]
 pub extern "C" fn _start() -> ! {
     let started = sunlight_ipc::monotonic_millis();
-    let Some(catalog) = FontCache::new(&[LATIN, ARABIC]) else {
+    let Some(catalog) = FontCache::desktop() else {
         debug_log("[CLIPMAN] could not register preview fonts\n");
         ProcessExit::exit(1);
     };

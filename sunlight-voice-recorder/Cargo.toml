@@ -196,4 +196,4 @@ sunlight-audiod = { path = "../services/sunlight-audiod" }
 sunlight-media = { path = "../sunlight-media" }
 sunlight-dialogs = { path = "../sunlight-dialogs" }
 sunlight-ui = { path = "../sunlight-ui", features = ["app"] }
-sun-font = { path = "../sun-font" }
+sun-font = { path = "../sun-font", features = ["multilingual"] }

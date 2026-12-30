@@ -5950,7 +5950,10 @@ fn load_drive_icons() -> Vec<DesktopIcon> {
             if entry.file_type != FT_DIR {
                 continue;
             }
-            let name = sanitize_ascii(entry.name_bytes());
+            let Ok(name) = core::str::from_utf8(entry.name_bytes()) else {
+                continue;
+            };
+            let name = String::from(name);
             if name.is_empty() {
                 continue;
             }

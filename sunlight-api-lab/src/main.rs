@@ -947,7 +947,7 @@ Response Headers:\n(pending)",
             .draw(canvas, theme);
 
         TabBar::new(self.request_tab_bar_rect(), &REQUEST_TABS, self.request_tab)
-            .draw(canvas, theme);
+            .draw_with_font(canvas, theme, Some(&F_UI));
 
         match self.request_tab {
             0 => self.draw_rows_tab(canvas, theme, false),
@@ -1009,7 +1009,7 @@ Response Headers:\n(pending)",
             &BODY_FORMAT_TABS,
             self.body_format.index(),
         )
-        .draw(canvas, theme);
+        .draw_with_font(canvas, theme, Some(&F_UI));
         let message = if self.method.allows_body() {
             format!(
                 "Content-Type defaults to {} unless you override it in Headers.",
@@ -1082,7 +1082,7 @@ impl App for ApiLabApp {
         let top = self.top_bar_rect();
         Panel::new(top).draw(canvas, theme);
 
-        TabBar::new(self.method_bar_rect(), &METHOD_TABS, self.method.index()).draw(canvas, theme);
+        TabBar::new(self.method_bar_rect(), &METHOD_TABS, self.method.index()).draw_with_font(canvas, theme, Some(&F_UI));
 
         self.url_input.rect = self.url_rect();
         self.url_input.draw(canvas, theme);

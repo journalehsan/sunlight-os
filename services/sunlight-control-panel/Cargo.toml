@@ -608,7 +608,7 @@ sunlight-locale = { path = "../../sunlight-locale" }
 sunlight-tz = { path = "../../sunlight-tz" }
 sunlight-ui = { path = "../../sunlight-ui", features = ["app"] }
 sunlight-wallpaper = { path = "../../sunlight-wallpaper" }
-sun-font = { path = "../../sun-font", features = ["rich-label"] }
+sun-font = { path = "../../sun-font", features = ["multilingual"] }
 
 [build-dependencies]
 fontdue = "0.7"

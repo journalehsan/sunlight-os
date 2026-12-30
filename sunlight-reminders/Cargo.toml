@@ -488,7 +488,7 @@ name = "sunlight-reminders"
 path = "src/main.rs"
 
 [dependencies]
-sun-font = { path = "../sun-font" }
+sun-font = { path = "../sun-font", features = ["multilingual"] }
 sunlight-ipc = { path = "../ipc" }
 sunlight-libc = { path = "../sunlight-libc" }
 sunlight-tz = { path = "../sunlight-tz" }

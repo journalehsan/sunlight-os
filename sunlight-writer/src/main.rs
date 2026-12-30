@@ -2001,7 +2001,7 @@ impl App for WriterApp {
             self.status_center.as_str(),
             right_status,
         )
-        .draw(canvas, theme);
+        .draw_with_font(canvas, theme, Some(&FONT_UI_SMALL));
         if self.menu_open {
             self.with_app_menu(|menu| menu.draw(canvas, theme));
         }

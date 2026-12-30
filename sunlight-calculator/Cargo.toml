@@ -622,4 +622,4 @@ sunlight-telemetry = { path = "../sunlight-telemetry", optional = true }
 
 [features]
 font-benchmark = ["dep:sunlight-telemetry"]
-advanced-text = ["sun-font/rich-label", "sunlight-libc/global-alloc"]
+advanced-text = ["sun-font/multilingual", "sunlight-libc/global-alloc"]
