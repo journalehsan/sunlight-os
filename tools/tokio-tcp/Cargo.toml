@@ -2,7 +2,8 @@
 
 [package]
 name = "tokio-tcp"
-version = "0.3.12438-alpha.3"
+version = "0.3.12458-alpha.3"
+
 
 
 
