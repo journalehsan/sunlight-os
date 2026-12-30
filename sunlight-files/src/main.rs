@@ -219,7 +219,7 @@ const ERROR_LEN: usize = 96;
 
 const DOUBLE_CLICK_MS: u64 = 400;
 const TEXT_PREVIEW_LIMIT: usize = 8 * 1024;
-const TEXT_PREVIEW_BUF_LEN: usize = 8 * 1024;
+const TEXT_PREVIEW_BUF_LEN: usize = TEXT_PREVIEW_LIMIT;
 
 // Right-click context menu layout.
 const MENU_W: u32 = 226;
@@ -791,6 +791,43 @@ fn is_known_text_name(name: &[u8]) -> bool {
     mime_icon::is_text_like_mime(mime_for_name(name))
 }
 
+/// Compact the bounded preview in place. A read limit may bisect a scalar.
+fn prepare_preview(raw: &mut [u8], truncated: bool) -> usize {
+    let mut output = 0;
+    let mut start = 0;
+    while start < raw.len() {
+        let error = core::str::from_utf8(&raw[start..]).err();
+        let end = error.map_or(raw.len(), |e| start + e.valid_up_to());
+        for i in start..end {
+            raw[output] = match raw[i] {
+                b'\r' => continue,
+                b'\n' | b'\t' => raw[i],
+                0..=31 | 127 => b'.',
+                byte => byte,
+            };
+            output += 1;
+        }
+        let Some(error) = error else { break };
+        if error.error_len().is_none() && truncated {
+            break;
+        }
+        raw[output] = b'?';
+        output += 1;
+        start = end + error.error_len().unwrap_or(raw.len() - end);
+    }
+    output
+}
+
+#[test]
+fn preview_preserves_unicode_and_bounds_invalid_input() {
+    let mut bytes = "سلام خورشید Report 42\r\nعَرَبِيّ".as_bytes().to_vec();
+    let size = prepare_preview(&mut bytes, false);
+    assert_eq!(&bytes[..size], "سلام خورشید Report 42\nعَرَبِيّ".as_bytes());
+    let mut cut = *b"a\xffb\xd8";
+    let size = prepare_preview(&mut cut, true);
+    assert_eq!(&cut[..size], b"a?b");
+}
+
 fn is_likely_text_bytes(bytes: &[u8]) -> bool {
     if bytes.is_empty() {
         return true;
@@ -968,30 +1005,17 @@ fn load_text_preview_sync(path: &[u8], treat_as_text: bool) {
         }
         return;
     }
-    let mut out = 0usize;
-    let mut i = 0usize;
-    while i < total && out < TEXT_PREVIEW_BUF_LEN {
-        let byte = raw[i];
-        if byte == b'\r' {
-            i += 1;
-            continue;
-        }
-        unsafe {
-            TEXT_PREVIEW_BUF[out] =
-                if byte == b'\n' || byte == b'\t' || (0x20..=0x7e).contains(&byte) {
-                    byte
-                } else if byte >= 0x80 {
-                    b'?'
-                } else {
-                    b'.'
-                };
-        }
-        out += 1;
-        i += 1;
-    }
+    let out = prepare_preview(&mut raw[..total], file_size > total);
+    // The UI thread owns the preview. Compaction never grows the input,
+    // and the destination has the same capacity as this stack buffer.
     unsafe {
+        core::ptr::copy_nonoverlapping(
+            raw.as_ptr(),
+            core::ptr::addr_of_mut!(TEXT_PREVIEW_BUF).cast::<u8>(),
+            out,
+        );
         TEXT_PREVIEW_LEN = out;
-        TEXT_PREVIEW_TRUNCATED = if file_size > total { 1 } else { 0 };
+        TEXT_PREVIEW_TRUNCATED = u8::from(file_size > total);
         TEXT_PREVIEW_READY = 1;
     }
 }
