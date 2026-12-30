@@ -60,6 +60,8 @@ pub const VOLUME_INFO: u64 = 39;
 pub const GUARDED_MUTATION: u64 = 40;
 pub const LINK: u64 = 41;
 pub const SYMLINK: u64 = 42;
+pub const READLINK: u64 = 43;
+pub const LSTAT: u64 = 44;
 pub const VOLUME_INFO_BYTES: usize = 32;
 pub const MEMORYDB_MUTATION: u64 = 4;
 pub const OPEN_MEMORYDB: u64 = 2048;
@@ -211,7 +213,7 @@ pub fn retained_path(op: u64) -> bool {
         || namespace_mutation(op)
         || matches!(
             op,
-            STAT_AT | READ_DIRECTORY | READ_DIRECTORY_V1 | RESOLVE_PATH
+            STAT_AT | READ_DIRECTORY | READ_DIRECTORY_V1 | RESOLVE_PATH | READLINK | LSTAT
         )
 }
 
@@ -646,7 +648,10 @@ fn validate(request: &Request<'_>) -> Result<(), ProtocolError> {
                 return Err(ProtocolError::Encoding);
             }
         }
-        RESOLVE_PATH => {
+        RESOLVE_PATH | READLINK | LSTAT => {
+            if request.op != RESOLVE_PATH && (request.arg0 != 0 || request.arg1 != 0) {
+                return Err(ProtocolError::Encoding);
+            }
             let path = core::str::from_utf8(request.payload).map_err(|_| ProtocolError::Path)?;
             if request.token != 0
                 || request.arg0 > 1
@@ -1026,6 +1031,12 @@ fn validate_reply(reply: &Reply<'_>) -> Result<(), ProtocolError> {
         return Ok(());
     }
     match reply.op {
+        READLINK if reply.result1 == 0
+            && reply.result0 == reply.length as u64
+            && (1..=255).contains(&reply.length)
+            && !reply.payload.contains(&0)
+            && core::str::from_utf8(reply.payload).is_ok() => {}
+        READLINK => return Err(ProtocolError::Encoding),
         RESOLVE_PATH
             if reply.result1 == 0
                 && reply.result0 == reply.length as u64
@@ -1143,7 +1154,7 @@ fn validate_reply(reply: &Reply<'_>) -> Result<(), ProtocolError> {
                 return Err(ProtocolError::Encoding);
             }
         }
-        STAT | STAT_AT => {
+        STAT | STAT_AT | LSTAT => {
             if reply.result0 != 0 || reply.result1 != 0 || reply.length != STAT_BYTES {
                 return Err(ProtocolError::Encoding);
             }
@@ -1182,6 +1193,7 @@ pub fn encode_native_stat(
     record[12..16].copy_from_slice(&gid.to_le_bytes());
     let type_bits: u16 = match kind {
         1 => 0o100000,
+        3 => 0o120000,
         _ => 0o040000,
     };
     record[16..18].copy_from_slice(&(mode | type_bits).to_le_bytes());
@@ -1398,6 +1410,22 @@ mod tests {
                 malformed[index] = 254;
             }
             assert!(directory_v1_records(&malformed).next().unwrap().is_none());
+        }
+    }
+
+    #[test]
+    fn leaf_observations_require_an_exact_receipt_and_no_flags() {
+        for op in [LSTAT, READLINK] {
+            let mut request = open_request();
+            request.op = op;
+            request.arg0 = 0;
+            request.arg1 = 0;
+            assert_eq!(Request::decode(&request.encode().unwrap()), Ok(request));
+            request.arg0 = 1;
+            assert!(request.encode().is_err());
+            request.arg0 = 0;
+            request.receipt_id = 0;
+            assert!(request.encode().is_err());
         }
     }
 

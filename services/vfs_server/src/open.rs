@@ -244,6 +244,22 @@ impl<const N: usize, Device: BlockDevice> Table<N, Device> {
     }
 
     #[cfg(feature = "vfs-c1e2-test")]
+    pub(crate) fn census(&self) -> (usize, usize) {
+        let mut rows = 0;
+        let mut descriptions = 0;
+        for (i, entry) in self.entries.iter().enumerate() {
+            let Some(entry) = entry else { continue };
+            rows += 1;
+            if !self.entries[..i].iter().flatten().any(|other| {
+                Arc::ptr_eq(&entry.description, &other.description)
+            }) {
+                descriptions += 1;
+            }
+        }
+        (rows, descriptions)
+    }
+
+    #[cfg(feature = "vfs-c1e2-test")]
     pub(crate) fn is_empty(&self) -> bool {
         self.entries.iter().all(Option::is_none)
     }

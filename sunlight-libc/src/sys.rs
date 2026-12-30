@@ -378,3 +378,5 @@ pub const SYS_FSTAT_V2: u64 = 206;
 pub const SYS_FTRUNCATE: u64 = 207;
 pub const SYS_LINK: u64 = 208;
 pub const SYS_SYMLINK: u64 = 209;
+pub const SYS_READLINK: u64 = 210;
+pub const SYS_LSTAT: u64 = 211;

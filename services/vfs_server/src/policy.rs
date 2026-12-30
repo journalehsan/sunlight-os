@@ -756,6 +756,32 @@ impl<const P: usize, const L: usize, Device: BlockDevice> Policy<P, L, Device> {
     }
 
     #[cfg(feature = "vfs-c2e-candidate")]
+    pub(crate) fn inspect_leaf(
+        &self,
+        authenticated: Registration,
+        receipt: Receipt,
+        path: &str,
+        caller: sunlight_fs::Credential,
+        readlink: bool,
+    ) -> Result<alloc::vec::Vec<u8>, Error> {
+        if self.retired
+            || authenticated != self.registration
+            || !self
+                .bindings
+                .iter()
+                .flatten()
+                .any(|binding| binding.scope == receipt.scope())
+        {
+            return Err(Error::Scope);
+        }
+        self.leases
+            .get(authenticated, receipt)
+            .map_err(|_| Error::Scope)?
+            .inspect_leaf(path, caller, readlink)
+            .map_err(Error::Filesystem)
+    }
+
+    #[cfg(feature = "vfs-c2e-candidate")]
     pub(crate) fn resolve_path(
         &self,
         authenticated: Registration,

@@ -931,6 +931,16 @@ fn drain_files(state: &mut State) {
         #[cfg(feature = "vfs-d1b-test")]
         let before = state.vfs.lock().open_handle_count();
         #[cfg(feature = "vfs-c1e2-test")]
+        if option_env!("SUNLIGHT_MINIX_RW") == Some("1") {
+            use sunlight_ipc::vfs_rpc::file_transport as api;
+            if let Ok(req) = api::Request::decode(&frame) {
+                if req.registration == registration && req.op == api::UNMOUNT_STORAGE {
+                    let (rows, descriptions) = state.retention.file_census();
+                    debug_log(&alloc::format!("[MINIX-CENSUS] rows={rows} descriptions={descriptions}"));
+                }
+            }
+        }
+        #[cfg(feature = "vfs-c1e2-test")]
         if let Some(accepted) =
             state
                 .storage

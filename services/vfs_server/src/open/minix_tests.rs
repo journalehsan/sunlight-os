@@ -67,6 +67,8 @@ fn independent_callers_append_dup_and_retirement() {
         .insert(b, File::new(shared.clone(), second), Access::ReadWrite)
         .unwrap();
     let alias = table.duplicate(a, x).unwrap();
+    #[cfg(feature = "vfs-c1e2-test")]
+    assert_eq!(table.census(), (3, 2));
     assert_eq!(table.capacity(), Err(FsError::TooManyOpenFiles));
     assert_eq!(table.read(b, x, &mut [0]), Err(FsError::BadHandle));
     assert_eq!(table.close(a, y), Err(FsError::BadHandle));
@@ -100,10 +102,14 @@ fn independent_callers_append_dup_and_retirement() {
     }
     table.close(a, x).unwrap();
     table.retire_caller(a);
+    #[cfg(feature = "vfs-c1e2-test")]
+    assert_eq!(table.census(), (1, 1));
     assert_eq!(table.stat(a, alias), Err(FsError::BadHandle));
     assert_eq!(table.stat(b, y).unwrap().nlinks, 0);
     assert_eq!(shared.lock().minix_usage(mount).unwrap().0, 1);
     table.retire_caller(b);
+    #[cfg(feature = "vfs-c1e2-test")]
+    assert_eq!(table.census(), (0, 0));
     assert_eq!(table.entries.iter().flatten().count(), 0);
     assert_eq!(shared.lock().minix_usage(mount).unwrap(), baseline);
     shared.lock().unmount(mount).unwrap();

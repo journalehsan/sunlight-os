@@ -754,7 +754,7 @@ impl FdTable {
         self.entries[fd as usize] = Some(source);
     }
 
-    #[cfg(devvm_apps)]
+    #[cfg(any(devvm_apps, all(feature = "vfs_c1e2_test", feature = "vfs_c2j3a_candidate")))]
     pub(crate) fn open_count(&self) -> usize {
         self.entries.iter().flatten().count()
     }

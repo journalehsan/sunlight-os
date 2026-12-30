@@ -1214,6 +1214,8 @@ pub extern "C" fn syscall_dispatch(frame: &mut SyscallFrame, user_rsp: u64) -> u
         206 if !linux_compat => sys_fstat_with_times(frame, 48),
         207 if !linux_compat => sys_native_ftruncate(frame),
         #[cfg(feature = "vfs_c2e_candidate")]
+        210 | 211 if !linux_compat => sys_inspect_leaf(frame, num == 210),
+        #[cfg(feature = "vfs_c2e_candidate")]
         208 | 209 if !linux_compat => {
             use ::sunlight_ipc::vfs_rpc::file_transport as api;
             let source = (-100, frame.rdi);
@@ -7593,6 +7595,19 @@ fn sys_storage_ctl(frame: &mut SyscallFrame) -> u64 {
                 crate::ipc::FileOperation::UnmountStorage { token: frame.rsi }
             };
             return service_file(frame, operation, None, None, |frame, completion| {
+                #[cfg(feature = "vfs_c2j3a_candidate")]
+                if option_env!("SUNLIGHT_MINIX_RW") == Some("1")
+                    && (!inventory || frame.rsi == 0) && has_storage_admin()
+                {
+                    let fds: usize = crate::sched::with_scheduler(|sched| {
+                        sched.processes.iter().map(|p| p.fd_table.open_count()).sum()
+                    });
+                    let (rows, refs) = crate::process::fd_table::FdTable::service_description_counts();
+                    let (stat, file) = crate::ipc::vfs_registration::publication_counts();
+                    crate::serial_println!(
+                        "[MINIX-CENSUS] inventory={inventory} fds={fds} service_rows={rows} refs={refs} stat_slots={stat} file_slots={file}"
+                    );
+                }
                 if completion.errno != 0 || !inventory {
                     return (-(completion.errno as i64)) as u64;
                 }
@@ -8122,6 +8137,39 @@ fn service_mount_query(
         Ok(crate::ipc::FileCall::Complete(completion)) => linux_errno(completion.errno),
         Err(_) => linux_errno(5),
     }
+}
+
+#[cfg(feature = "vfs_c2e_candidate")]
+fn sys_inspect_leaf(frame: &mut SyscallFrame, readlink: bool) -> u64 {
+    if frame.rsi == 0 || (readlink && frame.rdx == 0) {
+        return ERR_EINVAL;
+    }
+    let bytes = match read_file_path(frame.rdi) {
+        Ok(bytes) => bytes,
+        Err(error) => return error,
+    };
+    let path = match core::str::from_utf8(&bytes) {
+        Ok(path) if !path.is_empty() => path,
+        _ => return ERR_EINVAL,
+    };
+    if !file_open_routed() || downloads_cwd() || private_secret_child(&resolve_current_path(path)) {
+        return ERR_EACCES;
+    }
+    service_file(
+        frame, crate::ipc::FileOperation::InspectLeaf { path, readlink },
+        None, None, |frame, done| {
+            if done.errno != 0 {
+                return service_errno_raw(done.errno, false);
+            }
+            let n = if readlink {
+                done.payload.len().min(frame.rdx as usize)
+            } else {
+                done.payload.len()
+            };
+            copy_to_user(frame.rsi, &done.payload[..n])
+                .map_or_else(|error| error, |_| if readlink { n as u64 } else { 0 })
+        },
+    )
 }
 
 /// Read-only canonical observation. Capacity includes the terminating NUL;

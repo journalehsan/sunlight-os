@@ -673,6 +673,14 @@ fn owner_matches(owner: EndpointOwner, caller: Caller) -> bool {
 static CLEANUP_PENDING: core::sync::atomic::AtomicBool = core::sync::atomic::AtomicBool::new(false);
 static RUNTIME: spin::Mutex<Runtime> = spin::Mutex::new(Runtime::new());
 
+#[cfg(all(feature = "vfs_c1e2_test", feature = "vfs_c2j3a_candidate"))]
+pub(crate) fn publication_counts() -> (usize, usize) {
+    let runtime = RUNTIME.lock();
+    (runtime.publications.iter().flatten().count(),
+     runtime.file_publications.iter().flatten().count())
+}
+
+
 /// Scheduler exit delivers synchronously, before the process slot can be reused.
 pub(crate) fn complete_image_exit(proof: PrivateImageRetired) {
     RUNTIME.lock().complete_image_exit(proof);

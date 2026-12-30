@@ -55,6 +55,14 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
     }
 
     #[cfg(feature = "vfs-c1e2-test")]
+    pub fn file_census(&self) -> (usize, usize) {
+        self.entries.iter().flatten().fold((0, 0), |(r, d), entry| {
+            let (rows, descriptions) = entry.files.census();
+            (r + rows, d + descriptions)
+        })
+    }
+
+    #[cfg(feature = "vfs-c1e2-test")]
     pub fn shutdown_files_settled(&self) -> bool {
         self.entries
             .iter()
@@ -1057,7 +1065,7 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
                 }
             }
             #[cfg(feature = "vfs-c2e-candidate")]
-            api::READ_DIRECTORY | api::READ_DIRECTORY_V1 | api::RESOLVE_PATH => {
+            api::READ_DIRECTORY | api::READ_DIRECTORY_V1 | api::RESOLVE_PATH | api::READLINK | api::LSTAT => {
                 let Some(receipt) = Receipt::from_parts(
                     authenticated,
                     Scope {
@@ -1072,6 +1080,16 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
                 };
                 let path = core::str::from_utf8(request.payload).ok()?;
                 let entry = self.file_entry_mut(authenticated).ok()?;
+                if matches!(request.op, api::READLINK | api::LSTAT) {
+                    let readlink = request.op == api::READLINK;
+                    return match entry.policy.inspect_leaf(
+                        authenticated, receipt, path,
+                        Credential { uid: request.uid, gid: request.gid }, readlink,
+                    ) {
+                        Ok(bytes) => reply(0, if readlink { bytes.len() as u64 } else { 0 }, 0, &bytes),
+                        Err(error) => failed(&error),
+                    };
+                }
                 if request.op == api::RESOLVE_PATH {
                     return match entry.policy.resolve_path(
                         authenticated,

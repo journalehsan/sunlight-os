@@ -803,6 +803,22 @@ pub fn stat_v2(path: &[u8]) -> Result<StatV2, Errno> {
     stat_v2_call(sys::SYS_STAT_V2, cstr(&mut buf, path)? as u64)
 }
 
+/// Inspect the final component itself. A symbolic link has file_type 3.
+pub fn lstat(path: &[u8]) -> Result<StatV2, Errno> {
+    let mut buf = [0; MAX_PATH];
+    stat_v2_call(sys::SYS_LSTAT, cstr(&mut buf, path)? as u64)
+}
+
+/// Return target bytes without a NUL, truncated to the supplied buffer.
+pub fn readlink(path: &[u8], out: &mut [u8]) -> Result<usize, Errno> {
+    let mut buf = [0; MAX_PATH];
+    let path = cstr(&mut buf, path)?;
+    let result = unsafe {
+        sys::syscall3(sys::SYS_READLINK, path as u64, out.as_mut_ptr() as u64, out.len() as u64)
+    };
+    sys::check(result).map(|n| n as usize)
+}
+
 pub fn fstat_v2(fd: Fd) -> Result<StatV2, Errno> {
     stat_v2_call(sys::SYS_FSTAT_V2, fd.0 as u64)
 }

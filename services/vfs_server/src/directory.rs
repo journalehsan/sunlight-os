@@ -397,6 +397,38 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
     }
 
     #[cfg(feature = "vfs-c2e-candidate")]
+    pub(crate) fn inspect_leaf(
+        &self,
+        path: &str,
+        caller: sunlight_fs::Credential,
+        readlink: bool,
+    ) -> Result<alloc::vec::Vec<u8>, FsError> {
+        use sunlight_ipc::vfs_rpc::file_transport as api;
+        let Backend::Mounted(fs) = &self.filesystem else {
+            return Err(FsError::Unsupported);
+        };
+        if self.downloads_cwd {
+            return Err(FsError::PermissionDenied);
+        }
+        let mut fs = fs.lock();
+        if readlink {
+            let mut target = [0; 255];
+            let n = fs.readlink_beneath(self.root, self.directory, path, caller, &mut target)?;
+            return Ok(target[..n].to_vec());
+        }
+        let stat = fs.lstat_beneath(self.root, self.directory, path, caller)?.stat;
+        let kind = match stat.file_type {
+            sunlight_fs::FileType::Directory => 2,
+            sunlight_fs::FileType::File if stat.mode & 0o170000 == 0o120000 => 3,
+            sunlight_fs::FileType::File => 1,
+        };
+        Ok(api::encode_native_stat(
+            stat.size as u64, stat.uid, stat.gid, stat.mode, kind, stat.nlinks,
+            [stat.mtime_ns, stat.ctime_ns, stat.atime_ns],
+        ).to_vec())
+    }
+
+    #[cfg(feature = "vfs-c2e-candidate")]
     pub(crate) fn resolve_path(
         &self,
         path: &str,

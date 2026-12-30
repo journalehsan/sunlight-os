@@ -953,6 +953,9 @@ fn directory_removal_preserves_scope_type_and_retained_objects() {
     let home = b"/home/user/empty";
     assert_eq!(send(1001, api::RESOLVE_PATH, 1, b"/home/user"), 13);
     assert_eq!(send(1000, api::MKDIR, 0o700, home), 0);
+    assert_eq!(send(1000, api::LSTAT, 0, home), 0);
+    assert_eq!(send(1001, api::LSTAT, 0, home), 13);
+    assert_eq!(send(1001, api::READLINK, 0, home), 13);
     assert_eq!(send(1001, api::RMDIR, 0, home), 13);
     assert_eq!(send(1000, api::UNLINK, 0, home), 21);
     assert_eq!(send(1000, api::RMDIR, 0, b"/home/user/empty/.."), 22);
