@@ -1,0 +1,114 @@
+{
+  "milestone": "PRISM-02-M3A",
+  "date": "2026-12-31",
+  "status": "blocked",
+  "base": "b903577c7",
+  "tests_first": "445476674",
+  "additional_tests": "1f83d3e9b",
+  "broker": "3fae991da",
+  "shutdown_fix": null,
+  "procedure": "PRISM-02-M3A.md",
+  "GAP-1": {
+    "status": "closed",
+    "scope": "In-process Windows file broker and Prism handoff. No external Windows launcher or manifest changes. Native execution remains unverified.",
+    "authority": "A trusted host grants a bundle ID, absolute directory and access mode. Namespace::connect validates the endpoint, ID and opaque handle. Revocation and namespace drop invalidate the grant. Only the built-in profile receives foreground child authority. Conhost explicitly provisions that profile at Documents/Prism on native builds.",
+    "protocol": "Operation-specific flags and root-relative names in Request. Reply carries PipelineObject or typed Failure converted to ErrorRecord by the cmdlet boundary. Reads and listings use borrowed output buffers. Missing handle is the malformed in-process handoff case.",
+    "evidence": ["scoped::tests::scoped_round_trip", "scoped::tests::outside_and_links", "scoped::tests::readonly_before_resolution", "scoped::tests::invalid_handoffs_never_write", "scoped::tests::bundle_name_does_not_authorize_child_or_another_root", "prism::tests::capability::bundle_handoff_and_revocation"],
+    "matrix": {
+      "columns": ["full", "read_only", "outside"],
+      "read": ["allow", "allow", "Denied"],
+      "replace": ["allow", "ReadOnly", "Denied"],
+      "create": ["allow", "ReadOnly", "Denied"],
+      "rename": ["allow", "ReadOnly", "Denied on either endpoint"],
+      "delete": ["allow", "ReadOnly", "Denied"],
+      "additional_read_only_denials": ["append", "mkdir"],
+      "escape_denials": ["absolute broker path", "parent component", "intermediate symlink", "leaf symlink", "symlink in hosted grant root"],
+      "handoff_denials": {
+        "no_endpoint": "Unavailable",
+        "unknown_identity": "UnknownBundle",
+        "missing_reply_handle": "Malformed",
+        "foreign_closed_or_reissued_handle": "Stale"
+      }
+    },
+    "limits": "Hosted resolution pins parent descriptors. Native lstat checks precede path operations and rely on the installed Home backend's lack of symlink substitution. Concurrent path replacement on link-capable native mounts was not qualified."
+  },
+  "hosted": {
+    "target": "x86_64-unknown-linux-gnu",
+    "commands": "../architecture/PRISM-02-M2.md#reproduction",
+    "m3_report_passed": 361,
+    "additional_existing_tests": 7,
+    "new_tests": 6,
+    "suite": {"passed": 374, "failed": 0, "ignored": 8},
+    "terminal": {"passed": 70, "failed": 0, "ignored": 3},
+    "unchanged_m3_golden": {"passed": 25, "failed": 0, "ignored": 0},
+    "prism_test": {"passed": 2, "failed": 0, "ignored": 0},
+    "both_console_dumps_equal_golden": true,
+    "release_console_pressure": {"passed": true, "history": 64, "rss_growth_bytes": 344064, "fresh_resize_allocations": 0},
+    "sunlight_fs_storage_tests": {"passed": 27, "failed": 0, "ignored": 0}
+  },
+  "cargo_deny": {
+    "version": "0.22.3",
+    "allow": ["MIT"],
+    "tools/prism-test": "passed",
+    "isolated_terminal_regex_1.12.4_as_in_M3": "passed",
+    "new_dependencies": 0
+  },
+  "release": {
+    "package": "sunlight-terminal",
+    "features": ["default-fira", "default-symbols"],
+    "target": "x86_64-unknown-none",
+    "status": "passed",
+    "sha256": "f1cd56150b644ba6e547b86fd4cb6ee2a1626d58e5f05628814b35c9d53d2e7f"
+  },
+  "GAP-2": {
+    "status": "open",
+    "blocker": "The running State attachment refused settlement. The initiating failure cannot be identified from generation 63 telemetry. No supported live revalidation or clean deployment path was established. No forced stop, repair, alternate image or bypass was used.",
+    "generation": 63,
+    "installation": "38c48f7a-43bb-4dc0-ab08-68c4d3eb546f",
+    "manifest_revision": "7a2634d64ec1b8a4c3dac1b3f4f35437502a3e86",
+    "manifest_dirty": true,
+    "running_payload_freshness": null,
+    "boot": "vm/dev/serial.log:115 media=0 with matching installation UUID",
+    "startup": {
+      "line": 1425,
+      "pid": 27,
+      "message": "[SUNLIGHT-KV] State storage startup failed: BadFd",
+      "syscall": null,
+      "fd": null,
+      "reason": "recover_native aggregates stat, open, read and close errors. No syscall or descriptor trace survives for the exited process. Index reported create state temp and five KV retries reported inventory errno=-5."
+    },
+    "shutdown": {
+      "serial_lines": "1613-1630",
+      "caller": "powerd via sunlight_libc::power::finish_shutdown",
+      "syscall": "80 powerctl(0)",
+      "operation": "SETTLE_SHUTDOWN",
+      "fd": "No descriptor argument or attached handle",
+      "descriptions": 0,
+      "refs": 0,
+      "state_before": {"lease": 1, "status": "Active", "pending_blocks": 0, "transport_pending": false, "mapping_users": 0, "flush_pending": false, "retained_data": 0, "retained_dma": 20480},
+      "acpi_ms": 13940,
+      "dispatch_ms": 13960,
+      "reply_ms": 13970,
+      "serial": [
+        "[VFS-SHUTDOWN] synchronization failed; recovery required lease=1",
+        "[VFS-SHUTDOWN] synchronized lease=2",
+        "[VFS-SHUTDOWN] released lease=2",
+        "[VFS-SHUTDOWN] settlement refused errno=5",
+        "[SHUTDOWN] storage_reply at_ms=13970 errno=5",
+        "[SHUTDOWN] kernel_settlement_refused at_ms=13970"
+      ],
+      "interpretation": "VFS errno 5 is EIO. powerctl returns raw -5, also the native libc BadFd encoding, but powerd ignores that raw return. The startup BadFd was logged separately. A poisoned FAT backend could reject an existing handle and subsequent sync_dir through ensure_healthy. The passing protected_append_publication_and_metadata_failure_at_shutdown regression demonstrates this mechanism only. The first failing operation and cause on State remain unknown.",
+      "required_evidence": "Capture the first failed State mutation or media error, caller and handle, and KV recovery operation and fd before service exit. Changing the settlement check would risk acknowledging unsynchronized storage."
+    },
+    "native_steps": {
+      "installed_boot": "passed",
+      "shutdown_sync": "failed",
+      "terminal_release_build": "passed",
+      "install_and_verify_payload": "blocked",
+      "m3_write_pipeline_and_exit_42": "blocked",
+      "reboot_and_clean_mount_without_repair": "blocked",
+      "post_boot_tree_status_and_exit_7": "blocked"
+    },
+    "final_state": "Generation 63 running with State unreleased and Home released. No persistence claim."
+  }
+}
