@@ -10,6 +10,30 @@ use std::{
 use sunlight_fs::{minix::Volume, FsError::*, *};
 const ROOT: &str = "/mnt/minix-test";
 const FILE: &str = "/mnt/minix-test/new";
+
+#[test]
+fn private_mount_configuration() {
+    let id = "PARTUUID=12345678-1234-5678-9abc-123456789abc";
+    let row = format!("{id} {ROOT} minix3 rw,noauto,user-data=0");
+    let table = fstab::parse_fstab(&row);
+    if option_env!("SUNLIGHT_MINIX_RW") == Some("1") {
+        let entry = table.unwrap()[0].unwrap();
+        assert_eq!(fstab::user_data_uid(&entry), Some(0));
+        assert!(!fstab::optional(&entry));
+    } else {
+        assert!(table.is_err());
+    }
+    for bad in [
+        row.replace(ROOT, "/mnt/other"),
+        row.replace("noauto,", ""),
+        row.replace("user-data=0", "user-data=1000"),
+        row.replace(id, "/dev/sda"),
+        format!("{row}\n{id} /mnt/other fat32 rw"),
+    ] {
+        assert!(fstab::parse_fstab(&bad).is_err());
+    }
+}
+
 fn clock() -> u64 {
     1700000100_000000000
 }

@@ -19,6 +19,8 @@ struct Entry {
     target: String,
     #[cfg(target_os = "none")]
     user_data_uid: Option<u32>,
+    #[cfg(target_os = "none")]
+    manual: bool,
     optional: bool,
 }
 
@@ -43,6 +45,7 @@ pub(crate) fn configure(seed: &[RamEntry]) {
             uuid: fstab::parse_partuuid(entry.device)?,
             target: String::from(entry.mountpoint),
             user_data_uid: fstab::user_data_uid(&entry),
+            manual: entry.options.split(',').any(|option| option == "noauto"),
             optional: fstab::optional(&entry),
         })
     });
@@ -466,6 +469,9 @@ pub(crate) fn ready() -> bool {
         .entries
         .iter()
         .flatten()
+        // Keep manual entries for source fencing and private grants, but
+        // do not require their publication before StorageCtl can even run.
+        .filter(|entry| !entry.manual)
         .filter_map(|entry| {
             match fstab::resolve_uuid(entry.uuid, devices(&registry).map(|row| (row.id, row.uuid)))
             {
