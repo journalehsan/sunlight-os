@@ -3,6 +3,28 @@ use super::*;
 use alloc::{boxed::Box, vec::Vec};
 use sunlight_fs::{mode, BlockError, RamEntry, Tmpfs};
 
+// Measure the actual Arc request, including the strong and weak counters.
+// Only this probe's allocation uses the forwarding allocator.
+struct Requested<'a>(&'a core::cell::Cell<usize>);
+
+// SAFETY: layouts and pointers are forwarded unchanged to Global. The cell
+// outlives the one allocation and is only observed by this test thread.
+unsafe impl alloc::alloc::Allocator for Requested<'_> {
+    fn allocate(
+        &self,
+        layout: core::alloc::Layout,
+    ) -> Result<core::ptr::NonNull<[u8]>, alloc::alloc::AllocError> {
+        let ptr = alloc::alloc::Global.allocate(layout)?;
+        self.0.set(self.0.get() + layout.size());
+        Ok(ptr)
+    }
+
+    unsafe fn deallocate(&self, ptr: core::ptr::NonNull<u8>, layout: core::alloc::Layout) {
+        self.0.set(self.0.get() - layout.size());
+        unsafe { alloc::alloc::Global.deallocate(ptr, layout) }
+    }
+}
+
 // Writable private memory copy. The fixture file is never opened for writing.
 struct Disk(Vec<u8>);
 impl BlockDevice for Disk {
@@ -143,6 +165,21 @@ fn independent_callers_append_dup_and_retirement() {
     assert_eq!((settled.orphans, settled.staged, settled.staged_payload_bytes), (0, 0, 0));
     assert!(settled.orphan_reclaim_barriers > 0);
     std::println!("census after final retirement usage={baseline:?} opens={initial_opens:?} {settled:?}");
+    let handle = shared.lock().open(ROOT).unwrap();
+    let requested = core::cell::Cell::new(0);
+    let row = Arc::new_in(
+        Mutex::new(Description {
+            file: File::new(shared.clone(), handle),
+            access: Access::ReadWrite,
+            offset: 0,
+        }),
+        Requested(&requested),
+    );
+    std::println!("census description Arc requested_bytes={}", requested.get());
+    assert!(requested.get() > 0);
+    drop(row);
+    assert_eq!(requested.get(), 0);
+    assert_eq!(shared.lock().minix_usage(mount).unwrap(), baseline);
     shared.lock().unmount(mount).unwrap();
     assert_eq!(shared.lock().minix_open_census(mount), Err(FsError::NotFound));
 }
