@@ -1,0 +1,51 @@
+e8249d15c7b863d75e170971f51a020ced666c23
+e8249d15c docs(storage): audit legacy VirtIO completions and native failure qualification limits
+5c71104cd test(virtio): distinguish device UNSUPP from local refusal across block commands
+e06c31db9 docs(storage): explain clean flush behavior and retain explicit failure gates
+ sunlight-fs/tests/minix_rw.rs | 95 +++++++++++++++++++++++++++++++++++++++++++
+ sunlight-virtio/src/blk.rs    | 34 ++++++++++++++++
+ 2 files changed, 129 insertions(+)
+qemu-system-x86_64 -name vfs-auth-01 -uuid e07d10e1-d1ba-404e-ae97-b53b31c14138 -machine q35 -accel tcg -cpu max -m 4096 -smp 2 -no-reboot -boot order=c,strict=on -serial file:serial.log -qmp unix:qmp.sock,server=on,wait=off -monitor none -drive file=disk.qcow2,if=none,id=os,format=qcow2,cache=directsync -device ide-hd,bus=ide.0,drive=os -device virtio-rng-pci,disable-modern=on -device qemu-xhci,id=xhci -device usb-mouse,bus=xhci.0 -vga std -display none -nic none -drive file=../media/guard.raw,if=none,id=guard,format=raw,readonly=on,cache=directsync -device virtio-blk-pci,drive=guard,disable-modern=on -drive file=../media/test.raw,if=none,id=test,format=raw,cache=directsync -device virtio-blk-pci,drive=test,disable-modern=on
+cold launch with flock -n running.lock
+minix-03b-evidence verified
+38291997581a8e04639648ea297094f6c69a834ad4b812139e95717635daba7f  SHA256SUMS
+33 SHA256SUMS
+vfs-lifecycle-01-evidence verified
+a625a1e9c6995b72fc5341d45b303945dd7146a077a51530f73bde0102b8dac4  SHA256SUMS
+81 SHA256SUMS
+vfs-lifecycle-01a-evidence verified
+0a278f4543307a088806321ae9c81d358d97a37e298a2eff85c1938c85503480  SHA256SUMS
+30 SHA256SUMS
+vfs-lifecycle-01b-evidence verified
+abf1bd4fdf012233834502ef238eeb0b505c1fe580efecf76c6c1593ee868655  SHA256SUMS
+47 SHA256SUMS
+vfs-accounting-01-evidence verified
+466d471c9a63b90813a88d5768fa4f3bfce785f35defa9406bdf56f300a6a618  SHA256SUMS
+50 SHA256SUMS
+vfs-cancel-01-evidence verified
+6730e572bcae382885eb00731825a6493fd613ebd8f91acb583f39d75bbbbb2d  SHA256SUMS
+18 SHA256SUMS
+vfs-cancel-01a-evidence verified
+ee534feeba7b37a07ceee9dd7f4b04b0f6f700a29b9db19c5eb86c878c295974  SHA256SUMS
+27 SHA256SUMS
+storage-contract-01-evidence verified
+8575ce914940d944d37217461e911b1ac20dd2b8118766a77539cbb8abefec77  SHA256SUMS
+70 SHA256SUMS
+storage-error-01-evidence verified
+763a233905d64e59a7d6d8f114d50837cece08222eb8742afbc665881582c57a  SHA256SUMS
+194 SHA256SUMS
+storage-error-01a-evidence verified
+9c4c379a16ec807fab622fff34f4535fab6c877a71611ad9cb3caab670fec49b  SHA256SUMS
+9 SHA256SUMS
+storage-fault-lab-01-evidence verified
+5eca9d92078cb7a7bed594f010add87b3fcea6f5f8498283f3a9f9bb4f3c0c03  SHA256SUMS
+3 SHA256SUMS
+03ed0dadce84adc7fdfa53237e8ef265df0cdfb4e4159e7e949aaf9d2d0e5753  /home/ehsantor/Projects/sunlightos-kernel/target/auth01/main.serial
+619c08d664e21c41ae02a5c4f487ef7384e598d3065ea2029d277206718e5372  /home/ehsantor/Projects/sunlightos-kernel/target/auth01/cold.serial
+38c942a84b1e96fcbe06a6e49d56ac247e4b638dbe728350c8fa072ee23fd59b  /home/ehsantor/Projects/sunlightos-kernel/target/auth01/pre.img
+bab43d8f97795211e5c7f981be18c6c5ded274b0d15067beb7e66ec086c9a019  /home/ehsantor/Projects/sunlightos-kernel/target/auth01/main.img
+bab43d8f97795211e5c7f981be18c6c5ded274b0d15067beb7e66ec086c9a019  /home/ehsantor/Projects/sunlightos-kernel/target/auth01/cold.img
+c3115ec434bcb4bc6d5fcb1316ebf1b2f5a03c600b6aba8238596229212f6eb8  .vfs-lifecycle-01.accounting/dev/disk.qcow2
+2b21162d5ed9904642051f1b1856b25f8354c7d7b8e97794b19c9169c97131b5  .vfs-lifecycle-01.storage-contract/dev/disk.qcow2
+4d88b7ba8a030bb4d22f920ffb881238d9e9618c2c9b8045a2c23adee8102fbc  .vfs-lifecycle-01.storage-contract/media/guard.raw
+777172b8a5f6380736f51cfd5fafdb933d0c7d7f1bff7c3f62c99578e3e5b1ce  .vfs-lifecycle-01.storage-contract/media/test.raw

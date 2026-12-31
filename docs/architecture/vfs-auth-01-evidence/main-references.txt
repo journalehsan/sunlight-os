@@ -1,0 +1,38 @@
+16906:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16932:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16956:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16981:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+17006:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+17031:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+17056:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+17081:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+17106:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+17131:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+17156:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+17181:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+17206:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+17231:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+17256:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+17281:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+17306:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+17350:[VFS-ACCT] storage=0 heap=193073->193073 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+19666:[VFS-ACCT] file=6 heap=193233->193073 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+19692:[VFS-ACCT] storage=0 heap=193073->193073 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+19707:[VFS-ACCT] storage=0 heap=193397->193397 names=170 sessions=0/0 files=2/2 mounts=3 budget=320
+19711:[MINIX] peer=149 records=500 exiting with open fd
+19725:[VFS-ACCT] file=20 heap=193397->193453 names=170 sessions=0/0 files=2/2 mounts=3 budget=320
+19727:[VFS-ACCT] file=6 heap=193453->193291 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+19729:[VFS-ACCT] file=6 heap=193291->193129 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+19730:[MINIX] parent=148 child=149 verified=1000 ms=3590
+19755:[VFS-ACCT] storage=0 heap=193129->193129 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+19769:[VFS-ACCT] storage=0 heap=193291->193291 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+19775:[VFS-ACCT] file=6 heap=193452->193290 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+19780:[VFS-ACCT] storage=0 heap=193290->193290 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+19786:[MINIX] holder=151 retiring sole orphan reference
+19801:[VFS-ACCT] file=6 heap=193291->193129 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+19802:[MINIX] child=151 rename unlink truncate busy replacement passed ms=100
+19827:[VFS-ACCT] storage=0 heap=193129->193129 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+19858:[VFS-ACCT] storage=0 heap=193129->193129 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+19869:[VFS-ACCT] storage=0 heap=193129->192058 names=170 sessions=0/0 files=0/0 mounts=2 budget=383
+19895:[VFS-ACCT] storage=0 heap=192058->192058 names=170 sessions=0/0 files=0/0 mounts=2 budget=383
+19919:[VFS-ACCT] storage=0 heap=192058->192058 names=170 sessions=0/0 files=0/0 mounts=2 budget=383

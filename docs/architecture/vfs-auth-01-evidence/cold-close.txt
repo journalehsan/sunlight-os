@@ -1,0 +1,10 @@
+17629:[LC-A] ack id=1028 token=32 errno=9 compensation=false ticks=1
+17670:[LC-A] ack id=1033 token=33 errno=0 compensation=false ticks=0
+17673:[LC-A] ack id=1037 token=34 errno=0 compensation=false ticks=1
+17700:[LC-A] ack id=1041 token=35 errno=0 compensation=false ticks=1
+17740:[LC-A] ack id=1049 token=36 errno=9 compensation=false ticks=2
+17761:[LC-A] ack id=1055 token=37 errno=0 compensation=false ticks=0
+17764:[LC-A] ack id=1058 token=38 errno=0 compensation=false ticks=0
+17767:[LC-A] ack id=1061 token=39 errno=0 compensation=false ticks=0
+17770:[LC-A] ack id=1064 token=40 errno=0 compensation=false ticks=0
+17784:[LC-A] ack id=1067 token=41 errno=9 compensation=false ticks=1

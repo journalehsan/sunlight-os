@@ -1,0 +1,726 @@
+108:[BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109:[DEV-BUILD] 0.3.12458-alpha.3 bafaf88259820388594c555eb7e6a2c679f161f0955b786b408f5ce3c931a43c profile=alpha-minix
+111:[DEV-RESOURCES] be4dab4f54bc521c26497a53daabe66134cd2f2d21a9fa0da19f5340b30f2243
+356:[VFS-N1J] authenticated Registration { owner: EndpointOwner { endpoint: 1, pid: 3, incarnation: 50, address_space_generation: 25 }, epoch: 1 }
+422:[VFS-ACCT] ready=0 heap=0->188455 names=111 sessions=0/0 files=0/0 mounts=2 budget=384
+13535:[VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13556:[NATIVE-GROUP] terminal pid=5 incarnation=52 vm=28 code=0 reason=exit
+13561:[SCHED] process_reaped pid=5 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+13668:[NATIVE-GROUP] terminal pid=10 incarnation=57 vm=38 code=0 reason=exit
+14125:[VFS-ACCT] storage=0 heap=188455->188455 names=111 sessions=0/0 files=0/0 mounts=2 budget=384
+14601:[TTY]  Login success: root (uid=0, gid=0)
+14716:[NATIVE-GROUP] terminal pid=43 incarnation=92 vm=102 code=0 reason=exit
+14719:[SCHED] process_reaped pid=43 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+14724:[TTY]  exit: storagectl devices -> 0
+14741:[MINIX] verified disposable VirtIO extent and barrier
+14744:[VFS-ACCT] storage=0 heap=188570->193073 names=170 sessions=0/0 files=0/0 mounts=2 budget=384
+14750:[VFS-ACCT] storage=0 heap=193073->193073 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+14753:[NATIVE-GROUP] terminal pid=44 incarnation=93 vm=104 code=0 reason=exit
+14756:[SCHED] process_reaped pid=44 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+14761:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14774:[VFS-ACCT] storage=0 heap=193073->193073 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+14775:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+14776:[MINIX] begin mount=9223372041149743107 source=4
+14785:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14786:[MINIX] result=Ok(())
+14789:[NATIVE-GROUP] terminal pid=45 incarnation=94 vm=106 code=0 reason=exit
+14792:[SCHED] process_reaped pid=45 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+14800:[TTY]  exit: storagectl minix 4 check -> 0
+14815:[VFS-ACCT] storage=0 heap=193073->193073 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+14816:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+14817:[MINIX] begin mount=9223372041149743107 source=4
+14831:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+14832:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+14833:[MINIX] begin mount=9223372041149743107 source=4
+14834:[MINIX] result=Ok(())
+14837:[NATIVE-GROUP] terminal pid=47 incarnation=96 vm=110 code=0 reason=exit
+14840:[SCHED] process_reaped pid=47 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+14856:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+14857:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+14858:[MINIX] begin mount=9223372041149743107 source=4
+14859:[MINIX] result=Ok(())
+14862:[NATIVE-GROUP] terminal pid=48 incarnation=97 vm=112 code=0 reason=exit
+14865:[SCHED] process_reaped pid=48 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+14881:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+14882:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+14883:[MINIX] begin mount=9223372041149743107 source=4
+14884:[MINIX] result=Ok(())
+14887:[NATIVE-GROUP] terminal pid=49 incarnation=98 vm=114 code=0 reason=exit
+14890:[SCHED] process_reaped pid=49 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+14906:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+14907:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+14908:[MINIX] begin mount=9223372041149743107 source=4
+14909:[MINIX] result=Ok(())
+14912:[NATIVE-GROUP] terminal pid=50 incarnation=99 vm=116 code=0 reason=exit
+14915:[SCHED] process_reaped pid=50 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+14931:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+14932:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+14933:[MINIX] begin mount=9223372041149743107 source=4
+14934:[MINIX] result=Ok(())
+14937:[NATIVE-GROUP] terminal pid=51 incarnation=100 vm=118 code=0 reason=exit
+14940:[SCHED] process_reaped pid=51 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+14956:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+14957:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+14958:[MINIX] begin mount=9223372041149743107 source=4
+14959:[MINIX] result=Ok(())
+14962:[NATIVE-GROUP] terminal pid=52 incarnation=101 vm=120 code=0 reason=exit
+14965:[SCHED] process_reaped pid=52 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+14981:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+14982:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+14983:[MINIX] begin mount=9223372041149743107 source=4
+14984:[MINIX] result=Ok(())
+14987:[NATIVE-GROUP] terminal pid=53 incarnation=102 vm=122 code=0 reason=exit
+14990:[SCHED] process_reaped pid=53 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15006:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15007:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15008:[MINIX] begin mount=9223372041149743107 source=4
+15009:[MINIX] result=Ok(())
+15012:[NATIVE-GROUP] terminal pid=54 incarnation=103 vm=124 code=0 reason=exit
+15015:[SCHED] process_reaped pid=54 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15031:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15032:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15033:[MINIX] begin mount=9223372041149743107 source=4
+15034:[MINIX] result=Ok(())
+15037:[NATIVE-GROUP] terminal pid=55 incarnation=104 vm=126 code=0 reason=exit
+15040:[SCHED] process_reaped pid=55 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15056:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15057:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15058:[MINIX] begin mount=9223372041149743107 source=4
+15059:[MINIX] result=Ok(())
+15062:[NATIVE-GROUP] terminal pid=56 incarnation=105 vm=128 code=0 reason=exit
+15065:[SCHED] process_reaped pid=56 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15081:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15082:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15083:[MINIX] begin mount=9223372041149743107 source=4
+15084:[MINIX] result=Ok(())
+15087:[NATIVE-GROUP] terminal pid=57 incarnation=106 vm=130 code=0 reason=exit
+15090:[SCHED] process_reaped pid=57 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15106:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15107:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15108:[MINIX] begin mount=9223372041149743107 source=4
+15109:[MINIX] result=Ok(())
+15112:[NATIVE-GROUP] terminal pid=58 incarnation=107 vm=132 code=0 reason=exit
+15115:[SCHED] process_reaped pid=58 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15131:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15132:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15133:[MINIX] begin mount=9223372041149743107 source=4
+15134:[MINIX] result=Ok(())
+15137:[NATIVE-GROUP] terminal pid=59 incarnation=108 vm=134 code=0 reason=exit
+15140:[SCHED] process_reaped pid=59 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15156:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15157:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15158:[MINIX] begin mount=9223372041149743107 source=4
+15159:[MINIX] result=Ok(())
+15162:[NATIVE-GROUP] terminal pid=60 incarnation=109 vm=136 code=0 reason=exit
+15165:[SCHED] process_reaped pid=60 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15181:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15182:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15183:[MINIX] begin mount=9223372041149743107 source=4
+15184:[MINIX] result=Ok(())
+15187:[NATIVE-GROUP] terminal pid=61 incarnation=110 vm=138 code=0 reason=exit
+15190:[SCHED] process_reaped pid=61 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15206:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15207:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15208:[MINIX] begin mount=9223372041149743107 source=4
+15209:[MINIX] result=Ok(())
+15212:[NATIVE-GROUP] terminal pid=62 incarnation=111 vm=140 code=0 reason=exit
+15215:[SCHED] process_reaped pid=62 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15231:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15232:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15233:[MINIX] begin mount=9223372041149743107 source=4
+15234:[MINIX] result=Ok(())
+15237:[NATIVE-GROUP] terminal pid=63 incarnation=112 vm=142 code=0 reason=exit
+15240:[SCHED] process_reaped pid=63 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15256:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15257:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15258:[MINIX] begin mount=9223372041149743107 source=4
+15259:[MINIX] result=Ok(())
+15262:[NATIVE-GROUP] terminal pid=64 incarnation=113 vm=144 code=0 reason=exit
+15265:[SCHED] process_reaped pid=64 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15281:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15282:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15283:[MINIX] begin mount=9223372041149743107 source=4
+15284:[MINIX] result=Ok(())
+15287:[NATIVE-GROUP] terminal pid=65 incarnation=114 vm=146 code=0 reason=exit
+15290:[SCHED] process_reaped pid=65 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15306:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15307:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15308:[MINIX] begin mount=9223372041149743107 source=4
+15309:[MINIX] result=Ok(())
+15312:[NATIVE-GROUP] terminal pid=66 incarnation=115 vm=148 code=0 reason=exit
+15315:[SCHED] process_reaped pid=66 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15331:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15332:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15333:[MINIX] begin mount=9223372041149743107 source=4
+15334:[MINIX] result=Ok(())
+15337:[NATIVE-GROUP] terminal pid=67 incarnation=116 vm=150 code=0 reason=exit
+15340:[SCHED] process_reaped pid=67 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15356:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15357:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15358:[MINIX] begin mount=9223372041149743107 source=4
+15359:[MINIX] result=Ok(())
+15362:[NATIVE-GROUP] terminal pid=68 incarnation=117 vm=152 code=0 reason=exit
+15365:[SCHED] process_reaped pid=68 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15381:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15382:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15383:[MINIX] begin mount=9223372041149743107 source=4
+15384:[MINIX] result=Ok(())
+15387:[NATIVE-GROUP] terminal pid=69 incarnation=118 vm=154 code=0 reason=exit
+15390:[SCHED] process_reaped pid=69 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15406:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15407:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15408:[MINIX] begin mount=9223372041149743107 source=4
+15409:[MINIX] result=Ok(())
+15412:[NATIVE-GROUP] terminal pid=70 incarnation=119 vm=156 code=0 reason=exit
+15415:[SCHED] process_reaped pid=70 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15431:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15432:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15433:[MINIX] begin mount=9223372041149743107 source=4
+15434:[MINIX] result=Ok(())
+15437:[NATIVE-GROUP] terminal pid=71 incarnation=120 vm=158 code=0 reason=exit
+15440:[SCHED] process_reaped pid=71 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15456:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15457:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15458:[MINIX] begin mount=9223372041149743107 source=4
+15459:[MINIX] result=Ok(())
+15462:[NATIVE-GROUP] terminal pid=72 incarnation=121 vm=160 code=0 reason=exit
+15465:[SCHED] process_reaped pid=72 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15481:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15482:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15483:[MINIX] begin mount=9223372041149743107 source=4
+15484:[MINIX] result=Ok(())
+15487:[NATIVE-GROUP] terminal pid=73 incarnation=122 vm=162 code=0 reason=exit
+15490:[SCHED] process_reaped pid=73 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15506:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15507:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15508:[MINIX] begin mount=9223372041149743107 source=4
+15509:[MINIX] result=Ok(())
+15512:[NATIVE-GROUP] terminal pid=74 incarnation=123 vm=164 code=0 reason=exit
+15515:[SCHED] process_reaped pid=74 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15531:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15532:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15533:[MINIX] begin mount=9223372041149743107 source=4
+15534:[MINIX] result=Ok(())
+15537:[NATIVE-GROUP] terminal pid=75 incarnation=124 vm=166 code=0 reason=exit
+15540:[SCHED] process_reaped pid=75 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15556:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15557:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15558:[MINIX] begin mount=9223372041149743107 source=4
+15559:[MINIX] result=Ok(())
+15562:[NATIVE-GROUP] terminal pid=76 incarnation=125 vm=168 code=0 reason=exit
+15565:[SCHED] process_reaped pid=76 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15581:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15582:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15583:[MINIX] begin mount=9223372041149743107 source=4
+15584:[MINIX] result=Ok(())
+15587:[NATIVE-GROUP] terminal pid=77 incarnation=126 vm=170 code=0 reason=exit
+15590:[SCHED] process_reaped pid=77 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15606:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15607:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15608:[MINIX] begin mount=9223372041149743107 source=4
+15609:[MINIX] result=Ok(())
+15612:[NATIVE-GROUP] terminal pid=78 incarnation=127 vm=172 code=0 reason=exit
+15615:[SCHED] process_reaped pid=78 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15631:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15632:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15633:[MINIX] begin mount=9223372041149743107 source=4
+15634:[MINIX] result=Ok(())
+15637:[NATIVE-GROUP] terminal pid=79 incarnation=128 vm=174 code=0 reason=exit
+15640:[SCHED] process_reaped pid=79 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15656:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15657:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15658:[MINIX] begin mount=9223372041149743107 source=4
+15659:[MINIX] result=Ok(())
+15662:[NATIVE-GROUP] terminal pid=80 incarnation=129 vm=176 code=0 reason=exit
+15665:[SCHED] process_reaped pid=80 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15681:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15682:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15683:[MINIX] begin mount=9223372041149743107 source=4
+15684:[MINIX] result=Ok(())
+15687:[NATIVE-GROUP] terminal pid=81 incarnation=130 vm=178 code=0 reason=exit
+15690:[SCHED] process_reaped pid=81 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15706:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15707:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15708:[MINIX] begin mount=9223372041149743107 source=4
+15709:[MINIX] result=Ok(())
+15712:[NATIVE-GROUP] terminal pid=82 incarnation=131 vm=180 code=0 reason=exit
+15715:[SCHED] process_reaped pid=82 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15731:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15732:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15733:[MINIX] begin mount=9223372041149743107 source=4
+15734:[MINIX] result=Ok(())
+15737:[NATIVE-GROUP] terminal pid=83 incarnation=132 vm=182 code=0 reason=exit
+15740:[SCHED] process_reaped pid=83 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15756:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15757:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15758:[MINIX] begin mount=9223372041149743107 source=4
+15759:[MINIX] result=Ok(())
+15762:[NATIVE-GROUP] terminal pid=84 incarnation=133 vm=184 code=0 reason=exit
+15765:[SCHED] process_reaped pid=84 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15781:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15782:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15783:[MINIX] begin mount=9223372041149743107 source=4
+15784:[MINIX] result=Ok(())
+15787:[NATIVE-GROUP] terminal pid=85 incarnation=134 vm=186 code=0 reason=exit
+15790:[SCHED] process_reaped pid=85 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15806:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15807:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15808:[MINIX] begin mount=9223372041149743107 source=4
+15809:[MINIX] result=Ok(())
+15812:[NATIVE-GROUP] terminal pid=86 incarnation=135 vm=188 code=0 reason=exit
+15815:[SCHED] process_reaped pid=86 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15831:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15832:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15833:[MINIX] begin mount=9223372041149743107 source=4
+15834:[MINIX] result=Ok(())
+15837:[NATIVE-GROUP] terminal pid=87 incarnation=136 vm=190 code=0 reason=exit
+15840:[SCHED] process_reaped pid=87 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15856:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15857:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15858:[MINIX] begin mount=9223372041149743107 source=4
+15859:[MINIX] result=Ok(())
+15862:[NATIVE-GROUP] terminal pid=88 incarnation=137 vm=192 code=0 reason=exit
+15865:[SCHED] process_reaped pid=88 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15881:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15882:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15883:[MINIX] begin mount=9223372041149743107 source=4
+15884:[MINIX] result=Ok(())
+15887:[NATIVE-GROUP] terminal pid=89 incarnation=138 vm=194 code=0 reason=exit
+15890:[SCHED] process_reaped pid=89 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15906:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15907:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15908:[MINIX] begin mount=9223372041149743107 source=4
+15909:[MINIX] result=Ok(())
+15912:[NATIVE-GROUP] terminal pid=90 incarnation=139 vm=196 code=0 reason=exit
+15915:[SCHED] process_reaped pid=90 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15931:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15932:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15933:[MINIX] begin mount=9223372041149743107 source=4
+15934:[MINIX] result=Ok(())
+15937:[NATIVE-GROUP] terminal pid=91 incarnation=140 vm=198 code=0 reason=exit
+15940:[SCHED] process_reaped pid=91 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15956:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15957:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15958:[MINIX] begin mount=9223372041149743107 source=4
+15959:[MINIX] result=Ok(())
+15962:[NATIVE-GROUP] terminal pid=92 incarnation=141 vm=200 code=0 reason=exit
+15965:[SCHED] process_reaped pid=92 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15981:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+15982:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+15983:[MINIX] begin mount=9223372041149743107 source=4
+15984:[MINIX] result=Ok(())
+15987:[NATIVE-GROUP] terminal pid=93 incarnation=142 vm=202 code=0 reason=exit
+15990:[SCHED] process_reaped pid=93 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16006:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16007:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16008:[MINIX] begin mount=9223372041149743107 source=4
+16009:[MINIX] result=Ok(())
+16012:[NATIVE-GROUP] terminal pid=94 incarnation=143 vm=204 code=0 reason=exit
+16015:[SCHED] process_reaped pid=94 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16031:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16032:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16033:[MINIX] begin mount=9223372041149743107 source=4
+16034:[MINIX] result=Ok(())
+16037:[NATIVE-GROUP] terminal pid=95 incarnation=144 vm=206 code=0 reason=exit
+16040:[SCHED] process_reaped pid=95 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16056:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16057:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16058:[MINIX] begin mount=9223372041149743107 source=4
+16059:[MINIX] result=Ok(())
+16062:[NATIVE-GROUP] terminal pid=96 incarnation=145 vm=208 code=0 reason=exit
+16065:[SCHED] process_reaped pid=96 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16081:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16082:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16083:[MINIX] begin mount=9223372041149743107 source=4
+16084:[MINIX] result=Ok(())
+16087:[NATIVE-GROUP] terminal pid=97 incarnation=146 vm=210 code=0 reason=exit
+16090:[SCHED] process_reaped pid=97 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16106:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16107:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16108:[MINIX] begin mount=9223372041149743107 source=4
+16109:[MINIX] result=Ok(())
+16112:[NATIVE-GROUP] terminal pid=98 incarnation=147 vm=212 code=0 reason=exit
+16115:[SCHED] process_reaped pid=98 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16131:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16132:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16133:[MINIX] begin mount=9223372041149743107 source=4
+16134:[MINIX] result=Ok(())
+16137:[NATIVE-GROUP] terminal pid=99 incarnation=148 vm=214 code=0 reason=exit
+16140:[SCHED] process_reaped pid=99 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16156:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16157:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16158:[MINIX] begin mount=9223372041149743107 source=4
+16159:[MINIX] result=Ok(())
+16162:[NATIVE-GROUP] terminal pid=100 incarnation=149 vm=216 code=0 reason=exit
+16165:[SCHED] process_reaped pid=100 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16181:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16182:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16183:[MINIX] begin mount=9223372041149743107 source=4
+16184:[MINIX] result=Ok(())
+16187:[NATIVE-GROUP] terminal pid=101 incarnation=150 vm=218 code=0 reason=exit
+16190:[SCHED] process_reaped pid=101 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16206:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16207:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16208:[MINIX] begin mount=9223372041149743107 source=4
+16209:[MINIX] result=Ok(())
+16212:[NATIVE-GROUP] terminal pid=102 incarnation=151 vm=220 code=0 reason=exit
+16215:[SCHED] process_reaped pid=102 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16231:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16232:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16233:[MINIX] begin mount=9223372041149743107 source=4
+16234:[MINIX] result=Ok(())
+16237:[NATIVE-GROUP] terminal pid=103 incarnation=152 vm=222 code=0 reason=exit
+16240:[SCHED] process_reaped pid=103 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16256:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16257:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16258:[MINIX] begin mount=9223372041149743107 source=4
+16259:[MINIX] result=Ok(())
+16262:[NATIVE-GROUP] terminal pid=104 incarnation=153 vm=224 code=0 reason=exit
+16265:[SCHED] process_reaped pid=104 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16281:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16282:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16283:[MINIX] begin mount=9223372041149743107 source=4
+16284:[MINIX] result=Ok(())
+16287:[NATIVE-GROUP] terminal pid=105 incarnation=154 vm=226 code=0 reason=exit
+16290:[SCHED] process_reaped pid=105 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16306:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16307:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16308:[MINIX] begin mount=9223372041149743107 source=4
+16309:[MINIX] result=Ok(())
+16312:[NATIVE-GROUP] terminal pid=106 incarnation=155 vm=228 code=0 reason=exit
+16315:[SCHED] process_reaped pid=106 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16331:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16332:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16333:[MINIX] begin mount=9223372041149743107 source=4
+16334:[MINIX] result=Ok(())
+16337:[NATIVE-GROUP] terminal pid=107 incarnation=156 vm=230 code=0 reason=exit
+16340:[SCHED] process_reaped pid=107 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16356:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16357:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16358:[MINIX] begin mount=9223372041149743107 source=4
+16359:[MINIX] result=Ok(())
+16362:[NATIVE-GROUP] terminal pid=108 incarnation=157 vm=232 code=0 reason=exit
+16365:[SCHED] process_reaped pid=108 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16381:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16382:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16383:[MINIX] begin mount=9223372041149743107 source=4
+16384:[MINIX] result=Ok(())
+16387:[NATIVE-GROUP] terminal pid=109 incarnation=158 vm=234 code=0 reason=exit
+16390:[SCHED] process_reaped pid=109 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16406:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16407:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16408:[MINIX] begin mount=9223372041149743107 source=4
+16409:[MINIX] result=Ok(())
+16412:[NATIVE-GROUP] terminal pid=110 incarnation=159 vm=236 code=0 reason=exit
+16415:[SCHED] process_reaped pid=110 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16431:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16432:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16433:[MINIX] begin mount=9223372041149743107 source=4
+16434:[MINIX] result=Ok(())
+16437:[NATIVE-GROUP] terminal pid=111 incarnation=160 vm=238 code=0 reason=exit
+16440:[SCHED] process_reaped pid=111 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16456:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16457:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16458:[MINIX] begin mount=9223372041149743107 source=4
+16459:[MINIX] result=Ok(())
+16462:[NATIVE-GROUP] terminal pid=112 incarnation=161 vm=240 code=0 reason=exit
+16465:[SCHED] process_reaped pid=112 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16481:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16482:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16483:[MINIX] begin mount=9223372041149743107 source=4
+16484:[MINIX] result=Ok(())
+16487:[NATIVE-GROUP] terminal pid=113 incarnation=162 vm=242 code=0 reason=exit
+16490:[SCHED] process_reaped pid=113 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16506:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16507:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16508:[MINIX] begin mount=9223372041149743107 source=4
+16509:[MINIX] result=Ok(())
+16512:[NATIVE-GROUP] terminal pid=114 incarnation=163 vm=244 code=0 reason=exit
+16515:[SCHED] process_reaped pid=114 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16531:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16532:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16533:[MINIX] begin mount=9223372041149743107 source=4
+16534:[MINIX] result=Ok(())
+16537:[NATIVE-GROUP] terminal pid=115 incarnation=164 vm=246 code=0 reason=exit
+16540:[SCHED] process_reaped pid=115 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16556:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16557:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16558:[MINIX] begin mount=9223372041149743107 source=4
+16559:[MINIX] result=Ok(())
+16562:[NATIVE-GROUP] terminal pid=116 incarnation=165 vm=248 code=0 reason=exit
+16565:[SCHED] process_reaped pid=116 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16581:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16582:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16583:[MINIX] begin mount=9223372041149743107 source=4
+16584:[MINIX] result=Ok(())
+16587:[NATIVE-GROUP] terminal pid=117 incarnation=166 vm=250 code=0 reason=exit
+16590:[SCHED] process_reaped pid=117 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16606:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16607:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16608:[MINIX] begin mount=9223372041149743107 source=4
+16609:[MINIX] result=Ok(())
+16612:[NATIVE-GROUP] terminal pid=118 incarnation=167 vm=252 code=0 reason=exit
+16615:[SCHED] process_reaped pid=118 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16631:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16632:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16633:[MINIX] begin mount=9223372041149743107 source=4
+16634:[MINIX] result=Ok(())
+16637:[NATIVE-GROUP] terminal pid=119 incarnation=168 vm=254 code=0 reason=exit
+16640:[SCHED] process_reaped pid=119 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16656:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16657:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16658:[MINIX] begin mount=9223372041149743107 source=4
+16659:[MINIX] result=Ok(())
+16662:[NATIVE-GROUP] terminal pid=120 incarnation=169 vm=256 code=0 reason=exit
+16665:[SCHED] process_reaped pid=120 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16681:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16682:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16683:[MINIX] begin mount=9223372041149743107 source=4
+16684:[MINIX] result=Ok(())
+16687:[NATIVE-GROUP] terminal pid=121 incarnation=170 vm=258 code=0 reason=exit
+16690:[SCHED] process_reaped pid=121 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16706:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16707:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16708:[MINIX] begin mount=9223372041149743107 source=4
+16709:[MINIX] result=Ok(())
+16712:[NATIVE-GROUP] terminal pid=122 incarnation=171 vm=260 code=0 reason=exit
+16715:[SCHED] process_reaped pid=122 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16731:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16732:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16733:[MINIX] begin mount=9223372041149743107 source=4
+16734:[MINIX] result=Ok(())
+16737:[NATIVE-GROUP] terminal pid=123 incarnation=172 vm=262 code=0 reason=exit
+16740:[SCHED] process_reaped pid=123 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16756:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16757:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16758:[MINIX] begin mount=9223372041149743107 source=4
+16759:[MINIX] result=Ok(())
+16762:[NATIVE-GROUP] terminal pid=124 incarnation=173 vm=264 code=0 reason=exit
+16765:[SCHED] process_reaped pid=124 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16781:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16782:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16783:[MINIX] begin mount=9223372041149743107 source=4
+16784:[MINIX] result=Ok(())
+16787:[NATIVE-GROUP] terminal pid=125 incarnation=174 vm=266 code=0 reason=exit
+16790:[SCHED] process_reaped pid=125 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16806:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16807:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16808:[MINIX] begin mount=9223372041149743107 source=4
+16809:[MINIX] result=Ok(())
+16812:[NATIVE-GROUP] terminal pid=126 incarnation=175 vm=268 code=0 reason=exit
+16815:[SCHED] process_reaped pid=126 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16831:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16832:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16833:[MINIX] begin mount=9223372041149743107 source=4
+16834:[MINIX] result=Ok(())
+16837:[NATIVE-GROUP] terminal pid=127 incarnation=176 vm=270 code=0 reason=exit
+16840:[SCHED] process_reaped pid=127 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16856:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16857:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16858:[MINIX] begin mount=9223372041149743107 source=4
+16859:[MINIX] result=Ok(())
+16862:[NATIVE-GROUP] terminal pid=128 incarnation=177 vm=272 code=0 reason=exit
+16865:[SCHED] process_reaped pid=128 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16881:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16882:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16883:[MINIX] begin mount=9223372041149743107 source=4
+16884:[MINIX] result=Ok(())
+16887:[NATIVE-GROUP] terminal pid=129 incarnation=178 vm=274 code=0 reason=exit
+16890:[SCHED] process_reaped pid=129 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16906:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16907:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16908:[MINIX] begin mount=9223372041149743107 source=4
+16909:[MINIX] result=Ok(())
+16912:[NATIVE-GROUP] terminal pid=130 incarnation=179 vm=276 code=0 reason=exit
+16915:[SCHED] process_reaped pid=130 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16931:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16932:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16933:[MINIX] begin mount=9223372041149743107 source=4
+16934:[MINIX] result=Ok(())
+16937:[NATIVE-GROUP] terminal pid=131 incarnation=180 vm=278 code=0 reason=exit
+16940:[SCHED] process_reaped pid=131 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16956:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16957:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16958:[MINIX] begin mount=9223372041149743107 source=4
+16959:[MINIX] result=Ok(())
+16962:[NATIVE-GROUP] terminal pid=132 incarnation=181 vm=280 code=0 reason=exit
+16965:[SCHED] process_reaped pid=132 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+16981:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+16982:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+16983:[MINIX] begin mount=9223372041149743107 source=4
+16984:[MINIX] result=Ok(())
+16987:[NATIVE-GROUP] terminal pid=133 incarnation=182 vm=282 code=0 reason=exit
+16990:[SCHED] process_reaped pid=133 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+17006:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+17007:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+17008:[MINIX] begin mount=9223372041149743107 source=4
+17009:[MINIX] result=Ok(())
+17012:[NATIVE-GROUP] terminal pid=134 incarnation=183 vm=284 code=0 reason=exit
+17015:[SCHED] process_reaped pid=134 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+17031:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+17032:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+17033:[MINIX] begin mount=9223372041149743107 source=4
+17034:[MINIX] result=Ok(())
+17037:[NATIVE-GROUP] terminal pid=135 incarnation=184 vm=286 code=0 reason=exit
+17040:[SCHED] process_reaped pid=135 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+17056:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+17057:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+17058:[MINIX] begin mount=9223372041149743107 source=4
+17059:[MINIX] result=Ok(())
+17062:[NATIVE-GROUP] terminal pid=136 incarnation=185 vm=288 code=0 reason=exit
+17065:[SCHED] process_reaped pid=136 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+17081:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+17082:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+17083:[MINIX] begin mount=9223372041149743107 source=4
+17084:[MINIX] result=Ok(())
+17087:[NATIVE-GROUP] terminal pid=137 incarnation=186 vm=290 code=0 reason=exit
+17090:[SCHED] process_reaped pid=137 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+17106:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+17107:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+17108:[MINIX] begin mount=9223372041149743107 source=4
+17109:[MINIX] result=Ok(())
+17112:[NATIVE-GROUP] terminal pid=138 incarnation=187 vm=292 code=0 reason=exit
+17115:[SCHED] process_reaped pid=138 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+17131:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+17132:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+17133:[MINIX] begin mount=9223372041149743107 source=4
+17134:[MINIX] result=Ok(())
+17137:[NATIVE-GROUP] terminal pid=139 incarnation=188 vm=294 code=0 reason=exit
+17140:[SCHED] process_reaped pid=139 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+17156:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+17157:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+17158:[MINIX] begin mount=9223372041149743107 source=4
+17159:[MINIX] result=Ok(())
+17162:[NATIVE-GROUP] terminal pid=140 incarnation=189 vm=296 code=0 reason=exit
+17165:[SCHED] process_reaped pid=140 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+17181:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+17182:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+17183:[MINIX] begin mount=9223372041149743107 source=4
+17184:[MINIX] result=Ok(())
+17187:[NATIVE-GROUP] terminal pid=141 incarnation=190 vm=298 code=0 reason=exit
+17190:[SCHED] process_reaped pid=141 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+17206:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+17207:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+17208:[MINIX] begin mount=9223372041149743107 source=4
+17209:[MINIX] result=Ok(())
+17212:[NATIVE-GROUP] terminal pid=142 incarnation=191 vm=300 code=0 reason=exit
+17215:[SCHED] process_reaped pid=142 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+17231:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+17232:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+17233:[MINIX] begin mount=9223372041149743107 source=4
+17234:[MINIX] result=Ok(())
+17237:[NATIVE-GROUP] terminal pid=143 incarnation=192 vm=302 code=0 reason=exit
+17240:[SCHED] process_reaped pid=143 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+17256:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+17257:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+17258:[MINIX] begin mount=9223372041149743107 source=4
+17259:[MINIX] result=Ok(())
+17262:[NATIVE-GROUP] terminal pid=144 incarnation=193 vm=304 code=0 reason=exit
+17265:[SCHED] process_reaped pid=144 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+17281:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+17282:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+17283:[MINIX] begin mount=9223372041149743107 source=4
+17284:[MINIX] result=Ok(())
+17287:[NATIVE-GROUP] terminal pid=145 incarnation=194 vm=306 code=0 reason=exit
+17290:[SCHED] process_reaped pid=145 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+17306:[VFS-ACCT] storage=0 heap=193234->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+17307:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+17308:[MINIX] begin mount=9223372041149743107 source=4
+17309:[MINIX] result=Ok(())
+17312:[NATIVE-GROUP] terminal pid=146 incarnation=195 vm=308 code=0 reason=exit
+17315:[SCHED] process_reaped pid=146 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+17322:[MINIX] independent children rejected fd=199 rounds=100
+17323:[MINIX] result=Ok(())
+17326:[NATIVE-GROUP] terminal pid=46 incarnation=95 vm=108 code=0 reason=exit
+17332:[SCHED] process_reaped pid=46 name='storagectl' user_frames=109 page_tables=10 swap_blocks=0 ipc_cleared=0
+17337:[TTY]  exit: storagectl minix 4 isolation -> 0
+17350:[VFS-ACCT] storage=0 heap=193073->193073 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+17351:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+17352:[MINIX] begin mount=9223372041149743107 source=4
+17407:[MINIX] lstat readlink short-buffer passed
+19667:[MINIX] metadata=1000 symlink_stats=1000 seed=58 ms=27260
+19668:[MINIX] result=Ok(())
+19671:[NATIVE-GROUP] terminal pid=147 incarnation=196 vm=310 code=0 reason=exit
+19674:[SCHED] process_reaped pid=147 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+19679:[TTY]  exit: storagectl minix 4 metadata -> 0
+19692:[VFS-ACCT] storage=0 heap=193073->193073 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+19693:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19694:[MINIX] begin mount=9223372041149743107 source=4
+19707:[VFS-ACCT] storage=0 heap=193397->193397 names=170 sessions=0/0 files=2/2 mounts=3 budget=320
+19708:[MINIX-CENSUS] inventory=true owner_fds=123 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=2 refs=3 stat_slots=0 file_slots=1 detached=0 closes=0
+19709:[MINIX] begin mount=9223372041149743107 source=4
+19711:[MINIX] peer=149 records=500 exiting with open fd
+19712:[MINIX] result=Ok(())
+19716:[NATIVE-GROUP] terminal pid=149 incarnation=198 vm=314 code=0 reason=exit
+19722:[SCHED] process_reaped pid=149 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+19730:[MINIX] parent=148 child=149 verified=1000 ms=3590
+19731:[MINIX] result=Ok(())
+19734:[NATIVE-GROUP] terminal pid=148 incarnation=197 vm=312 code=0 reason=exit
+19737:[SCHED] process_reaped pid=148 name='storagectl' user_frames=109 page_tables=10 swap_blocks=0 ipc_cleared=0
+19742:[TTY]  exit: storagectl minix 4 multi -> 0
+19755:[VFS-ACCT] storage=0 heap=193129->193129 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+19756:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19757:[MINIX] begin mount=9223372041149743107 source=4
+19769:[VFS-ACCT] storage=0 heap=193291->193291 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+19770:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+19771:[MINIX] begin mount=9223372041149743107 source=4
+19776:[MINIX-CENSUS] rows=1 descriptions=1
+19777:[MINIX-CENSUS] pre-release id=3 shutdown=false usage=Ok((1, 16, 16)) global_handles=5 heap=193290
+19778:[MINIX-CENSUS] opens id=3 Ok(MinixOpenCensus { mount_handles: 1, inode_references: 1, distinct_inodes: 1, path_capacity_bytes: 9 })
+19779:[MINIX-CENSUS] before barrier id=3 Ok(Diagnostics { fenced: false, barriers: [1004, 2031, 15, 13, 0, 12, 1, 2, 0, 0], orphan_reclaim_barriers: 3, orphans: 1, staged: 0, staged_payload_bytes: 0 })
+19780:[VFS-ACCT] storage=0 heap=193290->193290 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+19781:[MINIX-CENSUS] inventory=false owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=1 file_slots=0 detached=0 closes=0
+19786:[MINIX] holder=151 retiring sole orphan reference
+19787:[MINIX] result=Ok(())
+19791:[NATIVE-GROUP] terminal pid=151 incarnation=200 vm=318 code=0 reason=exit
+19796:[SCHED] process_reaped pid=151 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+19802:[MINIX] child=151 rename unlink truncate busy replacement passed ms=100
+19803:[MINIX] result=Ok(())
+19806:[NATIVE-GROUP] terminal pid=150 incarnation=199 vm=316 code=0 reason=exit
+19809:[SCHED] process_reaped pid=150 name='storagectl' user_frames=109 page_tables=10 swap_blocks=0 ipc_cleared=0
+19814:[TTY]  exit: storagectl minix 4 overlap -> 0
+19827:[VFS-ACCT] storage=0 heap=193129->193129 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+19828:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19829:[MINIX] begin mount=9223372041149743107 source=4
+19831:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+19832:[MINIX] result=Ok(())
+19835:[NATIVE-GROUP] terminal pid=152 incarnation=201 vm=320 code=0 reason=exit
+19838:[SCHED] process_reaped pid=152 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+19845:[TTY]  exit: storagectl minix 4 check -> 0
+19858:[VFS-ACCT] storage=0 heap=193129->193129 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+19859:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19860:[MINIX] begin mount=9223372041149743107 source=4
+19861:[MINIX-CENSUS] rows=0 descriptions=0
+19862:[MINIX-CENSUS] pre-release id=3 shutdown=false usage=Ok((0, 15, 15)) global_handles=4 heap=193129
+19863:[MINIX-CENSUS] opens id=3 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19864:[MINIX-CENSUS] before barrier id=3 Ok(Diagnostics { fenced: false, barriers: [1006, 2038, 21, 15, 0, 14, 1, 3, 0, 0], orphan_reclaim_barriers: 6, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+19865:[VFS-N1O] settled lease=1 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+19866:[VFS-N1O] released lease=1
+19867:[MINIX-CENSUS] post-release id=3 shutdown=false global_handles=4 heap=192058
+19868:[MINIX-CENSUS] after barrier id=3 Some(Diagnostics { fenced: false, barriers: [1006, 2038, 21, 15, 0, 14, 1, 3, 1, 0], orphan_reclaim_barriers: 6, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+19869:[VFS-ACCT] storage=0 heap=193129->192058 names=170 sessions=0/0 files=0/0 mounts=2 budget=383
+19870:[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19871:[MINIX] result=Ok(())
+19874:[NATIVE-GROUP] terminal pid=153 incarnation=202 vm=322 code=0 reason=exit
+19877:[SCHED] process_reaped pid=153 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+19882:[TTY]  exit: storagectl minix 4 detach -> 0
+19895:[VFS-ACCT] storage=0 heap=192058->192058 names=170 sessions=0/0 files=0/0 mounts=2 budget=383
+19896:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19899:[NATIVE-GROUP] terminal pid=154 incarnation=203 vm=324 code=0 reason=exit
+19902:[SCHED] process_reaped pid=154 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+19906:[TTY]  cmd: storagectl mounts -> <empty>
+19907:[TTY]  exit: storagectl mounts -> 0
+19909:[SHUTDOWN] guest_requested at_ms=157040
+19911:[SHUTDOWN] guest_received at_ms=157280
+19914:[SHUTDOWN] kernel_entry at_ms=157280
+19915:[VFS-SHUTDOWN] before descriptions=0 refs=0
+19916:[VFS-SHUTDOWN] before parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+19917:[SHUTDOWN] storage_dispatch at_ms=157280
+19918:[VFS-SHUTDOWN] service settlement complete
+19919:[VFS-ACCT] storage=0 heap=192058->192058 names=170 sessions=0/0 files=0/0 mounts=2 budget=383
+19920:[SHUTDOWN] kernel_entry at_ms=157280
+19921:[SHUTDOWN] storage_reply at_ms=157280 errno=0
+19922:[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+19923:[VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+19924:[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+19930:[SHUTDOWN] acpi_s5 at_ms=157280

@@ -1,0 +1,30 @@
+No errors were found on the image.
+2497/65536 = 3.81% allocated, 0.04% fragmented, 0.00% compressed clusters
+Image end offset: 164167680
+91cf120350b3ad5b61707b6709a14c5b5b13af697e8a2452cc7931e2099e80a7  disk.qcow2
+4d88b7ba8a030bb4d22f920ffb881238d9e9618c2c9b8045a2c23adee8102fbc  ../media/guard.raw
+1223611c6a6cb938a0f90deb3ab0e554cbd8eecce5d176667fc888b822275fd2  ../media/test.raw
+verified GPT, FAT and payloads {'boot/sunlight-kernel.elf': 'bafaf88259820388594c555eb7e6a2c679f161f0955b786b408f5ce3c931a43c', 'EFI/BOOT/BOOTX64.EFI': 'f089fce8536f9a85fa1c2e5b4dff9a772c4137b8a1161b3515ee8f3299edddaf', 'boot/limine/limine-bios.sys': '2ffe34d4bf8e6f3baf91f37912ff8aa914d73ef10a407fc3093f5f37bfda1b1d', 'boot/sunlight-resources.bin': 'be4dab4f54bc521c26497a53daabe66134cd2f2d21a9fa0da19f5340b30f2243', 'boot/limine/limine.conf': 'afef8585784e40dd6622ca0a8dab3892e02db4fc910d63b1f4b32201b652b834'}
+fsck.fat 4.2 (2021-01-31)
+/home/ehsantor/Projects/sunlightos-kernel/target/auth01/main/esp: 11 files, 59334/130811 clusters
+../media/test.raw:
+No errors detected.
+Header version: 1.0
+Using 1 out of 128 partitions.
+A total of 6111 free sectors is available in 1 segment.
+bab43d8f97795211e5c7f981be18c6c5ded274b0d15067beb7e66ec086c9a019  /home/ehsantor/Projects/sunlightos-kernel/target/auth01/main.img
+2027 blocks
+qemu-system-x86_64 -machine accel=tcg -cpu max -m 256 -display none -nic none -no-reboot -kernel /boot/vmlinuz-6.18-x86_64 -initrd initrd -append console=ttyS0\ quiet\ panic=1\ --\ contract -drive file=/home/ehsantor/Projects/sunlightos-kernel/target/auth01/main.img\,format=raw\,if=virtio\,readonly=on -serial file:linux.log
+allocation inodes=15 data_zones=15 indirect_zones=0 zero_link_inodes=0
+native keep.txt size=18 mode=100644 uid=0 gid=0
+contract independent copy inode=15 original=2 bytes=18
+native3 alias, ref, 0640 root, moved directory, Persian bytes and cleanup OK
+native3a سلام.txt inode=10 bytes=12
+native3a العربية.txt inode=11 bytes=18
+native3a متن English ۱۲۳.txt inode=12 bytes=25
+native3a سَلام.txt inode=13 bytes=14
+native3a می‌روم (۱).txt inode=14 bytes=22
+MINIX_INTEROP_OK
+[    2.105172] reboot: Power down
+Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/auth01/main.img.
+/home/ehsantor/Projects/sunlightos-kernel/target/auth01/main.img: OK
