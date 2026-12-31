@@ -149,8 +149,32 @@ def releases(lines):
         b = check(second, line, ["undelivered", "withheld", "ack"], "false")
         rows.append([line, first, second, *a, *b])
     compensations = [[token, *check(token, line, ["ack"], "true")] for token, line in denied.items()]
+    first = next(i for i, line in enumerate(lines) if line.startswith("[LC-A] request reserve denied"))
+    last = lines.index(summary)
+    exits = {}
+    reaped = set()
+    for line in lines[first:last]:
+        if event := re.fullmatch(r"\[NATIVE-GROUP\] terminal pid=(\d+) incarnation=(\d+) vm=\d+ code=0 reason=exit", line):
+            pid, incarnation = map(int, event.groups())
+            if pid in exits:
+                raise ValueError(f"ambiguous child PID {pid}")
+            exits[pid] = incarnation
+        elif event := re.match(r"\[SCHED\] process_reaped pid=(\d+) name='storagectl' ", line):
+            pid = int(event[1])
+            if pid not in exits or pid in reaped:
+                raise ValueError(f"unmatched child reap {pid}")
+            reaped.add(pid)
+    if len(exits) != 50 or reaped != exits.keys():
+        raise ValueError("unsettled child processes")
+    ordinary = [token for token, events in receipts.items()
+                if first < events[0][2] <= last]
+    if len(ordinary) != 1000:
+        raise ValueError("incomplete ordinary release cohort")
+    latency = Counter(check(token, first, ["ack"], "false")[1] for token in ordinary)
     return {
         "epoch": epoch, "request_denials": len(requests),
+        "reaped_children_pid_incarnation": sorted(exits.items()),
+        "ordinary_ticks": dict(latency),
         "pair_columns": ["line", "a", "b", "id_a", "ticks_a", "id_b", "ticks_b"],
         "pairs": rows, "compensation_columns": ["token", "id", "ticks"],
         "compensations": compensations,
