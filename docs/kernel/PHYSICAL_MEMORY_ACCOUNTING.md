@@ -1,5 +1,15 @@
 # Physical Memory Accounting (Phase 1)
 
+## Interpreting service allocations
+
+The [VFS accounting matrix](../architecture/VFS-ACCOUNTING-01.md)
+separates process allocator requests, allocator backing, page ownership
+and device reserves. A directory name can consume existing heap space
+without acquiring a new frame. Conversely, tmpfs payload and index
+frames need not appear in requested heap bytes. Do not add a controller
+reservation or a shared mapping to managed minus free. Use the lease
+and mapping census to explain its lifetime.
+
 ## Previous metric semantics
 
 ### Global used memory

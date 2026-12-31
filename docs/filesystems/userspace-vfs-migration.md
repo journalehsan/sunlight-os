@@ -1,5 +1,16 @@
 # Userspace VFS migration
 
+## Resource ownership
+
+Use the [ownership and measurement matrix](../architecture/VFS-ACCOUNTING-01.md)
+when comparing VFS lifetimes. An empty table may retain capacity. A
+released mount frees its backend but consumes an incarnation permanently
+in this registry. Track occupied slots and future identities separately.
+The copied service owns tmpfs name buffers and session runtime rows.
+The kernel owns the group FD table, publication and transport lifetimes.
+[01B](../architecture/VFS-LIFECYCLE-01B.md) closes the qualified
+final-close contract. MINIX remains experimental.
+
 ## Shared descriptor and storage lifecycle
 
 [The copied channel](../ipc/vfs-file-channel.md) reserves capacity for final

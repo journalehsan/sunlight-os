@@ -1,5 +1,18 @@
 # Copied VFS file channel
 
+## Accounting boundaries
+
+Count a shared descriptor table once at its owner. Count dormant worker
+slots separately. A token can have several proxy references. One
+publication may be both detached and outstanding. In the privileged
+inventory, detached and unreplied CLOSE counts are projections of the
+file slots. Never add them to the slot total. Release after issuer exit
+can still owe a reply. Authenticate the exact operation, caller and epoch
+before giving settlement credit. See the [ownership matrix and measured
+checkpoints](../architecture/VFS-ACCOUNTING-01.md).
+
+## Dispatch and release
+
 The scheduler serializes descriptor handoff. The capability broker authenticates
 the endpoint. The registration runtime owns publication storage, not filesystem
 objects. NEXT and REPLY share one reserved scratch frame for the synchronous

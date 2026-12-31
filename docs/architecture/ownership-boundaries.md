@@ -1,5 +1,12 @@
 # Kernel and user-space ownership
 
+[VFS-ACCOUNTING-01](VFS-ACCOUNTING-01.md) maps physical task tables,
+copied publications, Ring 3 tokens, mount pins and controller obligations.
+Sessiond requests runtime creation and retirement. VFS owns the tuple
+capacity and tmpfs names. Home settings directories stay in the namespace
+after logout. Mount incarnation exhaustion requires a fresh registry.
+VFS-MOUNT-ID-01 tracks safe long-running scalability.
+
 [VFS-LIFECYCLE-01B](VFS-LIFECYCLE-01B.md) makes persistent CLOSE receipt
 refusal terminal for the copied service. Ring 3 exits and the kernel
 withdraws the exact image. The existing per-parent recovery latch lives
