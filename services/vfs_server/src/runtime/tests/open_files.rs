@@ -731,3 +731,37 @@ fn ambiguous_shared_rows_are_refused_and_exact_owner_wins() {
         Err(Error::Filesystem(FsError::BadHandle))
     );
 }
+
+#[test]
+fn inherited_stream_shares_cursor_and_survives_parent_withdrawal_and_close() {
+    // Two rows suffice even when the child uses one token in two slots.
+    let (mut rt, ns, receipt) = fixture::<2>();
+    let r = registration();
+    let parent = scope().caller;
+    let child = caller_in(
+        parent.pid + 1,
+        parent.incarnation + 1,
+        parent.address_space_generation + 1,
+    );
+    let baseline = ns.shared().lock().open_handle_count();
+    let token = open(&mut rt, receipt, Access::Write);
+    rt.file_entry_mut(r)
+        .unwrap()
+        .files
+        .inherit_streams(parent, child, [0, token, token])
+        .unwrap();
+    assert_eq!(rt.write_file(r, parent, token, b"ab"), Ok(2));
+    rt.withdraw(r, scope()).unwrap();
+    rt.retire_caller(parent);
+    rt.close_file(r, parent, token).unwrap();
+    rt.retire_file_owner(parent);
+    assert_eq!(ns.shared().lock().open_handle_count(), baseline + 1);
+    assert_eq!(rt.write_file(r, child, token, b"cd"), Ok(2));
+    assert_eq!(rt.seek_file(r, child, token, Seek::Current(0)), Ok(4));
+    assert_eq!(
+        rt.read_file(r, child, token, &mut [0]),
+        Err(Error::Filesystem(FsError::PermissionDenied))
+    );
+    rt.retire_file_owner(child);
+    assert_eq!(ns.shared().lock().open_handle_count(), baseline);
+}
