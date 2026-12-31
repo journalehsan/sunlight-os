@@ -1346,6 +1346,8 @@ fn removable_policy_copied_errors_and_directory_tokens() {
 fn rejected_descriptor_replies_release_only_the_provisional_row() {
     struct Reject {
         token: u64,
+        first: Option<[u8; api::FRAME_BYTES]>,
+        recover: bool,
     }
     impl Control for Reject {
         fn snapshot(&mut self) -> Option<Registration> {
@@ -1366,6 +1368,13 @@ fn rejected_descriptor_replies_release_only_the_provisional_row() {
         fn file_reply(&mut self, _: u64, bytes: &[u8; api::FRAME_BYTES]) -> bool {
             let reply = api::Reply::decode(bytes).unwrap();
             assert_eq!(reply.errno, 0);
+            if reply.op == api::CLOSE {
+                if let Some(first) = self.first.take() {
+                    assert_eq!(&first, bytes);
+                    return self.recover;
+                }
+                self.first = Some(*bytes);
+            }
             self.token = reply.result0;
             false
         }
@@ -1374,7 +1383,7 @@ fn rejected_descriptor_replies_release_only_the_provisional_row() {
     let (mut runtime, mut channel, _) = fixture::<2>();
     let open = || request(api::OPEN, 0, api::ACCESS_READ, 0, b"data");
     let original = drive(&mut runtime, &mut channel, open()).result0;
-    let mut reject = Reject { token: original };
+    let mut reject = Reject { token: original, first: None, recover: false };
     for _ in 0..200 {
         for operation in [open(), io(api::DUP, original, 0, 0, &[])] {
             let previous = reject.token;
@@ -1383,6 +1392,14 @@ fn rejected_descriptor_replies_release_only_the_provisional_row() {
             let late = io(api::CLOSE, reject.token, 0, 0, &[]);
             assert_eq!(drive(&mut runtime, &mut channel, late).errno, 9);
         }
+    }
+    for recover in [true, false] {
+        let token = drive(&mut runtime, &mut channel, open()).result0;
+        reject.recover = recover;
+        let close = io(api::CLOSE, token, 0, 0, &[]);
+        assert_eq!(runtime.dispatch_file(&mut reject, registration(), &close.encode().unwrap()), recover);
+        assert!(reject.first.is_none());
+        assert_eq!(drive(&mut runtime, &mut channel, close).errno, 9);
     }
     let read = drive(&mut runtime, &mut channel, io(api::READ, original, 0, 6, &[]));
     assert_eq!(read.payload, b"abcdef");

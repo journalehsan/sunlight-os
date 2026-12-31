@@ -306,10 +306,13 @@ impl FileSystem for MinixFs {
         for (i, (gen, slot)) in self.slots.iter_mut().enumerate() {
             if slot.is_none() {
                 if let Some(next) = next_handle_generation(*gen) {
+                    let mut owned = String::new();
+                    owned.try_reserve_exact(path.len()).map_err(|_| FsError::NoMemory)?;
+                    owned.push_str(path);
                     *gen = next;
                     *slot = Some(Open {
                         number: node.number,
-                        path: path.into(),
+                        path: owned,
                     });
                     return Ok(make_local_handle(i, next));
                 }

@@ -815,7 +815,11 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
                 }
             }
         }
-        let accepted = control.file_reply(registration.epoch, &reply_bytes);
+        // The backend has consumed CLOSE. Retry only the immutable acknowledgement,
+        // never the operation. Exact request identity rejects a duplicate completion.
+        let accepted = control.file_reply(registration.epoch, &reply_bytes)
+            || (api::Reply::decode(&reply_bytes).is_ok_and(|reply| reply.op == api::CLOSE)
+                && control.file_reply(registration.epoch, &reply_bytes));
         #[cfg(feature = "vfs-d1b-test")]
         {
             let request = api::Request::decode(bytes).unwrap();
