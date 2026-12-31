@@ -1,5 +1,10 @@
 # Kernel and user-space ownership
 
+[VFS-LIFECYCLE-01A](VFS-LIFECYCLE-01A.md) describes bounded CLOSE receipt
+retry and the boot-local quarantine for a committed VirtIO parent after owner
+loss. The lease authority retains physical exclusion across controller drain.
+Ring 3 owns filesystem health, inode cleanup and orderly unmount.
+
 [VFS-LIFECYCLE-01](VFS-LIFECYCLE-01.md) separates kernel release admission
 from service-owned teardown. The [file IPC contract](../ipc/vfs-file-channel.md)
 retains terminal work across caller exit. The controller retires DMA and the

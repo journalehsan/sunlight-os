@@ -20,3 +20,19 @@ Queued cancellation can prevent execution. Accepted mutations survive caller
 retirement until reply or generation loss. A timeout alone cannot release DMA
 or prove rollback. Registration withdrawal does not recover media. See the
 [ownership matrix and qualification gaps](../architecture/VFS-LIFECYCLE-01.md).
+
+## Final-close delivery
+
+[Lifecycle 01A](../architecture/VFS-LIFECYCLE-01A.md) records the ownership
+matrix and admission limits. NEXT writes CLOSE directly into the reserved
+scratch frame. Failed copyout reopens delivery only for the exact canonical
+request. Once executed, the service may resubmit the same encoded CLOSE
+receipt once on refusal. This retry neither looks up the token again nor
+performs another backend close. Only the exact outstanding request accepts
+a terminal result. Compensating releases still require success or bad handle.
+
+Repeated refusal can retain a dispatched release until exact registration
+retirement. Queue expiry, FD reuse and caller death cannot certify release.
+An asynchronous syscall result cannot attest to an orphan write or barrier.
+Withdrawal invalidates the epoch. A drained transport alone cannot authorize
+a new writer after loss of a committed owner.

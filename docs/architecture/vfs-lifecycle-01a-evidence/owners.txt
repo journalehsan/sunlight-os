@@ -1,0 +1,8 @@
+target/lifecycle/gen3.serial
+[SCHED] CREATED process #21 'sunlight-usb-mouse' idx=6 burst_score=256
+[SCHED] FINISHED process pid=9 name='sunlight-usb-mouse'
+/home/ehsantor/Projects/sunlightos-kernel/target/lifecycle-a/diag.serial
+[SCHED] CREATED process #21 'sunlight-usb-mouse' idx=6 burst_score=256
+[CAP] Created endpoint 6 for pid=9
+[MINIX-FD] pid=9 parent=1 fds=3
+[MINIX-FD] pid=9 parent=1 fds=3

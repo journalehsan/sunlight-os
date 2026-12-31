@@ -1,0 +1,13 @@
+<sunlight_ipc::vfs_rpc::file_transport::Request>::encode_into
+<sunlight_kernel::ipc::vfs_registration::Runtime>::next_file_at
+ffffffff8005c12a:	48 81 ec f8 00 00 00 	sub    $0xf8,%rsp
+<sunlight_kernel::ipc::vfs_registration::Runtime>::backing_copy_failed
+ffffffff8005efb9:	48 81 ec 60 01 00 00 	sub    $0x160,%rsp
+sunlight_kernel::ipc::vfs_registration::transport::file_control
+ffffffff800d0e3a:	48 81 ec d8 00 00 00 	sub    $0xd8,%rsp
+sunlight_kernel::arch::x86_64::syscall::sys_vfs_retention
+ffffffff801048ea:	48 81 ec 00 10 00 00 	sub    $0x1000,%rsp
+ffffffff801048f9:	48 81 ec 48 08 00 00 	sub    $0x848,%rsp
+syscall_dispatch
+ffffffff8016341a:	48 81 ec 00 10 00 00 	sub    $0x1000,%rsp
+ffffffff80163429:	48 81 ec d8 04 00 00 	sub    $0x4d8,%rsp

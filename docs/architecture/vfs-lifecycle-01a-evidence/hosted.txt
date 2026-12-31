@@ -1,0 +1,47 @@
+rustc 1.98.0-nightly (8954863c8 2026-06-05)
+binary: rustc
+commit-hash: 8954863c81df429ebf96ea38a16c76f209995833
+commit-date: 2026-06-05
+host: x86_64-unknown-linux-gnu
+release: 1.98.0-nightly
+LLVM version: 22.1.6
+QEMU emulator version 11.2.0
+Copyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers
+c77b9ab4e8ce05f12639131a4cf7590452a14aff7d16d31192e03d9481c2b0dc  empty.img
+ba02249910d1936e7586660aa18704df54788af9b5aeaf7d72fae12b17f86448  reference.img
+fd
+     Running unittests src/lib.rs (tools/tests/fd-description/target/x86_64-unknown-linux-gnu/debug/deps/fd_description_tests-c8a9ab4076931a78)
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+reg-final
+     Running unittests src/lib.rs (target/vfs-registration-host/x86_64-unknown-linux-gnu/debug/deps/vfs_registration_host-3ad65d00a76f09cf)
+test ipc::vfs_registration::file::tests::lifecycle_tests::missing_close_receipt_holds_credit_until_exact_reply_or_withdrawal ... ok
+test ipc::vfs_registration::file::tests::lifecycle_tests::retirement_during_io_and_reply ... ok
+test ipc::vfs_registration::file::tests::lifecycle_tests::withdrawal_wakes_the_exact_waiter_and_invalidates_the_old_epoch ... ok
+test ipc::vfs_registration::stat::tests::server_stat_withdrawal_wakes_without_consuming_client_reply ... ok
+test result: ok. 164 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.87s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+core
+empty.img: OK
+reference.img: OK
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_fs-208005a131d14e25)
+test result: ok. 160 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_ipc-aac010c0de2f5f5d)
+test vfs_rpc::file_transport::tests::reserved_frame_overwrites_previous_payload ... ok
+test result: ok. 207 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_vfs_server-ea4488857fa9fd05)
+test runtime::tests::file_channel::rejected_descriptor_replies_release_only_the_provisional_row ... ok
+test result: ok. 115 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_vfs_server-ea4488857fa9fd05)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 115 filtered out; finished in 0.01s
+     Running tests/minix.rs (target/x86_64-unknown-linux-gnu/debug/deps/minix-31cbb34a77567eb2)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.54s
+     Running tests/minix_rw.rs (target/x86_64-unknown-linux-gnu/debug/deps/minix_rw-5136162bf8675261)
+test failed_orphan_close_consumes_one_handle_and_fences ... 16 inodes
+test lost_lease_after_barrier_fences_without_replaying_settlement ... 16 inodes
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 62.61s
+     Running tests/minix_heap.rs (target/x86_64-unknown-linux-gnu/debug/deps/minix_heap-4953e5d717f02ea6)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+MINIX_INTEROP_OK
+empty.img: OK
+reference.img: OK

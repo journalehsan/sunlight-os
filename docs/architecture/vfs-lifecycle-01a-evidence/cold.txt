@@ -1,0 +1,134 @@
+108 [BOOT-SOURCE] media=0 installation=36cab715-692f-4b53-8a8a-85c0ad3dc4d2
+109 [DEV-BUILD] 0.3.12458-alpha.3 46942d93800d79d35841bd24aa3d3742dfc0f312359bcc96777166a2218c1300 profile=alpha-minix
+111 [DEV-RESOURCES] 4d70db5da3853b2d075b8bd22f72ef31b6cb559e426f4f307c838d1fca75ce98
+269 [NATIVE-GROUP] terminal pid=48879 incarnation=45 vm=20 code=137 reason=self-test(SIGKILL-live)
+356 [VFS-N1J] authenticated Registration { owner: EndpointOwner { endpoint: 1, pid: 3, incarnation: 50, address_space_generation: 25 }, epoch: 1 }
+13434 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13441 [NATIVE-GROUP] terminal pid=5 incarnation=52 vm=28 code=0 reason=exit
+13444 [LC-A] ack id=4 token=1 errno=0 compensation=false ticks=1
+13446 [SCHED] process_reaped pid=5 name='storagectl' user_frames=43 page_tables=8 swap_blocks=0 ipc_cleared=0
+13549 [NATIVE-GROUP] terminal pid=10 incarnation=57 vm=38 code=0 reason=exit
+13736 [LC-A] ack id=11 token=2 errno=0 compensation=false ticks=0
+13752 [LC-A] ack id=15 token=3 errno=0 compensation=false ticks=1
+13969 [LC-A] ack id=21 token=4 errno=0 compensation=false ticks=0
+13983 [LC-A] ack id=24 token=5 errno=0 compensation=false ticks=1
+14003 [LC-A] ack id=27 token=6 errno=0 compensation=false ticks=1
+14008 [LC-A] ack id=30 token=7 errno=0 compensation=false ticks=1
+14206 [LC-A] ack id=35 token=8 errno=0 compensation=false ticks=0
+14207 [LC-A] ack id=38 token=9 errno=0 compensation=false ticks=0
+14208 [LC-A] ack id=41 token=10 errno=0 compensation=false ticks=0
+14209 [LC-A] ack id=44 token=11 errno=0 compensation=false ticks=0
+14210 [LC-A] ack id=47 token=12 errno=0 compensation=false ticks=0
+14211 [LC-A] ack id=50 token=13 errno=0 compensation=false ticks=0
+14217 [LC-A] ack id=53 token=14 errno=0 compensation=false ticks=1
+14231 [LC-A] ack id=56 token=15 errno=0 compensation=false ticks=0
+14246 [LC-A] ack id=61 token=16 errno=0 compensation=false ticks=1
+14253 [LC-A] ack id=64 token=17 errno=0 compensation=false ticks=0
+14254 [LC-A] ack id=67 token=18 errno=0 compensation=false ticks=1
+14274 [LC-A] ack id=71 token=19 errno=0 compensation=false ticks=0
+14275 [LC-A] ack id=75 token=20 errno=0 compensation=false ticks=1
+14308 [LC-A] ack id=79 token=21 errno=0 compensation=false ticks=1
+14327 [MINIX-FD] pid=1 parent=0 fds=3
+14328 [MINIX-FD] pid=3 parent=0 fds=3
+14329 [MINIX-FD] pid=4 parent=0 fds=3
+14330 [MINIX-FD] pid=6 parent=1 fds=3
+14331 [MINIX-FD] pid=7 parent=1 fds=3
+14332 [MINIX-FD] pid=8 parent=1 fds=3
+14333 [MINIX-FD] pid=9 parent=1 fds=3
+14334 [MINIX-FD] pid=11 parent=1 fds=3
+14335 [MINIX-FD] pid=12 parent=1 fds=3
+14336 [MINIX-FD] pid=13 parent=1 fds=3
+14337 [MINIX-FD] pid=15 parent=1 fds=3
+14338 [MINIX-FD] pid=14 parent=12 fds=3
+14339 [MINIX-FD] pid=16 parent=12 fds=3
+14340 [MINIX-FD] pid=17 parent=1 fds=3
+14341 [MINIX-FD] pid=18 parent=12 fds=3
+14342 [MINIX-FD] pid=19 parent=1 fds=3
+14343 [MINIX-FD] pid=20 parent=12 fds=3
+14344 [MINIX-FD] pid=21 parent=1 fds=3
+14345 [MINIX-FD] pid=22 parent=12 fds=3
+14346 [MINIX-FD] pid=23 parent=1 fds=3
+14347 [MINIX-FD] pid=24 parent=12 fds=3
+14348 [MINIX-FD] pid=25 parent=1 fds=3
+14349 [MINIX-FD] pid=26 parent=12 fds=3
+14350 [MINIX-FD] pid=27 parent=1 fds=3
+14351 [MINIX-FD] pid=29 parent=1 fds=3
+14352 [MINIX-FD] pid=28 parent=12 fds=3
+14353 [MINIX-FD] pid=30 parent=12 fds=3
+14354 [MINIX-FD] pid=31 parent=12 fds=3
+14355 [MINIX-FD] pid=32 parent=12 fds=3
+14356 [MINIX-FD] pid=33 parent=12 fds=3
+14357 [MINIX-FD] pid=35 parent=12 fds=3
+14358 [MINIX-FD] pid=36 parent=12 fds=3
+14359 [MINIX-FD] pid=37 parent=12 fds=3
+14360 [MINIX-FD] pid=38 parent=12 fds=3
+14361 [MINIX-FD] pid=39 parent=12 fds=3
+14362 [MINIX-FD] pid=40 parent=12 fds=3
+14363 [MINIX-FD] pid=41 parent=12 fds=3
+14364 [MINIX-FD] pid=42 parent=39 fds=3
+14365 [MINIX-FD] pid=43 parent=42 fds=3
+14368 [NATIVE-GROUP] terminal pid=43 incarnation=92 vm=102 code=0 reason=exit
+14371 [SCHED] process_reaped pid=43 name='storagectl' user_frames=43 page_tables=8 swap_blocks=0 ipc_cleared=0
+14375 [TTY]  cmd: storagectl devices -> id=1 parent=0 start=0 blocks=24576 ops=5 partition=0 layout=2 sector=512 usb=0\nid=2 parent=1 start=2048 blocks=16384 ops=5 partition=1 layout=2 sector=512 usb=0\nid=3 parent=0 start=0 blocks=24576 ops=7 partition=0 layout
+14376 [TTY]  exit: storagectl devices -> 0
+14390 [MINIX] verified disposable VirtIO extent and barrier
+14398 [NATIVE-GROUP] terminal pid=44 incarnation=93 vm=104 code=0 reason=exit
+14401 [SCHED] process_reaped pid=44 name='storagectl' user_frames=43 page_tables=8 swap_blocks=0 ipc_cleared=0
+14405 [TTY]  cmd: storagectl mount 4 /mnt/minix-test -> <empty>
+14406 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14419 [MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+14420 [MINIX] begin mount=9223372041149743107 source=4
+14421 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14422 [MINIX] result=Ok(())
+14425 [NATIVE-GROUP] terminal pid=45 incarnation=94 vm=106 code=0 reason=exit
+14428 [SCHED] process_reaped pid=45 name='storagectl' user_frames=43 page_tables=8 swap_blocks=0 ipc_cleared=0
+14431 [LC-A] ack id=89 token=22 errno=9 compensation=false ticks=1
+14433 [TTY]  cmd: storagectl minix 4 check -> [MINIX] begin mount=9223372041149743107 source=4\n[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644\n[MINIX] result=Ok(())\n
+14434 [TTY]  exit: storagectl minix 4 check -> 0
+14447 [MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+14448 [MINIX] begin mount=9223372041149743107 source=4
+14450 [LC-A] ack id=95 token=23 errno=0 compensation=false ticks=1
+14451 [LC-A] ack id=98 token=24 errno=0 compensation=false ticks=0
+14452 [LC-A] ack id=101 token=25 errno=0 compensation=false ticks=0
+14453 [LC-A] ack id=104 token=26 errno=0 compensation=false ticks=0
+14454 [MINIX] enumerated and reopened 5 UTF-8 names in /mnt/minix-test/names03a
+14455 [MINIX] result=Ok(())
+14458 [NATIVE-GROUP] terminal pid=46 incarnation=95 vm=108 code=0 reason=exit
+14461 [SCHED] process_reaped pid=46 name='storagectl' user_frames=107 page_tables=10 swap_blocks=0 ipc_cleared=0
+14464 [LC-A] ack id=107 token=27 errno=9 compensation=false ticks=1
+14466 [TTY]  cmd: storagectl minix 4 namecheck -> [MINIX] begin mount=9223372041149743107 source=4\n[MINIX] enumerated and reopened 5 UTF-8 names in /mnt/minix-test/names03a\n[MINIX] result=Ok(())\n
+14467 [TTY]  exit: storagectl minix 4 namecheck -> 0
+14481 [NATIVE-GROUP] terminal pid=47 incarnation=96 vm=110 code=0 reason=exit
+14487 [LC-A] ack id=111 token=28 errno=9 compensation=false ticks=1
+14489 [TTY]  cmd: cat /mnt/minix-test/ref -> native
+14490 [TTY]  exit: cat /mnt/minix-test/ref -> 0
+14503 [MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+14504 [MINIX] begin mount=9223372041149743107 source=4
+14505 [MINIX-CENSUS] rows=0 descriptions=0
+14506 [MINIX-CENSUS] pre-release id=3 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+14507 [MINIX-CENSUS] opens id=3 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+14508 [MINIX-CENSUS] before barrier id=3 Ok(Diagnostics { fenced: false, barriers: [0, 0, 0, 0, 0, 0, 1, 0, 0, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+14509 [VFS-N1O] settled lease=1 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+14511 [MINIX-CENSUS] post-release id=3 shutdown=false global_handles=4 heap=192058
+14512 [MINIX-CENSUS] after barrier id=3 Some(Diagnostics { fenced: false, barriers: [0, 0, 0, 0, 0, 0, 1, 0, 1, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+14513 [MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+14514 [MINIX] result=Ok(())
+14517 [NATIVE-GROUP] terminal pid=48 incarnation=97 vm=112 code=0 reason=exit
+14520 [SCHED] process_reaped pid=48 name='storagectl' user_frames=43 page_tables=8 swap_blocks=0 ipc_cleared=0
+14524 [TTY]  cmd: storagectl minix 4 detach -> [MINIX] begin mount=9223372041149743107 source=4\n[MINIX] result=Ok(())\n
+14525 [TTY]  exit: storagectl minix 4 detach -> 0
+14528 [TTY]  cmd: shutdown -> Requesting orderly shutdown
+14529 [SHUTDOWN] guest_requested at_ms=63770
+14531 [SHUTDOWN] guest_received at_ms=64200
+14534 [SHUTDOWN] kernel_entry at_ms=64200
+14535 [VFS-SHUTDOWN] before descriptions=0 refs=0
+14536 [VFS-SHUTDOWN] before parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+14537 [SHUTDOWN] storage_dispatch at_ms=64200
+14538 [VFS-SHUTDOWN] service settlement complete
+14539 [SHUTDOWN] kernel_entry at_ms=64200
+14540 [SHUTDOWN] storage_reply at_ms=64200 errno=0
+14541 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+14542 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+14543 [VFS-SHUTDOWN] settlement confirmed before ACPI S5
+14548 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+14549 [SHUTDOWN] acpi_s5 at_ms=64200

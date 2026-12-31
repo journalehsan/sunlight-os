@@ -1,0 +1,170 @@
+{
+  "milestone": "VFS-LIFECYCLE-01A",
+  "status": "PARTIAL",
+  "final_close_admission": "BLOCKED",
+  "minix_04": "BLOCKED",
+  "experimental": true,
+  "start": "4addbef81",
+  "candidate": {
+    "version": "0.3.12458-alpha.3",
+    "revision": "8d52c6586b48122be74003020ae00a20faa415c4",
+    "dirty": true,
+    "profile": "alpha-minix",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "46942d93800d79d35841bd24aa3d3742dfc0f312359bcc96777166a2218c1300",
+      "boot/sunlight-resources.bin": "4d70db5da3853b2d075b8bd22f72ef31b6cb559e426f4f307c838d1fca75ce98"
+    },
+    "id": "b7ac1f5bac0991794b8a3df1497fcedec6d2e085e0932d5c3abeaa046990ab06"
+  },
+  "generation": 2,
+  "vm": "d5e7cddc-1bd1-4446-baa7-fbfc1e3e5afa",
+  "installation": "36cab715-692f-4b53-8a8a-85c0ad3dc4d2",
+  "partition": "87F4AE80-8AA5-4F51-894F-8EA307C48902",
+  "cache": "directsync",
+  "stopped": true,
+  "evidence": "vfs-lifecycle-01a-evidence/SHA256SUMS",
+  "manifest_sha256": "0a278f4543307a088806321ae9c81d358d97a37e298a2eff85c1938c85503480",
+  "diagnostic": {
+    "generation": 1,
+    "status": "FAIL",
+    "reason": "PID 1 occupied slots 3 to 44. Nested fixture prologue reservations exceeded 32 KiB.",
+    "credited": false
+  },
+  "gates": {
+    "ownership": "PASS",
+    "bounded_capacity": "PASS",
+    "ordinary_close": "PASS",
+    "last_reference": "PASS",
+    "process_exit": "PASS",
+    "integrated_queue_pressure": "PASS",
+    "concurrent_settlement": "PASS",
+    "controlled_allocation_sites": "PASS",
+    "integrated_allocation_coverage": "PARTIAL",
+    "allocation_free_close_transport": "PASS",
+    "transient_delivery_failure": "PASS",
+    "missing_second_receipt_native": "NOT_RUN",
+    "orderly_shutdown": "PASS",
+    "temporary_unavailability": "PARTIAL",
+    "unexpected_owner_loss": "PARTIAL",
+    "live_committed_owner_loss": "NOT_RUN",
+    "restart": "BLOCKED",
+    "safe_restart_contract": "PARTIAL",
+    "writable_fencing": "PARTIAL",
+    "writable_remount": "PASS",
+    "resource_settlement": "PARTIAL",
+    "hosted": "PASS",
+    "kernel_check": "PASS",
+    "native_regressions": "PARTIAL",
+    "endurance": "NOT_RUN",
+    "offline_minix": "PASS",
+    "offline_fat32": "PASS",
+    "host_image": "PASS",
+    "persistent_hashes": "PASS",
+    "cold_boot": "PASS",
+    "protected_environment_isolation": "PASS"
+  },
+  "hosted": {
+    "target": "x86_64-unknown-linux-gnu",
+    "compiler": "1.98.0-nightly 8954863c8",
+    "fs": 160,
+    "ipc": 207,
+    "vfs": 118,
+    "minix": 4,
+    "minix_rw": 22,
+    "minix_heap": 1,
+    "core": 512,
+    "registration": 164,
+    "descriptor": 25,
+    "total": 701
+  },
+  "capacity": {
+    "fds_per_table": 256,
+    "ordinary_slots": 64,
+    "private_limit": 32,
+    "release_slots": 64,
+    "release_storage_bytes": 26112,
+    "scratch_bytes": 4272,
+    "id_headroom": 128
+  },
+  "native": {
+    "ordinary": 1000,
+    "paired_rounds": 200,
+    "full_prefix": 200,
+    "paired_tokens": 400,
+    "failed_next": 200,
+    "withheld_first_ack": 200,
+    "faults": {
+      "request": 200,
+      "handle_path": 200,
+      "service_arc": 200,
+      "kernel_description": 200
+    },
+    "reaped_children": 50,
+    "orphan_overlap": 1,
+    "remounts": 100,
+    "orderly_shutdowns": 2,
+    "ticks_hz": 100,
+    "paired_ticks": {
+      "0": 354,
+      "1": 42,
+      "2": 4
+    },
+    "ordinary_ticks": {
+      "0": 899,
+      "1": 99,
+      "2": 2
+    },
+    "compensation_ticks": {
+      "0": 4,
+      "1": 170,
+      "2": 26
+    },
+    "other_ebadf_tokens": [
+      22,
+      1673,
+      1677
+    ]
+  },
+  "resources": {
+    "fds_before": 117,
+    "fds_child_entry": 120,
+    "fds_busy": 121,
+    "fds_after": 117,
+    "peak_matched_tail": 2,
+    "post_release_samples": 102,
+    "post_release_heap_bytes": 192058,
+    "busy_heap_bytes": 193290,
+    "mounted_heap_bytes": 193073,
+    "after_orphan_heap_bytes": 193129,
+    "post_release_global_handles": 4,
+    "final_inventory": {
+      "service_rows": 0,
+      "service_refs": 0,
+      "stat": 0,
+      "file": 0,
+      "detached": 0,
+      "close": 0
+    },
+    "pre_s5": {
+      "pending_blocks": 0,
+      "mappings": 0,
+      "retained_data": 0,
+      "controller_bytes": 20480
+    }
+  },
+  "offline": {
+    "inodes": 14,
+    "data_zones": 14,
+    "zero_link_inodes": 0,
+    "matched_payloads": 9,
+    "partition_sha256": "257c1c3f1ee599cc8362f080225145ffc60beb6980978e5853e4ecb99005f01b",
+    "orderly_only": true
+  },
+  "remaining": [
+    "Native dispatcher outage and committed-owner withdrawal with independent transport disposal",
+    "Permanent receipt refusal",
+    "Allocation denial during process teardown and orphan staging",
+    "Atomic ownership census",
+    "Conditional ten-minute endurance"
+  ]
+}

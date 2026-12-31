@@ -1,0 +1,6 @@
+Thu Dec 31 01:57:13 UTC 2026
+1692905      61       37 60.8 qemu-system-x86_64 -S -name lifecycle-a -uuid d5e7cddc-1bd1-4446-baa7-fbfc1e3e5afa -machine q35 -accel tcg,thread=multi -c
+Thu Dec 31 01:57:34 UTC 2026
+1692905      81       54 67.5 qemu-system-x86_64 -S -name lifecycle-a -uuid d5e7cddc-1bd1-4446-baa7-fbfc1e3e5afa -machine q35 -accel tcg,thread=multi -c
+Thu Dec 31 01:57:47 UTC 2026
+1692905      94       71 75.8 qemu-system-x86_64 -S -name lifecycle-a -uuid d5e7cddc-1bd1-4446-baa7-fbfc1e3e5afa -machine q35 -accel tcg,thread=multi -c

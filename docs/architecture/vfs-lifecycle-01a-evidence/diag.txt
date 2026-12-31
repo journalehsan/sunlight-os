@@ -1,0 +1,21 @@
+108:[BOOT-SOURCE] media=0 installation=36cab715-692f-4b53-8a8a-85c0ad3dc4d2
+109:[DEV-BUILD] 0.3.12458-alpha.3 42f458a754c46487afcb7c418de453ed3042f4330303bb5be374f5c56e96c6ad profile=alpha-minix
+111:[DEV-RESOURCES] 4d70db5da3853b2d075b8bd22f72ef31b6cb559e426f4f307c838d1fca75ce98
+14327:[MINIX-FD] pid=1 parent=0 fds=3
+14376:[TTY]  exit: storagectl devices -> 0
+14408:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14436:[TTY]  exit: storagectl minix 4 check -> 0
+18051:[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50
+18065:[TTY]  exit: storagectl minix 4 release -> 0
+18077:[MINIX-FD] pid=1 parent=0 fds=44
+18127:[TTY]  exit: storagectl devices -> 0
+18152:[TTY]  exit: storagectl mounts -> 0
+18212:[TTY]  exit: storagectl minix 4 overlap -> 0
+20050:[TTY]  exit: storagectl minix 4 cycles -> 0
+20058:[VFS-SHUTDOWN] before descriptions=0 refs=0
+20059:[VFS-SHUTDOWN] before parent=3 status=Active committed=Some(101) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0
+20068:[VFS-SHUTDOWN] service settlement complete
+20071:[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+20072:[VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+20073:[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+20078:[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604

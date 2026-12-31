@@ -1,0 +1,19 @@
+8d52c6586b48122be74003020ae00a20faa415c4
+Release features: --features boot_resources --features demand_main_stack --features alpha_display --features alpha_top --features alpha_font --features alpha_icons --features alpha_prompt
+Document features: --features native_document_viewer
+    Finished `release` profile [optimized] target(s) in 6m 34s
+46942d93800d79d35841bd24aa3d3742dfc0f312359bcc96777166a2218c1300  target/lifecycle-a/staging.elf
+4d70db5da3853b2d075b8bd22f72ef31b6cb559e426f4f307c838d1fca75ce98  target/lifecycle-a/staging.resources
+cargo check --offline -p sunlight-kernel
+    Finished `dev` profile [optimized + debuginfo] target(s) in 4m 30s
+94aa51fe1d86f7b4f62d1518ff1f1dc3069729012a95a610530cb97bebcffabf  target/x86_64-unknown-none/release/build/sunlight-kernel-9d2aa451b7841457/out/storagectl
+      1 /mnt/minix-test/lca
+      1 /mnt/minix-test/lcarc
+      1 /mnt/minix-test/lcb
+      1 /mnt/minix-test/lcfd
+      1 /mnt/minix-test/lcpath
+      1 /mnt/minix-test/lcreq
+      2 [LC-A]
+096a1efb91123d65f41ebd8cfbb9410a0645963caa704580abfd0166266ca179  target/x86_64-unknown-none/release/build/sunlight-kernel-9d2aa451b7841457/out/sunlight-vfs-server
+6c0c1ab67ddd5f7540776e1542eb7a7ac8356034272bc36a9d77126b206261e8  target/x86_64-unknown-none/debug/build/sunlight-kernel-9cd3ce888b492186/out/storagectl
+e0da5a4bd93bb7fd2f7fb8f7a81a88f8156a126dc70b8cb8f2f55718609a0631  target/x86_64-unknown-none/debug/build/sunlight-kernel-9cd3ce888b492186/out/sunlight-vfs-server
