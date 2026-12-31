@@ -1299,3 +1299,48 @@ fn applications_publish_and_remount() {
         vfs.close(handle).unwrap();
     }
 }
+
+#[test]
+fn mount_budget_counts_incarnations_without_recycling_stale_ids() {
+    let (mut vfs, disk) = fixture();
+    vfs.mount_ramfs("/boot", RamFs::new(&[])).unwrap();
+    let mut ids = alloc::collections::BTreeSet::new();
+    for remaining in (1..=384).rev() {
+        assert_eq!(vfs.resource_census(), (2, remaining, 0));
+        mount(&mut vfs, &disk);
+        let id = (0..MAX_MOUNTS)
+            .filter_map(|i| vfs.mount_info(i))
+            .find(|m| m.path == "/mnt")
+            .unwrap()
+            .id;
+        assert!(ids.insert(id));
+        let handle = vfs.open("/mnt/HELLO.TXT").unwrap();
+        assert_eq!(vfs.unmount(id), Err(FsError::Busy));
+        assert_eq!(vfs.open_handle_count(), 1);
+        vfs.close(handle).unwrap();
+        vfs.unmount(id).unwrap();
+        assert_eq!(vfs.open_handle_count(), 0);
+        assert_eq!(vfs.unmount(id), Err(FsError::NotFound));
+    }
+    assert_eq!(ids.last(), Some(&512));
+    assert_eq!(vfs.resource_census(), (2, 0, 0));
+    assert_eq!(
+        vfs.mount_runtime_fat("/mnt", 42, Fat32::mount(Cache::new(disk)).unwrap()),
+        Err(FsError::TooManyOpenFiles)
+    );
+    assert_eq!(vfs.resource_census(), (2, 0, 0));
+}
+
+#[test]
+fn dynamic_name_charge_survives_unlink_until_last_handle() {
+    let (mut vfs, _) = fixture();
+    let initial = vfs.resource_census();
+    let path = "/runtime";
+    let first = vfs.create_file_exclusive(path, 0, 0, 0o600).unwrap();
+    let second = vfs.open(path).unwrap();
+    vfs.unlink(path).unwrap();
+    vfs.close(first).unwrap();
+    assert_eq!(vfs.resource_census().2, path.len());
+    vfs.close(second).unwrap();
+    assert_eq!(vfs.resource_census(), initial);
+}
