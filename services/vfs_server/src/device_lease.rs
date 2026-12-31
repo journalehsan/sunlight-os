@@ -78,6 +78,7 @@ pub struct Flush(Ticket);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Error {
+    Io,
     Occupied,
     Stale,
     AdmissionClosed,
@@ -462,6 +463,18 @@ impl DeviceLease {
             _ => return Err(Error::Stale),
         }
         state.transport.pending.remove(&operation.0.key.id);
+        Ok(())
+    }
+
+    /// The controller has retired this exact request, including DMA.
+    /// No data is published. A failed write may have changed the medium.
+    pub fn fail_live(&self, operation: &Operation) -> Result<(), Error> {
+        let mut state = self.state.lock();
+        state.check_ticket(&operation.0)?;
+        let request = state.transport.pending.remove(&operation.0.key.id).ok_or(Error::Stale)?;
+        if request.write {
+            state.fence(Fence::AmbiguousIo);
+        }
         Ok(())
     }
 

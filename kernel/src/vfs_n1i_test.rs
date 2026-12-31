@@ -33,8 +33,38 @@ impl Probe {
         verify(device, &mut self.previous, receipt, operation, lba);
     }
 
+    #[cfg(not(feature = "vfs-n1m-test"))]
     pub(crate) fn execute(&mut self, ticket: Operation) -> Block {
-        let (lba, payload) = self.authority.command(&ticket).unwrap();
+        self.try_execute(ticket).expect("qualification transfer")
+    }
+
+    // Only a matching terminal error relinquishes the buffer. A transport
+    // timeout leaves the lease fenced with its credit and DMA still charged.
+    fn retired_error(&mut self, receipt: IoOutcome, op: WireOp, lba: u64) -> bool {
+        use sunlight_block::contract::{Ownership, StatusSource};
+        let device = self.device.as_ref().unwrap();
+        let retired = receipt.operation == op && receipt.lba == lba
+            && receipt.device == device.geometry().identity
+            && matches!(receipt.source, StatusSource::DeviceStatus(1 | 2))
+            && receipt.request.zip(self.previous).is_some_and(|(id, last)| {
+                id.device == receipt.device && id.device == last.device
+                    && id.queue_incarnation == last.queue_incarnation
+                    && last.generation.checked_add(1) == Some(id.generation)
+            })
+            && !device.has_uncertain_io() && device.ownership() == Ownership::Retired
+            && device.outstanding().is_none() && device.mapping_users() == Some(0)
+            && device.mapping_retired() == Some(true) && device.drain(1) == DrainOutcome::Complete;
+        if retired {
+            self.previous = receipt.request;
+        } else {
+            self.fence_transport();
+        }
+        crate::serial_println!("[VFS-BLOCK] failure op={op:?} lba={lba} retired={retired} receipt={receipt:?}");
+        retired
+    }
+
+    pub(crate) fn try_execute(&mut self, ticket: Operation) -> Result<Block, Error> {
+        let (lba, payload) = self.authority.command(&ticket)?;
         let mut bytes = [0; 512];
         let device = self.device.as_mut().unwrap();
         let (receipt, operation) = if let Some(payload) = payload {
@@ -47,6 +77,15 @@ impl Probe {
                 WireOp::Read,
             )
         };
+        if receipt.legacy().is_err() || device.has_uncertain_io() {
+            if self.retired_error(receipt, operation, lba) {
+                self.authority.fail_live(&ticket)?;
+                if operation == WireOp::Read {
+                    return Err(Error::Io);
+                }
+            }
+            return Err(Error::Fenced);
+        }
         self.confirm(receipt, operation, lba);
         if operation == WireOp::Write {
             assert_eq!(receipt.durability, Durability::NotEstablished);
@@ -60,17 +99,29 @@ impl Probe {
         let snapshot = self.authority.snapshot();
         assert_eq!((snapshot.outstanding, snapshot.retained_data), (0, 0));
         self.data += 1;
-        bytes
+        Ok(bytes)
     }
 
     pub(crate) fn barrier(&mut self, transition: &Transition) {
-        let ticket = self.authority.start_flush(transition).unwrap();
+        self.try_barrier(transition).expect("qualification barrier");
+    }
+
+    pub(crate) fn try_barrier(&mut self, transition: &Transition) -> Result<(), Error> {
+        let ticket = self.authority.start_flush(transition)?;
         assert!(self.authority.snapshot().flush_pending);
         let device = self.device.as_mut().unwrap();
-        assert_eq!(device.drain(1), DrainOutcome::Complete);
-        assert_eq!(device.outstanding(), None);
+        if device.drain(1) != DrainOutcome::Complete || device.outstanding().is_some() {
+            self.fence_transport();
+            return Err(Error::Fenced);
+        }
         let through_generation = self.previous.unwrap().generation;
         let receipt = unsafe { device.flush_typed() };
+        if receipt.legacy().is_err() || device.has_uncertain_io() {
+            if self.retired_error(receipt, WireOp::Flush, 0) {
+                self.authority.complete_flush(&ticket, Outcome::Ambiguous { applied: false })?;
+            }
+            return Err(Error::Fenced);
+        }
         self.confirm(receipt, WireOp::Flush, 0);
         assert_eq!(
             receipt.durability,
@@ -85,6 +136,7 @@ impl Probe {
         );
         assert!(!self.authority.snapshot().flush_pending);
         self.barriers += 1;
+        Ok(())
     }
 }
 

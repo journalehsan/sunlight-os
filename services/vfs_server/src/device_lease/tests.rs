@@ -450,3 +450,25 @@ fn repeated_lifecycles_reclaim_all_operation_and_flush_credits() {
         last_generation = lease.generation();
     }
 }
+
+#[test]
+fn terminal_errors_return_only_their_own_buffer_and_fence_mutations() {
+    for _ in 0..200 {
+        let device = DeviceLease::new();
+        let lease = device.acquire(owner(1)).unwrap();
+        let read = device.read(&lease, 0).unwrap();
+        device.fail_live(&read).unwrap();
+        assert_eq!(device.snapshot().status, Status::Active);
+        let write = device.write(&lease, 1, [7; BLOCK_SIZE]).unwrap();
+        assert_eq!(device.fail_live(&read), Err(Error::Stale));
+        assert_eq!(device.snapshot().outstanding, 1);
+        device.abandon(&write).unwrap();
+        assert_eq!(device.snapshot().retained_data, 1);
+        device.fail_live(&write).unwrap();
+        let state = device.snapshot();
+        assert_eq!(state.status, Status::Fenced(Fence::AmbiguousIo));
+        assert_eq!((state.outstanding, state.retained_data), (0, 0));
+        assert_eq!(device.fail_live(&write), Err(Error::Stale));
+        assert!(device.write(&lease, 1, [0; BLOCK_SIZE]).is_err());
+    }
+}

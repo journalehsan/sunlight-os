@@ -925,7 +925,7 @@ pub(crate) fn native_block(
                 let ticket = probe
                     .authority
                     .read_authenticated(&binding.session, lease, range)?;
-                *bytes = probe.execute(ticket);
+                *bytes = probe.try_execute(ticket)?;
             } else {
                 let ticket =
                     probe
@@ -941,22 +941,22 @@ pub(crate) fn native_block(
                     binding.pending = Some((binding.active.take().unwrap(), ticket, id));
                     return Ok(id.generation);
                 }
-                probe.execute(ticket);
+                probe.try_execute(ticket)?;
             }
         }
         0x103 => {
             let flush = probe.authority.request_flush(&binding.session, lease)?;
-            probe.barrier(&flush);
+            probe.try_barrier(&flush)?;
         }
         0x104 if !cfg!(feature = "vfs_c1e1_test") => {
             let release = probe.authority.begin_release(lease)?;
-            probe.barrier(&release);
+            probe.try_barrier(&release)?;
             probe.authority.finish(&release)?;
             binding.active = None;
         }
         0x106 => {
             let release = probe.authority.begin_release(lease)?;
-            probe.barrier(&release);
+            probe.try_barrier(&release)?;
             let snapshot = probe.authority.snapshot();
             assert_eq!(
                 (
@@ -1154,7 +1154,12 @@ fn settle_parent(test: &mut Qualification) {
     let binding = test.binding.as_ref().unwrap();
     #[cfg(feature = "vfs-n1m-test")]
     if binding.pending.is_none() {
-        test.probe.barrier(binding.retirement.as_ref().unwrap());
+        if matches!(test.probe.authority.snapshot().status, Status::Fenced(_)) {
+            return;
+        }
+        if test.probe.try_barrier(binding.retirement.as_ref().unwrap()).is_err() {
+            return;
+        }
         #[cfg(feature = "vfs_c1e2_test")]
         {
             let snapshot = test.probe.authority.snapshot();
