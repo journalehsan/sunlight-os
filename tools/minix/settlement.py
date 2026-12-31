@@ -244,11 +244,27 @@ def series(lines):
             start = end
     if not batches or any(line.startswith("[LC-A] full=") for line in lines[start:]):
         raise ValueError("missing or trailing workload")
-    cycles = lines.count("[TTY]  exit: storagectl minix 4 cycles -> 0")
-    remounts = sum(line.startswith("[MINIX] remounts=100 ms=") for line in lines)
-    if cycles != len(batches) or cycles != remounts or len({b["epoch"] for b in batches}) != 1:
-        raise ValueError("unmatched remounts or mixed epochs")
-    return dict(batches=batches, remounts=cycles * 100)
+    # One completed remount interval per release batch. The installed
+    # workload uses either the 100-cycle client or an explicit detach/mount.
+    intervals = []
+    for line in lines[lines.index("[TTY]  exit: storagectl minix 4 release -> 0"):]:
+        if line == "[TTY]  exit: storagectl minix 4 release -> 0":
+            intervals.append([])
+        elif line.startswith("[TTY]  exit: storagectl ") and line != "[TTY]  exit: storagectl mounts -> 0":
+            intervals[-1].append(line.removeprefix("[TTY]  exit: storagectl "))
+    cycles = sum(line.startswith("[MINIX] remounts=100 ms=") for line in lines)
+    if len({b["epoch"] for b in batches}) != 1 or len(intervals) != len(batches):
+        raise ValueError("mixed epochs or incomplete release interval")
+    for batch, interval in zip(batches, intervals):
+        if interval == ["minix 4 cycles -> 0"]:
+            batch["remounts"] = 100
+        elif interval == ["minix 4 detach -> 0", "mount 4 /mnt/minix-test -> 0"]:
+            batch["remounts"] = 1
+        else:
+            raise ValueError(f"unmatched remount interval {interval}")
+    if cycles != sum(b["remounts"] == 100 for b in batches):
+        raise ValueError("missing remount completion")
+    return dict(batches=batches, remounts=sum(b["remounts"] for b in batches))
 
 
 def main():
