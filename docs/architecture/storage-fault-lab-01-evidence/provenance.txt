@@ -1,0 +1,19 @@
+e06c31db966d932e8553ce83ad8fdfa3f11a805e
+e06c31db9 docs(storage): explain clean flush behavior and retain explicit failure gates
+f9be2dc92 test(storage): correlate cold explicit sync receipts on the KEEP fixture
+c1c744e32 test(minix): distinguish repeated explicit barriers from completed sector writes
+QEMU emulator version 11.2.0
+Copyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers
+8cc3545d26692ed42549f6dec529d717d0af91c0dbbf7da78f720bf18ddc3f5f  /usr/bin/qemu-system-x86_64
+df722198e25074032c7806cb2d8cff463417b472013d056759c84de684d12ab0  blk.tex
+32d423220d86e0d1c0db5886a8670ef761b10ef347f5603d0f91da404664e186  content.tex
+fafac1d2ba07ec5e42d27aa0b6e5514dd294d60db9d7c68993f6088acf9ed32f  split-ring.tex
+85461bae3184c716ffe0fe6b4d5aabf85ec16a58ff5f6ee42080eb9e37692232  transport-pci.tex
+85dc22ff9e1eaa371bc26190ad3baf23cf1f97b2881beab40d2df91ca68007fc  io.c
+55b6c31c15329cde3c7a35b71fabf4b2251de716af3829beb964667af7ca0c04  virtio-blk.c
+8575ce914940d944d37217461e911b1ac20dd2b8118766a77539cbb8abefec77  docs/architecture/storage-contract-01-evidence/SHA256SUMS
+70 SHA256SUMS
+763a233905d64e59a7d6d8f114d50837cece08222eb8742afbc665881582c57a  docs/architecture/storage-error-01-evidence/SHA256SUMS
+194 SHA256SUMS
+9c4c379a16ec807fab622fff34f4535fab6c877a71611ad9cb3caab670fec49b  docs/architecture/storage-error-01a-evidence/SHA256SUMS
+9 SHA256SUMS

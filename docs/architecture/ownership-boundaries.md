@@ -1,5 +1,8 @@
 # Kernel and user-space ownership
 
+[VirtIO block failure qualification](STORAGE-FAULT-LAB-01.md) maps device
+completion, lease settlement and the limits of backend event evidence.
+
 [Storage errors and containment](STORAGE-ERROR-01.md)
 Ring 3 checks FAT lookup health before treating a name as absent. Terminal
 device failure may retire DMA while a lease remains fenced.
