@@ -128,6 +128,15 @@ pub(super) fn run(source: u64, mode: &[u8]) -> Result<(), i64> {
     diagnostic(format_args!("[MINIX] begin mount={id} source={source}"));
     let result = match mode {
         b"check" => verify(),
+        b"readerror" => read_errors(),
+        b"isolation" => isolation(source),
+        b"childfd" => {
+            if getuid() == 0 && close(Fd(199)) == Err(Errno::BadFd) {
+                Ok(())
+            } else {
+                Err(Errno::Failed)
+            }
+        }
         b"unicode" => unicode(),
         b"bench" => bench(),
         b"metadata" => metadata(),
@@ -930,4 +939,49 @@ fn names() -> Result<(), Errno> {
         ));
     }
     dir_sync(ROOT)
+}
+
+// Requires an external fault on the data sector of keep.txt. This client
+// has no means of selecting devices or enabling faults in the controller.
+fn read_errors() -> Result<(), Errno> {
+    let fd = open(KEEP)?;
+    for _ in 0..200 {
+        let mut bytes = [0xa5u8; 18];
+        let raw = unsafe {
+            sys::syscall3(sys::SYS_READ, fd.0 as u64, bytes.as_mut_ptr() as u64, 18)
+        };
+        if raw != sys::EIO_RAW || bytes != [0xa5; 18] {
+            close(fd)?;
+            return Err(Errno::Failed);
+        }
+    }
+    close(fd)?;
+    diagnostic(format_args!("[MINIX] read EIO unchanged buffers=200"));
+    Ok(())
+}
+
+fn isolation(source: u64) -> Result<(), Errno> {
+    let source = ::alloc::format!("{source}");
+    let file = open(KEEP)?;
+    if fstat(Fd(199)).is_ok() {
+        return Err(Errno::Failed);
+    }
+    let alias = dup2(file, Fd(199))?;
+    close(file)?;
+    for _ in 0..100 {
+        let child = spawn(
+            b"/bin/storagectl",
+            &[b"storagectl", b"minix", source.as_bytes(), b"childfd"],
+            None,
+        )?;
+        let mut bytes = [0; 18];
+        if waitpid(child)? != 0 || lseek(alias, 0, 0)? != 0
+            || read(alias, &mut bytes)? != 18 || bytes != *b"Sunlight MINIX 02\n"
+        {
+            return Err(Errno::Failed);
+        }
+    }
+    close(alias)?;
+    diagnostic(format_args!("[MINIX] independent children rejected fd=199 rounds=100"));
+    Ok(())
 }

@@ -31,3 +31,4 @@ kernel/src/ipc/mod.rs.backup
 /docs/audit/sunfs/sfs-5b6/raw/20261115T142654.981094Z/diff.txt
 
 /.sunterm-02-vm/
+/.vfs-lifecycle-01.*/
