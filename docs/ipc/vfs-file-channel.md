@@ -1,5 +1,21 @@
 # Copied VFS file channel
 
+## Cancellation and completion
+
+The [lifecycle contract](../architecture/VFS-CANCEL-01.md) distinguishes
+queue expiry, service acceptance, storage completion, publication and
+settlement. A failed publication can also be marked replied. Check the
+failure state and exact receipt before assigning a service outcome.
+Dispatched is a single-delivery control bit, not a device progress signal.
+Ordinary read paths do not universally set it.
+
+An accepted SYNC survives the queue deadline. Issuer retirement detaches
+it and holds back file-owner retirement until completion or withdrawal.
+An authenticated detached reply consumes the slot without resuming a
+caller. Check the subsequent service drain and controller settlement
+independently. A persistent SYNC requires its backend barrier. Caller
+death cannot establish rollback, durability or permission to replay.
+
 ## Accounting boundaries
 
 Count a shared descriptor table once at its owner. Count dormant worker

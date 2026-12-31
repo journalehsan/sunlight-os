@@ -1,5 +1,10 @@
 # VFS-LIFECYCLE-01
 
+For current admission see [VFS-CANCEL-01](VFS-CANCEL-01.md) and the
+[accounting addendum](VFS-ACCOUNTING-01-addendum.md). Final-close and
+resource accounting are closed. Native cancellation and MINIX-04 remain
+blocked. The following records the original milestone.
+
 **Milestone PARTIAL. MINIX-04 BLOCKED.** The [admission matrix](#minix-04-admission)
 and [machine-readable results](VFS-LIFECYCLE-01-results.json) separate the
 final generation from diagnostic runs. See the [checksums](vfs-lifecycle-01-evidence/SHA256SUMS).

@@ -1,5 +1,10 @@
 # Kernel and user-space ownership
 
+[VFS-CANCEL-01](VFS-CANCEL-01.md) follows a detached SYNC through
+kernel receipt, Ring 3 owner drain, lease release and controller idle.
+The [accounting addendum](VFS-ACCOUNTING-01-addendum.md) closes accounting.
+Native device and post-barrier cancellation timing remain open.
+
 [VFS-ACCOUNTING-01](VFS-ACCOUNTING-01.md) maps physical task tables,
 copied publications, Ring 3 tokens, mount pins and controller obligations.
 Sessiond requests runtime creation and retirement. VFS owns the tuple
@@ -34,7 +39,7 @@ copies bounded results. Writable MINIX remains experimental and opt-in.
 deadlines and failed copyout. The kernel still owns copied-channel lifetime
 and exact caller identity. The Ring 3 owner retains the backend pin, accounts
 for inode references and samples the final barrier after lease settlement.
-Final-close admission and native cancellation qualification remain open.
+01B subsequently closed final-close admission.
 
 [HELIOS-PULSE-01A](../apps/HELIOS-PULSE-01A.md) keeps the Pulse wire
 protocol and cookie verification in the session gateway. Sessiond starts
