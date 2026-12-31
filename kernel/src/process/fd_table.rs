@@ -668,7 +668,7 @@ impl FdTable {
     pub fn install_shared_page(&mut self, queued: &QueuedSharedPage) -> Result<i32, FdError> {
         let entry = &queued.0;
         self.open_from(0, entry.handle, entry.rights, entry.flags | 0x80000,
-            Some(entry.description))
+            Some(entry.description), try_new_description)
     }
 
     pub fn new() -> Self {
@@ -789,7 +789,7 @@ impl FdTable {
         rights: CapRights,
         flags: u32,
     ) -> Result<i32, FdError> {
-        self.open_from(0, handle, rights, flags, None)
+        self.open_from(0, handle, rights, flags, None, try_new_description)
     }
 
     pub(crate) fn open_proc(
@@ -810,6 +810,7 @@ impl FdTable {
         rights: CapRights,
         flags: u32,
         shared_description: Option<DescriptionId>,
+        allocate: impl FnOnce(u32) -> Result<DescriptionId, ()>,
     ) -> Result<i32, FdError> {
         if min_fd < 0 {
             return Err(FdError::InvalidFd);
@@ -831,7 +832,7 @@ impl FdTable {
             retain_service(handle);
             idx
         } else {
-            new_description(flags)
+            allocate(flags).map_err(|_| FdError::NoSlots)?
         };
         retain_eventfd(handle);
         if shared_description.is_none() {
@@ -864,9 +865,20 @@ impl FdTable {
         rights: CapRights,
         flags: u32,
     ) -> Result<i32, FdError> {
+        self.open_service_with(token, epoch, rights, flags, try_new_description)
+    }
+
+    fn open_service_with(
+        &mut self,
+        token: u64,
+        epoch: u64,
+        rights: CapRights,
+        flags: u32,
+        allocate: impl FnOnce(u32) -> Result<DescriptionId, ()>,
+    ) -> Result<i32, FdError> {
         let index = new_service_description(token, epoch).ok_or(FdError::NoSlots)?;
         let handle = FileHandle::service(index);
-        match self.open(handle, rights, flags) {
+        match self.open_from(0, handle, rights, flags, None, allocate) {
             Ok(fd) => Ok(fd),
             Err(error) => {
                 // No reference was acquired before the failing admission step.
@@ -874,6 +886,25 @@ impl FdTable {
                 Err(error)
             }
         }
+    }
+
+    // Isolated fixture. The caller serializes access to the live pools.
+    // Fail after row reservation, before installing a descriptor or retaining
+    // any backend. No allocator behavior changes for other threads.
+    pub(crate) fn qualify_service_allocation() {
+        let mut table = Self::new_boxed();
+        let epoch = u64::MAX;
+        let baseline = Self::service_rows_in_epoch(epoch);
+        for token in 1..=200 {
+            let result = table.open_service_with(token, epoch, CapRights::new(CapRights::READ), 0, |_| {
+                assert_eq!(Self::service_rows_in_epoch(epoch), baseline + 1);
+                Err(())
+            });
+            assert_eq!(result, Err(FdError::NoSlots));
+            assert!(table.get(3).is_none());
+            assert_eq!(Self::service_rows_in_epoch(epoch), baseline);
+        }
+        table.take_all_handles();
     }
 
     /// Close a file descriptor
@@ -1103,6 +1134,8 @@ impl FdTable {
         if fd < 0 || fd >= 256 {
             return Err(FdError::InvalidFd);
         }
+        // Allocate before retaining the new backend or displacing the old one.
+        let description = try_new_description(flags).map_err(|_| FdError::NoSlots)?;
         retain_eventfd(handle);
         retain_socket(handle);
         retain_pipe(handle);
@@ -1130,7 +1163,7 @@ impl FdTable {
             handle,
             rights,
             flags,
-            description: new_description(flags),
+            description,
             release_backend: true,
         });
         Ok(())
@@ -1245,6 +1278,7 @@ impl FdTable {
             orig.rights,
             flags,
             Some(orig.description),
+            try_new_description,
         )
     }
 
@@ -1415,6 +1449,11 @@ mod tests {
     use super::*;
 
     const READ: CapRights = CapRights::new(CapRights::READ);
+
+    #[test]
+    fn failed_description_allocation_unwinds_reserved_service_row() {
+        FdTable::qualify_service_allocation();
+    }
 
     #[test]
     fn full_table_rejects_service_install_without_leaking_a_description() {

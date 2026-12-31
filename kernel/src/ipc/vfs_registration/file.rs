@@ -1588,6 +1588,20 @@ impl Runtime {
         token: u64,
         now_tick: u64,
     ) -> Result<(), Error> {
+        self.transfer_with(registration, old, new, token, now_tick, |buffer| {
+            buffer.try_reserve_exact(api::FRAME_BYTES).map_err(|_| Error::Capacity)
+        })
+    }
+
+    fn transfer_with(
+        &mut self,
+        registration: Registration,
+        old: Caller,
+        new: Caller,
+        token: u64,
+        now_tick: u64,
+        reserve: impl FnOnce(&mut alloc::vec::Vec<u8>) -> Result<(), Error>,
+    ) -> Result<(), Error> {
         if self.registry.active() != Some(registration) {
             return Err(Error::NotReady);
         }
@@ -1621,9 +1635,7 @@ impl Runtime {
         };
         let bytes = request.encode().map_err(|_| Error::Protocol)?;
         let mut buffer = alloc::vec::Vec::new();
-        buffer
-            .try_reserve_exact(api::FRAME_BYTES)
-            .map_err(|_| Error::Capacity)?;
+        reserve(&mut buffer)?;
         buffer.extend_from_slice(&bytes);
         self.file_publications[slot] = Some(Publication {
             id: request_id,

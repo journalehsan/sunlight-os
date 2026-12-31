@@ -1,5 +1,5 @@
 //! Opt-in installed-kernel exercise. No user entry point, live endpoint,
-//! descriptor table or device. Only kernel-origin replies reach the scheduler.
+//! client or device. Only kernel-origin replies reach the scheduler.
 use super::*;
 use core::sync::atomic::{AtomicBool, Ordering};
 
@@ -10,6 +10,7 @@ pub(super) fn run_once(sched: &mut Scheduler) {
     if DONE.swap(true, Ordering::Relaxed) {
         return;
     }
+    crate::process::fd_table::FdTable::qualify_service_allocation();
     let mut runtime = TEST.lock();
     let reg = runtime
         .register(EndpointOwner {
@@ -30,6 +31,12 @@ pub(super) fn run_once(sched: &mut Scheduler) {
         ..owner
     };
     for _ in 0..200 {
+        assert_eq!(
+            runtime.transfer_with(reg, owner, other, 1, 0, |_| Err(Error::Capacity)),
+            Err(Error::Capacity)
+        );
+        assert!(runtime.file_publications.iter().all(Option::is_none));
+        runtime.publish_file_close(reg, other, 100, 0).unwrap();
         // Transfers use the same ordinary admission path and frame allocator.
         for token in 1..=FILE_SLOTS as u64 {
             runtime
@@ -40,6 +47,10 @@ pub(super) fn run_once(sched: &mut Scheduler) {
             runtime.publish_file_transfer(reg, owner, other, 99, 0),
             Err(Error::Capacity)
         );
+        // The older obligation can settle while admission is still full.
+        runtime.retire_file_publications(other);
+        exercise(&mut runtime, sched, reg, other, 100);
+        assert!(runtime.file_publications[..FILE_SLOTS].iter().all(Option::is_some));
         for token in 101..=100 + CLOSE_SLOTS as u64 {
             for _ in 0..2 {
                 runtime.publish_file_close(reg, owner, token, 0).unwrap();
@@ -60,7 +71,7 @@ pub(super) fn run_once(sched: &mut Scheduler) {
         runtime.retire_file_registration(reg);
         assert!(runtime.file_publications.iter().all(Option::is_none));
     }
-    crate::serial_println!("[VFS-LIFECYCLE] isolated channel saturation=200 no_frame=12800 copyout=12800 stale_ack=12800 retire_files=100 settled=0 reserve_bytes={}",
+    crate::serial_println!("[VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes={}",
         CLOSE_SLOTS * core::mem::size_of::<Option<Publication>>());
 }
 
