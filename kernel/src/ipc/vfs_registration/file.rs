@@ -964,12 +964,12 @@ impl Runtime {
         Ok(())
     }
 
-    fn file_close_frame(
+    fn file_close_request(
         registration: Registration,
         caller: Caller,
         token: u64,
         request_id: u64,
-    ) -> Result<[u8; api::FRAME_BYTES], Error> {
+    ) -> api::Request<'static> {
         api::Request {
             registration,
             caller,
@@ -988,8 +988,6 @@ impl Runtime {
             gid: 0,
             payload: &[],
         }
-        .encode()
-        .map_err(|_| Error::Protocol)
     }
 
     /// Wake readiness and NEXT must select the same work. In-flight
@@ -1076,8 +1074,8 @@ impl Runtime {
             publication.release_backing();
         }
         if slot >= FILE_SLOTS {
-            *output = Self::file_close_frame(registration, publication.identity.caller,
-                publication.token, publication.id)?;
+            Self::file_close_request(registration, publication.identity.caller,
+                publication.token, publication.id).encode_into(output).map_err(|_| Error::Protocol)?;
         } else {
             if publication.buffer.len() != api::FRAME_BYTES {
                 return Err(Error::Protocol);
@@ -1166,8 +1164,8 @@ impl Runtime {
             (api::CLOSE, None) if publication.close_obligation()
                 && publication.dispatched && !publication.replied
                 && publication.token == request.token
-                && Self::file_close_frame(request.registration, request.caller, request.token,
-                    request.request_id).as_ref() == Ok(bytes) =>
+                && Self::file_close_request(request.registration, request.caller, request.token,
+                    request.request_id) == request =>
             {
                 // NEXT copyout failed. The service did not accept the frame,
                 // and the kernel still owes this exact token release.
@@ -1792,9 +1790,9 @@ impl Runtime {
                 }
                 // Reuse the authenticated OPEN slot and frame allocation for
                 // CLOSE, including when the rest of the channel is full.
-                let bytes = Self::file_close_frame(registration, caller, token, publication.id)
+                Self::file_close_request(registration, caller, token, publication.id)
+                    .encode_into(publication.buffer.as_mut_slice().try_into().expect("OPEN frame"))
                     .expect("validated OPEN reply supplies a valid close identity");
-                publication.buffer.copy_from_slice(&bytes);
                 publication.op = api::CLOSE;
                 publication.dispatched = false;
                 publication.detached = false;

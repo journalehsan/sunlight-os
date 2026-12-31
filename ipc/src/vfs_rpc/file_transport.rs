@@ -362,9 +362,15 @@ pub struct Request<'a> {
 
 impl<'a> Request<'a> {
     pub fn encode(&self) -> Result<[u8; FRAME_BYTES], ProtocolError> {
+        let mut bytes = [0; FRAME_BYTES];
+        self.encode_into(&mut bytes)?;
+        Ok(bytes)
+    }
+
+    /// Encode directly into reserved channel storage without a stack-sized copy.
+    pub fn encode_into(&self, bytes: &mut [u8; FRAME_BYTES]) -> Result<(), ProtocolError> {
         validate(self)?;
         let owner = self.registration.owner;
-        let mut bytes = [0; FRAME_BYTES];
         let words = [
             VERSION,
             self.op,
@@ -393,7 +399,8 @@ impl<'a> Request<'a> {
             chunk.copy_from_slice(&word.to_le_bytes());
         }
         bytes[HEADER_BYTES..HEADER_BYTES + self.length].copy_from_slice(self.payload);
-        Ok(bytes)
+        bytes[HEADER_BYTES + self.length..].fill(0);
+        Ok(())
     }
 
     pub fn decode(bytes: &'a [u8]) -> Result<Self, ProtocolError> {
@@ -1630,6 +1637,15 @@ mod tests {
         }
         .encode()
         .is_err());
+    }
+
+    #[test]
+    fn reserved_frame_overwrites_previous_payload() {
+        let request = open_request();
+        let mut frame = [0xa5; FRAME_BYTES];
+        request.encode_into(&mut frame).unwrap();
+        assert_eq!(frame, request.encode().unwrap());
+        assert_eq!(Request::decode(&frame), Ok(request));
     }
 
     #[test]
