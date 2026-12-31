@@ -1839,3 +1839,56 @@ fn failed_directory_and_teardown_barriers_retain_the_mount() {
         assert_eq!(fs::read(path).unwrap(), bytes);
     }
 }
+
+#[test]
+#[ignore = "uses disposable mkfs.minix images in tools/minix/rw.sh"]
+fn explicit_barriers_after_synchronous_write() {
+    for directory in [false, true] {
+        let path = small(&format!("explicit-{directory}.img"));
+        let point = Arc::new(Mutex::new(Point {
+            kind: Fault::Flush,
+            left: 0,
+            hit: false,
+            lba: 0,
+        }));
+        let device = Inject {
+            inner: *disk(&path),
+            point: point.clone(),
+        };
+        let mut v = namespace();
+        let id = v.mount_minix_rw(ROOT, 42, Box::new(device), clock).unwrap();
+        let h = v.create_file_exclusive(FILE, 0, 0, 0o644).unwrap();
+        assert_eq!(v.write(h, 0, b"x"), Ok(1));
+        let written = v.minix_diagnostics(id).unwrap();
+        assert_eq!(written.staged, 0);
+        for purpose in [Purpose::Directory, Purpose::Data, Purpose::Inode] {
+            assert!(written.barriers[purpose as usize] > 0);
+        }
+        let bytes = fs::read(&path).unwrap();
+        assert_eq!(v.unmount(id), Err(Busy));
+        assert_eq!(v.sync_dir(FILE), Err(NotDir));
+        let mut expected = written.barriers;
+        for _ in 0..2 {
+            v.sync_file(h).unwrap();
+            v.sync_dir(ROOT).unwrap();
+            expected[Purpose::Explicit as usize] += 2;
+            assert_eq!(v.minix_diagnostics(id).unwrap().barriers, expected);
+        }
+        point.lock().unwrap().left = 1;
+        let result = if directory { v.sync_dir(ROOT) } else { v.sync_file(h) };
+        assert_eq!(result, Err(Io));
+        assert!(point.lock().unwrap().hit);
+        assert_eq!(v.sync_file(h), Err(Io));
+        assert_eq!(v.sync_dir(ROOT), Err(Io));
+        assert_eq!(v.write(h, 0, b"y"), Err(Io));
+        v.close(h).unwrap();
+        assert_eq!(v.unmount(id), Err(Io));
+        let state = v.minix_diagnostics(id).unwrap();
+        assert!(state.fenced);
+        assert_eq!(state.barriers, expected);
+        assert_eq!((state.staged, state.orphans), (0, 0));
+        let pins = v.minix_open_census(id).unwrap();
+        assert_eq!((pins.mount_handles, pins.inode_references), (0, 0));
+        assert_eq!(fs::read(path).unwrap(), bytes);
+    }
+}
