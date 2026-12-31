@@ -1,4 +1,4 @@
-"""Join opt-in SYNC retirement receipts to their exact child and terminal reply.
+"""Join opt-in SYNC retirements or paired CLOSE delivery and settlement receipts.
 
 Read one installed boot's serial log. Missing, duplicate or uncorrelated events
 never earn a cancellation. A dispatched SYNC can complete after the caller
@@ -91,10 +91,78 @@ def summarize(lines):
     }
 
 
+def releases(lines):
+    """Match one release workload, excluding the separate boot Runtime."""
+    start, = [i for i, line in enumerate(lines) if line.startswith("[VFS-LIFECYCLE] isolated channel ")]
+    end, = [i for i, line in enumerate(lines) if line == "[TTY]  exit: storagectl minix 4 release -> 0"]
+    summary = "[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50"
+    if lines[start:end].count(summary) != 1:
+        raise ValueError("missing or duplicate workload completion")
+    receipts = {}
+    denied = {}
+    requests = set()
+    pairs = []
+    ids = set()
+    for number, line in enumerate(lines[start + 1:end], start + 2):
+        if not line.startswith("[LC-A] "):
+            continue
+        event = line[7:]
+        if match := re.fullmatch(r"full=64 pair=2 tokens=(\d+),(\d+) epoch=(\d+)", event):
+            pairs.append([number, *map(int, match.groups())])
+        elif match := re.fullmatch(r"request reserve denied id=(\d+)", event):
+            if int(match[1]) in requests:
+                raise ValueError(f"duplicate request failure at {number}")
+            requests.add(int(match[1]))
+        elif match := re.fullmatch(r"description denied token=(\d+)", event):
+            token = int(match[1])
+            if token in denied:
+                raise ValueError(f"duplicate failed description at {number}")
+            denied[token] = number
+        elif match := re.fullmatch(
+            r"(undelivered|withheld|ack) id=(\d+) token=(\d+)(?: errno=(\d+) compensation=(true|false) ticks=(\d+))?", event
+        ):
+            kind, request, token, errno, compensation, ticks = match.groups()
+            events = receipts.setdefault(int(token), [])
+            if kind == "ack":
+                if request in ids:
+                    raise ValueError(f"repeated close receipt at {number}")
+                ids.add(request)
+            events.append((kind, int(request), number, errno, compensation, int(ticks or 0)))
+        elif line != summary:
+            raise ValueError(f"unexpected release event at {number}")
+
+    def check(token, after, sequence, compensation):
+        events = receipts.pop(token, [])
+        if not events:
+            raise ValueError(f"missing receipt for token {token}")
+        _, request, _, errno, flag, ticks = events[-1]
+        if ([e[0] for e in events] != sequence or any(e[1] != request for e in events)
+                or events[0][2] <= after or errno != "0" or flag != compensation):
+            raise ValueError(f"unsettled token {token} after line {after}")
+        return [request, ticks]
+
+    if len(pairs) != 200 or len(denied) != 200 or len(requests) != 200 or len({p[3] for p in pairs}) != 1:
+        raise ValueError("incomplete or mixed release workload")
+    rows = []
+    for line, first, second, epoch in pairs:
+        a = check(first, line, ["ack"], "false")
+        b = check(second, line, ["undelivered", "withheld", "ack"], "false")
+        rows.append([line, first, second, *a, *b])
+    compensations = [[token, *check(token, line, ["ack"], "true")] for token, line in denied.items()]
+    return {
+        "epoch": epoch, "request_denials": len(requests),
+        "pair_columns": ["line", "a", "b", "id_a", "ticks_a", "id_b", "ticks_b"],
+        "pairs": rows, "compensation_columns": ["token", "id", "ticks"],
+        "compensations": compensations,
+        "pair_ticks": dict(Counter(t for row in rows for t in (row[4], row[6]))),
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("serial", type=Path)
     parser.add_argument("version", type=Path, help="installed dev.sh version JSON")
+    parser.add_argument("--releases", action="store_true")
     args = parser.parse_args()
     version = json.loads(args.version.read_text())
     payload = version["installed"]
@@ -107,7 +175,7 @@ def main():
         any(digest in marker.split() for marker in markers) for digest in payload["sha256"].values()
     ):
         raise ValueError("mixed or mismatched serial boot")
-    result = summarize(lines)
+    result = releases(lines) if args.releases else summarize(lines)
     result.update(generation=version["generation"], build=payload["id"],
                   serial_sha256=hashlib.sha256(data).hexdigest())
     print(json.dumps(result))
