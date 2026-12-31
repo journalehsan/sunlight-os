@@ -1,0 +1,35 @@
+108:[BOOT-SOURCE] media=0 installation=b89bdb18-a2c9-44d1-b176-8325c726bd00
+109:[DEV-BUILD] 0.3.12458-alpha.3 6e87e7f37aa10fdbdca9bb4540103aac4cf7771de009c18cf5f7ee731b9de3ae profile=alpha-minix
+111:[DEV-RESOURCES] a3139d5f3e072abfec10e7fdf139d7fe9e20f21b563462d852500dceaa3a3007
+14474:[TTY]  cmd: storagectl devices -> id=1 parent=0 start=0 blocks=24576 ops=5 partition=0 layout=2 sector=512 usb=0\nid=2 parent=1 start=2048 blocks=16384 ops=5 partition=1 layout=2 sector=512 usb=0\nid=3 parent=0 start=0 blocks=24576 ops=7 partition=0 layout
+14475:[TTY]  exit: storagectl devices -> 0
+14489:[MINIX] verified disposable VirtIO extent and barrier
+14504:[TTY]  cmd: storagectl mount 4 /mnt/minix-test -> <empty>
+14505:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14518:[MINIX-CENSUS] inventory=true owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+14520:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14532:[TTY]  cmd: storagectl minix 4 check -> [MINIX] begin mount=9223372041149743107 source=4\n[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644\n[MINIX] result=Ok(())\n
+14533:[TTY]  exit: storagectl minix 4 check -> 0
+14546:[MINIX-CENSUS] inventory=true owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+14553:[MINIX] enumerated and reopened 5 UTF-8 names in /mnt/minix-test/names03a
+14565:[TTY]  cmd: storagectl minix 4 namecheck -> [MINIX] begin mount=9223372041149743107 source=4\n[MINIX] enumerated and reopened 5 UTF-8 names in /mnt/minix-test/names03a\n[MINIX] result=Ok(())\n
+14566:[TTY]  exit: storagectl minix 4 namecheck -> 0
+14588:[TTY]  cmd: cat /mnt/minix-test/ref -> native
+14589:[TTY]  exit: cat /mnt/minix-test/ref -> 0
+14602:[MINIX-CENSUS] inventory=true owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+14604:[MINIX-CENSUS] rows=0 descriptions=0
+14605:[MINIX-CENSUS] pre-release id=3 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+14606:[MINIX-CENSUS] opens id=3 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+14607:[MINIX-CENSUS] before barrier id=3 Ok(Diagnostics { fenced: false, barriers: [0, 0, 0, 0, 0, 0, 1, 0, 0, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+14610:[MINIX-CENSUS] post-release id=3 shutdown=false global_handles=4 heap=192058
+14611:[MINIX-CENSUS] after barrier id=3 Some(Diagnostics { fenced: false, barriers: [0, 0, 0, 0, 0, 0, 1, 0, 1, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+14612:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+14623:[TTY]  cmd: storagectl minix 4 detach -> [MINIX] begin mount=9223372041149743107 source=4\n[MINIX] result=Ok(())\n
+14624:[TTY]  exit: storagectl minix 4 detach -> 0
+14625:[TTY]  cmd: shutdown -> Requesting orderly shutdown
+14632:[VFS-SHUTDOWN] before descriptions=0 refs=0
+14633:[VFS-SHUTDOWN] before parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+14635:[VFS-SHUTDOWN] service settlement complete
+14638:[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+14639:[VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+14640:[VFS-SHUTDOWN] settlement confirmed before ACPI S5

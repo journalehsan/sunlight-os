@@ -1,0 +1,9 @@
+    Finished `release` profile [optimized] target(s) in 0.28s
+Release features: --features boot_resources --features demand_main_stack --features alpha_display --features alpha_top --features alpha_font --features alpha_icons --features alpha_prompt
+Document features: --features native_document_viewer
+    Finished `release` profile [optimized] target(s) in 6m 34s
+6e87e7f37aa10fdbdca9bb4540103aac4cf7771de009c18cf5f7ee731b9de3ae  target/lifecycle-b/staging.elf
+a3139d5f3e072abfec10e7fdf139d7fe9e20f21b563462d852500dceaa3a3007  target/lifecycle-b/staging.resources
+    Finished `dev` profile [optimized + debuginfo] target(s) in 7m 00s
+61c944bf13e9abcd528bba465d30a123d82959fe6ebfa256dbfb53e7999cf193  target/x86_64-unknown-none/release/build/sunlight-kernel-9d2aa451b7841457/out/storagectl
+5b1ce1910e99b6b27f2319464657e25165b443c0e4aec42af4fbf10ccf7e8d70  target/x86_64-unknown-none/release/build/sunlight-kernel-9d2aa451b7841457/out/sunlight-vfs-server

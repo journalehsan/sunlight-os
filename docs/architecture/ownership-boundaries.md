@@ -1,5 +1,12 @@
 # Kernel and user-space ownership
 
+[VFS-LIFECYCLE-01B](VFS-LIFECYCLE-01B.md) makes persistent CLOSE receipt
+refusal terminal for the copied service. Ring 3 exits and the kernel
+withdraws the exact image. The existing per-parent recovery latch lives
+in the device lease authority across transport retirement. Ring 3 consumes
+handle pins and fences failed MINIX orphan staging. Final-close admission
+and MINIX-04 have separate evidence requirements.
+
 [VFS-LIFECYCLE-01A](VFS-LIFECYCLE-01A.md) describes bounded CLOSE receipt
 retry and the boot-local quarantine for a committed VirtIO parent after owner
 loss. The lease authority retains physical exclusion across controller drain.

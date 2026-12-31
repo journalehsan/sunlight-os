@@ -1,0 +1,91 @@
+{
+  "memory": 4096,
+  "cpu": 2,
+  "firmware": "bios",
+  "gpu": "std",
+  "network": "none",
+  "resolution": "auto",
+  "size": 4,
+  "profile": "alpha",
+  "accel": "tcg",
+  "uuid": "9bb4ac2d-eb58-467b-a83d-b2619bc673e2"
+}
+{
+  "schema": 1,
+  "layout": 1,
+  "installation_uuid": "b89bdb18-a2c9-44d1-b176-8325c726bd00",
+  "installed_at": "2026-12-31T17:18:03.678915+00:00",
+  "profile": "alpha",
+  "build_iso_sha256": null,
+  "sha256": {
+    "boot/sunlight-kernel.elf": "6e87e7f37aa10fdbdca9bb4540103aac4cf7771de009c18cf5f7ee731b9de3ae",
+    "EFI/BOOT/BOOTX64.EFI": "f089fce8536f9a85fa1c2e5b4dff9a772c4137b8a1161b3515ee8f3299edddaf",
+    "boot/limine/limine-bios.sys": "2ffe34d4bf8e6f3baf91f37912ff8aa914d73ef10a407fc3093f5f37bfda1b1d",
+    "boot/sunlight-resources.bin": "a3139d5f3e072abfec10e7fdf139d7fe9e20f21b563462d852500dceaa3a3007",
+    "boot/limine/limine.conf": "33cc3180213e98f20281429f78480e81fe1e737da2af5b99b6656fa66803b1f0"
+  },
+  "bootloader": "Limine g5ed5674",
+  "build": {
+    "version": "0.3.12458-alpha.3",
+    "revision": "1287ffdf30b1231bedabde7730e7b84a5448b9eb",
+    "dirty": true,
+    "profile": "alpha-minix",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "6e87e7f37aa10fdbdca9bb4540103aac4cf7771de009c18cf5f7ee731b9de3ae",
+      "boot/sunlight-resources.bin": "a3139d5f3e072abfec10e7fdf139d7fe9e20f21b563462d852500dceaa3a3007"
+    },
+    "id": "a42684255845f2cc5cf2829455be5e32932af35ab63a4e5389d1284c6de9b04f"
+  },
+  "generation": 2
+}
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  475G  279G  191G  60% /home/ehsantor/Projects/sunlightos-kernel
+No errors were found on the image.
+8195/65536 = 12.50% allocated, 0.06% fragmented, 0.00% compressed clusters
+Image end offset: 655294464
+000235d85fef186f25d755105cf94eb5a20ef297a82dc70cecab946b9d044b6b  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.b-local/dev/disk.qcow2
+81497836570067c54a054ac6b5257537be9756eea143f2fd0a5a4a95cf127fec  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.b-local/media/diag.raw
+19d0aa393886a0cec0db5f6e1b3e8a4191243fe27f937e4a040f1b80b85c43a8  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.b-local/media/failure.raw
+4d88b7ba8a030bb4d22f920ffb881238d9e9618c2c9b8045a2c23adee8102fbc  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.b-local/media/guard.raw
+3f6d9ec268d3c59e6c1a5cd0da2841d9f68de58843df1efefeeaac831c7646d5  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.b-local/media/limit.raw
+3f6d9ec268d3c59e6c1a5cd0da2841d9f68de58843df1efefeeaac831c7646d5  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.b-local/media/test.raw
+label: gpt
+label-id: 99C35CF3-77E5-417A-A91E-5959BC8D73A8
+device: /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.b-local/media/test.raw
+unit: sectors
+first-lba: 2048
+last-lba: 24542
+sector-size: 512
+
+/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.b-local/media/test.raw1 : start=        2048, size=       16384, type=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7, uuid=87F4AE80-8AA5-4F51-894F-8EA307C48902
+/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.b-local/media/test.raw:
+No errors detected.
+Header version: 1.0
+Using 1 out of 128 partitions.
+A total of 6111 free sectors is available in 1 segment.
+4e9f9eb8a41430d664537fa5c60d51a1288f19e3d2952aa9c089449db1635d50  target/lifecycle-b/limit.img
+Forcing filesystem check on target/lifecycle-b/limit.img.
+1024 inodes
+8192 blocks
+Firstdatazone=68 (68)
+Zonesize=1024
+Maxsize=2147483647
+namelen=60
+
+/keep.txt
+/a:
+/b:
+/b/dst:
+/b/dst/file
+/alias
+/ref
+/خورشید.txt
+/names03a:
+/names03a/سلام.txt
+/names03a/العربية.txt
+/names03a/متن English ۱۲۳.txt
+/names03a/سَلام.txt
+/names03a/می‌روم (۱).txt
+fsck.fat 4.2 (2021-01-31)
+/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.b-local/tmp3sbam0x_/esp: 11 files, 59332/130811 clusters
+ GPT, manifest and ESP verified

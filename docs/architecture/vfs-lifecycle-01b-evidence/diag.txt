@@ -1,0 +1,15 @@
+19823:[TTY]  exit: storagectl minix 4 teardown -> 0
+19929:[LC-A] withheld id=1310 token=424
+19930:[LC-A] withheld id=1310 token=424
+19931:[VFS] CLOSE receipt refused twice, withdrawing owner
+19933:[VFS-SHUTDOWN] parent=3 lost epoch=1 committed=Some(3) offline inspection required
+19934:[LC-B] retiring id=1311 op=1 token=423 replied=false dispatched=false
+19935:[LC-B] retiring id=1310 op=6 token=424 replied=false dispatched=true
+19943:[LC-B] stale close token=423 epoch=1 service=(0, 0) slots=(0, 1, 0, 0)
+19944:[VFS-C1E2] exact service image retired lease=vacant pending=0 mapping_users=0 queue=0x10c2000 bounce=0x10c6000 retained_bytes=20480
+19945:[VFS-SHUTDOWN] after-loss descriptions=0 refs=0
+19946:[VFS-SHUTDOWN] after-loss parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+19947:[VFS-SHUTDOWN] after-loss parent=3 recovery_required=true
+19948:[LC-B] clean_shutdown_eligible=false
+19950:[LC-B] close=Ok(()) read=Err(Failed) stale=Err(Failed) writable=Err(Failed)
+19962:[TTY]  exit: storagectl minix 4 terminal -> 0

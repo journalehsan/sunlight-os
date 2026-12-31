@@ -1,0 +1,14 @@
+2027 blocks
+qemu-system-x86_64 -machine accel=tcg -cpu max -m 256 -display none -nic none -no-reboot -kernel /boot/vmlinuz-6.18-x86_64 -initrd initrd -append console=ttyS0\ quiet\ panic=1\ --\ native3b -drive file=/home/ehsantor/Projects/sunlightos-kernel/target/lifecycle-b/before.img\,format=raw\,if=virtio\,readonly=on -serial file:linux.log
+allocation inodes=14 data_zones=14 indirect_zones=0 zero_link_inodes=0
+native keep.txt size=18 mode=100644 uid=0 gid=0
+native3 alias, ref, 0640 root, moved directory, Persian bytes and cleanup OK
+native3a سلام.txt inode=10 bytes=12
+native3a العربية.txt inode=11 bytes=18
+native3a متن English ۱۲۳.txt inode=12 bytes=25
+native3a سَلام.txt inode=13 bytes=14
+native3a می‌روم (۱).txt inode=14 bytes=22
+MINIX_INTEROP_OK
+[    3.934777] reboot: Power down
+Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/lifecycle-b/before.img.
+/home/ehsantor/Projects/sunlightos-kernel/target/lifecycle-b/before.img: OK

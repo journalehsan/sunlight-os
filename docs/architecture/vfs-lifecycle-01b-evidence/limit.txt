@@ -1,0 +1,73 @@
+108:[BOOT-SOURCE] media=0 installation=b89bdb18-a2c9-44d1-b176-8325c726bd00
+109:[DEV-BUILD] 0.3.12458-alpha.3 6e87e7f37aa10fdbdca9bb4540103aac4cf7771de009c18cf5f7ee731b9de3ae profile=alpha-minix
+111:[DEV-RESOURCES] a3139d5f3e072abfec10e7fdf139d7fe9e20f21b563462d852500dceaa3a3007
+14475:[TTY]  exit: storagectl devices -> 0
+14505:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14533:[TTY]  exit: storagectl minix 4 check -> 0
+14553:[VFS-N1O] released lease=1
+14568:[TTY]  exit: storagectl minix 4 detach -> 0
+14597:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+18378:[TTY]  exit: storagectl minix 4 release -> 0
+18573:[MINIX] remounts=10 ms=250
+18754:[MINIX] remounts=20 ms=450
+18935:[MINIX] remounts=30 ms=660
+19116:[MINIX] remounts=40 ms=880
+19297:[MINIX] remounts=50 ms=1110
+19478:[MINIX] remounts=60 ms=1310
+19522:[VFS-N1O] released lease=64
+19659:[MINIX] remounts=70 ms=1530
+19840:[MINIX] remounts=80 ms=1770
+20021:[MINIX] remounts=90 ms=1990
+20202:[MINIX] remounts=100 ms=2230
+20216:[TTY]  exit: storagectl minix 4 cycles -> 0
+20241:[TTY]  exit: storagectl mounts -> 0
+24021:[TTY]  exit: storagectl minix 4 release -> 0
+24216:[MINIX] remounts=10 ms=230
+24397:[MINIX] remounts=20 ms=450
+24513:[VFS-N1O] released lease=128
+24578:[MINIX] remounts=30 ms=680
+24759:[MINIX] remounts=40 ms=910
+24940:[MINIX] remounts=50 ms=1130
+25121:[MINIX] remounts=60 ms=1380
+25302:[MINIX] remounts=70 ms=1600
+25483:[MINIX] remounts=80 ms=1820
+25664:[MINIX] remounts=90 ms=2080
+25672:[VFS-N1O] released lease=192
+25845:[MINIX] remounts=100 ms=2370
+25859:[TTY]  exit: storagectl minix 4 cycles -> 0
+25884:[TTY]  exit: storagectl mounts -> 0
+29664:[TTY]  exit: storagectl minix 4 release -> 0
+29859:[MINIX] remounts=10 ms=250
+30040:[MINIX] remounts=20 ms=500
+30221:[MINIX] remounts=30 ms=730
+30402:[MINIX] remounts=40 ms=950
+30583:[MINIX] remounts=50 ms=1210
+30663:[VFS-N1O] released lease=256
+30764:[MINIX] remounts=60 ms=1470
+30945:[MINIX] remounts=70 ms=1750
+31126:[MINIX] remounts=80 ms=2080
+31307:[MINIX] remounts=90 ms=2420
+31488:[MINIX] remounts=100 ms=2740
+31502:[TTY]  exit: storagectl minix 4 cycles -> 0
+31527:[TTY]  exit: storagectl mounts -> 0
+35307:[TTY]  exit: storagectl minix 4 release -> 0
+35502:[MINIX] remounts=10 ms=210
+35654:[VFS-N1O] released lease=320
+35683:[MINIX] remounts=20 ms=420
+35864:[MINIX] remounts=30 ms=640
+36045:[MINIX] remounts=40 ms=850
+36226:[MINIX] remounts=50 ms=1100
+36407:[MINIX] remounts=60 ms=1310
+36588:[MINIX] remounts=70 ms=1520
+36769:[MINIX] remounts=80 ms=1750
+36813:[VFS-N1O] released lease=384
+36814:[MINIX-CENSUS] post-release id=512 shutdown=false global_handles=4 heap=192058
+36817:[KV-PERSIST] reservation failed: Filesystem(TooManyOpenFiles)
+36828:[TTY]  exit: storagectl minix 4 cycles -> 1
+36852:[TTY]  exit: storagectl mounts -> 0
+36860:[VFS-SHUTDOWN] before descriptions=0 refs=0
+36861:[VFS-SHUTDOWN] before parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+36863:[VFS-SHUTDOWN] service settlement complete
+36866:[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+36867:[VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+36868:[VFS-SHUTDOWN] settlement confirmed before ACPI S5

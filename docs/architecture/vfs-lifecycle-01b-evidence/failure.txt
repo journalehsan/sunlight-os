@@ -1,0 +1,1059 @@
+108:[BOOT-SOURCE] media=0 installation=b89bdb18-a2c9-44d1-b176-8325c726bd00
+109:[DEV-BUILD] 0.3.12458-alpha.3 6e87e7f37aa10fdbdca9bb4540103aac4cf7771de009c18cf5f7ee731b9de3ae profile=alpha-minix
+111:[DEV-RESOURCES] a3139d5f3e072abfec10e7fdf139d7fe9e20f21b563462d852500dceaa3a3007
+13528:[VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13536:[NATIVE-GROUP] terminal pid=5 incarnation=52 vm=28 code=0 reason=exit
+13628:[NATIVE-GROUP] terminal pid=9 incarnation=56 vm=36 code=1 reason=exit
+13631:[SCHED] process_reaped pid=9 name='sunlight-usb-mouse' user_frames=24 page_tables=8 swap_blocks=0 ipc_cleared=0
+13649:[NATIVE-GROUP] terminal pid=10 incarnation=57 vm=38 code=0 reason=exit
+14467:[NATIVE-GROUP] terminal pid=43 incarnation=92 vm=102 code=0 reason=exit
+14475:[TTY]  exit: storagectl devices -> 0
+14493:[VFS-C2J1A-NATIVE] committed parent=3 lease=1
+14497:[NATIVE-GROUP] terminal pid=44 incarnation=93 vm=104 code=0 reason=exit
+14505:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14524:[NATIVE-GROUP] terminal pid=45 incarnation=94 vm=106 code=0 reason=exit
+14533:[TTY]  exit: storagectl minix 4 check -> 0
+14548:[MINIX-CENSUS] rows=0 descriptions=0
+14549:[MINIX-CENSUS] pre-release id=3 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+14550:[MINIX-CENSUS] opens id=3 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+14554:[MINIX-CENSUS] post-release id=3 shutdown=false global_handles=4 heap=192058
+14555:[MINIX-CENSUS] after barrier id=3 Some(Diagnostics { fenced: false, barriers: [0, 0, 0, 0, 0, 0, 1, 0, 1, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+14556:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+14560:[NATIVE-GROUP] terminal pid=46 incarnation=95 vm=108 code=0 reason=exit
+14568:[TTY]  exit: storagectl minix 4 detach -> 0
+14585:[VFS-C2J1A-NATIVE] committed parent=3 lease=2
+14589:[NATIVE-GROUP] terminal pid=47 incarnation=96 vm=110 code=0 reason=exit
+14597:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14625:[LC-B] retire pid=49 denied=true service=(1, 1)
+14627:[NATIVE-GROUP] terminal pid=49 incarnation=98 vm=114 code=0 reason=exit
+14629:[LC-B] retire pid=49 denied=true service=(1, 1)
+14631:[LC-B] reap pid=49 denied=true service=(0, 0)
+14635:[LC-B] owner=49 incarnation=98 denied=true rows=(1, 1)->(0, 0)
+14651:[LC-B] retire pid=50 denied=true service=(1, 1)
+14653:[NATIVE-GROUP] terminal pid=50 incarnation=99 vm=116 code=0 reason=exit
+14655:[LC-B] retire pid=50 denied=true service=(1, 1)
+14657:[LC-B] reap pid=50 denied=true service=(0, 0)
+14661:[LC-B] owner=50 incarnation=99 denied=true rows=(1, 1)->(0, 0)
+14677:[LC-B] retire pid=51 denied=true service=(1, 1)
+14679:[NATIVE-GROUP] terminal pid=51 incarnation=100 vm=118 code=0 reason=exit
+14681:[LC-B] retire pid=51 denied=true service=(1, 1)
+14683:[LC-B] reap pid=51 denied=true service=(0, 0)
+14687:[LC-B] owner=51 incarnation=100 denied=true rows=(1, 1)->(0, 0)
+14703:[LC-B] retire pid=52 denied=true service=(1, 1)
+14705:[NATIVE-GROUP] terminal pid=52 incarnation=101 vm=120 code=0 reason=exit
+14707:[LC-B] retire pid=52 denied=true service=(1, 1)
+14709:[LC-B] reap pid=52 denied=true service=(0, 0)
+14713:[LC-B] owner=52 incarnation=101 denied=true rows=(1, 1)->(0, 0)
+14729:[LC-B] retire pid=53 denied=true service=(1, 1)
+14731:[NATIVE-GROUP] terminal pid=53 incarnation=102 vm=122 code=0 reason=exit
+14733:[LC-B] retire pid=53 denied=true service=(1, 1)
+14735:[LC-B] reap pid=53 denied=true service=(0, 0)
+14739:[LC-B] owner=53 incarnation=102 denied=true rows=(1, 1)->(0, 0)
+14755:[LC-B] retire pid=54 denied=true service=(1, 1)
+14757:[NATIVE-GROUP] terminal pid=54 incarnation=103 vm=124 code=0 reason=exit
+14759:[LC-B] retire pid=54 denied=true service=(1, 1)
+14761:[LC-B] reap pid=54 denied=true service=(0, 0)
+14765:[LC-B] owner=54 incarnation=103 denied=true rows=(1, 1)->(0, 0)
+14781:[LC-B] retire pid=55 denied=true service=(1, 1)
+14783:[NATIVE-GROUP] terminal pid=55 incarnation=104 vm=126 code=0 reason=exit
+14785:[LC-B] retire pid=55 denied=true service=(1, 1)
+14787:[LC-B] reap pid=55 denied=true service=(0, 0)
+14791:[LC-B] owner=55 incarnation=104 denied=true rows=(1, 1)->(0, 0)
+14807:[LC-B] retire pid=56 denied=true service=(1, 1)
+14809:[NATIVE-GROUP] terminal pid=56 incarnation=105 vm=128 code=0 reason=exit
+14811:[LC-B] retire pid=56 denied=true service=(1, 1)
+14813:[LC-B] reap pid=56 denied=true service=(0, 0)
+14817:[LC-B] owner=56 incarnation=105 denied=true rows=(1, 1)->(0, 0)
+14833:[LC-B] retire pid=57 denied=true service=(1, 1)
+14835:[NATIVE-GROUP] terminal pid=57 incarnation=106 vm=130 code=0 reason=exit
+14837:[LC-B] retire pid=57 denied=true service=(1, 1)
+14839:[LC-B] reap pid=57 denied=true service=(0, 0)
+14843:[LC-B] owner=57 incarnation=106 denied=true rows=(1, 1)->(0, 0)
+14859:[LC-B] retire pid=58 denied=true service=(1, 1)
+14861:[NATIVE-GROUP] terminal pid=58 incarnation=107 vm=132 code=0 reason=exit
+14863:[LC-B] retire pid=58 denied=true service=(1, 1)
+14865:[LC-B] reap pid=58 denied=true service=(0, 0)
+14869:[LC-B] owner=58 incarnation=107 denied=true rows=(1, 1)->(0, 0)
+14885:[LC-B] retire pid=59 denied=true service=(1, 1)
+14887:[NATIVE-GROUP] terminal pid=59 incarnation=108 vm=134 code=0 reason=exit
+14889:[LC-B] retire pid=59 denied=true service=(1, 1)
+14891:[LC-B] reap pid=59 denied=true service=(0, 0)
+14895:[LC-B] owner=59 incarnation=108 denied=true rows=(1, 1)->(0, 0)
+14911:[LC-B] retire pid=60 denied=true service=(1, 1)
+14913:[NATIVE-GROUP] terminal pid=60 incarnation=109 vm=136 code=0 reason=exit
+14915:[LC-B] retire pid=60 denied=true service=(1, 1)
+14917:[LC-B] reap pid=60 denied=true service=(0, 0)
+14921:[LC-B] owner=60 incarnation=109 denied=true rows=(1, 1)->(0, 0)
+14937:[LC-B] retire pid=61 denied=true service=(1, 1)
+14939:[NATIVE-GROUP] terminal pid=61 incarnation=110 vm=138 code=0 reason=exit
+14941:[LC-B] retire pid=61 denied=true service=(1, 1)
+14943:[LC-B] reap pid=61 denied=true service=(0, 0)
+14947:[LC-B] owner=61 incarnation=110 denied=true rows=(1, 1)->(0, 0)
+14963:[LC-B] retire pid=62 denied=true service=(1, 1)
+14965:[NATIVE-GROUP] terminal pid=62 incarnation=111 vm=140 code=0 reason=exit
+14967:[LC-B] retire pid=62 denied=true service=(1, 1)
+14969:[LC-B] reap pid=62 denied=true service=(0, 0)
+14973:[LC-B] owner=62 incarnation=111 denied=true rows=(1, 1)->(0, 0)
+14989:[LC-B] retire pid=63 denied=true service=(1, 1)
+14991:[NATIVE-GROUP] terminal pid=63 incarnation=112 vm=142 code=0 reason=exit
+14993:[LC-B] retire pid=63 denied=true service=(1, 1)
+14995:[LC-B] reap pid=63 denied=true service=(0, 0)
+14999:[LC-B] owner=63 incarnation=112 denied=true rows=(1, 1)->(0, 0)
+15015:[LC-B] retire pid=64 denied=true service=(1, 1)
+15017:[NATIVE-GROUP] terminal pid=64 incarnation=113 vm=144 code=0 reason=exit
+15019:[LC-B] retire pid=64 denied=true service=(1, 1)
+15021:[LC-B] reap pid=64 denied=true service=(0, 0)
+15025:[LC-B] owner=64 incarnation=113 denied=true rows=(1, 1)->(0, 0)
+15041:[LC-B] retire pid=65 denied=true service=(1, 1)
+15043:[NATIVE-GROUP] terminal pid=65 incarnation=114 vm=146 code=0 reason=exit
+15045:[LC-B] retire pid=65 denied=true service=(1, 1)
+15047:[LC-B] reap pid=65 denied=true service=(0, 0)
+15051:[LC-B] owner=65 incarnation=114 denied=true rows=(1, 1)->(0, 0)
+15067:[LC-B] retire pid=66 denied=true service=(1, 1)
+15069:[NATIVE-GROUP] terminal pid=66 incarnation=115 vm=148 code=0 reason=exit
+15071:[LC-B] retire pid=66 denied=true service=(1, 1)
+15073:[LC-B] reap pid=66 denied=true service=(0, 0)
+15077:[LC-B] owner=66 incarnation=115 denied=true rows=(1, 1)->(0, 0)
+15093:[LC-B] retire pid=67 denied=true service=(1, 1)
+15095:[NATIVE-GROUP] terminal pid=67 incarnation=116 vm=150 code=0 reason=exit
+15097:[LC-B] retire pid=67 denied=true service=(1, 1)
+15099:[LC-B] reap pid=67 denied=true service=(0, 0)
+15103:[LC-B] owner=67 incarnation=116 denied=true rows=(1, 1)->(0, 0)
+15119:[LC-B] retire pid=68 denied=true service=(1, 1)
+15121:[NATIVE-GROUP] terminal pid=68 incarnation=117 vm=152 code=0 reason=exit
+15123:[LC-B] retire pid=68 denied=true service=(1, 1)
+15125:[LC-B] reap pid=68 denied=true service=(0, 0)
+15129:[LC-B] owner=68 incarnation=117 denied=true rows=(1, 1)->(0, 0)
+15145:[LC-B] retire pid=69 denied=true service=(1, 1)
+15147:[NATIVE-GROUP] terminal pid=69 incarnation=118 vm=154 code=0 reason=exit
+15149:[LC-B] retire pid=69 denied=true service=(1, 1)
+15151:[LC-B] reap pid=69 denied=true service=(0, 0)
+15155:[LC-B] owner=69 incarnation=118 denied=true rows=(1, 1)->(0, 0)
+15171:[LC-B] retire pid=70 denied=true service=(1, 1)
+15173:[NATIVE-GROUP] terminal pid=70 incarnation=119 vm=156 code=0 reason=exit
+15175:[LC-B] retire pid=70 denied=true service=(1, 1)
+15177:[LC-B] reap pid=70 denied=true service=(0, 0)
+15181:[LC-B] owner=70 incarnation=119 denied=true rows=(1, 1)->(0, 0)
+15197:[LC-B] retire pid=71 denied=true service=(1, 1)
+15199:[NATIVE-GROUP] terminal pid=71 incarnation=120 vm=158 code=0 reason=exit
+15201:[LC-B] retire pid=71 denied=true service=(1, 1)
+15203:[LC-B] reap pid=71 denied=true service=(0, 0)
+15207:[LC-B] owner=71 incarnation=120 denied=true rows=(1, 1)->(0, 0)
+15223:[LC-B] retire pid=72 denied=true service=(1, 1)
+15225:[NATIVE-GROUP] terminal pid=72 incarnation=121 vm=160 code=0 reason=exit
+15227:[LC-B] retire pid=72 denied=true service=(1, 1)
+15229:[LC-B] reap pid=72 denied=true service=(0, 0)
+15233:[LC-B] owner=72 incarnation=121 denied=true rows=(1, 1)->(0, 0)
+15249:[LC-B] retire pid=73 denied=true service=(1, 1)
+15251:[NATIVE-GROUP] terminal pid=73 incarnation=122 vm=162 code=0 reason=exit
+15253:[LC-B] retire pid=73 denied=true service=(1, 1)
+15255:[LC-B] reap pid=73 denied=true service=(0, 0)
+15259:[LC-B] owner=73 incarnation=122 denied=true rows=(1, 1)->(0, 0)
+15275:[LC-B] retire pid=74 denied=true service=(1, 1)
+15277:[NATIVE-GROUP] terminal pid=74 incarnation=123 vm=164 code=0 reason=exit
+15279:[LC-B] retire pid=74 denied=true service=(1, 1)
+15281:[LC-B] reap pid=74 denied=true service=(0, 0)
+15285:[LC-B] owner=74 incarnation=123 denied=true rows=(1, 1)->(0, 0)
+15301:[LC-B] retire pid=75 denied=true service=(1, 1)
+15303:[NATIVE-GROUP] terminal pid=75 incarnation=124 vm=166 code=0 reason=exit
+15305:[LC-B] retire pid=75 denied=true service=(1, 1)
+15307:[LC-B] owner=75 incarnation=124 denied=true rows=(1, 1)->(0, 0)
+15308:[LC-B] reap pid=75 denied=true service=(0, 0)
+15327:[LC-B] retire pid=76 denied=true service=(1, 1)
+15329:[NATIVE-GROUP] terminal pid=76 incarnation=125 vm=168 code=0 reason=exit
+15331:[LC-B] retire pid=76 denied=true service=(1, 1)
+15333:[LC-B] reap pid=76 denied=true service=(0, 0)
+15337:[LC-B] owner=76 incarnation=125 denied=true rows=(1, 1)->(0, 0)
+15353:[LC-B] retire pid=77 denied=true service=(1, 1)
+15355:[NATIVE-GROUP] terminal pid=77 incarnation=126 vm=170 code=0 reason=exit
+15357:[LC-B] retire pid=77 denied=true service=(1, 1)
+15359:[LC-B] reap pid=77 denied=true service=(0, 0)
+15363:[LC-B] owner=77 incarnation=126 denied=true rows=(1, 1)->(0, 0)
+15379:[LC-B] retire pid=78 denied=true service=(1, 1)
+15381:[NATIVE-GROUP] terminal pid=78 incarnation=127 vm=172 code=0 reason=exit
+15383:[LC-B] retire pid=78 denied=true service=(1, 1)
+15385:[LC-B] reap pid=78 denied=true service=(0, 0)
+15389:[LC-B] owner=78 incarnation=127 denied=true rows=(1, 1)->(0, 0)
+15405:[LC-B] retire pid=79 denied=true service=(1, 1)
+15407:[NATIVE-GROUP] terminal pid=79 incarnation=128 vm=174 code=0 reason=exit
+15409:[LC-B] retire pid=79 denied=true service=(1, 1)
+15411:[LC-B] reap pid=79 denied=true service=(0, 0)
+15415:[LC-B] owner=79 incarnation=128 denied=true rows=(1, 1)->(0, 0)
+15431:[LC-B] retire pid=80 denied=true service=(1, 1)
+15433:[NATIVE-GROUP] terminal pid=80 incarnation=129 vm=176 code=0 reason=exit
+15435:[LC-B] retire pid=80 denied=true service=(1, 1)
+15437:[LC-B] reap pid=80 denied=true service=(0, 0)
+15441:[LC-B] owner=80 incarnation=129 denied=true rows=(1, 1)->(0, 0)
+15457:[LC-B] retire pid=81 denied=true service=(1, 1)
+15459:[NATIVE-GROUP] terminal pid=81 incarnation=130 vm=178 code=0 reason=exit
+15461:[LC-B] retire pid=81 denied=true service=(1, 1)
+15463:[LC-B] reap pid=81 denied=true service=(0, 0)
+15467:[LC-B] owner=81 incarnation=130 denied=true rows=(1, 1)->(0, 0)
+15483:[LC-B] retire pid=82 denied=true service=(1, 1)
+15485:[NATIVE-GROUP] terminal pid=82 incarnation=131 vm=180 code=0 reason=exit
+15487:[LC-B] retire pid=82 denied=true service=(1, 1)
+15489:[LC-B] reap pid=82 denied=true service=(0, 0)
+15493:[LC-B] owner=82 incarnation=131 denied=true rows=(1, 1)->(0, 0)
+15509:[LC-B] retire pid=83 denied=true service=(1, 1)
+15511:[NATIVE-GROUP] terminal pid=83 incarnation=132 vm=182 code=0 reason=exit
+15513:[LC-B] retire pid=83 denied=true service=(1, 1)
+15515:[LC-B] reap pid=83 denied=true service=(0, 0)
+15519:[LC-B] owner=83 incarnation=132 denied=true rows=(1, 1)->(0, 0)
+15535:[LC-B] retire pid=84 denied=true service=(1, 1)
+15537:[NATIVE-GROUP] terminal pid=84 incarnation=133 vm=184 code=0 reason=exit
+15539:[LC-B] retire pid=84 denied=true service=(1, 1)
+15541:[LC-B] reap pid=84 denied=true service=(0, 0)
+15545:[LC-B] owner=84 incarnation=133 denied=true rows=(1, 1)->(0, 0)
+15561:[LC-B] retire pid=85 denied=true service=(1, 1)
+15563:[NATIVE-GROUP] terminal pid=85 incarnation=134 vm=186 code=0 reason=exit
+15565:[LC-B] retire pid=85 denied=true service=(1, 1)
+15567:[LC-B] reap pid=85 denied=true service=(0, 0)
+15571:[LC-B] owner=85 incarnation=134 denied=true rows=(1, 1)->(0, 0)
+15587:[LC-B] retire pid=86 denied=true service=(1, 1)
+15589:[NATIVE-GROUP] terminal pid=86 incarnation=135 vm=188 code=0 reason=exit
+15591:[LC-B] retire pid=86 denied=true service=(1, 1)
+15593:[LC-B] reap pid=86 denied=true service=(0, 0)
+15597:[LC-B] owner=86 incarnation=135 denied=true rows=(1, 1)->(0, 0)
+15613:[LC-B] retire pid=87 denied=true service=(1, 1)
+15615:[NATIVE-GROUP] terminal pid=87 incarnation=136 vm=190 code=0 reason=exit
+15617:[LC-B] retire pid=87 denied=true service=(1, 1)
+15619:[LC-B] reap pid=87 denied=true service=(0, 0)
+15623:[LC-B] owner=87 incarnation=136 denied=true rows=(1, 1)->(0, 0)
+15639:[LC-B] retire pid=88 denied=true service=(1, 1)
+15641:[NATIVE-GROUP] terminal pid=88 incarnation=137 vm=192 code=0 reason=exit
+15643:[LC-B] retire pid=88 denied=true service=(1, 1)
+15645:[LC-B] reap pid=88 denied=true service=(0, 0)
+15649:[LC-B] owner=88 incarnation=137 denied=true rows=(1, 1)->(0, 0)
+15665:[LC-B] retire pid=89 denied=true service=(1, 1)
+15667:[NATIVE-GROUP] terminal pid=89 incarnation=138 vm=194 code=0 reason=exit
+15669:[LC-B] retire pid=89 denied=true service=(1, 1)
+15671:[LC-B] reap pid=89 denied=true service=(0, 0)
+15675:[LC-B] owner=89 incarnation=138 denied=true rows=(1, 1)->(0, 0)
+15691:[LC-B] retire pid=90 denied=true service=(1, 1)
+15693:[NATIVE-GROUP] terminal pid=90 incarnation=139 vm=196 code=0 reason=exit
+15695:[LC-B] retire pid=90 denied=true service=(1, 1)
+15697:[LC-B] reap pid=90 denied=true service=(0, 0)
+15701:[LC-B] owner=90 incarnation=139 denied=true rows=(1, 1)->(0, 0)
+15717:[LC-B] retire pid=91 denied=true service=(1, 1)
+15719:[NATIVE-GROUP] terminal pid=91 incarnation=140 vm=198 code=0 reason=exit
+15721:[LC-B] retire pid=91 denied=true service=(1, 1)
+15723:[LC-B] reap pid=91 denied=true service=(0, 0)
+15727:[LC-B] owner=91 incarnation=140 denied=true rows=(1, 1)->(0, 0)
+15743:[LC-B] retire pid=92 denied=true service=(1, 1)
+15745:[NATIVE-GROUP] terminal pid=92 incarnation=141 vm=200 code=0 reason=exit
+15747:[LC-B] retire pid=92 denied=true service=(1, 1)
+15749:[LC-B] reap pid=92 denied=true service=(0, 0)
+15753:[LC-B] owner=92 incarnation=141 denied=true rows=(1, 1)->(0, 0)
+15769:[LC-B] retire pid=93 denied=true service=(1, 1)
+15771:[NATIVE-GROUP] terminal pid=93 incarnation=142 vm=202 code=0 reason=exit
+15773:[LC-B] retire pid=93 denied=true service=(1, 1)
+15775:[LC-B] reap pid=93 denied=true service=(0, 0)
+15779:[LC-B] owner=93 incarnation=142 denied=true rows=(1, 1)->(0, 0)
+15795:[LC-B] retire pid=94 denied=true service=(1, 1)
+15797:[NATIVE-GROUP] terminal pid=94 incarnation=143 vm=204 code=0 reason=exit
+15799:[LC-B] retire pid=94 denied=true service=(1, 1)
+15801:[LC-B] reap pid=94 denied=true service=(0, 0)
+15805:[LC-B] owner=94 incarnation=143 denied=true rows=(1, 1)->(0, 0)
+15821:[LC-B] retire pid=95 denied=true service=(1, 1)
+15823:[NATIVE-GROUP] terminal pid=95 incarnation=144 vm=206 code=0 reason=exit
+15825:[LC-B] retire pid=95 denied=true service=(1, 1)
+15827:[LC-B] reap pid=95 denied=true service=(0, 0)
+15831:[LC-B] owner=95 incarnation=144 denied=true rows=(1, 1)->(0, 0)
+15847:[LC-B] retire pid=96 denied=true service=(1, 1)
+15849:[NATIVE-GROUP] terminal pid=96 incarnation=145 vm=208 code=0 reason=exit
+15851:[LC-B] retire pid=96 denied=true service=(1, 1)
+15853:[LC-B] reap pid=96 denied=true service=(0, 0)
+15857:[LC-B] owner=96 incarnation=145 denied=true rows=(1, 1)->(0, 0)
+15873:[LC-B] retire pid=97 denied=true service=(1, 1)
+15875:[NATIVE-GROUP] terminal pid=97 incarnation=146 vm=210 code=0 reason=exit
+15877:[LC-B] retire pid=97 denied=true service=(1, 1)
+15879:[LC-B] reap pid=97 denied=true service=(0, 0)
+15883:[LC-B] owner=97 incarnation=146 denied=true rows=(1, 1)->(0, 0)
+15899:[LC-B] retire pid=98 denied=true service=(1, 1)
+15901:[NATIVE-GROUP] terminal pid=98 incarnation=147 vm=212 code=0 reason=exit
+15903:[LC-B] retire pid=98 denied=true service=(1, 1)
+15905:[LC-B] reap pid=98 denied=true service=(0, 0)
+15909:[LC-B] owner=98 incarnation=147 denied=true rows=(1, 1)->(0, 0)
+15925:[LC-B] retire pid=99 denied=true service=(1, 1)
+15927:[NATIVE-GROUP] terminal pid=99 incarnation=148 vm=214 code=0 reason=exit
+15929:[LC-B] retire pid=99 denied=true service=(1, 1)
+15931:[LC-B] reap pid=99 denied=true service=(0, 0)
+15935:[LC-B] owner=99 incarnation=148 denied=true rows=(1, 1)->(0, 0)
+15951:[LC-B] retire pid=100 denied=true service=(1, 1)
+15953:[NATIVE-GROUP] terminal pid=100 incarnation=149 vm=216 code=0 reason=exit
+15955:[LC-B] retire pid=100 denied=true service=(1, 1)
+15957:[LC-B] reap pid=100 denied=true service=(0, 0)
+15961:[LC-B] owner=100 incarnation=149 denied=true rows=(1, 1)->(0, 0)
+15977:[LC-B] retire pid=101 denied=true service=(1, 1)
+15979:[NATIVE-GROUP] terminal pid=101 incarnation=150 vm=218 code=0 reason=exit
+15981:[LC-B] retire pid=101 denied=true service=(1, 1)
+15983:[LC-B] reap pid=101 denied=true service=(0, 0)
+15987:[LC-B] owner=101 incarnation=150 denied=true rows=(1, 1)->(0, 0)
+16003:[LC-B] retire pid=102 denied=true service=(1, 1)
+16005:[NATIVE-GROUP] terminal pid=102 incarnation=151 vm=220 code=0 reason=exit
+16007:[LC-B] retire pid=102 denied=true service=(1, 1)
+16009:[LC-B] reap pid=102 denied=true service=(0, 0)
+16013:[LC-B] owner=102 incarnation=151 denied=true rows=(1, 1)->(0, 0)
+16029:[LC-B] retire pid=103 denied=true service=(1, 1)
+16031:[NATIVE-GROUP] terminal pid=103 incarnation=152 vm=222 code=0 reason=exit
+16033:[LC-B] retire pid=103 denied=true service=(1, 1)
+16035:[LC-B] reap pid=103 denied=true service=(0, 0)
+16039:[LC-B] owner=103 incarnation=152 denied=true rows=(1, 1)->(0, 0)
+16055:[LC-B] retire pid=104 denied=true service=(1, 1)
+16057:[NATIVE-GROUP] terminal pid=104 incarnation=153 vm=224 code=0 reason=exit
+16059:[LC-B] retire pid=104 denied=true service=(1, 1)
+16061:[LC-B] reap pid=104 denied=true service=(0, 0)
+16065:[LC-B] owner=104 incarnation=153 denied=true rows=(1, 1)->(0, 0)
+16081:[LC-B] retire pid=105 denied=true service=(1, 1)
+16083:[NATIVE-GROUP] terminal pid=105 incarnation=154 vm=226 code=0 reason=exit
+16085:[LC-B] retire pid=105 denied=true service=(1, 1)
+16087:[LC-B] reap pid=105 denied=true service=(0, 0)
+16091:[LC-B] owner=105 incarnation=154 denied=true rows=(1, 1)->(0, 0)
+16107:[LC-B] retire pid=106 denied=true service=(1, 1)
+16109:[NATIVE-GROUP] terminal pid=106 incarnation=155 vm=228 code=0 reason=exit
+16111:[LC-B] retire pid=106 denied=true service=(1, 1)
+16113:[LC-B] reap pid=106 denied=true service=(0, 0)
+16117:[LC-B] owner=106 incarnation=155 denied=true rows=(1, 1)->(0, 0)
+16133:[LC-B] retire pid=107 denied=true service=(1, 1)
+16135:[NATIVE-GROUP] terminal pid=107 incarnation=156 vm=230 code=0 reason=exit
+16137:[LC-B] retire pid=107 denied=true service=(1, 1)
+16139:[LC-B] reap pid=107 denied=true service=(0, 0)
+16143:[LC-B] owner=107 incarnation=156 denied=true rows=(1, 1)->(0, 0)
+16159:[LC-B] retire pid=108 denied=true service=(1, 1)
+16161:[NATIVE-GROUP] terminal pid=108 incarnation=157 vm=232 code=0 reason=exit
+16163:[LC-B] retire pid=108 denied=true service=(1, 1)
+16165:[LC-B] reap pid=108 denied=true service=(0, 0)
+16169:[LC-B] owner=108 incarnation=157 denied=true rows=(1, 1)->(0, 0)
+16185:[LC-B] retire pid=109 denied=true service=(1, 1)
+16187:[NATIVE-GROUP] terminal pid=109 incarnation=158 vm=234 code=0 reason=exit
+16189:[LC-B] retire pid=109 denied=true service=(1, 1)
+16191:[LC-B] reap pid=109 denied=true service=(0, 0)
+16195:[LC-B] owner=109 incarnation=158 denied=true rows=(1, 1)->(0, 0)
+16211:[LC-B] retire pid=110 denied=true service=(1, 1)
+16213:[NATIVE-GROUP] terminal pid=110 incarnation=159 vm=236 code=0 reason=exit
+16215:[LC-B] retire pid=110 denied=true service=(1, 1)
+16217:[LC-B] reap pid=110 denied=true service=(0, 0)
+16221:[LC-B] owner=110 incarnation=159 denied=true rows=(1, 1)->(0, 0)
+16237:[LC-B] retire pid=111 denied=true service=(1, 1)
+16239:[NATIVE-GROUP] terminal pid=111 incarnation=160 vm=238 code=0 reason=exit
+16241:[LC-B] retire pid=111 denied=true service=(1, 1)
+16243:[LC-B] reap pid=111 denied=true service=(0, 0)
+16247:[LC-B] owner=111 incarnation=160 denied=true rows=(1, 1)->(0, 0)
+16263:[LC-B] retire pid=112 denied=true service=(1, 1)
+16265:[NATIVE-GROUP] terminal pid=112 incarnation=161 vm=240 code=0 reason=exit
+16267:[LC-B] retire pid=112 denied=true service=(1, 1)
+16269:[LC-B] reap pid=112 denied=true service=(0, 0)
+16273:[LC-B] owner=112 incarnation=161 denied=true rows=(1, 1)->(0, 0)
+16289:[LC-B] retire pid=113 denied=true service=(1, 1)
+16291:[NATIVE-GROUP] terminal pid=113 incarnation=162 vm=242 code=0 reason=exit
+16293:[LC-B] retire pid=113 denied=true service=(1, 1)
+16295:[LC-B] reap pid=113 denied=true service=(0, 0)
+16299:[LC-B] owner=113 incarnation=162 denied=true rows=(1, 1)->(0, 0)
+16315:[LC-B] retire pid=114 denied=true service=(1, 1)
+16317:[NATIVE-GROUP] terminal pid=114 incarnation=163 vm=244 code=0 reason=exit
+16319:[LC-B] retire pid=114 denied=true service=(1, 1)
+16321:[LC-B] reap pid=114 denied=true service=(0, 0)
+16325:[LC-B] owner=114 incarnation=163 denied=true rows=(1, 1)->(0, 0)
+16341:[LC-B] retire pid=115 denied=true service=(1, 1)
+16343:[NATIVE-GROUP] terminal pid=115 incarnation=164 vm=246 code=0 reason=exit
+16345:[LC-B] retire pid=115 denied=true service=(1, 1)
+16347:[LC-B] reap pid=115 denied=true service=(0, 0)
+16351:[LC-B] owner=115 incarnation=164 denied=true rows=(1, 1)->(0, 0)
+16367:[LC-B] retire pid=116 denied=true service=(1, 1)
+16369:[NATIVE-GROUP] terminal pid=116 incarnation=165 vm=248 code=0 reason=exit
+16371:[LC-B] retire pid=116 denied=true service=(1, 1)
+16373:[LC-B] reap pid=116 denied=true service=(0, 0)
+16377:[LC-B] owner=116 incarnation=165 denied=true rows=(1, 1)->(0, 0)
+16393:[LC-B] retire pid=117 denied=true service=(1, 1)
+16395:[NATIVE-GROUP] terminal pid=117 incarnation=166 vm=250 code=0 reason=exit
+16397:[LC-B] retire pid=117 denied=true service=(1, 1)
+16399:[LC-B] reap pid=117 denied=true service=(0, 0)
+16403:[LC-B] owner=117 incarnation=166 denied=true rows=(1, 1)->(0, 0)
+16419:[LC-B] retire pid=118 denied=true service=(1, 1)
+16421:[NATIVE-GROUP] terminal pid=118 incarnation=167 vm=252 code=0 reason=exit
+16423:[LC-B] retire pid=118 denied=true service=(1, 1)
+16425:[LC-B] reap pid=118 denied=true service=(0, 0)
+16429:[LC-B] owner=118 incarnation=167 denied=true rows=(1, 1)->(0, 0)
+16445:[LC-B] retire pid=119 denied=true service=(1, 1)
+16447:[NATIVE-GROUP] terminal pid=119 incarnation=168 vm=254 code=0 reason=exit
+16449:[LC-B] retire pid=119 denied=true service=(1, 1)
+16451:[LC-B] reap pid=119 denied=true service=(0, 0)
+16455:[LC-B] owner=119 incarnation=168 denied=true rows=(1, 1)->(0, 0)
+16471:[LC-B] retire pid=120 denied=true service=(1, 1)
+16473:[NATIVE-GROUP] terminal pid=120 incarnation=169 vm=256 code=0 reason=exit
+16475:[LC-B] retire pid=120 denied=true service=(1, 1)
+16477:[LC-B] reap pid=120 denied=true service=(0, 0)
+16481:[LC-B] owner=120 incarnation=169 denied=true rows=(1, 1)->(0, 0)
+16497:[LC-B] retire pid=121 denied=true service=(1, 1)
+16499:[NATIVE-GROUP] terminal pid=121 incarnation=170 vm=258 code=0 reason=exit
+16501:[LC-B] retire pid=121 denied=true service=(1, 1)
+16503:[LC-B] reap pid=121 denied=true service=(0, 0)
+16507:[LC-B] owner=121 incarnation=170 denied=true rows=(1, 1)->(0, 0)
+16523:[LC-B] retire pid=122 denied=true service=(1, 1)
+16525:[NATIVE-GROUP] terminal pid=122 incarnation=171 vm=260 code=0 reason=exit
+16527:[LC-B] retire pid=122 denied=true service=(1, 1)
+16529:[LC-B] reap pid=122 denied=true service=(0, 0)
+16533:[LC-B] owner=122 incarnation=171 denied=true rows=(1, 1)->(0, 0)
+16549:[LC-B] retire pid=123 denied=true service=(1, 1)
+16551:[NATIVE-GROUP] terminal pid=123 incarnation=172 vm=262 code=0 reason=exit
+16553:[LC-B] retire pid=123 denied=true service=(1, 1)
+16555:[LC-B] reap pid=123 denied=true service=(0, 0)
+16559:[LC-B] owner=123 incarnation=172 denied=true rows=(1, 1)->(0, 0)
+16575:[LC-B] retire pid=124 denied=true service=(1, 1)
+16577:[NATIVE-GROUP] terminal pid=124 incarnation=173 vm=264 code=0 reason=exit
+16579:[LC-B] retire pid=124 denied=true service=(1, 1)
+16581:[LC-B] reap pid=124 denied=true service=(0, 0)
+16585:[LC-B] owner=124 incarnation=173 denied=true rows=(1, 1)->(0, 0)
+16601:[LC-B] retire pid=125 denied=true service=(1, 1)
+16603:[NATIVE-GROUP] terminal pid=125 incarnation=174 vm=266 code=0 reason=exit
+16605:[LC-B] retire pid=125 denied=true service=(1, 1)
+16607:[LC-B] reap pid=125 denied=true service=(0, 0)
+16611:[LC-B] owner=125 incarnation=174 denied=true rows=(1, 1)->(0, 0)
+16627:[LC-B] retire pid=126 denied=true service=(1, 1)
+16629:[NATIVE-GROUP] terminal pid=126 incarnation=175 vm=268 code=0 reason=exit
+16631:[LC-B] retire pid=126 denied=true service=(1, 1)
+16633:[LC-B] reap pid=126 denied=true service=(0, 0)
+16637:[LC-B] owner=126 incarnation=175 denied=true rows=(1, 1)->(0, 0)
+16653:[LC-B] retire pid=127 denied=true service=(1, 1)
+16655:[NATIVE-GROUP] terminal pid=127 incarnation=176 vm=270 code=0 reason=exit
+16657:[LC-B] retire pid=127 denied=true service=(1, 1)
+16659:[LC-B] reap pid=127 denied=true service=(0, 0)
+16663:[LC-B] owner=127 incarnation=176 denied=true rows=(1, 1)->(0, 0)
+16679:[LC-B] retire pid=128 denied=true service=(1, 1)
+16681:[NATIVE-GROUP] terminal pid=128 incarnation=177 vm=272 code=0 reason=exit
+16683:[LC-B] retire pid=128 denied=true service=(1, 1)
+16685:[LC-B] reap pid=128 denied=true service=(0, 0)
+16689:[LC-B] owner=128 incarnation=177 denied=true rows=(1, 1)->(0, 0)
+16705:[LC-B] retire pid=129 denied=true service=(1, 1)
+16707:[NATIVE-GROUP] terminal pid=129 incarnation=178 vm=274 code=0 reason=exit
+16709:[LC-B] retire pid=129 denied=true service=(1, 1)
+16711:[LC-B] reap pid=129 denied=true service=(0, 0)
+16715:[LC-B] owner=129 incarnation=178 denied=true rows=(1, 1)->(0, 0)
+16731:[LC-B] retire pid=130 denied=true service=(1, 1)
+16733:[NATIVE-GROUP] terminal pid=130 incarnation=179 vm=276 code=0 reason=exit
+16735:[LC-B] retire pid=130 denied=true service=(1, 1)
+16737:[LC-B] reap pid=130 denied=true service=(0, 0)
+16741:[LC-B] owner=130 incarnation=179 denied=true rows=(1, 1)->(0, 0)
+16757:[LC-B] retire pid=131 denied=true service=(1, 1)
+16759:[NATIVE-GROUP] terminal pid=131 incarnation=180 vm=278 code=0 reason=exit
+16761:[LC-B] retire pid=131 denied=true service=(1, 1)
+16763:[LC-B] reap pid=131 denied=true service=(0, 0)
+16767:[LC-B] owner=131 incarnation=180 denied=true rows=(1, 1)->(0, 0)
+16783:[LC-B] retire pid=132 denied=true service=(1, 1)
+16785:[NATIVE-GROUP] terminal pid=132 incarnation=181 vm=280 code=0 reason=exit
+16787:[LC-B] retire pid=132 denied=true service=(1, 1)
+16789:[LC-B] reap pid=132 denied=true service=(0, 0)
+16793:[LC-B] owner=132 incarnation=181 denied=true rows=(1, 1)->(0, 0)
+16809:[LC-B] retire pid=133 denied=true service=(1, 1)
+16811:[NATIVE-GROUP] terminal pid=133 incarnation=182 vm=282 code=0 reason=exit
+16813:[LC-B] retire pid=133 denied=true service=(1, 1)
+16815:[LC-B] reap pid=133 denied=true service=(0, 0)
+16819:[LC-B] owner=133 incarnation=182 denied=true rows=(1, 1)->(0, 0)
+16835:[LC-B] retire pid=134 denied=true service=(1, 1)
+16837:[NATIVE-GROUP] terminal pid=134 incarnation=183 vm=284 code=0 reason=exit
+16839:[LC-B] retire pid=134 denied=true service=(1, 1)
+16841:[LC-B] reap pid=134 denied=true service=(0, 0)
+16845:[LC-B] owner=134 incarnation=183 denied=true rows=(1, 1)->(0, 0)
+16861:[LC-B] retire pid=135 denied=true service=(1, 1)
+16863:[NATIVE-GROUP] terminal pid=135 incarnation=184 vm=286 code=0 reason=exit
+16865:[LC-B] retire pid=135 denied=true service=(1, 1)
+16867:[LC-B] reap pid=135 denied=true service=(0, 0)
+16871:[LC-B] owner=135 incarnation=184 denied=true rows=(1, 1)->(0, 0)
+16887:[LC-B] retire pid=136 denied=true service=(1, 1)
+16889:[NATIVE-GROUP] terminal pid=136 incarnation=185 vm=288 code=0 reason=exit
+16891:[LC-B] retire pid=136 denied=true service=(1, 1)
+16893:[LC-B] reap pid=136 denied=true service=(0, 0)
+16897:[LC-B] owner=136 incarnation=185 denied=true rows=(1, 1)->(0, 0)
+16913:[LC-B] retire pid=137 denied=true service=(1, 1)
+16915:[NATIVE-GROUP] terminal pid=137 incarnation=186 vm=290 code=0 reason=exit
+16917:[LC-B] retire pid=137 denied=true service=(1, 1)
+16919:[LC-B] reap pid=137 denied=true service=(0, 0)
+16923:[LC-B] owner=137 incarnation=186 denied=true rows=(1, 1)->(0, 0)
+16939:[LC-B] retire pid=138 denied=true service=(1, 1)
+16941:[NATIVE-GROUP] terminal pid=138 incarnation=187 vm=292 code=0 reason=exit
+16943:[LC-B] retire pid=138 denied=true service=(1, 1)
+16945:[LC-B] reap pid=138 denied=true service=(0, 0)
+16949:[LC-B] owner=138 incarnation=187 denied=true rows=(1, 1)->(0, 0)
+16965:[LC-B] retire pid=139 denied=true service=(1, 1)
+16967:[NATIVE-GROUP] terminal pid=139 incarnation=188 vm=294 code=0 reason=exit
+16969:[LC-B] retire pid=139 denied=true service=(1, 1)
+16971:[LC-B] owner=139 incarnation=188 denied=true rows=(1, 1)->(0, 0)
+16972:[LC-B] reap pid=139 denied=true service=(0, 0)
+16991:[LC-B] retire pid=140 denied=true service=(1, 1)
+16993:[NATIVE-GROUP] terminal pid=140 incarnation=189 vm=296 code=0 reason=exit
+16995:[LC-B] retire pid=140 denied=true service=(1, 1)
+16997:[LC-B] reap pid=140 denied=true service=(0, 0)
+17001:[LC-B] owner=140 incarnation=189 denied=true rows=(1, 1)->(0, 0)
+17017:[LC-B] retire pid=141 denied=true service=(1, 1)
+17019:[NATIVE-GROUP] terminal pid=141 incarnation=190 vm=298 code=0 reason=exit
+17021:[LC-B] retire pid=141 denied=true service=(1, 1)
+17023:[LC-B] reap pid=141 denied=true service=(0, 0)
+17027:[LC-B] owner=141 incarnation=190 denied=true rows=(1, 1)->(0, 0)
+17043:[LC-B] retire pid=142 denied=true service=(1, 1)
+17045:[NATIVE-GROUP] terminal pid=142 incarnation=191 vm=300 code=0 reason=exit
+17047:[LC-B] retire pid=142 denied=true service=(1, 1)
+17049:[LC-B] reap pid=142 denied=true service=(0, 0)
+17053:[LC-B] owner=142 incarnation=191 denied=true rows=(1, 1)->(0, 0)
+17069:[LC-B] retire pid=143 denied=true service=(1, 1)
+17071:[NATIVE-GROUP] terminal pid=143 incarnation=192 vm=302 code=0 reason=exit
+17073:[LC-B] retire pid=143 denied=true service=(1, 1)
+17075:[LC-B] reap pid=143 denied=true service=(0, 0)
+17079:[LC-B] owner=143 incarnation=192 denied=true rows=(1, 1)->(0, 0)
+17095:[LC-B] retire pid=144 denied=true service=(1, 1)
+17097:[NATIVE-GROUP] terminal pid=144 incarnation=193 vm=304 code=0 reason=exit
+17099:[LC-B] retire pid=144 denied=true service=(1, 1)
+17101:[LC-B] reap pid=144 denied=true service=(0, 0)
+17105:[LC-B] owner=144 incarnation=193 denied=true rows=(1, 1)->(0, 0)
+17121:[LC-B] retire pid=145 denied=true service=(1, 1)
+17123:[NATIVE-GROUP] terminal pid=145 incarnation=194 vm=306 code=0 reason=exit
+17125:[LC-B] retire pid=145 denied=true service=(1, 1)
+17127:[LC-B] reap pid=145 denied=true service=(0, 0)
+17131:[LC-B] owner=145 incarnation=194 denied=true rows=(1, 1)->(0, 0)
+17147:[LC-B] retire pid=146 denied=true service=(1, 1)
+17149:[NATIVE-GROUP] terminal pid=146 incarnation=195 vm=308 code=0 reason=exit
+17151:[LC-B] retire pid=146 denied=true service=(1, 1)
+17153:[LC-B] reap pid=146 denied=true service=(0, 0)
+17157:[LC-B] owner=146 incarnation=195 denied=true rows=(1, 1)->(0, 0)
+17173:[LC-B] retire pid=147 denied=true service=(1, 1)
+17175:[NATIVE-GROUP] terminal pid=147 incarnation=196 vm=310 code=0 reason=exit
+17177:[LC-B] retire pid=147 denied=true service=(1, 1)
+17179:[LC-B] reap pid=147 denied=true service=(0, 0)
+17183:[LC-B] owner=147 incarnation=196 denied=true rows=(1, 1)->(0, 0)
+17199:[LC-B] retire pid=148 denied=true service=(1, 1)
+17201:[NATIVE-GROUP] terminal pid=148 incarnation=197 vm=312 code=0 reason=exit
+17203:[LC-B] retire pid=148 denied=true service=(1, 1)
+17205:[LC-B] reap pid=148 denied=true service=(0, 0)
+17209:[LC-B] owner=148 incarnation=197 denied=true rows=(1, 1)->(0, 0)
+17225:[LC-B] retire pid=149 denied=true service=(1, 1)
+17227:[NATIVE-GROUP] terminal pid=149 incarnation=198 vm=314 code=0 reason=exit
+17229:[LC-B] retire pid=149 denied=true service=(1, 1)
+17231:[LC-B] reap pid=149 denied=true service=(0, 0)
+17235:[LC-B] owner=149 incarnation=198 denied=true rows=(1, 1)->(0, 0)
+17251:[LC-B] retire pid=150 denied=true service=(1, 1)
+17253:[NATIVE-GROUP] terminal pid=150 incarnation=199 vm=316 code=0 reason=exit
+17255:[LC-B] retire pid=150 denied=true service=(1, 1)
+17257:[LC-B] reap pid=150 denied=true service=(0, 0)
+17261:[LC-B] owner=150 incarnation=199 denied=true rows=(1, 1)->(0, 0)
+17277:[LC-B] retire pid=151 denied=true service=(1, 1)
+17279:[NATIVE-GROUP] terminal pid=151 incarnation=200 vm=318 code=0 reason=exit
+17281:[LC-B] retire pid=151 denied=true service=(1, 1)
+17283:[LC-B] reap pid=151 denied=true service=(0, 0)
+17287:[LC-B] owner=151 incarnation=200 denied=true rows=(1, 1)->(0, 0)
+17303:[LC-B] retire pid=152 denied=true service=(1, 1)
+17305:[NATIVE-GROUP] terminal pid=152 incarnation=201 vm=320 code=0 reason=exit
+17307:[LC-B] retire pid=152 denied=true service=(1, 1)
+17309:[LC-B] reap pid=152 denied=true service=(0, 0)
+17313:[LC-B] owner=152 incarnation=201 denied=true rows=(1, 1)->(0, 0)
+17329:[LC-B] retire pid=153 denied=true service=(1, 1)
+17331:[NATIVE-GROUP] terminal pid=153 incarnation=202 vm=322 code=0 reason=exit
+17333:[LC-B] retire pid=153 denied=true service=(1, 1)
+17335:[LC-B] reap pid=153 denied=true service=(0, 0)
+17339:[LC-B] owner=153 incarnation=202 denied=true rows=(1, 1)->(0, 0)
+17355:[LC-B] retire pid=154 denied=true service=(1, 1)
+17357:[NATIVE-GROUP] terminal pid=154 incarnation=203 vm=324 code=0 reason=exit
+17359:[LC-B] retire pid=154 denied=true service=(1, 1)
+17361:[LC-B] reap pid=154 denied=true service=(0, 0)
+17365:[LC-B] owner=154 incarnation=203 denied=true rows=(1, 1)->(0, 0)
+17381:[LC-B] retire pid=155 denied=true service=(1, 1)
+17383:[NATIVE-GROUP] terminal pid=155 incarnation=204 vm=326 code=0 reason=exit
+17385:[LC-B] retire pid=155 denied=true service=(1, 1)
+17387:[LC-B] reap pid=155 denied=true service=(0, 0)
+17391:[LC-B] owner=155 incarnation=204 denied=true rows=(1, 1)->(0, 0)
+17407:[LC-B] retire pid=156 denied=true service=(1, 1)
+17409:[NATIVE-GROUP] terminal pid=156 incarnation=205 vm=328 code=0 reason=exit
+17411:[LC-B] retire pid=156 denied=true service=(1, 1)
+17413:[LC-B] reap pid=156 denied=true service=(0, 0)
+17417:[LC-B] owner=156 incarnation=205 denied=true rows=(1, 1)->(0, 0)
+17433:[LC-B] retire pid=157 denied=true service=(1, 1)
+17435:[NATIVE-GROUP] terminal pid=157 incarnation=206 vm=330 code=0 reason=exit
+17437:[LC-B] retire pid=157 denied=true service=(1, 1)
+17439:[LC-B] reap pid=157 denied=true service=(0, 0)
+17443:[LC-B] owner=157 incarnation=206 denied=true rows=(1, 1)->(0, 0)
+17459:[LC-B] retire pid=158 denied=true service=(1, 1)
+17461:[NATIVE-GROUP] terminal pid=158 incarnation=207 vm=332 code=0 reason=exit
+17463:[LC-B] retire pid=158 denied=true service=(1, 1)
+17465:[LC-B] reap pid=158 denied=true service=(0, 0)
+17469:[LC-B] owner=158 incarnation=207 denied=true rows=(1, 1)->(0, 0)
+17485:[LC-B] retire pid=159 denied=true service=(1, 1)
+17487:[NATIVE-GROUP] terminal pid=159 incarnation=208 vm=334 code=0 reason=exit
+17489:[LC-B] retire pid=159 denied=true service=(1, 1)
+17491:[LC-B] reap pid=159 denied=true service=(0, 0)
+17495:[LC-B] owner=159 incarnation=208 denied=true rows=(1, 1)->(0, 0)
+17511:[LC-B] retire pid=160 denied=true service=(1, 1)
+17513:[NATIVE-GROUP] terminal pid=160 incarnation=209 vm=336 code=0 reason=exit
+17515:[LC-B] retire pid=160 denied=true service=(1, 1)
+17517:[LC-B] reap pid=160 denied=true service=(0, 0)
+17521:[LC-B] owner=160 incarnation=209 denied=true rows=(1, 1)->(0, 0)
+17537:[LC-B] retire pid=161 denied=true service=(1, 1)
+17539:[NATIVE-GROUP] terminal pid=161 incarnation=210 vm=338 code=0 reason=exit
+17541:[LC-B] retire pid=161 denied=true service=(1, 1)
+17543:[LC-B] reap pid=161 denied=true service=(0, 0)
+17547:[LC-B] owner=161 incarnation=210 denied=true rows=(1, 1)->(0, 0)
+17563:[LC-B] retire pid=162 denied=true service=(1, 1)
+17565:[NATIVE-GROUP] terminal pid=162 incarnation=211 vm=340 code=0 reason=exit
+17567:[LC-B] retire pid=162 denied=true service=(1, 1)
+17569:[LC-B] reap pid=162 denied=true service=(0, 0)
+17573:[LC-B] owner=162 incarnation=211 denied=true rows=(1, 1)->(0, 0)
+17589:[LC-B] retire pid=163 denied=true service=(1, 1)
+17591:[NATIVE-GROUP] terminal pid=163 incarnation=212 vm=342 code=0 reason=exit
+17593:[LC-B] retire pid=163 denied=true service=(1, 1)
+17595:[LC-B] reap pid=163 denied=true service=(0, 0)
+17599:[LC-B] owner=163 incarnation=212 denied=true rows=(1, 1)->(0, 0)
+17615:[LC-B] retire pid=164 denied=true service=(1, 1)
+17617:[NATIVE-GROUP] terminal pid=164 incarnation=213 vm=344 code=0 reason=exit
+17619:[LC-B] retire pid=164 denied=true service=(1, 1)
+17621:[LC-B] reap pid=164 denied=true service=(0, 0)
+17625:[LC-B] owner=164 incarnation=213 denied=true rows=(1, 1)->(0, 0)
+17641:[LC-B] retire pid=165 denied=true service=(1, 1)
+17643:[NATIVE-GROUP] terminal pid=165 incarnation=214 vm=346 code=0 reason=exit
+17645:[LC-B] retire pid=165 denied=true service=(1, 1)
+17647:[LC-B] reap pid=165 denied=true service=(0, 0)
+17651:[LC-B] owner=165 incarnation=214 denied=true rows=(1, 1)->(0, 0)
+17667:[LC-B] retire pid=166 denied=true service=(1, 1)
+17669:[NATIVE-GROUP] terminal pid=166 incarnation=215 vm=348 code=0 reason=exit
+17671:[LC-B] retire pid=166 denied=true service=(1, 1)
+17673:[LC-B] reap pid=166 denied=true service=(0, 0)
+17677:[LC-B] owner=166 incarnation=215 denied=true rows=(1, 1)->(0, 0)
+17693:[LC-B] retire pid=167 denied=true service=(1, 1)
+17695:[NATIVE-GROUP] terminal pid=167 incarnation=216 vm=350 code=0 reason=exit
+17697:[LC-B] retire pid=167 denied=true service=(1, 1)
+17699:[LC-B] reap pid=167 denied=true service=(0, 0)
+17703:[LC-B] owner=167 incarnation=216 denied=true rows=(1, 1)->(0, 0)
+17719:[LC-B] retire pid=168 denied=true service=(1, 1)
+17721:[NATIVE-GROUP] terminal pid=168 incarnation=217 vm=352 code=0 reason=exit
+17723:[LC-B] retire pid=168 denied=true service=(1, 1)
+17725:[LC-B] reap pid=168 denied=true service=(0, 0)
+17729:[LC-B] owner=168 incarnation=217 denied=true rows=(1, 1)->(0, 0)
+17745:[LC-B] retire pid=169 denied=true service=(1, 1)
+17747:[NATIVE-GROUP] terminal pid=169 incarnation=218 vm=354 code=0 reason=exit
+17749:[LC-B] retire pid=169 denied=true service=(1, 1)
+17751:[LC-B] reap pid=169 denied=true service=(0, 0)
+17755:[LC-B] owner=169 incarnation=218 denied=true rows=(1, 1)->(0, 0)
+17771:[LC-B] retire pid=170 denied=true service=(1, 1)
+17773:[NATIVE-GROUP] terminal pid=170 incarnation=219 vm=356 code=0 reason=exit
+17775:[LC-B] retire pid=170 denied=true service=(1, 1)
+17777:[LC-B] reap pid=170 denied=true service=(0, 0)
+17781:[LC-B] owner=170 incarnation=219 denied=true rows=(1, 1)->(0, 0)
+17797:[LC-B] retire pid=171 denied=true service=(1, 1)
+17799:[NATIVE-GROUP] terminal pid=171 incarnation=220 vm=358 code=0 reason=exit
+17801:[LC-B] retire pid=171 denied=true service=(1, 1)
+17803:[LC-B] reap pid=171 denied=true service=(0, 0)
+17807:[LC-B] owner=171 incarnation=220 denied=true rows=(1, 1)->(0, 0)
+17823:[LC-B] retire pid=172 denied=true service=(1, 1)
+17825:[NATIVE-GROUP] terminal pid=172 incarnation=221 vm=360 code=0 reason=exit
+17827:[LC-B] retire pid=172 denied=true service=(1, 1)
+17829:[LC-B] reap pid=172 denied=true service=(0, 0)
+17833:[LC-B] owner=172 incarnation=221 denied=true rows=(1, 1)->(0, 0)
+17849:[LC-B] retire pid=173 denied=true service=(1, 1)
+17851:[NATIVE-GROUP] terminal pid=173 incarnation=222 vm=362 code=0 reason=exit
+17853:[LC-B] retire pid=173 denied=true service=(1, 1)
+17855:[LC-B] reap pid=173 denied=true service=(0, 0)
+17859:[LC-B] owner=173 incarnation=222 denied=true rows=(1, 1)->(0, 0)
+17875:[LC-B] retire pid=174 denied=true service=(1, 1)
+17877:[NATIVE-GROUP] terminal pid=174 incarnation=223 vm=364 code=0 reason=exit
+17879:[LC-B] retire pid=174 denied=true service=(1, 1)
+17881:[LC-B] reap pid=174 denied=true service=(0, 0)
+17885:[LC-B] owner=174 incarnation=223 denied=true rows=(1, 1)->(0, 0)
+17901:[LC-B] retire pid=175 denied=true service=(1, 1)
+17903:[NATIVE-GROUP] terminal pid=175 incarnation=224 vm=366 code=0 reason=exit
+17905:[LC-B] retire pid=175 denied=true service=(1, 1)
+17907:[LC-B] reap pid=175 denied=true service=(0, 0)
+17911:[LC-B] owner=175 incarnation=224 denied=true rows=(1, 1)->(0, 0)
+17927:[LC-B] retire pid=176 denied=true service=(1, 1)
+17929:[NATIVE-GROUP] terminal pid=176 incarnation=225 vm=368 code=0 reason=exit
+17931:[LC-B] retire pid=176 denied=true service=(1, 1)
+17933:[LC-B] reap pid=176 denied=true service=(0, 0)
+17937:[LC-B] owner=176 incarnation=225 denied=true rows=(1, 1)->(0, 0)
+17953:[LC-B] retire pid=177 denied=true service=(1, 1)
+17955:[NATIVE-GROUP] terminal pid=177 incarnation=226 vm=370 code=0 reason=exit
+17957:[LC-B] retire pid=177 denied=true service=(1, 1)
+17959:[LC-B] reap pid=177 denied=true service=(0, 0)
+17963:[LC-B] owner=177 incarnation=226 denied=true rows=(1, 1)->(0, 0)
+17979:[LC-B] retire pid=178 denied=true service=(1, 1)
+17981:[NATIVE-GROUP] terminal pid=178 incarnation=227 vm=372 code=0 reason=exit
+17983:[LC-B] retire pid=178 denied=true service=(1, 1)
+17985:[LC-B] reap pid=178 denied=true service=(0, 0)
+17989:[LC-B] owner=178 incarnation=227 denied=true rows=(1, 1)->(0, 0)
+18005:[LC-B] retire pid=179 denied=true service=(1, 1)
+18007:[NATIVE-GROUP] terminal pid=179 incarnation=228 vm=374 code=0 reason=exit
+18009:[LC-B] retire pid=179 denied=true service=(1, 1)
+18011:[LC-B] reap pid=179 denied=true service=(0, 0)
+18015:[LC-B] owner=179 incarnation=228 denied=true rows=(1, 1)->(0, 0)
+18031:[LC-B] retire pid=180 denied=true service=(1, 1)
+18033:[NATIVE-GROUP] terminal pid=180 incarnation=229 vm=376 code=0 reason=exit
+18035:[LC-B] retire pid=180 denied=true service=(1, 1)
+18037:[LC-B] reap pid=180 denied=true service=(0, 0)
+18041:[LC-B] owner=180 incarnation=229 denied=true rows=(1, 1)->(0, 0)
+18057:[LC-B] retire pid=181 denied=true service=(1, 1)
+18059:[NATIVE-GROUP] terminal pid=181 incarnation=230 vm=378 code=0 reason=exit
+18061:[LC-B] retire pid=181 denied=true service=(1, 1)
+18063:[LC-B] reap pid=181 denied=true service=(0, 0)
+18067:[LC-B] owner=181 incarnation=230 denied=true rows=(1, 1)->(0, 0)
+18083:[LC-B] retire pid=182 denied=true service=(1, 1)
+18085:[NATIVE-GROUP] terminal pid=182 incarnation=231 vm=380 code=0 reason=exit
+18087:[LC-B] retire pid=182 denied=true service=(1, 1)
+18089:[LC-B] reap pid=182 denied=true service=(0, 0)
+18093:[LC-B] owner=182 incarnation=231 denied=true rows=(1, 1)->(0, 0)
+18109:[LC-B] retire pid=183 denied=true service=(1, 1)
+18111:[NATIVE-GROUP] terminal pid=183 incarnation=232 vm=382 code=0 reason=exit
+18113:[LC-B] retire pid=183 denied=true service=(1, 1)
+18115:[LC-B] reap pid=183 denied=true service=(0, 0)
+18119:[LC-B] owner=183 incarnation=232 denied=true rows=(1, 1)->(0, 0)
+18135:[LC-B] retire pid=184 denied=true service=(1, 1)
+18137:[NATIVE-GROUP] terminal pid=184 incarnation=233 vm=384 code=0 reason=exit
+18139:[LC-B] retire pid=184 denied=true service=(1, 1)
+18141:[LC-B] reap pid=184 denied=true service=(0, 0)
+18145:[LC-B] owner=184 incarnation=233 denied=true rows=(1, 1)->(0, 0)
+18161:[LC-B] retire pid=185 denied=true service=(1, 1)
+18163:[NATIVE-GROUP] terminal pid=185 incarnation=234 vm=386 code=0 reason=exit
+18165:[LC-B] retire pid=185 denied=true service=(1, 1)
+18167:[LC-B] reap pid=185 denied=true service=(0, 0)
+18171:[LC-B] owner=185 incarnation=234 denied=true rows=(1, 1)->(0, 0)
+18187:[LC-B] retire pid=186 denied=true service=(1, 1)
+18189:[NATIVE-GROUP] terminal pid=186 incarnation=235 vm=388 code=0 reason=exit
+18191:[LC-B] retire pid=186 denied=true service=(1, 1)
+18193:[LC-B] reap pid=186 denied=true service=(0, 0)
+18197:[LC-B] owner=186 incarnation=235 denied=true rows=(1, 1)->(0, 0)
+18213:[LC-B] retire pid=187 denied=true service=(1, 1)
+18215:[NATIVE-GROUP] terminal pid=187 incarnation=236 vm=390 code=0 reason=exit
+18217:[LC-B] retire pid=187 denied=true service=(1, 1)
+18219:[LC-B] reap pid=187 denied=true service=(0, 0)
+18223:[LC-B] owner=187 incarnation=236 denied=true rows=(1, 1)->(0, 0)
+18239:[LC-B] retire pid=188 denied=true service=(1, 1)
+18241:[NATIVE-GROUP] terminal pid=188 incarnation=237 vm=392 code=0 reason=exit
+18243:[LC-B] retire pid=188 denied=true service=(1, 1)
+18245:[LC-B] reap pid=188 denied=true service=(0, 0)
+18249:[LC-B] owner=188 incarnation=237 denied=true rows=(1, 1)->(0, 0)
+18265:[LC-B] retire pid=189 denied=true service=(1, 1)
+18267:[NATIVE-GROUP] terminal pid=189 incarnation=238 vm=394 code=0 reason=exit
+18269:[LC-B] retire pid=189 denied=true service=(1, 1)
+18271:[LC-B] reap pid=189 denied=true service=(0, 0)
+18275:[LC-B] owner=189 incarnation=238 denied=true rows=(1, 1)->(0, 0)
+18291:[LC-B] retire pid=190 denied=true service=(1, 1)
+18293:[NATIVE-GROUP] terminal pid=190 incarnation=239 vm=396 code=0 reason=exit
+18295:[LC-B] retire pid=190 denied=true service=(1, 1)
+18297:[LC-B] reap pid=190 denied=true service=(0, 0)
+18301:[LC-B] owner=190 incarnation=239 denied=true rows=(1, 1)->(0, 0)
+18317:[LC-B] retire pid=191 denied=true service=(1, 1)
+18319:[NATIVE-GROUP] terminal pid=191 incarnation=240 vm=398 code=0 reason=exit
+18321:[LC-B] retire pid=191 denied=true service=(1, 1)
+18323:[LC-B] reap pid=191 denied=true service=(0, 0)
+18327:[LC-B] owner=191 incarnation=240 denied=true rows=(1, 1)->(0, 0)
+18343:[LC-B] retire pid=192 denied=true service=(1, 1)
+18345:[NATIVE-GROUP] terminal pid=192 incarnation=241 vm=400 code=0 reason=exit
+18347:[LC-B] retire pid=192 denied=true service=(1, 1)
+18349:[LC-B] reap pid=192 denied=true service=(0, 0)
+18353:[LC-B] owner=192 incarnation=241 denied=true rows=(1, 1)->(0, 0)
+18369:[LC-B] retire pid=193 denied=true service=(1, 1)
+18371:[NATIVE-GROUP] terminal pid=193 incarnation=242 vm=402 code=0 reason=exit
+18373:[LC-B] retire pid=193 denied=true service=(1, 1)
+18375:[LC-B] reap pid=193 denied=true service=(0, 0)
+18379:[LC-B] owner=193 incarnation=242 denied=true rows=(1, 1)->(0, 0)
+18395:[LC-B] retire pid=194 denied=true service=(1, 1)
+18397:[NATIVE-GROUP] terminal pid=194 incarnation=243 vm=404 code=0 reason=exit
+18399:[LC-B] retire pid=194 denied=true service=(1, 1)
+18401:[LC-B] reap pid=194 denied=true service=(0, 0)
+18405:[LC-B] owner=194 incarnation=243 denied=true rows=(1, 1)->(0, 0)
+18421:[LC-B] retire pid=195 denied=true service=(1, 1)
+18423:[NATIVE-GROUP] terminal pid=195 incarnation=244 vm=406 code=0 reason=exit
+18425:[LC-B] retire pid=195 denied=true service=(1, 1)
+18427:[LC-B] reap pid=195 denied=true service=(0, 0)
+18431:[LC-B] owner=195 incarnation=244 denied=true rows=(1, 1)->(0, 0)
+18447:[LC-B] retire pid=196 denied=true service=(1, 1)
+18449:[NATIVE-GROUP] terminal pid=196 incarnation=245 vm=408 code=0 reason=exit
+18451:[LC-B] retire pid=196 denied=true service=(1, 1)
+18453:[LC-B] reap pid=196 denied=true service=(0, 0)
+18457:[LC-B] owner=196 incarnation=245 denied=true rows=(1, 1)->(0, 0)
+18473:[LC-B] retire pid=197 denied=true service=(1, 1)
+18475:[NATIVE-GROUP] terminal pid=197 incarnation=246 vm=410 code=0 reason=exit
+18477:[LC-B] retire pid=197 denied=true service=(1, 1)
+18479:[LC-B] reap pid=197 denied=true service=(0, 0)
+18483:[LC-B] owner=197 incarnation=246 denied=true rows=(1, 1)->(0, 0)
+18499:[LC-B] retire pid=198 denied=true service=(1, 1)
+18501:[NATIVE-GROUP] terminal pid=198 incarnation=247 vm=412 code=0 reason=exit
+18503:[LC-B] retire pid=198 denied=true service=(1, 1)
+18505:[LC-B] reap pid=198 denied=true service=(0, 0)
+18509:[LC-B] owner=198 incarnation=247 denied=true rows=(1, 1)->(0, 0)
+18525:[LC-B] retire pid=199 denied=true service=(1, 1)
+18527:[NATIVE-GROUP] terminal pid=199 incarnation=248 vm=414 code=0 reason=exit
+18529:[LC-B] retire pid=199 denied=true service=(1, 1)
+18531:[LC-B] reap pid=199 denied=true service=(0, 0)
+18535:[LC-B] owner=199 incarnation=248 denied=true rows=(1, 1)->(0, 0)
+18551:[LC-B] retire pid=200 denied=true service=(1, 1)
+18553:[NATIVE-GROUP] terminal pid=200 incarnation=249 vm=416 code=0 reason=exit
+18555:[LC-B] retire pid=200 denied=true service=(1, 1)
+18557:[LC-B] reap pid=200 denied=true service=(0, 0)
+18561:[LC-B] owner=200 incarnation=249 denied=true rows=(1, 1)->(0, 0)
+18577:[LC-B] retire pid=201 denied=true service=(1, 1)
+18579:[NATIVE-GROUP] terminal pid=201 incarnation=250 vm=418 code=0 reason=exit
+18581:[LC-B] retire pid=201 denied=true service=(1, 1)
+18583:[LC-B] reap pid=201 denied=true service=(0, 0)
+18587:[LC-B] owner=201 incarnation=250 denied=true rows=(1, 1)->(0, 0)
+18603:[LC-B] retire pid=202 denied=true service=(1, 1)
+18605:[NATIVE-GROUP] terminal pid=202 incarnation=251 vm=420 code=0 reason=exit
+18607:[LC-B] retire pid=202 denied=true service=(1, 1)
+18609:[LC-B] owner=202 incarnation=251 denied=true rows=(1, 1)->(0, 0)
+18610:[LC-B] reap pid=202 denied=true service=(0, 0)
+18629:[LC-B] retire pid=203 denied=true service=(1, 1)
+18631:[NATIVE-GROUP] terminal pid=203 incarnation=252 vm=422 code=0 reason=exit
+18633:[LC-B] retire pid=203 denied=true service=(1, 1)
+18635:[LC-B] reap pid=203 denied=true service=(0, 0)
+18639:[LC-B] owner=203 incarnation=252 denied=true rows=(1, 1)->(0, 0)
+18655:[LC-B] retire pid=204 denied=true service=(1, 1)
+18657:[NATIVE-GROUP] terminal pid=204 incarnation=253 vm=424 code=0 reason=exit
+18659:[LC-B] retire pid=204 denied=true service=(1, 1)
+18661:[LC-B] reap pid=204 denied=true service=(0, 0)
+18665:[LC-B] owner=204 incarnation=253 denied=true rows=(1, 1)->(0, 0)
+18681:[LC-B] retire pid=205 denied=true service=(1, 1)
+18683:[NATIVE-GROUP] terminal pid=205 incarnation=254 vm=426 code=0 reason=exit
+18685:[LC-B] retire pid=205 denied=true service=(1, 1)
+18687:[LC-B] reap pid=205 denied=true service=(0, 0)
+18691:[LC-B] owner=205 incarnation=254 denied=true rows=(1, 1)->(0, 0)
+18707:[LC-B] retire pid=206 denied=true service=(1, 1)
+18709:[NATIVE-GROUP] terminal pid=206 incarnation=255 vm=428 code=0 reason=exit
+18711:[LC-B] retire pid=206 denied=true service=(1, 1)
+18713:[LC-B] reap pid=206 denied=true service=(0, 0)
+18717:[LC-B] owner=206 incarnation=255 denied=true rows=(1, 1)->(0, 0)
+18733:[LC-B] retire pid=207 denied=true service=(1, 1)
+18735:[NATIVE-GROUP] terminal pid=207 incarnation=256 vm=430 code=0 reason=exit
+18737:[LC-B] retire pid=207 denied=true service=(1, 1)
+18739:[LC-B] reap pid=207 denied=true service=(0, 0)
+18743:[LC-B] owner=207 incarnation=256 denied=true rows=(1, 1)->(0, 0)
+18759:[LC-B] retire pid=208 denied=true service=(1, 1)
+18761:[NATIVE-GROUP] terminal pid=208 incarnation=257 vm=432 code=0 reason=exit
+18763:[LC-B] retire pid=208 denied=true service=(1, 1)
+18765:[LC-B] reap pid=208 denied=true service=(0, 0)
+18769:[LC-B] owner=208 incarnation=257 denied=true rows=(1, 1)->(0, 0)
+18785:[LC-B] retire pid=209 denied=true service=(1, 1)
+18787:[NATIVE-GROUP] terminal pid=209 incarnation=258 vm=434 code=0 reason=exit
+18789:[LC-B] retire pid=209 denied=true service=(1, 1)
+18791:[LC-B] reap pid=209 denied=true service=(0, 0)
+18795:[LC-B] owner=209 incarnation=258 denied=true rows=(1, 1)->(0, 0)
+18811:[LC-B] retire pid=210 denied=true service=(1, 1)
+18813:[NATIVE-GROUP] terminal pid=210 incarnation=259 vm=436 code=0 reason=exit
+18815:[LC-B] retire pid=210 denied=true service=(1, 1)
+18817:[LC-B] reap pid=210 denied=true service=(0, 0)
+18821:[LC-B] owner=210 incarnation=259 denied=true rows=(1, 1)->(0, 0)
+18837:[LC-B] retire pid=211 denied=true service=(1, 1)
+18839:[NATIVE-GROUP] terminal pid=211 incarnation=260 vm=438 code=0 reason=exit
+18841:[LC-B] retire pid=211 denied=true service=(1, 1)
+18843:[LC-B] reap pid=211 denied=true service=(0, 0)
+18847:[LC-B] owner=211 incarnation=260 denied=true rows=(1, 1)->(0, 0)
+18863:[LC-B] retire pid=212 denied=true service=(1, 1)
+18865:[NATIVE-GROUP] terminal pid=212 incarnation=261 vm=440 code=0 reason=exit
+18867:[LC-B] retire pid=212 denied=true service=(1, 1)
+18869:[LC-B] reap pid=212 denied=true service=(0, 0)
+18873:[LC-B] owner=212 incarnation=261 denied=true rows=(1, 1)->(0, 0)
+18889:[LC-B] retire pid=213 denied=true service=(1, 1)
+18891:[NATIVE-GROUP] terminal pid=213 incarnation=262 vm=442 code=0 reason=exit
+18893:[LC-B] retire pid=213 denied=true service=(1, 1)
+18895:[LC-B] reap pid=213 denied=true service=(0, 0)
+18899:[LC-B] owner=213 incarnation=262 denied=true rows=(1, 1)->(0, 0)
+18915:[LC-B] retire pid=214 denied=true service=(1, 1)
+18917:[NATIVE-GROUP] terminal pid=214 incarnation=263 vm=444 code=0 reason=exit
+18919:[LC-B] retire pid=214 denied=true service=(1, 1)
+18921:[LC-B] reap pid=214 denied=true service=(0, 0)
+18925:[LC-B] owner=214 incarnation=263 denied=true rows=(1, 1)->(0, 0)
+18941:[LC-B] retire pid=215 denied=true service=(1, 1)
+18943:[NATIVE-GROUP] terminal pid=215 incarnation=264 vm=446 code=0 reason=exit
+18945:[LC-B] retire pid=215 denied=true service=(1, 1)
+18947:[LC-B] reap pid=215 denied=true service=(0, 0)
+18951:[LC-B] owner=215 incarnation=264 denied=true rows=(1, 1)->(0, 0)
+18967:[LC-B] retire pid=216 denied=true service=(1, 1)
+18969:[NATIVE-GROUP] terminal pid=216 incarnation=265 vm=448 code=0 reason=exit
+18971:[LC-B] retire pid=216 denied=true service=(1, 1)
+18973:[LC-B] reap pid=216 denied=true service=(0, 0)
+18977:[LC-B] owner=216 incarnation=265 denied=true rows=(1, 1)->(0, 0)
+18993:[LC-B] retire pid=217 denied=true service=(1, 1)
+18995:[NATIVE-GROUP] terminal pid=217 incarnation=266 vm=450 code=0 reason=exit
+18997:[LC-B] retire pid=217 denied=true service=(1, 1)
+18999:[LC-B] reap pid=217 denied=true service=(0, 0)
+19003:[LC-B] owner=217 incarnation=266 denied=true rows=(1, 1)->(0, 0)
+19019:[LC-B] retire pid=218 denied=true service=(1, 1)
+19021:[NATIVE-GROUP] terminal pid=218 incarnation=267 vm=452 code=0 reason=exit
+19023:[LC-B] retire pid=218 denied=true service=(1, 1)
+19025:[LC-B] reap pid=218 denied=true service=(0, 0)
+19029:[LC-B] owner=218 incarnation=267 denied=true rows=(1, 1)->(0, 0)
+19045:[LC-B] retire pid=219 denied=true service=(1, 1)
+19047:[NATIVE-GROUP] terminal pid=219 incarnation=268 vm=454 code=0 reason=exit
+19049:[LC-B] retire pid=219 denied=true service=(1, 1)
+19051:[LC-B] reap pid=219 denied=true service=(0, 0)
+19055:[LC-B] owner=219 incarnation=268 denied=true rows=(1, 1)->(0, 0)
+19071:[LC-B] retire pid=220 denied=true service=(1, 1)
+19073:[NATIVE-GROUP] terminal pid=220 incarnation=269 vm=456 code=0 reason=exit
+19075:[LC-B] retire pid=220 denied=true service=(1, 1)
+19077:[LC-B] reap pid=220 denied=true service=(0, 0)
+19081:[LC-B] owner=220 incarnation=269 denied=true rows=(1, 1)->(0, 0)
+19097:[LC-B] retire pid=221 denied=true service=(1, 1)
+19099:[NATIVE-GROUP] terminal pid=221 incarnation=270 vm=458 code=0 reason=exit
+19101:[LC-B] retire pid=221 denied=true service=(1, 1)
+19103:[LC-B] reap pid=221 denied=true service=(0, 0)
+19107:[LC-B] owner=221 incarnation=270 denied=true rows=(1, 1)->(0, 0)
+19123:[LC-B] retire pid=222 denied=true service=(1, 1)
+19125:[NATIVE-GROUP] terminal pid=222 incarnation=271 vm=460 code=0 reason=exit
+19127:[LC-B] retire pid=222 denied=true service=(1, 1)
+19129:[LC-B] reap pid=222 denied=true service=(0, 0)
+19133:[LC-B] owner=222 incarnation=271 denied=true rows=(1, 1)->(0, 0)
+19149:[LC-B] retire pid=223 denied=true service=(1, 1)
+19151:[NATIVE-GROUP] terminal pid=223 incarnation=272 vm=462 code=0 reason=exit
+19153:[LC-B] retire pid=223 denied=true service=(1, 1)
+19155:[LC-B] reap pid=223 denied=true service=(0, 0)
+19159:[LC-B] owner=223 incarnation=272 denied=true rows=(1, 1)->(0, 0)
+19175:[LC-B] retire pid=224 denied=true service=(1, 1)
+19177:[NATIVE-GROUP] terminal pid=224 incarnation=273 vm=464 code=0 reason=exit
+19179:[LC-B] retire pid=224 denied=true service=(1, 1)
+19181:[LC-B] reap pid=224 denied=true service=(0, 0)
+19185:[LC-B] owner=224 incarnation=273 denied=true rows=(1, 1)->(0, 0)
+19201:[LC-B] retire pid=225 denied=true service=(1, 1)
+19203:[NATIVE-GROUP] terminal pid=225 incarnation=274 vm=466 code=0 reason=exit
+19205:[LC-B] retire pid=225 denied=true service=(1, 1)
+19207:[LC-B] reap pid=225 denied=true service=(0, 0)
+19211:[LC-B] owner=225 incarnation=274 denied=true rows=(1, 1)->(0, 0)
+19227:[LC-B] retire pid=226 denied=true service=(1, 1)
+19229:[NATIVE-GROUP] terminal pid=226 incarnation=275 vm=468 code=0 reason=exit
+19231:[LC-B] retire pid=226 denied=true service=(1, 1)
+19233:[LC-B] reap pid=226 denied=true service=(0, 0)
+19237:[LC-B] owner=226 incarnation=275 denied=true rows=(1, 1)->(0, 0)
+19253:[LC-B] retire pid=227 denied=true service=(1, 1)
+19255:[NATIVE-GROUP] terminal pid=227 incarnation=276 vm=470 code=0 reason=exit
+19257:[LC-B] retire pid=227 denied=true service=(1, 1)
+19259:[LC-B] reap pid=227 denied=true service=(0, 0)
+19263:[LC-B] owner=227 incarnation=276 denied=true rows=(1, 1)->(0, 0)
+19279:[LC-B] retire pid=228 denied=true service=(1, 1)
+19281:[NATIVE-GROUP] terminal pid=228 incarnation=277 vm=472 code=0 reason=exit
+19283:[LC-B] retire pid=228 denied=true service=(1, 1)
+19285:[LC-B] reap pid=228 denied=true service=(0, 0)
+19289:[LC-B] owner=228 incarnation=277 denied=true rows=(1, 1)->(0, 0)
+19305:[LC-B] retire pid=229 denied=true service=(1, 1)
+19307:[NATIVE-GROUP] terminal pid=229 incarnation=278 vm=474 code=0 reason=exit
+19309:[LC-B] retire pid=229 denied=true service=(1, 1)
+19311:[LC-B] reap pid=229 denied=true service=(0, 0)
+19315:[LC-B] owner=229 incarnation=278 denied=true rows=(1, 1)->(0, 0)
+19331:[LC-B] retire pid=230 denied=true service=(1, 1)
+19333:[NATIVE-GROUP] terminal pid=230 incarnation=279 vm=476 code=0 reason=exit
+19335:[LC-B] retire pid=230 denied=true service=(1, 1)
+19337:[LC-B] owner=230 incarnation=279 denied=true rows=(1, 1)->(0, 0)
+19338:[LC-B] reap pid=230 denied=true service=(0, 0)
+19357:[LC-B] retire pid=231 denied=true service=(1, 1)
+19359:[NATIVE-GROUP] terminal pid=231 incarnation=280 vm=478 code=0 reason=exit
+19361:[LC-B] retire pid=231 denied=true service=(1, 1)
+19363:[LC-B] reap pid=231 denied=true service=(0, 0)
+19367:[LC-B] owner=231 incarnation=280 denied=true rows=(1, 1)->(0, 0)
+19383:[LC-B] retire pid=232 denied=true service=(1, 1)
+19385:[NATIVE-GROUP] terminal pid=232 incarnation=281 vm=480 code=0 reason=exit
+19387:[LC-B] retire pid=232 denied=true service=(1, 1)
+19389:[LC-B] reap pid=232 denied=true service=(0, 0)
+19393:[LC-B] owner=232 incarnation=281 denied=true rows=(1, 1)->(0, 0)
+19409:[LC-B] retire pid=233 denied=true service=(1, 1)
+19411:[NATIVE-GROUP] terminal pid=233 incarnation=282 vm=482 code=0 reason=exit
+19413:[LC-B] retire pid=233 denied=true service=(1, 1)
+19415:[LC-B] reap pid=233 denied=true service=(0, 0)
+19419:[LC-B] owner=233 incarnation=282 denied=true rows=(1, 1)->(0, 0)
+19435:[LC-B] retire pid=234 denied=true service=(1, 1)
+19437:[NATIVE-GROUP] terminal pid=234 incarnation=283 vm=484 code=0 reason=exit
+19439:[LC-B] retire pid=234 denied=true service=(1, 1)
+19441:[LC-B] owner=234 incarnation=283 denied=true rows=(1, 1)->(0, 0)
+19442:[LC-B] reap pid=234 denied=true service=(0, 0)
+19461:[LC-B] retire pid=235 denied=true service=(1, 1)
+19463:[NATIVE-GROUP] terminal pid=235 incarnation=284 vm=486 code=0 reason=exit
+19465:[LC-B] retire pid=235 denied=true service=(1, 1)
+19467:[LC-B] reap pid=235 denied=true service=(0, 0)
+19471:[LC-B] owner=235 incarnation=284 denied=true rows=(1, 1)->(0, 0)
+19487:[LC-B] retire pid=236 denied=true service=(1, 1)
+19489:[NATIVE-GROUP] terminal pid=236 incarnation=285 vm=488 code=0 reason=exit
+19491:[LC-B] retire pid=236 denied=true service=(1, 1)
+19493:[LC-B] reap pid=236 denied=true service=(0, 0)
+19497:[LC-B] owner=236 incarnation=285 denied=true rows=(1, 1)->(0, 0)
+19513:[LC-B] retire pid=237 denied=true service=(1, 1)
+19515:[NATIVE-GROUP] terminal pid=237 incarnation=286 vm=490 code=0 reason=exit
+19517:[LC-B] retire pid=237 denied=true service=(1, 1)
+19519:[LC-B] reap pid=237 denied=true service=(0, 0)
+19523:[LC-B] owner=237 incarnation=286 denied=true rows=(1, 1)->(0, 0)
+19539:[LC-B] retire pid=238 denied=true service=(1, 1)
+19541:[NATIVE-GROUP] terminal pid=238 incarnation=287 vm=492 code=0 reason=exit
+19543:[LC-B] retire pid=238 denied=true service=(1, 1)
+19545:[LC-B] reap pid=238 denied=true service=(0, 0)
+19549:[LC-B] owner=238 incarnation=287 denied=true rows=(1, 1)->(0, 0)
+19565:[LC-B] retire pid=239 denied=true service=(1, 1)
+19567:[NATIVE-GROUP] terminal pid=239 incarnation=288 vm=494 code=0 reason=exit
+19569:[LC-B] retire pid=239 denied=true service=(1, 1)
+19571:[LC-B] reap pid=239 denied=true service=(0, 0)
+19575:[LC-B] owner=239 incarnation=288 denied=true rows=(1, 1)->(0, 0)
+19591:[LC-B] retire pid=240 denied=true service=(1, 1)
+19593:[NATIVE-GROUP] terminal pid=240 incarnation=289 vm=496 code=0 reason=exit
+19595:[LC-B] retire pid=240 denied=true service=(1, 1)
+19597:[LC-B] reap pid=240 denied=true service=(0, 0)
+19601:[LC-B] owner=240 incarnation=289 denied=true rows=(1, 1)->(0, 0)
+19617:[LC-B] retire pid=241 denied=true service=(1, 1)
+19619:[NATIVE-GROUP] terminal pid=241 incarnation=290 vm=498 code=0 reason=exit
+19621:[LC-B] retire pid=241 denied=true service=(1, 1)
+19623:[LC-B] reap pid=241 denied=true service=(0, 0)
+19627:[LC-B] owner=241 incarnation=290 denied=true rows=(1, 1)->(0, 0)
+19643:[LC-B] retire pid=242 denied=true service=(1, 1)
+19645:[NATIVE-GROUP] terminal pid=242 incarnation=291 vm=500 code=0 reason=exit
+19647:[LC-B] retire pid=242 denied=true service=(1, 1)
+19649:[LC-B] reap pid=242 denied=true service=(0, 0)
+19653:[LC-B] owner=242 incarnation=291 denied=true rows=(1, 1)->(0, 0)
+19669:[LC-B] retire pid=243 denied=true service=(1, 1)
+19671:[NATIVE-GROUP] terminal pid=243 incarnation=292 vm=502 code=0 reason=exit
+19673:[LC-B] retire pid=243 denied=true service=(1, 1)
+19675:[LC-B] reap pid=243 denied=true service=(0, 0)
+19679:[LC-B] owner=243 incarnation=292 denied=true rows=(1, 1)->(0, 0)
+19695:[LC-B] retire pid=244 denied=true service=(1, 1)
+19697:[NATIVE-GROUP] terminal pid=244 incarnation=293 vm=504 code=0 reason=exit
+19699:[LC-B] retire pid=244 denied=true service=(1, 1)
+19701:[LC-B] reap pid=244 denied=true service=(0, 0)
+19705:[LC-B] owner=244 incarnation=293 denied=true rows=(1, 1)->(0, 0)
+19721:[LC-B] retire pid=245 denied=true service=(1, 1)
+19723:[NATIVE-GROUP] terminal pid=245 incarnation=294 vm=506 code=0 reason=exit
+19725:[LC-B] retire pid=245 denied=true service=(1, 1)
+19727:[LC-B] reap pid=245 denied=true service=(0, 0)
+19731:[LC-B] owner=245 incarnation=294 denied=true rows=(1, 1)->(0, 0)
+19747:[LC-B] retire pid=246 denied=true service=(1, 1)
+19749:[NATIVE-GROUP] terminal pid=246 incarnation=295 vm=508 code=0 reason=exit
+19751:[LC-B] retire pid=246 denied=true service=(1, 1)
+19753:[LC-B] reap pid=246 denied=true service=(0, 0)
+19757:[LC-B] owner=246 incarnation=295 denied=true rows=(1, 1)->(0, 0)
+19773:[LC-B] retire pid=247 denied=true service=(1, 1)
+19775:[NATIVE-GROUP] terminal pid=247 incarnation=296 vm=510 code=0 reason=exit
+19777:[LC-B] retire pid=247 denied=true service=(1, 1)
+19779:[LC-B] reap pid=247 denied=true service=(0, 0)
+19783:[LC-B] owner=247 incarnation=296 denied=true rows=(1, 1)->(0, 0)
+19799:[LC-B] retire pid=248 denied=true service=(1, 1)
+19801:[NATIVE-GROUP] terminal pid=248 incarnation=297 vm=512 code=0 reason=exit
+19803:[LC-B] retire pid=248 denied=true service=(1, 1)
+19805:[LC-B] reap pid=248 denied=true service=(0, 0)
+19809:[LC-B] owner=248 incarnation=297 denied=true rows=(1, 1)->(0, 0)
+19815:[NATIVE-GROUP] terminal pid=48 incarnation=97 vm=112 code=0 reason=exit
+19823:[TTY]  exit: storagectl minix 4 teardown -> 0
+19840:[NATIVE-GROUP] terminal pid=249 incarnation=298 vm=514 code=0 reason=exit
+19848:[TTY]  exit: storagectl mounts -> 0
+19863:[MINIX-CENSUS] rows=0 descriptions=0
+19864:[MINIX-CENSUS] pre-release id=11 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19865:[MINIX-CENSUS] opens id=11 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19869:[MINIX-CENSUS] post-release id=11 shutdown=false global_handles=4 heap=192058
+19870:[MINIX-CENSUS] after barrier id=11 Some(Diagnostics { fenced: false, barriers: [0, 4, 0, 2, 0, 0, 1, 1, 1, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+19871:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19875:[NATIVE-GROUP] terminal pid=250 incarnation=299 vm=516 code=0 reason=exit
+19883:[TTY]  exit: storagectl minix 4 detach -> 0
+19900:[VFS-C2J1A-NATIVE] committed parent=3 lease=3
+19904:[NATIVE-GROUP] terminal pid=251 incarnation=300 vm=518 code=0 reason=exit
+19912:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+19927:[LC-A] withheld id=1310 token=424
+19928:[LC-A] withheld id=1310 token=424
+19929:[VFS] CLOSE receipt refused twice, withdrawing owner
+19931:[VFS-SHUTDOWN] parent=3 lost epoch=1 committed=Some(3) offline inspection required
+19932:[LC-B] retiring id=1311 op=1 token=423 replied=false dispatched=false
+19933:[LC-B] retiring id=1310 op=6 token=424 replied=false dispatched=true
+19935:[NATIVE-GROUP] terminal pid=3 incarnation=50 vm=25 code=1 reason=exit
+19938:[SCHED] process_reaped pid=3 name='vfs_server' user_frames=618 page_tables=52 swap_blocks=0 ipc_cleared=0
+19941:[LC-B] stale close token=423 epoch=1 service=(0, 0) slots=(0, 0, 0, 0)
+19943:[VFS-C1E2] exact service image retired lease=vacant pending=0 mapping_users=0 queue=0x10c2000 bounce=0x10c6000 retained_bytes=20480
+19944:[LC-B] parent=3 after drain rebind=fenced
+19945:[VFS-SHUTDOWN] after-loss descriptions=0 refs=0
+19946:[VFS-SHUTDOWN] after-loss parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+19947:[LC-B] close=Ok(()) read=Err(Failed) stale=Err(Failed) writable=Err(Failed)
+19948:[VFS-SHUTDOWN] after-loss parent=3 recovery_required=true
+19951:[LC-B] clean_shutdown_eligible=false
+19953:[NATIVE-GROUP] terminal pid=252 incarnation=301 vm=520 code=0 reason=exit
+19961:[TTY]  exit: storagectl minix 4 terminal -> 0

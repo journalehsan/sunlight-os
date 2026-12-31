@@ -1,0 +1,1203 @@
+108:[BOOT-SOURCE] media=0 installation=b89bdb18-a2c9-44d1-b176-8325c726bd00
+109:[DEV-BUILD] 0.3.12458-alpha.3 6e87e7f37aa10fdbdca9bb4540103aac4cf7771de009c18cf5f7ee731b9de3ae profile=alpha-minix
+111:[DEV-RESOURCES] a3139d5f3e072abfec10e7fdf139d7fe9e20f21b563462d852500dceaa3a3007
+13528:[VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13542:[LC-A] ack id=4 token=1 errno=9 compensation=false ticks=1
+13631:[SCHED] process_reaped pid=9 name='sunlight-usb-mouse' user_frames=24 page_tables=8 swap_blocks=0 ipc_cleared=0
+14475:[TTY]  exit: storagectl devices -> 0
+14505:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14530:[LC-A] ack id=89 token=22 errno=9 compensation=false ticks=1
+14533:[TTY]  exit: storagectl minix 4 check -> 0
+14548:[MINIX-CENSUS] rows=0 descriptions=0
+14549:[MINIX-CENSUS] pre-release id=3 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+14550:[MINIX-CENSUS] opens id=3 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+14554:[MINIX-CENSUS] post-release id=3 shutdown=false global_handles=4 heap=192058
+14556:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+14568:[TTY]  exit: storagectl minix 4 detach -> 0
+14597:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+18364:[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50
+18375:[LC-A] ack id=16810 token=1673 errno=9 compensation=false ticks=1
+18378:[TTY]  exit: storagectl minix 4 release -> 0
+18395:[MINIX-CENSUS] rows=0 descriptions=0
+18396:[MINIX-CENSUS] pre-release id=11 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18397:[MINIX-CENSUS] opens id=11 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+18401:[MINIX-CENSUS] post-release id=11 shutdown=false global_handles=4 heap=192058
+18403:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18413:[MINIX-CENSUS] rows=0 descriptions=0
+18414:[MINIX-CENSUS] pre-release id=19 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18415:[MINIX-CENSUS] opens id=19 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+18419:[MINIX-CENSUS] post-release id=19 shutdown=false global_handles=4 heap=192058
+18421:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18431:[MINIX-CENSUS] rows=0 descriptions=0
+18432:[MINIX-CENSUS] pre-release id=27 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18433:[MINIX-CENSUS] opens id=27 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+18437:[MINIX-CENSUS] post-release id=27 shutdown=false global_handles=4 heap=192058
+18439:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18449:[MINIX-CENSUS] rows=0 descriptions=0
+18450:[MINIX-CENSUS] pre-release id=35 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18451:[MINIX-CENSUS] opens id=35 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+18455:[MINIX-CENSUS] post-release id=35 shutdown=false global_handles=4 heap=192058
+18457:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18467:[MINIX-CENSUS] rows=0 descriptions=0
+18468:[MINIX-CENSUS] pre-release id=43 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18469:[MINIX-CENSUS] opens id=43 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+18473:[MINIX-CENSUS] post-release id=43 shutdown=false global_handles=4 heap=192058
+18475:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18485:[MINIX-CENSUS] rows=0 descriptions=0
+18486:[MINIX-CENSUS] pre-release id=51 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18487:[MINIX-CENSUS] opens id=51 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+18491:[MINIX-CENSUS] post-release id=51 shutdown=false global_handles=4 heap=192058
+18493:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18503:[MINIX-CENSUS] rows=0 descriptions=0
+18504:[MINIX-CENSUS] pre-release id=59 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18505:[MINIX-CENSUS] opens id=59 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+18509:[MINIX-CENSUS] post-release id=59 shutdown=false global_handles=4 heap=192058
+18511:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18521:[MINIX-CENSUS] rows=0 descriptions=0
+18522:[MINIX-CENSUS] pre-release id=67 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18523:[MINIX-CENSUS] opens id=67 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+18527:[MINIX-CENSUS] post-release id=67 shutdown=false global_handles=4 heap=192058
+18529:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18539:[MINIX-CENSUS] rows=0 descriptions=0
+18540:[MINIX-CENSUS] pre-release id=75 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18541:[MINIX-CENSUS] opens id=75 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+18545:[MINIX-CENSUS] post-release id=75 shutdown=false global_handles=4 heap=192058
+18547:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18557:[MINIX-CENSUS] rows=0 descriptions=0
+18558:[MINIX-CENSUS] pre-release id=83 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18559:[MINIX-CENSUS] opens id=83 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+18563:[MINIX-CENSUS] post-release id=83 shutdown=false global_handles=4 heap=192058
+18565:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18576:[MINIX-CENSUS] rows=0 descriptions=0
+18577:[MINIX-CENSUS] pre-release id=91 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18578:[MINIX-CENSUS] opens id=91 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+18582:[MINIX-CENSUS] post-release id=91 shutdown=false global_handles=4 heap=192058
+18584:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18594:[MINIX-CENSUS] rows=0 descriptions=0
+18595:[MINIX-CENSUS] pre-release id=99 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18596:[MINIX-CENSUS] opens id=99 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+18600:[MINIX-CENSUS] post-release id=99 shutdown=false global_handles=4 heap=192058
+18602:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18612:[MINIX-CENSUS] rows=0 descriptions=0
+18613:[MINIX-CENSUS] pre-release id=107 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18614:[MINIX-CENSUS] opens id=107 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+18618:[MINIX-CENSUS] post-release id=107 shutdown=false global_handles=4 heap=192058
+18620:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18630:[MINIX-CENSUS] rows=0 descriptions=0
+18631:[MINIX-CENSUS] pre-release id=115 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18632:[MINIX-CENSUS] opens id=115 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+18636:[MINIX-CENSUS] post-release id=115 shutdown=false global_handles=4 heap=192058
+18638:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18648:[MINIX-CENSUS] rows=0 descriptions=0
+18649:[MINIX-CENSUS] pre-release id=123 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18650:[MINIX-CENSUS] opens id=123 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+18654:[MINIX-CENSUS] post-release id=123 shutdown=false global_handles=4 heap=192058
+18656:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18666:[MINIX-CENSUS] rows=0 descriptions=0
+18667:[MINIX-CENSUS] pre-release id=131 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18668:[MINIX-CENSUS] opens id=131 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+18672:[MINIX-CENSUS] post-release id=131 shutdown=false global_handles=4 heap=192058
+18674:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18684:[MINIX-CENSUS] rows=0 descriptions=0
+18685:[MINIX-CENSUS] pre-release id=139 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18686:[MINIX-CENSUS] opens id=139 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+18690:[MINIX-CENSUS] post-release id=139 shutdown=false global_handles=4 heap=192058
+18692:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18702:[MINIX-CENSUS] rows=0 descriptions=0
+18703:[MINIX-CENSUS] pre-release id=147 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18704:[MINIX-CENSUS] opens id=147 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+18708:[MINIX-CENSUS] post-release id=147 shutdown=false global_handles=4 heap=192058
+18710:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18720:[MINIX-CENSUS] rows=0 descriptions=0
+18721:[MINIX-CENSUS] pre-release id=155 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18722:[MINIX-CENSUS] opens id=155 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+18726:[MINIX-CENSUS] post-release id=155 shutdown=false global_handles=4 heap=192058
+18728:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18738:[MINIX-CENSUS] rows=0 descriptions=0
+18739:[MINIX-CENSUS] pre-release id=163 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18740:[MINIX-CENSUS] opens id=163 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+18744:[MINIX-CENSUS] post-release id=163 shutdown=false global_handles=4 heap=192058
+18746:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18757:[MINIX-CENSUS] rows=0 descriptions=0
+18758:[MINIX-CENSUS] pre-release id=171 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18759:[MINIX-CENSUS] opens id=171 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+18763:[MINIX-CENSUS] post-release id=171 shutdown=false global_handles=4 heap=192058
+18765:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18775:[MINIX-CENSUS] rows=0 descriptions=0
+18776:[MINIX-CENSUS] pre-release id=179 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18777:[MINIX-CENSUS] opens id=179 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+18781:[MINIX-CENSUS] post-release id=179 shutdown=false global_handles=4 heap=192058
+18783:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18793:[MINIX-CENSUS] rows=0 descriptions=0
+18794:[MINIX-CENSUS] pre-release id=187 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18795:[MINIX-CENSUS] opens id=187 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+18799:[MINIX-CENSUS] post-release id=187 shutdown=false global_handles=4 heap=192058
+18801:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18811:[MINIX-CENSUS] rows=0 descriptions=0
+18812:[MINIX-CENSUS] pre-release id=195 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18813:[MINIX-CENSUS] opens id=195 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+18817:[MINIX-CENSUS] post-release id=195 shutdown=false global_handles=4 heap=192058
+18819:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18829:[MINIX-CENSUS] rows=0 descriptions=0
+18830:[MINIX-CENSUS] pre-release id=203 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18831:[MINIX-CENSUS] opens id=203 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+18835:[MINIX-CENSUS] post-release id=203 shutdown=false global_handles=4 heap=192058
+18837:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18847:[MINIX-CENSUS] rows=0 descriptions=0
+18848:[MINIX-CENSUS] pre-release id=211 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18849:[MINIX-CENSUS] opens id=211 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+18853:[MINIX-CENSUS] post-release id=211 shutdown=false global_handles=4 heap=192058
+18855:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18865:[MINIX-CENSUS] rows=0 descriptions=0
+18866:[MINIX-CENSUS] pre-release id=219 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18867:[MINIX-CENSUS] opens id=219 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+18871:[MINIX-CENSUS] post-release id=219 shutdown=false global_handles=4 heap=192058
+18873:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18883:[MINIX-CENSUS] rows=0 descriptions=0
+18884:[MINIX-CENSUS] pre-release id=227 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18885:[MINIX-CENSUS] opens id=227 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+18889:[MINIX-CENSUS] post-release id=227 shutdown=false global_handles=4 heap=192058
+18891:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18901:[MINIX-CENSUS] rows=0 descriptions=0
+18902:[MINIX-CENSUS] pre-release id=235 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18903:[MINIX-CENSUS] opens id=235 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+18907:[MINIX-CENSUS] post-release id=235 shutdown=false global_handles=4 heap=192058
+18909:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18919:[MINIX-CENSUS] rows=0 descriptions=0
+18920:[MINIX-CENSUS] pre-release id=243 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18921:[MINIX-CENSUS] opens id=243 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+18925:[MINIX-CENSUS] post-release id=243 shutdown=false global_handles=4 heap=192058
+18927:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18938:[MINIX-CENSUS] rows=0 descriptions=0
+18939:[MINIX-CENSUS] pre-release id=251 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18940:[MINIX-CENSUS] opens id=251 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+18944:[MINIX-CENSUS] post-release id=251 shutdown=false global_handles=4 heap=192058
+18946:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18956:[MINIX-CENSUS] rows=0 descriptions=0
+18957:[MINIX-CENSUS] pre-release id=259 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18958:[MINIX-CENSUS] opens id=259 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+18962:[MINIX-CENSUS] post-release id=259 shutdown=false global_handles=4 heap=192058
+18964:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18974:[MINIX-CENSUS] rows=0 descriptions=0
+18975:[MINIX-CENSUS] pre-release id=267 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18976:[MINIX-CENSUS] opens id=267 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+18980:[MINIX-CENSUS] post-release id=267 shutdown=false global_handles=4 heap=192058
+18982:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18992:[MINIX-CENSUS] rows=0 descriptions=0
+18993:[MINIX-CENSUS] pre-release id=275 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18994:[MINIX-CENSUS] opens id=275 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+18998:[MINIX-CENSUS] post-release id=275 shutdown=false global_handles=4 heap=192058
+19000:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19010:[MINIX-CENSUS] rows=0 descriptions=0
+19011:[MINIX-CENSUS] pre-release id=283 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19012:[MINIX-CENSUS] opens id=283 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19016:[MINIX-CENSUS] post-release id=283 shutdown=false global_handles=4 heap=192058
+19018:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19028:[MINIX-CENSUS] rows=0 descriptions=0
+19029:[MINIX-CENSUS] pre-release id=291 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19030:[MINIX-CENSUS] opens id=291 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19034:[MINIX-CENSUS] post-release id=291 shutdown=false global_handles=4 heap=192058
+19036:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19046:[MINIX-CENSUS] rows=0 descriptions=0
+19047:[MINIX-CENSUS] pre-release id=299 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19048:[MINIX-CENSUS] opens id=299 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19052:[MINIX-CENSUS] post-release id=299 shutdown=false global_handles=4 heap=192058
+19054:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19064:[MINIX-CENSUS] rows=0 descriptions=0
+19065:[MINIX-CENSUS] pre-release id=307 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19066:[MINIX-CENSUS] opens id=307 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19070:[MINIX-CENSUS] post-release id=307 shutdown=false global_handles=4 heap=192058
+19072:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19082:[MINIX-CENSUS] rows=0 descriptions=0
+19083:[MINIX-CENSUS] pre-release id=315 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19084:[MINIX-CENSUS] opens id=315 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19088:[MINIX-CENSUS] post-release id=315 shutdown=false global_handles=4 heap=192058
+19090:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19100:[MINIX-CENSUS] rows=0 descriptions=0
+19101:[MINIX-CENSUS] pre-release id=323 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19102:[MINIX-CENSUS] opens id=323 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19106:[MINIX-CENSUS] post-release id=323 shutdown=false global_handles=4 heap=192058
+19108:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19119:[MINIX-CENSUS] rows=0 descriptions=0
+19120:[MINIX-CENSUS] pre-release id=331 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19121:[MINIX-CENSUS] opens id=331 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19125:[MINIX-CENSUS] post-release id=331 shutdown=false global_handles=4 heap=192058
+19127:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19137:[MINIX-CENSUS] rows=0 descriptions=0
+19138:[MINIX-CENSUS] pre-release id=339 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19139:[MINIX-CENSUS] opens id=339 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19143:[MINIX-CENSUS] post-release id=339 shutdown=false global_handles=4 heap=192058
+19145:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19155:[MINIX-CENSUS] rows=0 descriptions=0
+19156:[MINIX-CENSUS] pre-release id=347 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19157:[MINIX-CENSUS] opens id=347 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19161:[MINIX-CENSUS] post-release id=347 shutdown=false global_handles=4 heap=192058
+19163:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19173:[MINIX-CENSUS] rows=0 descriptions=0
+19174:[MINIX-CENSUS] pre-release id=355 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19175:[MINIX-CENSUS] opens id=355 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19179:[MINIX-CENSUS] post-release id=355 shutdown=false global_handles=4 heap=192058
+19181:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19191:[MINIX-CENSUS] rows=0 descriptions=0
+19192:[MINIX-CENSUS] pre-release id=363 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19193:[MINIX-CENSUS] opens id=363 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19197:[MINIX-CENSUS] post-release id=363 shutdown=false global_handles=4 heap=192058
+19199:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19209:[MINIX-CENSUS] rows=0 descriptions=0
+19210:[MINIX-CENSUS] pre-release id=371 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19211:[MINIX-CENSUS] opens id=371 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19215:[MINIX-CENSUS] post-release id=371 shutdown=false global_handles=4 heap=192058
+19217:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19227:[MINIX-CENSUS] rows=0 descriptions=0
+19228:[MINIX-CENSUS] pre-release id=379 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19229:[MINIX-CENSUS] opens id=379 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19233:[MINIX-CENSUS] post-release id=379 shutdown=false global_handles=4 heap=192058
+19235:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19245:[MINIX-CENSUS] rows=0 descriptions=0
+19246:[MINIX-CENSUS] pre-release id=387 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19247:[MINIX-CENSUS] opens id=387 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19251:[MINIX-CENSUS] post-release id=387 shutdown=false global_handles=4 heap=192058
+19253:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19263:[MINIX-CENSUS] rows=0 descriptions=0
+19264:[MINIX-CENSUS] pre-release id=395 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19265:[MINIX-CENSUS] opens id=395 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19269:[MINIX-CENSUS] post-release id=395 shutdown=false global_handles=4 heap=192058
+19271:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19281:[MINIX-CENSUS] rows=0 descriptions=0
+19282:[MINIX-CENSUS] pre-release id=403 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19283:[MINIX-CENSUS] opens id=403 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19287:[MINIX-CENSUS] post-release id=403 shutdown=false global_handles=4 heap=192058
+19289:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19300:[MINIX-CENSUS] rows=0 descriptions=0
+19301:[MINIX-CENSUS] pre-release id=411 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19302:[MINIX-CENSUS] opens id=411 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19306:[MINIX-CENSUS] post-release id=411 shutdown=false global_handles=4 heap=192058
+19308:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19318:[MINIX-CENSUS] rows=0 descriptions=0
+19319:[MINIX-CENSUS] pre-release id=419 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19320:[MINIX-CENSUS] opens id=419 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19324:[MINIX-CENSUS] post-release id=419 shutdown=false global_handles=4 heap=192058
+19326:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19336:[MINIX-CENSUS] rows=0 descriptions=0
+19337:[MINIX-CENSUS] pre-release id=427 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19338:[MINIX-CENSUS] opens id=427 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19342:[MINIX-CENSUS] post-release id=427 shutdown=false global_handles=4 heap=192058
+19344:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19354:[MINIX-CENSUS] rows=0 descriptions=0
+19355:[MINIX-CENSUS] pre-release id=435 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19356:[MINIX-CENSUS] opens id=435 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19360:[MINIX-CENSUS] post-release id=435 shutdown=false global_handles=4 heap=192058
+19362:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19372:[MINIX-CENSUS] rows=0 descriptions=0
+19373:[MINIX-CENSUS] pre-release id=443 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19374:[MINIX-CENSUS] opens id=443 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19378:[MINIX-CENSUS] post-release id=443 shutdown=false global_handles=4 heap=192058
+19380:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19390:[MINIX-CENSUS] rows=0 descriptions=0
+19391:[MINIX-CENSUS] pre-release id=451 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19392:[MINIX-CENSUS] opens id=451 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19396:[MINIX-CENSUS] post-release id=451 shutdown=false global_handles=4 heap=192058
+19398:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19408:[MINIX-CENSUS] rows=0 descriptions=0
+19409:[MINIX-CENSUS] pre-release id=459 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19410:[MINIX-CENSUS] opens id=459 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19414:[MINIX-CENSUS] post-release id=459 shutdown=false global_handles=4 heap=192058
+19416:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19426:[MINIX-CENSUS] rows=0 descriptions=0
+19427:[MINIX-CENSUS] pre-release id=467 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19428:[MINIX-CENSUS] opens id=467 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19432:[MINIX-CENSUS] post-release id=467 shutdown=false global_handles=4 heap=192058
+19434:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19444:[MINIX-CENSUS] rows=0 descriptions=0
+19445:[MINIX-CENSUS] pre-release id=475 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19446:[MINIX-CENSUS] opens id=475 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19450:[MINIX-CENSUS] post-release id=475 shutdown=false global_handles=4 heap=192058
+19452:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19462:[MINIX-CENSUS] rows=0 descriptions=0
+19463:[MINIX-CENSUS] pre-release id=483 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19464:[MINIX-CENSUS] opens id=483 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19468:[MINIX-CENSUS] post-release id=483 shutdown=false global_handles=4 heap=192058
+19470:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19481:[MINIX-CENSUS] rows=0 descriptions=0
+19482:[MINIX-CENSUS] pre-release id=491 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19483:[MINIX-CENSUS] opens id=491 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19487:[MINIX-CENSUS] post-release id=491 shutdown=false global_handles=4 heap=192058
+19489:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19499:[MINIX-CENSUS] rows=0 descriptions=0
+19500:[MINIX-CENSUS] pre-release id=499 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19501:[MINIX-CENSUS] opens id=499 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19505:[MINIX-CENSUS] post-release id=499 shutdown=false global_handles=4 heap=192058
+19507:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19517:[MINIX-CENSUS] rows=0 descriptions=0
+19518:[MINIX-CENSUS] pre-release id=507 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19519:[MINIX-CENSUS] opens id=507 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19523:[MINIX-CENSUS] post-release id=507 shutdown=false global_handles=4 heap=192058
+19525:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19535:[MINIX-CENSUS] rows=0 descriptions=0
+19536:[MINIX-CENSUS] pre-release id=4 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19537:[MINIX-CENSUS] opens id=4 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19541:[MINIX-CENSUS] post-release id=4 shutdown=false global_handles=4 heap=192058
+19543:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19553:[MINIX-CENSUS] rows=0 descriptions=0
+19554:[MINIX-CENSUS] pre-release id=12 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19555:[MINIX-CENSUS] opens id=12 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19559:[MINIX-CENSUS] post-release id=12 shutdown=false global_handles=4 heap=192058
+19561:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19571:[MINIX-CENSUS] rows=0 descriptions=0
+19572:[MINIX-CENSUS] pre-release id=20 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19573:[MINIX-CENSUS] opens id=20 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19577:[MINIX-CENSUS] post-release id=20 shutdown=false global_handles=4 heap=192058
+19579:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19589:[MINIX-CENSUS] rows=0 descriptions=0
+19590:[MINIX-CENSUS] pre-release id=28 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19591:[MINIX-CENSUS] opens id=28 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19595:[MINIX-CENSUS] post-release id=28 shutdown=false global_handles=4 heap=192058
+19597:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19607:[MINIX-CENSUS] rows=0 descriptions=0
+19608:[MINIX-CENSUS] pre-release id=36 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19609:[MINIX-CENSUS] opens id=36 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19613:[MINIX-CENSUS] post-release id=36 shutdown=false global_handles=4 heap=192058
+19615:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19625:[MINIX-CENSUS] rows=0 descriptions=0
+19626:[MINIX-CENSUS] pre-release id=44 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19627:[MINIX-CENSUS] opens id=44 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19631:[MINIX-CENSUS] post-release id=44 shutdown=false global_handles=4 heap=192058
+19633:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19643:[MINIX-CENSUS] rows=0 descriptions=0
+19644:[MINIX-CENSUS] pre-release id=52 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19645:[MINIX-CENSUS] opens id=52 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19649:[MINIX-CENSUS] post-release id=52 shutdown=false global_handles=4 heap=192058
+19651:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19662:[MINIX-CENSUS] rows=0 descriptions=0
+19663:[MINIX-CENSUS] pre-release id=60 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19664:[MINIX-CENSUS] opens id=60 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19668:[MINIX-CENSUS] post-release id=60 shutdown=false global_handles=4 heap=192058
+19670:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19680:[MINIX-CENSUS] rows=0 descriptions=0
+19681:[MINIX-CENSUS] pre-release id=68 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19682:[MINIX-CENSUS] opens id=68 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19686:[MINIX-CENSUS] post-release id=68 shutdown=false global_handles=4 heap=192058
+19688:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19698:[MINIX-CENSUS] rows=0 descriptions=0
+19699:[MINIX-CENSUS] pre-release id=76 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19700:[MINIX-CENSUS] opens id=76 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19704:[MINIX-CENSUS] post-release id=76 shutdown=false global_handles=4 heap=192058
+19706:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19716:[MINIX-CENSUS] rows=0 descriptions=0
+19717:[MINIX-CENSUS] pre-release id=84 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19718:[MINIX-CENSUS] opens id=84 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19722:[MINIX-CENSUS] post-release id=84 shutdown=false global_handles=4 heap=192058
+19724:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19734:[MINIX-CENSUS] rows=0 descriptions=0
+19735:[MINIX-CENSUS] pre-release id=92 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19736:[MINIX-CENSUS] opens id=92 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19740:[MINIX-CENSUS] post-release id=92 shutdown=false global_handles=4 heap=192058
+19742:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19752:[MINIX-CENSUS] rows=0 descriptions=0
+19753:[MINIX-CENSUS] pre-release id=100 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19754:[MINIX-CENSUS] opens id=100 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19758:[MINIX-CENSUS] post-release id=100 shutdown=false global_handles=4 heap=192058
+19760:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19770:[MINIX-CENSUS] rows=0 descriptions=0
+19771:[MINIX-CENSUS] pre-release id=108 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19772:[MINIX-CENSUS] opens id=108 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19776:[MINIX-CENSUS] post-release id=108 shutdown=false global_handles=4 heap=192058
+19778:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19788:[MINIX-CENSUS] rows=0 descriptions=0
+19789:[MINIX-CENSUS] pre-release id=116 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19790:[MINIX-CENSUS] opens id=116 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19794:[MINIX-CENSUS] post-release id=116 shutdown=false global_handles=4 heap=192058
+19796:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19806:[MINIX-CENSUS] rows=0 descriptions=0
+19807:[MINIX-CENSUS] pre-release id=124 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19808:[MINIX-CENSUS] opens id=124 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19812:[MINIX-CENSUS] post-release id=124 shutdown=false global_handles=4 heap=192058
+19814:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19824:[MINIX-CENSUS] rows=0 descriptions=0
+19825:[MINIX-CENSUS] pre-release id=132 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19826:[MINIX-CENSUS] opens id=132 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19830:[MINIX-CENSUS] post-release id=132 shutdown=false global_handles=4 heap=192058
+19832:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19843:[MINIX-CENSUS] rows=0 descriptions=0
+19844:[MINIX-CENSUS] pre-release id=140 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19845:[MINIX-CENSUS] opens id=140 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19849:[MINIX-CENSUS] post-release id=140 shutdown=false global_handles=4 heap=192058
+19851:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19861:[MINIX-CENSUS] rows=0 descriptions=0
+19862:[MINIX-CENSUS] pre-release id=148 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19863:[MINIX-CENSUS] opens id=148 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19867:[MINIX-CENSUS] post-release id=148 shutdown=false global_handles=4 heap=192058
+19869:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19879:[MINIX-CENSUS] rows=0 descriptions=0
+19880:[MINIX-CENSUS] pre-release id=156 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19881:[MINIX-CENSUS] opens id=156 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19885:[MINIX-CENSUS] post-release id=156 shutdown=false global_handles=4 heap=192058
+19887:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19897:[MINIX-CENSUS] rows=0 descriptions=0
+19898:[MINIX-CENSUS] pre-release id=164 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19899:[MINIX-CENSUS] opens id=164 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19903:[MINIX-CENSUS] post-release id=164 shutdown=false global_handles=4 heap=192058
+19905:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19915:[MINIX-CENSUS] rows=0 descriptions=0
+19916:[MINIX-CENSUS] pre-release id=172 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19917:[MINIX-CENSUS] opens id=172 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19921:[MINIX-CENSUS] post-release id=172 shutdown=false global_handles=4 heap=192058
+19923:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19933:[MINIX-CENSUS] rows=0 descriptions=0
+19934:[MINIX-CENSUS] pre-release id=180 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19935:[MINIX-CENSUS] opens id=180 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19939:[MINIX-CENSUS] post-release id=180 shutdown=false global_handles=4 heap=192058
+19941:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19951:[MINIX-CENSUS] rows=0 descriptions=0
+19952:[MINIX-CENSUS] pre-release id=188 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19953:[MINIX-CENSUS] opens id=188 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19957:[MINIX-CENSUS] post-release id=188 shutdown=false global_handles=4 heap=192058
+19959:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19969:[MINIX-CENSUS] rows=0 descriptions=0
+19970:[MINIX-CENSUS] pre-release id=196 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19971:[MINIX-CENSUS] opens id=196 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19975:[MINIX-CENSUS] post-release id=196 shutdown=false global_handles=4 heap=192058
+19977:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19987:[MINIX-CENSUS] rows=0 descriptions=0
+19988:[MINIX-CENSUS] pre-release id=204 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19989:[MINIX-CENSUS] opens id=204 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19993:[MINIX-CENSUS] post-release id=204 shutdown=false global_handles=4 heap=192058
+19995:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+20005:[MINIX-CENSUS] rows=0 descriptions=0
+20006:[MINIX-CENSUS] pre-release id=212 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+20007:[MINIX-CENSUS] opens id=212 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+20011:[MINIX-CENSUS] post-release id=212 shutdown=false global_handles=4 heap=192058
+20013:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+20024:[MINIX-CENSUS] rows=0 descriptions=0
+20025:[MINIX-CENSUS] pre-release id=220 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+20026:[MINIX-CENSUS] opens id=220 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+20030:[MINIX-CENSUS] post-release id=220 shutdown=false global_handles=4 heap=192058
+20032:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+20042:[MINIX-CENSUS] rows=0 descriptions=0
+20043:[MINIX-CENSUS] pre-release id=228 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+20044:[MINIX-CENSUS] opens id=228 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+20048:[MINIX-CENSUS] post-release id=228 shutdown=false global_handles=4 heap=192058
+20050:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+20060:[MINIX-CENSUS] rows=0 descriptions=0
+20061:[MINIX-CENSUS] pre-release id=236 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+20062:[MINIX-CENSUS] opens id=236 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+20066:[MINIX-CENSUS] post-release id=236 shutdown=false global_handles=4 heap=192058
+20068:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+20078:[MINIX-CENSUS] rows=0 descriptions=0
+20079:[MINIX-CENSUS] pre-release id=244 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+20080:[MINIX-CENSUS] opens id=244 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+20084:[MINIX-CENSUS] post-release id=244 shutdown=false global_handles=4 heap=192058
+20086:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+20096:[MINIX-CENSUS] rows=0 descriptions=0
+20097:[MINIX-CENSUS] pre-release id=252 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+20098:[MINIX-CENSUS] opens id=252 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+20102:[MINIX-CENSUS] post-release id=252 shutdown=false global_handles=4 heap=192058
+20104:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+20114:[MINIX-CENSUS] rows=0 descriptions=0
+20115:[MINIX-CENSUS] pre-release id=260 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+20116:[MINIX-CENSUS] opens id=260 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+20120:[MINIX-CENSUS] post-release id=260 shutdown=false global_handles=4 heap=192058
+20122:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+20132:[MINIX-CENSUS] rows=0 descriptions=0
+20133:[MINIX-CENSUS] pre-release id=268 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+20134:[MINIX-CENSUS] opens id=268 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+20138:[MINIX-CENSUS] post-release id=268 shutdown=false global_handles=4 heap=192058
+20140:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+20150:[MINIX-CENSUS] rows=0 descriptions=0
+20151:[MINIX-CENSUS] pre-release id=276 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+20152:[MINIX-CENSUS] opens id=276 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+20156:[MINIX-CENSUS] post-release id=276 shutdown=false global_handles=4 heap=192058
+20158:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+20168:[MINIX-CENSUS] rows=0 descriptions=0
+20169:[MINIX-CENSUS] pre-release id=284 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+20170:[MINIX-CENSUS] opens id=284 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+20174:[MINIX-CENSUS] post-release id=284 shutdown=false global_handles=4 heap=192058
+20176:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+20186:[MINIX-CENSUS] rows=0 descriptions=0
+20187:[MINIX-CENSUS] pre-release id=292 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+20188:[MINIX-CENSUS] opens id=292 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+20192:[MINIX-CENSUS] post-release id=292 shutdown=false global_handles=4 heap=192058
+20194:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+20202:[MINIX] remounts=100 ms=2280
+20213:[LC-A] ack id=17215 token=1674 errno=9 compensation=false ticks=1
+20216:[TTY]  exit: storagectl minix 4 cycles -> 0
+20241:[TTY]  exit: storagectl mounts -> 0
+24007:[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50
+24018:[LC-A] ack id=33934 token=3325 errno=9 compensation=false ticks=1
+24021:[TTY]  exit: storagectl minix 4 release -> 0
+24036:[MINIX-CENSUS] rows=0 descriptions=0
+24037:[MINIX-CENSUS] pre-release id=300 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+24038:[MINIX-CENSUS] opens id=300 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+24042:[MINIX-CENSUS] post-release id=300 shutdown=false global_handles=4 heap=192058
+24044:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+24056:[TTY]  exit: storagectl minix 4 detach -> 0
+24085:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+24110:[TTY]  exit: storagectl mounts -> 0
+27876:[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50
+27887:[LC-A] ack id=50657 token=4976 errno=9 compensation=false ticks=1
+27890:[TTY]  exit: storagectl minix 4 release -> 0
+27905:[MINIX-CENSUS] rows=0 descriptions=0
+27906:[MINIX-CENSUS] pre-release id=308 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+27907:[MINIX-CENSUS] opens id=308 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+27911:[MINIX-CENSUS] post-release id=308 shutdown=false global_handles=4 heap=192058
+27913:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+27925:[TTY]  exit: storagectl minix 4 detach -> 0
+27954:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+27979:[TTY]  exit: storagectl mounts -> 0
+31745:[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50
+31756:[LC-A] ack id=67380 token=6627 errno=9 compensation=false ticks=1
+31759:[TTY]  exit: storagectl minix 4 release -> 0
+31774:[MINIX-CENSUS] rows=0 descriptions=0
+31775:[MINIX-CENSUS] pre-release id=316 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+31776:[MINIX-CENSUS] opens id=316 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+31780:[MINIX-CENSUS] post-release id=316 shutdown=false global_handles=4 heap=192058
+31782:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+31794:[TTY]  exit: storagectl minix 4 detach -> 0
+31823:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+31848:[TTY]  exit: storagectl mounts -> 0
+35614:[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50
+35628:[TTY]  exit: storagectl minix 4 release -> 0
+35643:[MINIX-CENSUS] rows=0 descriptions=0
+35644:[MINIX-CENSUS] pre-release id=324 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+35645:[MINIX-CENSUS] opens id=324 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+35649:[MINIX-CENSUS] post-release id=324 shutdown=false global_handles=4 heap=192058
+35651:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+35663:[TTY]  exit: storagectl minix 4 detach -> 0
+35692:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+35717:[TTY]  exit: storagectl mounts -> 0
+39483:[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50
+39494:[LC-A] ack id=100826 token=9929 errno=9 compensation=false ticks=1
+39497:[TTY]  exit: storagectl minix 4 release -> 0
+39512:[MINIX-CENSUS] rows=0 descriptions=0
+39513:[MINIX-CENSUS] pre-release id=332 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+39514:[MINIX-CENSUS] opens id=332 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+39518:[MINIX-CENSUS] post-release id=332 shutdown=false global_handles=4 heap=192058
+39520:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+39532:[TTY]  exit: storagectl minix 4 detach -> 0
+39561:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+39586:[TTY]  exit: storagectl mounts -> 0
+43352:[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50
+43363:[LC-A] ack id=117549 token=11580 errno=9 compensation=false ticks=1
+43366:[TTY]  exit: storagectl minix 4 release -> 0
+43381:[MINIX-CENSUS] rows=0 descriptions=0
+43382:[MINIX-CENSUS] pre-release id=340 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+43383:[MINIX-CENSUS] opens id=340 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+43387:[MINIX-CENSUS] post-release id=340 shutdown=false global_handles=4 heap=192058
+43389:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+43401:[TTY]  exit: storagectl minix 4 detach -> 0
+43430:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+43455:[TTY]  exit: storagectl mounts -> 0
+47221:[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50
+47232:[LC-A] ack id=134272 token=13231 errno=9 compensation=false ticks=1
+47235:[TTY]  exit: storagectl minix 4 release -> 0
+47252:[MINIX-CENSUS] rows=0 descriptions=0
+47253:[MINIX-CENSUS] pre-release id=348 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47254:[MINIX-CENSUS] opens id=348 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47258:[MINIX-CENSUS] post-release id=348 shutdown=false global_handles=4 heap=192058
+47260:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47270:[MINIX-CENSUS] rows=0 descriptions=0
+47271:[MINIX-CENSUS] pre-release id=356 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47272:[MINIX-CENSUS] opens id=356 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47276:[MINIX-CENSUS] post-release id=356 shutdown=false global_handles=4 heap=192058
+47278:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47288:[MINIX-CENSUS] rows=0 descriptions=0
+47289:[MINIX-CENSUS] pre-release id=364 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47290:[MINIX-CENSUS] opens id=364 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47294:[MINIX-CENSUS] post-release id=364 shutdown=false global_handles=4 heap=192058
+47296:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47306:[MINIX-CENSUS] rows=0 descriptions=0
+47307:[MINIX-CENSUS] pre-release id=372 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47308:[MINIX-CENSUS] opens id=372 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47312:[MINIX-CENSUS] post-release id=372 shutdown=false global_handles=4 heap=192058
+47314:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47324:[MINIX-CENSUS] rows=0 descriptions=0
+47325:[MINIX-CENSUS] pre-release id=380 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47326:[MINIX-CENSUS] opens id=380 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47330:[MINIX-CENSUS] post-release id=380 shutdown=false global_handles=4 heap=192058
+47332:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47342:[MINIX-CENSUS] rows=0 descriptions=0
+47343:[MINIX-CENSUS] pre-release id=388 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47344:[MINIX-CENSUS] opens id=388 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47348:[MINIX-CENSUS] post-release id=388 shutdown=false global_handles=4 heap=192058
+47350:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47360:[MINIX-CENSUS] rows=0 descriptions=0
+47361:[MINIX-CENSUS] pre-release id=396 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47362:[MINIX-CENSUS] opens id=396 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47366:[MINIX-CENSUS] post-release id=396 shutdown=false global_handles=4 heap=192058
+47368:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47378:[MINIX-CENSUS] rows=0 descriptions=0
+47379:[MINIX-CENSUS] pre-release id=404 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47380:[MINIX-CENSUS] opens id=404 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47384:[MINIX-CENSUS] post-release id=404 shutdown=false global_handles=4 heap=192058
+47386:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47396:[MINIX-CENSUS] rows=0 descriptions=0
+47397:[MINIX-CENSUS] pre-release id=412 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47398:[MINIX-CENSUS] opens id=412 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47402:[MINIX-CENSUS] post-release id=412 shutdown=false global_handles=4 heap=192058
+47404:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47414:[MINIX-CENSUS] rows=0 descriptions=0
+47415:[MINIX-CENSUS] pre-release id=420 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47416:[MINIX-CENSUS] opens id=420 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47420:[MINIX-CENSUS] post-release id=420 shutdown=false global_handles=4 heap=192058
+47422:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47433:[MINIX-CENSUS] rows=0 descriptions=0
+47434:[MINIX-CENSUS] pre-release id=428 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47435:[MINIX-CENSUS] opens id=428 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47439:[MINIX-CENSUS] post-release id=428 shutdown=false global_handles=4 heap=192058
+47441:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47451:[MINIX-CENSUS] rows=0 descriptions=0
+47452:[MINIX-CENSUS] pre-release id=436 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47453:[MINIX-CENSUS] opens id=436 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47457:[MINIX-CENSUS] post-release id=436 shutdown=false global_handles=4 heap=192058
+47459:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47469:[MINIX-CENSUS] rows=0 descriptions=0
+47470:[MINIX-CENSUS] pre-release id=444 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47471:[MINIX-CENSUS] opens id=444 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47475:[MINIX-CENSUS] post-release id=444 shutdown=false global_handles=4 heap=192058
+47477:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47487:[MINIX-CENSUS] rows=0 descriptions=0
+47488:[MINIX-CENSUS] pre-release id=452 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47489:[MINIX-CENSUS] opens id=452 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47493:[MINIX-CENSUS] post-release id=452 shutdown=false global_handles=4 heap=192058
+47495:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47505:[MINIX-CENSUS] rows=0 descriptions=0
+47506:[MINIX-CENSUS] pre-release id=460 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47507:[MINIX-CENSUS] opens id=460 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47511:[MINIX-CENSUS] post-release id=460 shutdown=false global_handles=4 heap=192058
+47513:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47523:[MINIX-CENSUS] rows=0 descriptions=0
+47524:[MINIX-CENSUS] pre-release id=468 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47525:[MINIX-CENSUS] opens id=468 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47529:[MINIX-CENSUS] post-release id=468 shutdown=false global_handles=4 heap=192058
+47531:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47541:[MINIX-CENSUS] rows=0 descriptions=0
+47542:[MINIX-CENSUS] pre-release id=476 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47543:[MINIX-CENSUS] opens id=476 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47547:[MINIX-CENSUS] post-release id=476 shutdown=false global_handles=4 heap=192058
+47549:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47559:[MINIX-CENSUS] rows=0 descriptions=0
+47560:[MINIX-CENSUS] pre-release id=484 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47561:[MINIX-CENSUS] opens id=484 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47565:[MINIX-CENSUS] post-release id=484 shutdown=false global_handles=4 heap=192058
+47567:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47577:[MINIX-CENSUS] rows=0 descriptions=0
+47578:[MINIX-CENSUS] pre-release id=492 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47579:[MINIX-CENSUS] opens id=492 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47583:[MINIX-CENSUS] post-release id=492 shutdown=false global_handles=4 heap=192058
+47585:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47595:[MINIX-CENSUS] rows=0 descriptions=0
+47596:[MINIX-CENSUS] pre-release id=500 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47597:[MINIX-CENSUS] opens id=500 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47601:[MINIX-CENSUS] post-release id=500 shutdown=false global_handles=4 heap=192058
+47603:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47614:[MINIX-CENSUS] rows=0 descriptions=0
+47615:[MINIX-CENSUS] pre-release id=508 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47616:[MINIX-CENSUS] opens id=508 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47620:[MINIX-CENSUS] post-release id=508 shutdown=false global_handles=4 heap=192058
+47622:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47632:[MINIX-CENSUS] rows=0 descriptions=0
+47633:[MINIX-CENSUS] pre-release id=5 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47634:[MINIX-CENSUS] opens id=5 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47638:[MINIX-CENSUS] post-release id=5 shutdown=false global_handles=4 heap=192058
+47640:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47650:[MINIX-CENSUS] rows=0 descriptions=0
+47651:[MINIX-CENSUS] pre-release id=13 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47652:[MINIX-CENSUS] opens id=13 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47656:[MINIX-CENSUS] post-release id=13 shutdown=false global_handles=4 heap=192058
+47658:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47668:[MINIX-CENSUS] rows=0 descriptions=0
+47669:[MINIX-CENSUS] pre-release id=21 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47670:[MINIX-CENSUS] opens id=21 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47674:[MINIX-CENSUS] post-release id=21 shutdown=false global_handles=4 heap=192058
+47676:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47686:[MINIX-CENSUS] rows=0 descriptions=0
+47687:[MINIX-CENSUS] pre-release id=29 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47688:[MINIX-CENSUS] opens id=29 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47692:[MINIX-CENSUS] post-release id=29 shutdown=false global_handles=4 heap=192058
+47694:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47704:[MINIX-CENSUS] rows=0 descriptions=0
+47705:[MINIX-CENSUS] pre-release id=37 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47706:[MINIX-CENSUS] opens id=37 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47710:[MINIX-CENSUS] post-release id=37 shutdown=false global_handles=4 heap=192058
+47712:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47722:[MINIX-CENSUS] rows=0 descriptions=0
+47723:[MINIX-CENSUS] pre-release id=45 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47724:[MINIX-CENSUS] opens id=45 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47728:[MINIX-CENSUS] post-release id=45 shutdown=false global_handles=4 heap=192058
+47730:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47740:[MINIX-CENSUS] rows=0 descriptions=0
+47741:[MINIX-CENSUS] pre-release id=53 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47742:[MINIX-CENSUS] opens id=53 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47746:[MINIX-CENSUS] post-release id=53 shutdown=false global_handles=4 heap=192058
+47748:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47758:[MINIX-CENSUS] rows=0 descriptions=0
+47759:[MINIX-CENSUS] pre-release id=61 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47760:[MINIX-CENSUS] opens id=61 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47764:[MINIX-CENSUS] post-release id=61 shutdown=false global_handles=4 heap=192058
+47766:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47776:[MINIX-CENSUS] rows=0 descriptions=0
+47777:[MINIX-CENSUS] pre-release id=69 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47778:[MINIX-CENSUS] opens id=69 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47782:[MINIX-CENSUS] post-release id=69 shutdown=false global_handles=4 heap=192058
+47784:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47795:[MINIX-CENSUS] rows=0 descriptions=0
+47796:[MINIX-CENSUS] pre-release id=77 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47797:[MINIX-CENSUS] opens id=77 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47801:[MINIX-CENSUS] post-release id=77 shutdown=false global_handles=4 heap=192058
+47803:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47813:[MINIX-CENSUS] rows=0 descriptions=0
+47814:[MINIX-CENSUS] pre-release id=85 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47815:[MINIX-CENSUS] opens id=85 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47819:[MINIX-CENSUS] post-release id=85 shutdown=false global_handles=4 heap=192058
+47821:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47831:[MINIX-CENSUS] rows=0 descriptions=0
+47832:[MINIX-CENSUS] pre-release id=93 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47833:[MINIX-CENSUS] opens id=93 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47837:[MINIX-CENSUS] post-release id=93 shutdown=false global_handles=4 heap=192058
+47839:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47849:[MINIX-CENSUS] rows=0 descriptions=0
+47850:[MINIX-CENSUS] pre-release id=101 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47851:[MINIX-CENSUS] opens id=101 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47855:[MINIX-CENSUS] post-release id=101 shutdown=false global_handles=4 heap=192058
+47857:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47867:[MINIX-CENSUS] rows=0 descriptions=0
+47868:[MINIX-CENSUS] pre-release id=109 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47869:[MINIX-CENSUS] opens id=109 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47873:[MINIX-CENSUS] post-release id=109 shutdown=false global_handles=4 heap=192058
+47875:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47885:[MINIX-CENSUS] rows=0 descriptions=0
+47886:[MINIX-CENSUS] pre-release id=117 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47887:[MINIX-CENSUS] opens id=117 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47891:[MINIX-CENSUS] post-release id=117 shutdown=false global_handles=4 heap=192058
+47893:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47903:[MINIX-CENSUS] rows=0 descriptions=0
+47904:[MINIX-CENSUS] pre-release id=125 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47905:[MINIX-CENSUS] opens id=125 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47909:[MINIX-CENSUS] post-release id=125 shutdown=false global_handles=4 heap=192058
+47911:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47921:[MINIX-CENSUS] rows=0 descriptions=0
+47922:[MINIX-CENSUS] pre-release id=133 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47923:[MINIX-CENSUS] opens id=133 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47927:[MINIX-CENSUS] post-release id=133 shutdown=false global_handles=4 heap=192058
+47929:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47939:[MINIX-CENSUS] rows=0 descriptions=0
+47940:[MINIX-CENSUS] pre-release id=141 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47941:[MINIX-CENSUS] opens id=141 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47945:[MINIX-CENSUS] post-release id=141 shutdown=false global_handles=4 heap=192058
+47947:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47957:[MINIX-CENSUS] rows=0 descriptions=0
+47958:[MINIX-CENSUS] pre-release id=149 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47959:[MINIX-CENSUS] opens id=149 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47963:[MINIX-CENSUS] post-release id=149 shutdown=false global_handles=4 heap=192058
+47965:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47976:[MINIX-CENSUS] rows=0 descriptions=0
+47977:[MINIX-CENSUS] pre-release id=157 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47978:[MINIX-CENSUS] opens id=157 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+47982:[MINIX-CENSUS] post-release id=157 shutdown=false global_handles=4 heap=192058
+47984:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+47994:[MINIX-CENSUS] rows=0 descriptions=0
+47995:[MINIX-CENSUS] pre-release id=165 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+47996:[MINIX-CENSUS] opens id=165 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48000:[MINIX-CENSUS] post-release id=165 shutdown=false global_handles=4 heap=192058
+48002:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48012:[MINIX-CENSUS] rows=0 descriptions=0
+48013:[MINIX-CENSUS] pre-release id=173 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48014:[MINIX-CENSUS] opens id=173 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48018:[MINIX-CENSUS] post-release id=173 shutdown=false global_handles=4 heap=192058
+48020:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48030:[MINIX-CENSUS] rows=0 descriptions=0
+48031:[MINIX-CENSUS] pre-release id=181 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48032:[MINIX-CENSUS] opens id=181 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48036:[MINIX-CENSUS] post-release id=181 shutdown=false global_handles=4 heap=192058
+48038:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48048:[MINIX-CENSUS] rows=0 descriptions=0
+48049:[MINIX-CENSUS] pre-release id=189 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48050:[MINIX-CENSUS] opens id=189 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48054:[MINIX-CENSUS] post-release id=189 shutdown=false global_handles=4 heap=192058
+48056:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48066:[MINIX-CENSUS] rows=0 descriptions=0
+48067:[MINIX-CENSUS] pre-release id=197 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48068:[MINIX-CENSUS] opens id=197 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48072:[MINIX-CENSUS] post-release id=197 shutdown=false global_handles=4 heap=192058
+48074:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48084:[MINIX-CENSUS] rows=0 descriptions=0
+48085:[MINIX-CENSUS] pre-release id=205 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48086:[MINIX-CENSUS] opens id=205 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48090:[MINIX-CENSUS] post-release id=205 shutdown=false global_handles=4 heap=192058
+48092:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48102:[MINIX-CENSUS] rows=0 descriptions=0
+48103:[MINIX-CENSUS] pre-release id=213 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48104:[MINIX-CENSUS] opens id=213 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48108:[MINIX-CENSUS] post-release id=213 shutdown=false global_handles=4 heap=192058
+48110:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48120:[MINIX-CENSUS] rows=0 descriptions=0
+48121:[MINIX-CENSUS] pre-release id=221 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48122:[MINIX-CENSUS] opens id=221 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48126:[MINIX-CENSUS] post-release id=221 shutdown=false global_handles=4 heap=192058
+48128:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48138:[MINIX-CENSUS] rows=0 descriptions=0
+48139:[MINIX-CENSUS] pre-release id=229 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48140:[MINIX-CENSUS] opens id=229 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48144:[MINIX-CENSUS] post-release id=229 shutdown=false global_handles=4 heap=192058
+48146:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48157:[MINIX-CENSUS] rows=0 descriptions=0
+48158:[MINIX-CENSUS] pre-release id=237 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48159:[MINIX-CENSUS] opens id=237 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48163:[MINIX-CENSUS] post-release id=237 shutdown=false global_handles=4 heap=192058
+48165:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48175:[MINIX-CENSUS] rows=0 descriptions=0
+48176:[MINIX-CENSUS] pre-release id=245 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48177:[MINIX-CENSUS] opens id=245 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48181:[MINIX-CENSUS] post-release id=245 shutdown=false global_handles=4 heap=192058
+48183:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48193:[MINIX-CENSUS] rows=0 descriptions=0
+48194:[MINIX-CENSUS] pre-release id=253 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48195:[MINIX-CENSUS] opens id=253 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48199:[MINIX-CENSUS] post-release id=253 shutdown=false global_handles=4 heap=192058
+48201:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48211:[MINIX-CENSUS] rows=0 descriptions=0
+48212:[MINIX-CENSUS] pre-release id=261 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48213:[MINIX-CENSUS] opens id=261 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48217:[MINIX-CENSUS] post-release id=261 shutdown=false global_handles=4 heap=192058
+48219:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48229:[MINIX-CENSUS] rows=0 descriptions=0
+48230:[MINIX-CENSUS] pre-release id=269 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48231:[MINIX-CENSUS] opens id=269 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48235:[MINIX-CENSUS] post-release id=269 shutdown=false global_handles=4 heap=192058
+48237:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48247:[MINIX-CENSUS] rows=0 descriptions=0
+48248:[MINIX-CENSUS] pre-release id=277 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48249:[MINIX-CENSUS] opens id=277 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48253:[MINIX-CENSUS] post-release id=277 shutdown=false global_handles=4 heap=192058
+48255:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48265:[MINIX-CENSUS] rows=0 descriptions=0
+48266:[MINIX-CENSUS] pre-release id=285 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48267:[MINIX-CENSUS] opens id=285 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48271:[MINIX-CENSUS] post-release id=285 shutdown=false global_handles=4 heap=192058
+48273:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48283:[MINIX-CENSUS] rows=0 descriptions=0
+48284:[MINIX-CENSUS] pre-release id=293 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48285:[MINIX-CENSUS] opens id=293 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48289:[MINIX-CENSUS] post-release id=293 shutdown=false global_handles=4 heap=192058
+48291:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48301:[MINIX-CENSUS] rows=0 descriptions=0
+48302:[MINIX-CENSUS] pre-release id=301 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48303:[MINIX-CENSUS] opens id=301 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48307:[MINIX-CENSUS] post-release id=301 shutdown=false global_handles=4 heap=192058
+48309:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48319:[MINIX-CENSUS] rows=0 descriptions=0
+48320:[MINIX-CENSUS] pre-release id=309 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48321:[MINIX-CENSUS] opens id=309 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48325:[MINIX-CENSUS] post-release id=309 shutdown=false global_handles=4 heap=192058
+48327:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48338:[MINIX-CENSUS] rows=0 descriptions=0
+48339:[MINIX-CENSUS] pre-release id=317 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48340:[MINIX-CENSUS] opens id=317 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48344:[MINIX-CENSUS] post-release id=317 shutdown=false global_handles=4 heap=192058
+48346:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48356:[MINIX-CENSUS] rows=0 descriptions=0
+48357:[MINIX-CENSUS] pre-release id=325 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48358:[MINIX-CENSUS] opens id=325 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48362:[MINIX-CENSUS] post-release id=325 shutdown=false global_handles=4 heap=192058
+48364:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48374:[MINIX-CENSUS] rows=0 descriptions=0
+48375:[MINIX-CENSUS] pre-release id=333 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48376:[MINIX-CENSUS] opens id=333 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48380:[MINIX-CENSUS] post-release id=333 shutdown=false global_handles=4 heap=192058
+48382:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48392:[MINIX-CENSUS] rows=0 descriptions=0
+48393:[MINIX-CENSUS] pre-release id=341 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48394:[MINIX-CENSUS] opens id=341 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48398:[MINIX-CENSUS] post-release id=341 shutdown=false global_handles=4 heap=192058
+48400:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48410:[MINIX-CENSUS] rows=0 descriptions=0
+48411:[MINIX-CENSUS] pre-release id=349 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48412:[MINIX-CENSUS] opens id=349 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48416:[MINIX-CENSUS] post-release id=349 shutdown=false global_handles=4 heap=192058
+48418:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48428:[MINIX-CENSUS] rows=0 descriptions=0
+48429:[MINIX-CENSUS] pre-release id=357 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48430:[MINIX-CENSUS] opens id=357 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48434:[MINIX-CENSUS] post-release id=357 shutdown=false global_handles=4 heap=192058
+48436:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48446:[MINIX-CENSUS] rows=0 descriptions=0
+48447:[MINIX-CENSUS] pre-release id=365 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48448:[MINIX-CENSUS] opens id=365 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48452:[MINIX-CENSUS] post-release id=365 shutdown=false global_handles=4 heap=192058
+48454:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48464:[MINIX-CENSUS] rows=0 descriptions=0
+48465:[MINIX-CENSUS] pre-release id=373 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48466:[MINIX-CENSUS] opens id=373 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48470:[MINIX-CENSUS] post-release id=373 shutdown=false global_handles=4 heap=192058
+48472:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48482:[MINIX-CENSUS] rows=0 descriptions=0
+48483:[MINIX-CENSUS] pre-release id=381 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48484:[MINIX-CENSUS] opens id=381 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48488:[MINIX-CENSUS] post-release id=381 shutdown=false global_handles=4 heap=192058
+48490:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48500:[MINIX-CENSUS] rows=0 descriptions=0
+48501:[MINIX-CENSUS] pre-release id=389 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48502:[MINIX-CENSUS] opens id=389 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48506:[MINIX-CENSUS] post-release id=389 shutdown=false global_handles=4 heap=192058
+48508:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48519:[MINIX-CENSUS] rows=0 descriptions=0
+48520:[MINIX-CENSUS] pre-release id=397 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48521:[MINIX-CENSUS] opens id=397 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48525:[MINIX-CENSUS] post-release id=397 shutdown=false global_handles=4 heap=192058
+48527:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48537:[MINIX-CENSUS] rows=0 descriptions=0
+48538:[MINIX-CENSUS] pre-release id=405 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48539:[MINIX-CENSUS] opens id=405 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48543:[MINIX-CENSUS] post-release id=405 shutdown=false global_handles=4 heap=192058
+48545:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48555:[MINIX-CENSUS] rows=0 descriptions=0
+48556:[MINIX-CENSUS] pre-release id=413 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48557:[MINIX-CENSUS] opens id=413 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48561:[MINIX-CENSUS] post-release id=413 shutdown=false global_handles=4 heap=192058
+48563:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48573:[MINIX-CENSUS] rows=0 descriptions=0
+48574:[MINIX-CENSUS] pre-release id=421 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48575:[MINIX-CENSUS] opens id=421 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48579:[MINIX-CENSUS] post-release id=421 shutdown=false global_handles=4 heap=192058
+48581:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48591:[MINIX-CENSUS] rows=0 descriptions=0
+48592:[MINIX-CENSUS] pre-release id=429 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48593:[MINIX-CENSUS] opens id=429 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48597:[MINIX-CENSUS] post-release id=429 shutdown=false global_handles=4 heap=192058
+48599:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48609:[MINIX-CENSUS] rows=0 descriptions=0
+48610:[MINIX-CENSUS] pre-release id=437 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48611:[MINIX-CENSUS] opens id=437 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48615:[MINIX-CENSUS] post-release id=437 shutdown=false global_handles=4 heap=192058
+48617:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48627:[MINIX-CENSUS] rows=0 descriptions=0
+48628:[MINIX-CENSUS] pre-release id=445 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48629:[MINIX-CENSUS] opens id=445 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48633:[MINIX-CENSUS] post-release id=445 shutdown=false global_handles=4 heap=192058
+48635:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48645:[MINIX-CENSUS] rows=0 descriptions=0
+48646:[MINIX-CENSUS] pre-release id=453 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48647:[MINIX-CENSUS] opens id=453 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48651:[MINIX-CENSUS] post-release id=453 shutdown=false global_handles=4 heap=192058
+48653:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48663:[MINIX-CENSUS] rows=0 descriptions=0
+48664:[MINIX-CENSUS] pre-release id=461 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48665:[MINIX-CENSUS] opens id=461 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48669:[MINIX-CENSUS] post-release id=461 shutdown=false global_handles=4 heap=192058
+48671:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48681:[MINIX-CENSUS] rows=0 descriptions=0
+48682:[MINIX-CENSUS] pre-release id=469 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48683:[MINIX-CENSUS] opens id=469 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48687:[MINIX-CENSUS] post-release id=469 shutdown=false global_handles=4 heap=192058
+48689:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48700:[MINIX-CENSUS] rows=0 descriptions=0
+48701:[MINIX-CENSUS] pre-release id=477 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48702:[MINIX-CENSUS] opens id=477 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48706:[MINIX-CENSUS] post-release id=477 shutdown=false global_handles=4 heap=192058
+48708:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48718:[MINIX-CENSUS] rows=0 descriptions=0
+48719:[MINIX-CENSUS] pre-release id=485 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48720:[MINIX-CENSUS] opens id=485 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48724:[MINIX-CENSUS] post-release id=485 shutdown=false global_handles=4 heap=192058
+48726:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48736:[MINIX-CENSUS] rows=0 descriptions=0
+48737:[MINIX-CENSUS] pre-release id=493 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48738:[MINIX-CENSUS] opens id=493 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48742:[MINIX-CENSUS] post-release id=493 shutdown=false global_handles=4 heap=192058
+48744:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48754:[MINIX-CENSUS] rows=0 descriptions=0
+48755:[MINIX-CENSUS] pre-release id=501 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48756:[MINIX-CENSUS] opens id=501 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48760:[MINIX-CENSUS] post-release id=501 shutdown=false global_handles=4 heap=192058
+48762:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48772:[MINIX-CENSUS] rows=0 descriptions=0
+48773:[MINIX-CENSUS] pre-release id=509 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48774:[MINIX-CENSUS] opens id=509 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48778:[MINIX-CENSUS] post-release id=509 shutdown=false global_handles=4 heap=192058
+48780:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48790:[MINIX-CENSUS] rows=0 descriptions=0
+48791:[MINIX-CENSUS] pre-release id=6 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48792:[MINIX-CENSUS] opens id=6 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48796:[MINIX-CENSUS] post-release id=6 shutdown=false global_handles=4 heap=192058
+48798:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48808:[MINIX-CENSUS] rows=0 descriptions=0
+48809:[MINIX-CENSUS] pre-release id=14 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48810:[MINIX-CENSUS] opens id=14 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48814:[MINIX-CENSUS] post-release id=14 shutdown=false global_handles=4 heap=192058
+48816:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48826:[MINIX-CENSUS] rows=0 descriptions=0
+48827:[MINIX-CENSUS] pre-release id=22 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48828:[MINIX-CENSUS] opens id=22 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48832:[MINIX-CENSUS] post-release id=22 shutdown=false global_handles=4 heap=192058
+48834:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48844:[MINIX-CENSUS] rows=0 descriptions=0
+48845:[MINIX-CENSUS] pre-release id=30 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48846:[MINIX-CENSUS] opens id=30 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48850:[MINIX-CENSUS] post-release id=30 shutdown=false global_handles=4 heap=192058
+48852:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48862:[MINIX-CENSUS] rows=0 descriptions=0
+48863:[MINIX-CENSUS] pre-release id=38 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48864:[MINIX-CENSUS] opens id=38 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48868:[MINIX-CENSUS] post-release id=38 shutdown=false global_handles=4 heap=192058
+48870:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48881:[MINIX-CENSUS] rows=0 descriptions=0
+48882:[MINIX-CENSUS] pre-release id=46 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48883:[MINIX-CENSUS] opens id=46 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48887:[MINIX-CENSUS] post-release id=46 shutdown=false global_handles=4 heap=192058
+48889:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48899:[MINIX-CENSUS] rows=0 descriptions=0
+48900:[MINIX-CENSUS] pre-release id=54 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48901:[MINIX-CENSUS] opens id=54 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48905:[MINIX-CENSUS] post-release id=54 shutdown=false global_handles=4 heap=192058
+48907:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48917:[MINIX-CENSUS] rows=0 descriptions=0
+48918:[MINIX-CENSUS] pre-release id=62 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48919:[MINIX-CENSUS] opens id=62 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48923:[MINIX-CENSUS] post-release id=62 shutdown=false global_handles=4 heap=192058
+48925:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48935:[MINIX-CENSUS] rows=0 descriptions=0
+48936:[MINIX-CENSUS] pre-release id=70 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48937:[MINIX-CENSUS] opens id=70 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48941:[MINIX-CENSUS] post-release id=70 shutdown=false global_handles=4 heap=192058
+48943:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48953:[MINIX-CENSUS] rows=0 descriptions=0
+48954:[MINIX-CENSUS] pre-release id=78 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48955:[MINIX-CENSUS] opens id=78 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48959:[MINIX-CENSUS] post-release id=78 shutdown=false global_handles=4 heap=192058
+48961:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48971:[MINIX-CENSUS] rows=0 descriptions=0
+48972:[MINIX-CENSUS] pre-release id=86 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48973:[MINIX-CENSUS] opens id=86 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48977:[MINIX-CENSUS] post-release id=86 shutdown=false global_handles=4 heap=192058
+48979:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+48989:[MINIX-CENSUS] rows=0 descriptions=0
+48990:[MINIX-CENSUS] pre-release id=94 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+48991:[MINIX-CENSUS] opens id=94 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+48995:[MINIX-CENSUS] post-release id=94 shutdown=false global_handles=4 heap=192058
+48997:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+49007:[MINIX-CENSUS] rows=0 descriptions=0
+49008:[MINIX-CENSUS] pre-release id=102 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+49009:[MINIX-CENSUS] opens id=102 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+49013:[MINIX-CENSUS] post-release id=102 shutdown=false global_handles=4 heap=192058
+49015:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+49025:[MINIX-CENSUS] rows=0 descriptions=0
+49026:[MINIX-CENSUS] pre-release id=110 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+49027:[MINIX-CENSUS] opens id=110 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+49031:[MINIX-CENSUS] post-release id=110 shutdown=false global_handles=4 heap=192058
+49033:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+49043:[MINIX-CENSUS] rows=0 descriptions=0
+49044:[MINIX-CENSUS] pre-release id=118 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+49045:[MINIX-CENSUS] opens id=118 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+49049:[MINIX-CENSUS] post-release id=118 shutdown=false global_handles=4 heap=192058
+49051:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+49059:[MINIX] remounts=100 ms=2140
+49070:[LC-A] ack id=134677 token=13232 errno=9 compensation=false ticks=1
+49073:[TTY]  exit: storagectl minix 4 cycles -> 0
+49098:[TTY]  exit: storagectl mounts -> 0
+52864:[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50
+52875:[LC-A] ack id=151396 token=14883 errno=9 compensation=false ticks=1
+52878:[TTY]  exit: storagectl minix 4 release -> 0
+52893:[MINIX-CENSUS] rows=0 descriptions=0
+52894:[MINIX-CENSUS] pre-release id=126 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+52895:[MINIX-CENSUS] opens id=126 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+52899:[MINIX-CENSUS] post-release id=126 shutdown=false global_handles=4 heap=192058
+52901:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+52913:[TTY]  exit: storagectl minix 4 detach -> 0
+52942:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+52967:[TTY]  exit: storagectl mounts -> 0
+56733:[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50
+56744:[LC-A] ack id=168119 token=16534 errno=9 compensation=false ticks=1
+56747:[TTY]  exit: storagectl minix 4 release -> 0
+56762:[MINIX-CENSUS] rows=0 descriptions=0
+56763:[MINIX-CENSUS] pre-release id=134 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+56764:[MINIX-CENSUS] opens id=134 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+56768:[MINIX-CENSUS] post-release id=134 shutdown=false global_handles=4 heap=192058
+56770:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+56782:[TTY]  exit: storagectl minix 4 detach -> 0
+56811:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+56836:[TTY]  exit: storagectl mounts -> 0
+60602:[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50
+60613:[LC-A] ack id=184842 token=18185 errno=9 compensation=false ticks=1
+60616:[TTY]  exit: storagectl minix 4 release -> 0
+60631:[MINIX-CENSUS] rows=0 descriptions=0
+60632:[MINIX-CENSUS] pre-release id=142 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+60633:[MINIX-CENSUS] opens id=142 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+60637:[MINIX-CENSUS] post-release id=142 shutdown=false global_handles=4 heap=192058
+60639:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+60651:[TTY]  exit: storagectl minix 4 detach -> 0
+60680:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+60705:[TTY]  exit: storagectl mounts -> 0
+64471:[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50
+64482:[LC-A] ack id=201565 token=19836 errno=9 compensation=false ticks=1
+64485:[TTY]  exit: storagectl minix 4 release -> 0
+64500:[MINIX-CENSUS] rows=0 descriptions=0
+64501:[MINIX-CENSUS] pre-release id=150 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+64502:[MINIX-CENSUS] opens id=150 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+64506:[MINIX-CENSUS] post-release id=150 shutdown=false global_handles=4 heap=192058
+64508:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+64520:[TTY]  exit: storagectl minix 4 detach -> 0
+64549:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+64574:[TTY]  exit: storagectl mounts -> 0
+68340:[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50
+68351:[LC-A] ack id=218288 token=21487 errno=9 compensation=false ticks=1
+68354:[TTY]  exit: storagectl minix 4 release -> 0
+68369:[MINIX-CENSUS] rows=0 descriptions=0
+68370:[MINIX-CENSUS] pre-release id=158 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+68371:[MINIX-CENSUS] opens id=158 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+68375:[MINIX-CENSUS] post-release id=158 shutdown=false global_handles=4 heap=192058
+68377:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+68389:[TTY]  exit: storagectl minix 4 detach -> 0
+68418:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+68443:[TTY]  exit: storagectl mounts -> 0
+72209:[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50
+72220:[LC-A] ack id=235011 token=23138 errno=9 compensation=false ticks=1
+72223:[TTY]  exit: storagectl minix 4 release -> 0
+72238:[MINIX-CENSUS] rows=0 descriptions=0
+72239:[MINIX-CENSUS] pre-release id=166 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+72240:[MINIX-CENSUS] opens id=166 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+72244:[MINIX-CENSUS] post-release id=166 shutdown=false global_handles=4 heap=192058
+72246:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+72258:[TTY]  exit: storagectl minix 4 detach -> 0
+72287:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+72312:[TTY]  exit: storagectl mounts -> 0
+76078:[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50
+76089:[LC-A] ack id=251734 token=24789 errno=9 compensation=false ticks=1
+76092:[TTY]  exit: storagectl minix 4 release -> 0
+76107:[MINIX-CENSUS] rows=0 descriptions=0
+76108:[MINIX-CENSUS] pre-release id=174 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+76109:[MINIX-CENSUS] opens id=174 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+76113:[MINIX-CENSUS] post-release id=174 shutdown=false global_handles=4 heap=192058
+76115:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+76127:[TTY]  exit: storagectl minix 4 detach -> 0
+76156:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+76181:[TTY]  exit: storagectl mounts -> 0
+79947:[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50
+79961:[TTY]  exit: storagectl minix 4 release -> 0
+79976:[MINIX-CENSUS] rows=0 descriptions=0
+79977:[MINIX-CENSUS] pre-release id=182 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+79978:[MINIX-CENSUS] opens id=182 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+79982:[MINIX-CENSUS] post-release id=182 shutdown=false global_handles=4 heap=192058
+79984:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+79996:[TTY]  exit: storagectl minix 4 detach -> 0
+80025:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+80050:[TTY]  exit: storagectl mounts -> 0
+83816:[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50
+83827:[LC-A] ack id=285180 token=28091 errno=9 compensation=false ticks=1
+83830:[TTY]  exit: storagectl minix 4 release -> 0
+83845:[MINIX-CENSUS] rows=0 descriptions=0
+83846:[MINIX-CENSUS] pre-release id=190 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+83847:[MINIX-CENSUS] opens id=190 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+83851:[MINIX-CENSUS] post-release id=190 shutdown=false global_handles=4 heap=192058
+83853:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+83865:[TTY]  exit: storagectl minix 4 detach -> 0
+83894:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+83919:[TTY]  exit: storagectl mounts -> 0
+83927:[VFS-SHUTDOWN] before descriptions=0 refs=0
+83928:[VFS-SHUTDOWN] before parent=3 status=Active committed=Some(217) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0
+83930:[MINIX-CENSUS] pre-release id=198 shutdown=true usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+83931:[MINIX-CENSUS] opens id=198 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+83935:[MINIX-CENSUS] post-release id=198 shutdown=true global_handles=4 heap=192058
+83937:[VFS-SHUTDOWN] service settlement complete
+83940:[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+83941:[VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+83942:[VFS-SHUTDOWN] settlement confirmed before ACPI S5

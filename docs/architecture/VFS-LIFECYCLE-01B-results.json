@@ -1,0 +1,186 @@
+{
+  "milestone": "VFS-LIFECYCLE-01B",
+  "status": "PASS",
+  "final_close_admission": "CLOSED",
+  "minix_04": "BLOCKED",
+  "experimental": true,
+  "installer_changed": false,
+  "start": "9f1e952b6",
+  "candidate": {
+    "version": "0.3.12458-alpha.3",
+    "revision": "1287ffdf30b1231bedabde7730e7b84a5448b9eb",
+    "dirty": true,
+    "profile": "alpha-minix",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "6e87e7f37aa10fdbdca9bb4540103aac4cf7771de009c18cf5f7ee731b9de3ae",
+      "boot/sunlight-resources.bin": "a3139d5f3e072abfec10e7fdf139d7fe9e20f21b563462d852500dceaa3a3007"
+    },
+    "id": "a42684255845f2cc5cf2829455be5e32932af35ab63a4e5389d1284c6de9b04f"
+  },
+  "vm": "9bb4ac2d-eb58-467b-a83d-b2619bc673e2",
+  "installation": "b89bdb18-a2c9-44d1-b176-8325c726bd00",
+  "generation": 2,
+  "partition": "87F4AE80-8AA5-4F51-894F-8EA307C48902",
+  "cache": "directsync",
+  "network": "none",
+  "stopped": true,
+  "evidence": "vfs-lifecycle-01b-evidence/SHA256SUMS",
+  "manifest_sha256": "abf1bd4fdf012233834502ef238eeb0b505c1fe580efecf76c6c1593ee868655",
+  "gates": {
+    "ordinary_final_close": "PASS",
+    "integrated_queue_saturation": "PASS",
+    "integrated_allocation_failure": "PASS",
+    "concurrent_cleanup": "PASS",
+    "interrupted_delivery": "PASS",
+    "transient_ack_rejection": "PASS",
+    "permanent_ack_refusal": "PASS",
+    "committed_owner_loss": "PASS",
+    "teardown_allocation_denial": "PASS",
+    "resource_settlement": "PASS",
+    "ten_minute_endurance": "PASS",
+    "independent_offline_integrity": "PASS"
+  },
+  "excluded": [
+    {
+      "generation": 1,
+      "status": "FAIL",
+      "reason": "Failed read still charged at stale close"
+    },
+    {
+      "generation": 2,
+      "phase": "limit",
+      "status": "FAIL",
+      "reason": "Mount 385 exhausted nonreusing tags. Excluded entire attempt."
+    }
+  ],
+  "stack": {
+    "measurement": "selected Alpha x86_64 release prologue RSP subtractions",
+    "diagnostic": 33616,
+    "previous": 12368,
+    "current": 12368
+  },
+  "hosted": {
+    "target": "x86_64-unknown-linux-gnu",
+    "fd": 25,
+    "registration": 165,
+    "core": 513,
+    "passed": 703,
+    "failed": 0,
+    "permanent_refusal_iterations": 100,
+    "orphan_allocation_cuts": 3,
+    "ordinary_kernel_check": "PASS"
+  },
+  "native": {
+    "failure": {
+      "joint_terminal_drills": 1,
+      "committed_loss": 1,
+      "permanent_refusal": 1,
+      "receipt_attempts": 2,
+      "lease": 3,
+      "epoch": 1,
+      "parent": 3,
+      "close_id": 1310,
+      "read_id": 1311,
+      "close": "accepted",
+      "read": "EIO",
+      "stale_close": "EIO",
+      "writable_open": "Failed",
+      "rebind": "Fenced",
+      "clean_shutdown_eligible": false,
+      "recovery_required": true,
+      "filesystem_settlement": "unproven",
+      "transport": "Vacant",
+      "pending": 0,
+      "service_refs": 0,
+      "denial_children": 200,
+      "denied_retirement_probes": 400,
+      "denied_reaps": 200,
+      "denied_service_sweeps": 200
+    },
+    "endurance": {
+      "batches": 17,
+      "remounts": 215,
+      "ordinary_ticks": {
+        "0": 15235,
+        "1": 1747,
+        "2": 18
+      },
+      "pair_ticks": {
+        "0": 5817,
+        "1": 979,
+        "2": 4
+      },
+      "compensation_ticks": {
+        "0": 6,
+        "1": 2145,
+        "2": 1213,
+        "3": 35,
+        "4": 1
+      },
+      "elapsed_s": 631.219,
+      "host_cpu_s": 715,
+      "host_percent": 113.3,
+      "ordinary": 17000,
+      "pairs": 3400,
+      "paired_releases": 6800,
+      "saturation": 3400,
+      "admission_cuts": 13600,
+      "compensations": 3400,
+      "transient_rejections": 3400,
+      "interrupted_copies": 3400,
+      "children": 850,
+      "peak_observed_pair_obligations": 2,
+      "other_ebadf_uncredited": 19,
+      "tick_hz": 100,
+      "storage_delta": {
+        "read": 5250540,
+        "write": 612,
+        "flush": 1257,
+        "unexpected_errors": 0
+      }
+    },
+    "settlement": {
+      "owner_fds": 114,
+      "child_inventory_fds": 117,
+      "worker_fds": 0,
+      "service_rows": 0,
+      "service_refs": 0,
+      "pending_stat": 0,
+      "pending_file": 0,
+      "detached": 0,
+      "closes": 0,
+      "mount_handles": 0,
+      "inode_refs": 0,
+      "global_handles": 4,
+      "mounted_heap": 193073,
+      "post_release_heap": 192058,
+      "post_release_samples_including_setup_and_s5": 217,
+      "block_requests": 0,
+      "mappings": 0,
+      "flush_pending": false,
+      "controller_reserved_bytes": 20480
+    },
+    "offline": {
+      "phases": [
+        "failure",
+        "main",
+        "cold"
+      ],
+      "repair": false,
+      "integrity": "PASS",
+      "payloads": 9,
+      "allocated_inodes": 14,
+      "data_zones": 14,
+      "zero_link_inodes": 0,
+      "cold_names_reopened": 5,
+      "orderly_shutdowns_credited": 2
+    }
+  },
+  "limits": [
+    "One combined terminal boot with quiescent physical transport",
+    "No live restart, hung dispatcher or crash consistency qualification",
+    "Denial scoped to VFS retirement, service FD reap and selected owner sweep",
+    "384 writable attachments per boot on this fixture",
+    "No 30-minute admission workload"
+  ]
+}

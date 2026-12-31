@@ -31,8 +31,15 @@ receipt once on refusal. This retry neither looks up the token again nor
 performs another backend close. Only the exact outstanding request accepts
 a terminal result. Compensating releases still require success or bad handle.
 
-Repeated refusal can retain a dispatched release until exact registration
-retirement. Queue expiry, FD reuse and caller death cannot certify release.
+After a second refusal the copied dispatcher exits with code 1 before
+pulling further work. The kernel retains the charge until exact withdrawal.
+Queue expiry, FD reuse and caller death cannot certify release. A failed
+continuation remains consumable by the exact issuer after withdrawal.
+Related callers cannot adopt a retired failure. Stale registration identity
+cannot authorize new work. No completion or retry goes to a replacement.
+
 An asynchronous syscall result cannot attest to an orphan write or barrier.
-Withdrawal invalidates the epoch. A drained transport alone cannot authorize
-a new writer after loss of a committed owner.
+After committed VirtIO owner loss the lease authority denies both new binds
+and grants to existing sessions for this boot, even after transport drain.
+See [Lifecycle 01B](../architecture/VFS-LIFECYCLE-01B.md) for recovery,
+allocation denial and qualification limits.
