@@ -365,3 +365,33 @@ fn full_release_and_request_ranges_leave_open_compensation_reachable() {
         assert_eq!(rt.reply_file(reg, &late, &mut sched), Err(Error::Identity));
     }
 }
+
+#[test]
+fn missing_close_receipt_holds_credit_until_exact_reply_or_withdrawal() {
+    for withdraw in [false, true] {
+        let (mut rt, mut sched, identity) = setup();
+        let reg = identity.registration;
+        let caller = identity.caller;
+        for token in 1..=CLOSE_SLOTS as u64 {
+            rt.publish_file_close(reg, caller, token, 0).unwrap();
+        }
+        let mut frame = [0; api::FRAME_BYTES];
+        let id = rt.next_file(reg, &mut frame).unwrap().unwrap();
+        rt.retire_process(caller);
+        rt.expire_files(TIMEOUT_TICKS * 2);
+        rt.publish_file_close(reg, caller, 1, 0).unwrap();
+        assert_eq!(rt.publish_file_close(reg, caller, 99, 0), Err(Error::Capacity));
+        let ack = reply_frame(identity, id, api::CLOSE, 0, 0, &[]);
+        if withdraw {
+            rt.retire_registration(reg);
+            assert_eq!(rt.publish_file_close(reg, caller, 99, 0), Err(Error::NotReady));
+        } else {
+            rt.reply_file(reg, &ack, &mut sched).unwrap();
+            rt.publish_file_close(reg, caller, 99, 0).unwrap();
+            assert_eq!(rt.file_publications.iter().flatten().count(), CLOSE_SLOTS);
+            rt.retire_registration(reg);
+        }
+        assert!(rt.file_publications.iter().all(Option::is_none));
+        assert_eq!(rt.reply_file(reg, &ack, &mut sched), Err(Error::Identity));
+    }
+}
