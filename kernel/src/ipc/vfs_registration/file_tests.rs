@@ -412,6 +412,7 @@ fn setup() -> (Runtime, Scheduler, AdmissionIdentity) {
             owns_address_space: true,
             trusted_vfs_service: false,
             trusted_auth_broker: false,
+            service_identity: 0,
             vfs_root_metadata: false,
             vfs_shared_cwd_join: None,
             vfs_shared_cwd_join_allowed: false,
@@ -1119,7 +1120,7 @@ fn close_reply_does_not_wake_a_caller_parked_on_another_op() {
 }
 
 #[test]
-fn close_timeout_frees_the_slot_without_a_caller_wake() {
+fn close_deadline_retains_the_slot_without_a_caller_wake() {
     let (mut runtime, mut sched, identity) = setup();
     runtime
         .publish_file_close(identity.registration, identity.caller, 9, sched.global_tick)
@@ -1135,10 +1136,12 @@ fn close_timeout_frees_the_slot_without_a_caller_wake() {
         runtime
             .next_file(identity.registration, &mut frame)
             .unwrap(),
-        None
+        Some(1)
     );
-    // A late reply finds no correlation and is refused, never retransmitted.
+    // Deadline expiry cannot substitute for acknowledgement.
     let bytes = reply_frame(identity, 1, api::CLOSE, 0, 0, &[]);
+    runtime.reply_file(identity.registration, &bytes, &mut sched).unwrap();
+    assert!(runtime.file_publications.iter().all(Option::is_none));
     assert_eq!(
         runtime.reply_file(identity.registration, &bytes, &mut sched),
         Err(Error::Identity)
@@ -1320,3 +1323,7 @@ fn protected_publication_acknowledgement_rechecks_capability_and_incarnation() {
         assert_eq!(completion.errno == 0, accepted);
     }
 }
+
+#[cfg(target_os = "linux")]
+#[path = "lifecycle_tests.rs"]
+mod lifecycle_tests;

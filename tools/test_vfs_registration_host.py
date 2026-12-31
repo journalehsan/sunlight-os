@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Exercise VFS registration and admission snapshots with host process/broker records.
 
-This tests admission and replacement decisions, not kernel locks, teardown,
-scheduler continuations, or native IPC. Evidence stays under target/.
+Set MINIX_FIXTURES to include the copied channel with a writable memory disk.
+The scheduler and process records are fixtures. Native IPC and hardware
+completion require separate qualification.
 """
 from pathlib import Path
+import os
 import subprocess
 import tempfile
 
@@ -148,7 +150,7 @@ pub mod sched {
     }
     #[derive(Clone)]
     pub struct Process {
-        pub pid: usize, pub trusted_vfs_service: bool, pub trusted_auth_broker: bool, pub exiting: bool,
+        pub pid: usize, pub trusted_vfs_service: bool, pub trusted_auth_broker: bool, pub service_identity: u64, pub exiting: bool,
         pub vfs_shared_cwd_join_allowed: bool,
         #[cfg(test)]
         pub(crate) vfs_shared_cwd_join: Option<crate::ipc::vfs_registration::SharedCwdJoin>,
@@ -203,6 +205,15 @@ pub mod sched {
     }
 }
 pub mod process {
+    // No installed descriptors in this adapter. Test actual pool ownership
+    // in tools/tests/fd-description. Pending releases use the real Runtime.
+    pub mod fd_table {
+        pub struct FdTable;
+        impl FdTable {
+            pub fn service_rows_in_epoch(_: u64) -> usize { 0 }
+            pub fn qualify_service_allocation() { panic!("native-only fixture") }
+        }
+    }
     pub use crate::sched::{Process, ProcessState};
     #[path = "PENDING_STATE_PATH"]
     pub(crate) mod pending_state;
@@ -235,7 +246,7 @@ mod ipc {
         use crate::capability::CapabilityBroker;
         use crate::sched::{AddressSpace, Foreground, Process, Scheduler};
         let mut sched = Scheduler { global_tick: 0, pending_children: crate::process::pending_state::Pending::new(), processes: vec![Process {
-            pid: 3, trusted_vfs_service: false, trusted_auth_broker: false, exiting: false, vfs_root_metadata: false, vfs_shared_cwd_join: None, vfs_shared_cwd_join_allowed: false, vfs_boot_root: false, vfs_file_routed: false, cwd: String::from("/"),
+            pid: 3, trusted_vfs_service: false, trusted_auth_broker: false, service_identity: 0, exiting: false, vfs_root_metadata: false, vfs_shared_cwd_join: None, vfs_shared_cwd_join_allowed: false, vfs_boot_root: false, vfs_file_routed: false, cwd: String::from("/"),
             vfs_root_rebased: false, vfs_stat_routed: false, vfs_downloads_cwd: false,
             shared_owner: None, owns_address_space: false,
             state: crate::sched::ProcessState::Running, pending_call: None,
@@ -263,7 +274,7 @@ mod ipc {
         assert_eq!(vfs_registration::register(3, 8, &sched, &caps), Ok(()));
         assert_eq!(vfs_registration::register(3, 8, &sched, &caps), Ok(()));
         sched.processes.push(Process {
-            pid: 4, trusted_vfs_service: true, trusted_auth_broker: false, exiting: false, vfs_root_metadata: false, vfs_shared_cwd_join: None, vfs_shared_cwd_join_allowed: false, vfs_boot_root: false, vfs_file_routed: false, cwd: String::from("/"),
+            pid: 4, trusted_vfs_service: true, trusted_auth_broker: false, service_identity: 0, exiting: false, vfs_root_metadata: false, vfs_shared_cwd_join: None, vfs_shared_cwd_join_allowed: false, vfs_boot_root: false, vfs_file_routed: false, cwd: String::from("/"),
             vfs_root_rebased: false, vfs_stat_routed: false, vfs_downloads_cwd: false,
             shared_owner: None, owns_address_space: false,
             state: crate::sched::ProcessState::Running, pending_call: None,
@@ -288,7 +299,7 @@ mod ipc {
         // A normal caller needs no trusted service role. Its credentials come
         // from process records, independently of the service's credentials.
         sched.processes.push(Process {
-            pid: 10, trusted_vfs_service: false, trusted_auth_broker: false, exiting: false, vfs_root_metadata: false, vfs_shared_cwd_join: None, vfs_shared_cwd_join_allowed: false, vfs_boot_root: false, vfs_file_routed: false, cwd: String::from("/"),
+            pid: 10, trusted_vfs_service: false, trusted_auth_broker: false, service_identity: 0, exiting: false, vfs_root_metadata: false, vfs_shared_cwd_join: None, vfs_shared_cwd_join_allowed: false, vfs_boot_root: false, vfs_file_routed: false, cwd: String::from("/"),
             vfs_root_rebased: false, vfs_stat_routed: false, vfs_downloads_cwd: false,
             shared_owner: None, owns_address_space: false,
             state: crate::sched::ProcessState::Running, pending_call: None,
@@ -429,6 +440,7 @@ def main():
             'cargo', 'test', '--manifest-path', str(work / 'Cargo.toml'),
             '--target', 'x86_64-unknown-linux-gnu', '--target-dir', str(target), '--offline',
             '--features', 'vfs_c2e_candidate', '--', '--test-threads=1',
+            *(['--include-ignored'] if os.environ.get('MINIX_FIXTURES') else []),
         ], cwd=ROOT, check=True, timeout=120)
 
 

@@ -19,6 +19,7 @@ fn setup() -> (Runtime, Scheduler, AdmissionIdentity) {
             pid: 3,
             trusted_vfs_service: true,
             trusted_auth_broker: false,
+            service_identity: 0,
             vfs_root_metadata: false,
             vfs_shared_cwd_join: None,
             vfs_shared_cwd_join_allowed: false,
