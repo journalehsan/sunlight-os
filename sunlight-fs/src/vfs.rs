@@ -1794,7 +1794,12 @@ impl<D: BlockDevice> Vfs<D> {
         if let FsNode::Minix(fs) = &mut mount.fs {
             fs.sync_teardown(shutdown)?;
             if let Some(settle) = &mut fs.settle {
-                settle()?;
+                // Settlement can fail after the lease has already been sealed.
+                // Retain the mount for inspection and forbid subsequent writes.
+                if let Err(error) = settle() {
+                    fs.volume.get_mut().fence();
+                    return Err(error);
+                }
             }
             diagnostics = fs.volume.borrow().diagnostics().ok();
         } else if !volatile {

@@ -20,6 +20,8 @@ pub enum Purpose {
 
 #[derive(Clone, Copy, Default, Debug)]
 pub struct Diagnostics {
+    /// Uncertain mutation or lost lease. Offline inspection is required.
+    pub fenced: bool,
     pub barriers: [u64; Purpose::Shutdown as usize + 1],
     pub orphan_reclaim_barriers: u64,
     pub orphans: usize,
@@ -217,7 +219,7 @@ impl Volume {
         }
         Ok(())
     }
-    fn fence(&mut self) -> FsError {
+    pub(crate) fn fence(&mut self) -> FsError {
         if let Some(w) = &mut self.writer {
             if !w.failed {
                 w.failed = true;
@@ -229,6 +231,7 @@ impl Volume {
     pub fn diagnostics(&self) -> Result<Diagnostics> {
         let w = self.writer.as_ref().ok_or(Unsupported)?;
         Ok(Diagnostics {
+            fenced: w.failed,
             barriers: w.barriers,
             orphan_reclaim_barriers: w.orphan_reclaim_barriers,
             orphans: w.orphans.len(),

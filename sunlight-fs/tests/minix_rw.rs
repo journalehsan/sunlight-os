@@ -513,6 +513,7 @@ fn faults() {
                 drop(state);
                 assert_eq!(r, Err(Io));
                 let fenced = kind != Fault::Read || op == "last_close";
+                assert_eq!(f.diagnostics().unwrap().fenced, fenced);
                 assert_eq!(f.sync().is_err(), fenced);
                 if fenced {
                     assert_eq!(f.create("/barred", 0, 0, 0, false), Err(Io))
@@ -1740,4 +1741,59 @@ fn guarded_nested_utf8_roundtrip_and_move() {
     }
     v.unmount(mount).unwrap();
     check(&image);
+}
+
+#[test]
+#[ignore]
+fn lost_lease_after_barrier_fences_without_replaying_settlement() {
+    let path = small("lost-lease.img");
+    let mut v = namespace();
+    let mut called = false;
+    let settle = Box::new(move || {
+        assert!(!called);
+        called = true;
+        Err(Io)
+    });
+    let mut backend = Some(Vfs::<NullDevice>::prepare_minix_rw(disk(&path), clock, Some(settle)).unwrap());
+    let id = v.publish_minix_rw(ROOT, 42, &mut backend, Some(0)).unwrap();
+    let before = fs::read(&path).unwrap();
+    assert!(!v.minix_diagnostics(id).unwrap().fenced);
+    assert_eq!(v.unmount(id), Err(Io));
+    let state = v.minix_diagnostics(id).unwrap();
+    assert!(state.fenced);
+    assert_eq!(state.barriers[Purpose::Unmount as usize], 1);
+    assert_eq!(v.mkdir(FILE, 0, 0, 0o755), Err(Io));
+    assert_eq!(v.unmount(id), Err(Io));
+    assert_eq!(fs::read(path).unwrap(), before);
+}
+
+#[test]
+#[ignore]
+fn failed_orphan_close_consumes_one_handle_and_fences() {
+    let path = small("orphan-close.img");
+    let point = Arc::new(Mutex::new(Point {
+        kind: Fault::Flush,
+        left: 0,
+        hit: false,
+        lba: 0,
+    }));
+    let device = Inject { inner: *disk(&path), point: point.clone() };
+    let mut v = namespace();
+    let id = v.mount_minix_rw(ROOT, 42, Box::new(device), clock).unwrap();
+    let h = v.create_file_exclusive(FILE, 0, 0, 0o600).unwrap();
+    let other = v.open(FILE).unwrap();
+    v.unlink(FILE).unwrap();
+    point.lock().unwrap().left = 1;
+    v.close(h).unwrap();
+    assert!(!point.lock().unwrap().hit);
+    assert_eq!(v.unmount(id), Err(Busy));
+    assert_eq!(v.close(other), Err(Io));
+    assert!(point.lock().unwrap().hit);
+    assert_eq!(v.close(other), Err(BadHandle));
+    let census = v.minix_open_census(id).unwrap();
+    assert_eq!((census.mount_handles, census.inode_references), (0, 0));
+    let state = v.minix_diagnostics(id).unwrap();
+    assert!(state.fenced);
+    assert_eq!((state.orphans, state.staged), (1, 0));
+    assert_eq!(v.unmount(id), Err(Io));
 }
