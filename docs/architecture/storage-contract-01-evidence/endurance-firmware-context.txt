@@ -1,0 +1,3 @@
+  0   0 /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-contract/dev/serial.log
+ 19 836 /home/ehsantor/Projects/sunlightos-kernel/target/sc/endurance.trace
+ 19 836 total

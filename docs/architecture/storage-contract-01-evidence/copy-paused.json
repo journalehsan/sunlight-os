@@ -1,0 +1,116 @@
+{
+  "uuid": {
+    "UUID": "a42b197b-c114-4145-bff8-a9fdb7bfb884"
+  },
+  "disks": [
+    {
+      "device": "os",
+      "file": "disk.qcow2",
+      "ro": false,
+      "format": "qcow2",
+      "cache": {
+        "no-flush": false,
+        "direct": true,
+        "writeback": false
+      }
+    },
+    {
+      "device": "guard",
+      "file": "../media/guard.raw",
+      "ro": true,
+      "format": "raw",
+      "cache": {
+        "no-flush": false,
+        "direct": true,
+        "writeback": false
+      }
+    },
+    {
+      "device": "test",
+      "file": "../media/test.raw",
+      "ro": false,
+      "format": "raw",
+      "cache": {
+        "no-flush": false,
+        "direct": true,
+        "writeback": false
+      }
+    }
+  ],
+  "stats": [
+    {
+      "rd_operations": 0,
+      "wr_operations": 0,
+      "flush_operations": 0,
+      "failed_flush_operations": 0,
+      "failed_wr_operations": 0,
+      "failed_rd_operations": 0
+    }
+  ],
+  "virtio": [
+    {
+      "name": "virtio-rng",
+      "path": "/machine/peripheral-anon/device[1]/virtio-backend"
+    },
+    {
+      "name": "virtio-blk",
+      "path": "/machine/peripheral/t/virtio-backend"
+    },
+    {
+      "name": "virtio-blk",
+      "path": "/machine/peripheral/g/virtio-backend"
+    }
+  ],
+  "test": {
+    "device-endian": "little",
+    "bus-name": "",
+    "disable-legacy-check": false,
+    "name": "virtio-blk",
+    "started": false,
+    "device-id": 2,
+    "backend-features": {
+      "dev-features": [],
+      "transports": []
+    },
+    "start-on-kick": false,
+    "isr": 0,
+    "broken": false,
+    "status": {
+      "statuses": []
+    },
+    "num-vqs": 2,
+    "guest-features": {
+      "dev-features": [],
+      "transports": []
+    },
+    "host-features": {
+      "dev-features": [
+        "VHOST_USER_F_PROTOCOL_FEATURES: Vhost-user protocol features negotiation supported",
+        "VIRTIO_BLK_F_CONFIG_WCE: Cache writeback and writethrough modes supported",
+        "VIRTIO_BLK_F_FLUSH: Flush command supported",
+        "VIRTIO_BLK_F_SCSI: SCSI packet commands supported",
+        "VIRTIO_BLK_F_REQ_FLAGS_OUT_FUA: FUA flag for OUT requests",
+        "VIRTIO_BLK_F_REQ_FLAGS: Request flags supported",
+        "VIRTIO_BLK_F_WRITE_ZEROES: Write zeroes command supported",
+        "VIRTIO_BLK_F_DISCARD: Discard command supported",
+        "VIRTIO_BLK_F_MQ: Multiqueue supported",
+        "VIRTIO_BLK_F_TOPOLOGY: Topology information available",
+        "VIRTIO_BLK_F_BLK_SIZE: Block size of disk available",
+        "VIRTIO_BLK_F_GEOMETRY: Legacy geometry available",
+        "VIRTIO_BLK_F_SEG_MAX: Max segments in a request is seg_max"
+      ],
+      "transports": [
+        "VIRTIO_RING_F_EVENT_IDX: Used & avail. event fields enabled",
+        "VIRTIO_RING_F_INDIRECT_DESC: Indirect descriptors supported",
+        "VIRTIO_F_RING_RESET: Driver can reset a queue individually",
+        "VIRTIO_F_NOTIFY_ON_EMPTY: Notify when device runs out of avail. descs. on VQ"
+      ]
+    },
+    "use-guest-notifier-mask": true,
+    "vm-running": false,
+    "queue-sel": 0,
+    "disabled": false,
+    "vhost-started": false,
+    "use-started": true
+  }
+}

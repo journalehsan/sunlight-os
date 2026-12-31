@@ -1,0 +1,23 @@
+/usr/bin/qemu-system-x86_64: OK
+/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.accounting/dev/disk.qcow2: OK
+/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.accounting/media/guard.raw: OK
+/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.accounting/media/test.raw: OK
+1a9612e8bb95723753024af368a2e186beeaeac4399547287c741d28f490209a  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-contract/media/endurance.raw
+4d88b7ba8a030bb4d22f920ffb881238d9e9618c2c9b8045a2c23adee8102fbc  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-contract/media/guard.raw
+777172b8a5f6380736f51cfd5fafdb933d0c7d7f1bff7c3f62c99578e3e5b1ce  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-contract/media/test.raw
+4f5a8c489abf1408246675caa0284a377ddbe374da6483581f9ebf857853e943  /home/ehsantor/Projects/sunlightos-kernel/target/sc/cold.serial
+46ffb352a99ae7e959dae8c7835a55f7fc091d33a588d3b76722fdceefae1e6c  /home/ehsantor/Projects/sunlightos-kernel/target/sc/copy.serial
+4432d980bdc553085e0c8fbf0b1593e48515764eac586091d3e943f5d7556546  /home/ehsantor/Projects/sunlightos-kernel/target/sc/endurance.serial
+7e0ac4c92500019127711a79b811636681fdd0afc2fc1f4e3561ad0c23e9dc7c  /home/ehsantor/Projects/sunlightos-kernel/target/sc/final.serial
+4a06c887e6d173eee922867c754453d05f8da96d7995c7925b68bd466df6cd02  /home/ehsantor/Projects/sunlightos-kernel/target/sc/main.serial
+e5c5a3deff1c6e4781368a5750e110bc235ae020f6ff00d30042d35d2ab922d7  /home/ehsantor/Projects/sunlightos-kernel/target/sc/cold.img
+38c942a84b1e96fcbe06a6e49d56ac247e4b638dbe728350c8fa072ee23fd59b  /home/ehsantor/Projects/sunlightos-kernel/target/sc/copy.img
+032deeb111613a8e3688e692294182dea1818ed3fa182efce18cb132146d6ae1  /home/ehsantor/Projects/sunlightos-kernel/target/sc/endurance.img
+38c942a84b1e96fcbe06a6e49d56ac247e4b638dbe728350c8fa072ee23fd59b  /home/ehsantor/Projects/sunlightos-kernel/target/sc/final.img
+47fc776b955791062cd2b7930162302aeebe42a8e9484ccc95433f590a7683ee  /home/ehsantor/Projects/sunlightos-kernel/target/sc/initial.img
+e5c5a3deff1c6e4781368a5750e110bc235ae020f6ff00d30042d35d2ab922d7  /home/ehsantor/Projects/sunlightos-kernel/target/sc/main.img
+No errors were found on the image.
+8195/65536 = 12.50% allocated, 0.06% fragmented, 0.00% compressed clusters
+Image end offset: 743374848
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  475G  282G  188G  60% /home/ehsantor/Projects/sunlightos-kernel

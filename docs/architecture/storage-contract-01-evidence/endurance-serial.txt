@@ -1,0 +1,2306 @@
+108:[BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109:[DEV-BUILD] 0.3.12458-alpha.3 282a0e242a8aa65292531d019d8fd0018e819e3e85f62c83087c20aecc32596a profile=alpha-minix
+111:[DEV-RESOURCES] be4dab4f54bc521c26497a53daabe66134cd2f2d21a9fa0da19f5340b30f2243
+356:[VFS-N1J] authenticated Registration { owner: EndpointOwner { endpoint: 1, pid: 3, incarnation: 50, address_space_generation: 25 }, epoch: 1 }
+360:[TTY]  TTY server started
+370:[TTY] Framebuffer acquired
+373:[TTY] Login rendered
+376:[TTY]  endpoint created
+377:[TTY]  Registered as 'tty'
+378:[TTY]  Login screen ready
+421:[VFS-ACCT] ready=0 heap=0->188455 names=111 sessions=0/0 files=0/0 mounts=2 budget=384
+14077:[VFS-ACCT] storage=0 heap=188455->188455 names=111 sessions=0/0 files=0/0 mounts=2 budget=384
+14418:[TTY]  Login success: root (uid=0, gid=0)
+14431:[TTY]  Shell: sshl v0.1.0 running
+14433:[TTY]  Spawning /bin/sshl (pid=42)...
+14435:[TTY]  sunshell registered as 'sshl'
+14443:[TTY]  Built-in shell ready
+14448:[TTY]  sunshell endpoint found
+14519:[TTY]  cmd: storagectl devices -> id=1 parent=0 start=0 blocks=24576 ops=5 partition=0 layout=2 sector=512 usb=0\nid=2 parent=1 start=2048 blocks=16384 ops=5 partition=1 layout=2 sector=512 usb=0\nid=3 parent=0 start=0 blocks=24576 ops=7 partition=0 layout
+14520:[TTY]  exit: storagectl devices -> 0
+14534:[VFS-C2J1A-NATIVE] acquired parent=3 source=4 start=2048 blocks=16384 lease=1 epoch=1
+14535:[SC] device 1 1 3 1 259 1 234
+14536:[SC] return 1 1 259
+14537:[MINIX] verified disposable VirtIO extent and barrier
+14539:[VFS-ACCT] storage=0 heap=188570->193073 names=170 sessions=0/0 files=0/0 mounts=2 budget=384
+14542:[VFS-C2J1A-NATIVE] committed parent=3 lease=1
+14554:[TTY]  cmd: storagectl mount 4 /mnt/minix-test -> <empty>
+14555:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14569:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+14570:[MINIX] begin mount=9223372041149743107 source=4
+14572:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14573:[MINIX] result=Ok(())
+14585:[TTY]  cmd: storagectl minix 4 check -> [MINIX] begin mount=9223372041149743107 source=4\n[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644\n[MINIX] result=Ok(())\n
+14586:[TTY]  exit: storagectl minix 4 check -> 0
+14600:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+14601:[MINIX] begin mount=9223372041149743107 source=4
+14610:[SC] device 2 1 3 1 258 1 449
+14611:[SC] return 2 1 258
+14612:[SC] device 3 1 3 1 259 1 450
+14613:[SC] return 3 1 259
+14614:[SC] device 4 1 3 1 258 1 451
+14615:[SC] return 4 1 258
+14616:[SC] device 5 1 3 1 259 1 452
+14617:[SC] return 5 1 259
+14618:[SC] device 6 1 3 1 258 1 453
+14619:[SC] return 6 1 258
+14620:[SC] device 7 1 3 1 259 1 454
+14621:[SC] return 7 1 259
+14622:[SC] device 8 1 3 1 258 1 455
+14623:[SC] return 8 1 258
+14624:[SC] device 9 1 3 1 259 1 456
+14625:[SC] return 9 1 259
+14626:[SC] fs 1 91 0 1 9 0 23
+14628:[SC] admit 1 93 38 46 95
+14631:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+14632:[SC] device 10 1 3 1 259 1 506
+14633:[SC] return 10 1 259
+14634:[SC] fs 1 93 38 9 10 0 0
+14635:[SC] publish 1 93 38 0
+14636:[MINIX] begin mount=9223372041149743107 source=4
+14637:[SC] take 1 93 38
+14638:[SC] device 11 1 3 1 258 1 586
+14639:[SC] return 11 1 258
+14640:[SC] device 12 1 3 1 259 1 587
+14641:[SC] return 12 1 259
+14642:[SC] device 13 1 3 1 258 1 588
+14643:[SC] return 13 1 258
+14644:[SC] device 14 1 3 1 259 1 589
+14645:[SC] return 14 1 259
+14646:[SC] device 15 1 3 1 258 1 590
+14647:[SC] return 15 1 258
+14648:[SC] device 16 1 3 1 259 1 591
+14649:[SC] return 16 1 259
+14650:[SC] device 17 1 3 1 258 1 592
+14651:[SC] return 17 1 258
+14652:[SC] device 18 1 3 1 259 1 593
+14653:[SC] return 18 1 259
+14654:[SC] fs 1 94 0 10 18 0 24
+14656:[SC] admit 1 96 38 47 96
+14657:[SC] device 19 1 3 1 259 1 627
+14658:[SC] return 19 1 259
+14659:[SC] admit 1 97 2 46 95
+14660:[SC] fs 1 96 38 18 19 0 0
+14661:[SC] publish 1 96 38 0
+14662:[SC] take 1 96 38
+14663:[SC] device 20 1 3 1 258 1 632
+14664:[SC] return 20 1 258
+14665:[SC] device 21 1 3 1 259 1 633
+14666:[SC] return 21 1 259
+14667:[SC] device 22 1 3 1 258 1 634
+14668:[SC] return 22 1 258
+14669:[SC] device 23 1 3 1 259 1 635
+14670:[SC] return 23 1 259
+14671:[SC] device 24 1 3 1 258 1 636
+14672:[SC] return 24 1 258
+14673:[SC] device 25 1 3 1 259 1 637
+14674:[SC] return 25 1 259
+14675:[SC] device 26 1 3 1 258 1 638
+14676:[SC] return 26 1 258
+14677:[SC] device 27 1 3 1 259 1 639
+14678:[SC] return 27 1 259
+14679:[SC] device 28 1 3 1 258 1 640
+14680:[SC] return 28 1 258
+14681:[SC] device 29 1 3 1 259 1 641
+14682:[SC] return 29 1 259
+14683:[SC] fs 1 97 2 19 29 0 4
+14684:[SC] publish 1 97 2 0
+14685:[SC] take 1 97 2
+14686:[SC] admit 1 99 2 47 96
+14687:[SC] admit 1 100 26 46 95
+14688:[SC] device 30 1 3 1 258 1 646
+14689:[SC] return 30 1 258
+14690:[SC] device 31 1 3 1 259 1 647
+14691:[SC] return 31 1 259
+14692:[SC] device 32 1 3 1 258 1 648
+14693:[SC] return 32 1 258
+14694:[SC] device 33 1 3 1 259 1 649
+14695:[SC] return 33 1 259
+14696:[SC] device 34 1 3 1 258 1 650
+14697:[SC] return 34 1 258
+14698:[SC] device 35 1 3 1 259 1 651
+14699:[SC] return 35 1 259
+14700:[SC] device 36 1 3 1 258 1 652
+14701:[SC] return 36 1 258
+14702:[SC] device 37 1 3 1 259 1 653
+14703:[SC] return 37 1 259
+14704:[SC] device 38 1 3 1 258 1 654
+14705:[SC] return 38 1 258
+14706:[SC] device 39 1 3 1 259 1 655
+14707:[SC] return 39 1 259
+14708:[SC] fs 1 99 2 29 39 0 4
+14709:[SC] publish 1 99 2 0
+14710:[SC] take 1 99 2
+14711:[SC] admit 1 101 26 47 96
+14712:[SC] device 40 1 3 1 259 1 656
+14713:[SC] return 40 1 259
+14714:[SC] fs 1 100 26 39 40 0 0
+14715:[SC] publish 1 100 26 0
+14716:[SC] device 41 1 3 1 259 1 657
+14717:[SC] take 1 100 26
+14718:[SC] return 41 1 259
+14719:[SC] fs 1 101 26 40 41 0 0
+14720:[SC] publish 1 101 26 0
+14721:[SC] take 1 101 26
+14722:[SC] device 42 1 3 1 258 1 780
+14723:[SC] return 42 1 258
+14724:[SC] device 43 1 3 1 259 1 781
+14725:[SC] return 43 1 259
+14726:[SC] fs 1 106 29 41 43 0 0
+14727:[SC] admit 1 108 38 46 95
+14728:[SC] device 44 1 3 1 258 1 896
+14729:[SC] return 44 1 258
+14730:[SC] device 45 1 3 1 259 1 897
+14731:[SC] return 45 1 259
+14732:[SC] fs 1 107 29 43 45 0 0
+14733:[SC] admit 1 109 38 47 96
+14734:[SC] device 46 1 3 1 259 1 901
+14735:[SC] return 46 1 259
+14736:[SC] fs 1 108 38 45 46 0 0
+14737:[SC] publish 1 108 38 0
+14738:[SC] take 1 108 38
+14739:[SC] device 47 1 3 1 259 1 905
+14740:[SC] return 47 1 259
+14741:[SC] fs 1 109 38 46 47 0 0
+14742:[SC] publish 1 109 38 0
+14743:[SC] take 1 109 38
+14744:[SC] admit 1 112 2 46 95
+14745:[SC] admit 1 113 2 47 96
+14746:[SC] device 48 1 3 1 258 1 911
+14747:[SC] return 48 1 258
+14748:[SC] device 49 1 3 1 259 1 912
+14749:[SC] return 49 1 259
+14750:[SC] device 50 1 3 1 258 1 913
+14751:[SC] return 50 1 258
+14752:[SC] device 51 1 3 1 259 1 914
+14753:[SC] return 51 1 259
+14754:[SC] fs 1 112 2 47 51 0 4
+14755:[SC] publish 1 112 2 0
+14756:[SC] take 1 112 2
+14757:[SC] admit 1 114 26 46 95
+14758:[SC] device 52 1 3 1 258 1 920
+14759:[SC] return 52 1 258
+14760:[SC] device 53 1 3 1 259 1 921
+14761:[SC] return 53 1 259
+14762:[SC] device 54 1 3 1 258 1 922
+14763:[SC] return 54 1 258
+14764:[SC] device 55 1 3 1 259 1 923
+14765:[SC] return 55 1 259
+14766:[SC] fs 1 113 2 51 55 0 4
+14767:[SC] publish 1 113 2 0
+14768:[SC] take 1 113 2
+14769:[SC] device 56 1 3 1 259 1 924
+14770:[SC] admit 1 115 26 47 96
+14771:[SC] return 56 1 259
+14772:[SC] fs 1 114 26 55 56 0 0
+14773:[SC] publish 1 114 26 0
+14774:[SC] take 1 114 26
+14775:[SC] device 57 1 3 1 259 1 925
+14776:[SC] return 57 1 259
+14777:[SC] fs 1 115 26 56 57 0 0
+14778:[SC] publish 1 115 26 0
+14779:[SC] take 1 115 26
+14780:[SC] admit 1 122 2 46 95
+14781:[SC] admit 1 123 2 47 96
+14782:[SC] device 58 1 3 1 258 1 939
+14783:[SC] return 58 1 258
+14784:[SC] device 59 1 3 1 259 1 940
+14785:[SC] return 59 1 259
+14786:[SC] device 60 1 3 1 258 1 941
+14787:[SC] return 60 1 258
+14788:[SC] device 61 1 3 1 259 1 942
+14789:[SC] return 61 1 259
+14790:[SC] fs 1 122 2 57 61 0 4
+14791:[SC] publish 1 122 2 0
+14792:[SC] take 1 122 2
+14793:[SC] admit 1 124 26 46 95
+14794:[SC] device 62 1 3 1 258 1 948
+14795:[SC] return 62 1 258
+14796:[SC] device 63 1 3 1 259 1 949
+14797:[SC] return 63 1 259
+14798:[SC] device 64 1 3 1 258 1 950
+14799:[SC] return 64 1 258
+14800:[SC] device 65 1 3 1 259 1 951
+14801:[SC] return 65 1 259
+14802:[SC] fs 1 123 2 61 65 0 4
+14803:[SC] publish 1 123 2 0
+14804:[SC] take 1 123 2
+14805:[SC] admit 1 125 26 47 96
+14806:[SC] device 66 1 3 1 259 1 952
+14807:[SC] return 66 1 259
+14808:[SC] fs 1 124 26 65 66 0 0
+14809:[SC] publish 1 124 26 0
+14810:[SC] take 1 124 26
+14811:[SC] device 67 1 3 1 259 1 953
+14812:[SC] return 67 1 259
+14813:[SC] fs 1 125 26 66 67 0 0
+14814:[SC] publish 1 125 26 0
+14815:[SC] take 1 125 26
+14816:[SC] admit 1 132 2 46 95
+14817:[SC] admit 1 133 2 47 96
+14818:[SC] device 68 1 3 1 258 1 967
+14819:[SC] return 68 1 258
+14820:[SC] device 69 1 3 1 259 1 968
+14821:[SC] return 69 1 259
+14822:[SC] device 70 1 3 1 258 1 969
+14823:[SC] return 70 1 258
+14824:[SC] device 71 1 3 1 259 1 970
+14825:[SC] return 71 1 259
+14826:[SC] fs 1 132 2 67 71 0 4
+14827:[SC] publish 1 132 2 0
+14828:[SC] take 1 132 2
+14829:[SC] admit 1 134 26 46 95
+14830:[SC] device 72 1 3 1 258 1 976
+14831:[SC] return 72 1 258
+14832:[SC] device 73 1 3 1 259 1 977
+14833:[SC] return 73 1 259
+14834:[SC] device 74 1 3 1 258 1 978
+14835:[SC] return 74 1 258
+14836:[SC] device 75 1 3 1 259 1 979
+14837:[SC] return 75 1 259
+14838:[SC] fs 1 133 2 71 75 0 4
+14839:[SC] publish 1 133 2 0
+14840:[SC] take 1 133 2
+14841:[SC] admit 1 135 26 47 96
+14842:[SC] device 76 1 3 1 259 1 980
+14843:[SC] return 76 1 259
+14844:[SC] fs 1 134 26 75 76 0 0
+14845:[SC] publish 1 134 26 0
+14846:[SC] take 1 134 26
+14847:[SC] device 77 1 3 1 259 1 981
+14848:[SC] return 77 1 259
+14849:[SC] fs 1 135 26 76 77 0 0
+14850:[SC] publish 1 135 26 0
+14851:[SC] take 1 135 26
+14852:[SC] admit 1 142 2 46 95
+14853:[SC] admit 1 143 2 47 96
+14854:[SC] device 78 1 3 1 258 1 995
+14855:[SC] return 78 1 258
+14856:[SC] device 79 1 3 1 259 1 996
+14857:[SC] return 79 1 259
+14858:[SC] device 80 1 3 1 258 1 997
+14859:[SC] return 80 1 258
+14860:[SC] device 81 1 3 1 259 1 998
+14861:[SC] return 81 1 259
+14862:[SC] fs 1 142 2 77 81 0 4
+14863:[SC] publish 1 142 2 0
+14864:[SC] take 1 142 2
+14865:[SC] admit 1 144 26 46 95
+14866:[SC] device 82 1 3 1 258 1 1004
+14867:[SC] return 82 1 258
+14868:[SC] device 83 1 3 1 259 1 1005
+14869:[SC] return 83 1 259
+14870:[SC] device 84 1 3 1 258 1 1006
+14871:[SC] return 84 1 258
+14872:[SC] device 85 1 3 1 259 1 1007
+14873:[SC] return 85 1 259
+14874:[SC] fs 1 143 2 81 85 0 4
+14875:[SC] publish 1 143 2 0
+14876:[SC] take 1 143 2
+14877:[SC] admit 1 145 26 47 96
+14878:[SC] device 86 1 3 1 259 1 1008
+14879:[SC] return 86 1 259
+14880:[SC] fs 1 144 26 85 86 0 0
+14881:[SC] publish 1 144 26 0
+14882:[SC] take 1 144 26
+14883:[SC] device 87 1 3 1 259 1 1009
+14884:[SC] return 87 1 259
+14885:[SC] fs 1 145 26 86 87 0 0
+14886:[SC] publish 1 145 26 0
+14887:[SC] take 1 145 26
+14888:[SC] admit 1 152 2 47 96
+14889:[SC] admit 1 153 2 46 95
+14890:[SC] device 88 1 3 1 258 1 1023
+14891:[SC] return 88 1 258
+14892:[SC] device 89 1 3 1 259 1 1024
+14893:[SC] return 89 1 259
+14894:[SC] device 90 1 3 1 258 1 1025
+14895:[SC] return 90 1 258
+14896:[SC] device 91 1 3 1 259 1 1026
+14897:[SC] return 91 1 259
+14898:[SC] fs 1 152 2 87 91 0 4
+14899:[SC] publish 1 152 2 0
+14900:[SC] take 1 152 2
+14901:[SC] admit 1 154 26 47 96
+14902:[SC] device 92 1 3 1 258 1 1032
+14903:[SC] return 92 1 258
+14904:[SC] device 93 1 3 1 259 1 1033
+14905:[SC] return 93 1 259
+14906:[SC] device 94 1 3 1 258 1 1034
+14907:[SC] return 94 1 258
+14908:[SC] device 95 1 3 1 259 1 1035
+14909:[SC] return 95 1 259
+14910:[SC] fs 1 153 2 91 95 0 4
+14911:[SC] publish 1 153 2 0
+14912:[SC] take 1 153 2
+14913:[SC] admit 1 155 26 46 95
+14914:[SC] device 96 1 3 1 259 1 1036
+14915:[SC] return 96 1 259
+14916:[SC] fs 1 154 26 95 96 0 0
+14917:[SC] publish 1 154 26 0
+14918:[SC] take 1 154 26
+14919:[SC] device 97 1 3 1 259 1 1037
+14920:[SC] return 97 1 259
+14921:[SC] fs 1 155 26 96 97 0 0
+14922:[SC] publish 1 155 26 0
+14923:[SC] take 1 155 26
+14924:[SC] device 98 1 3 1 258 1 1160
+14925:[SC] return 98 1 258
+14926:[SC] device 99 1 3 1 259 1 1161
+14927:[SC] return 99 1 259
+14928:[SC] fs 1 160 29 97 99 0 0
+14929:[SC] admit 1 162 38 47 96
+14930:[SC] device 100 1 3 1 258 1 1276
+14931:[SC] return 100 1 258
+14932:[SC] device 101 1 3 1 259 1 1277
+14933:[SC] return 101 1 259
+14934:[SC] fs 1 161 29 99 101 0 0
+14935:[SC] admit 1 163 38 46 95
+14936:[SC] device 102 1 3 1 259 1 1281
+14937:[SC] return 102 1 259
+14938:[SC] fs 1 162 38 101 102 0 0
+14939:[SC] publish 1 162 38 0
+14940:[SC] take 1 162 38
+14941:[SC] device 103 1 3 1 259 1 1285
+14942:[SC] return 103 1 259
+14943:[SC] fs 1 163 38 102 103 0 0
+14944:[SC] publish 1 163 38 0
+14945:[SC] take 1 163 38
+14946:[SC] admit 1 166 2 47 96
+14947:[SC] admit 1 167 2 46 95
+14948:[SC] device 104 1 3 1 258 1 1291
+14949:[SC] return 104 1 258
+14950:[SC] device 105 1 3 1 259 1 1292
+14951:[SC] return 105 1 259
+14952:[SC] device 106 1 3 1 258 1 1293
+14953:[SC] return 106 1 258
+14954:[SC] device 107 1 3 1 259 1 1294
+14955:[SC] return 107 1 259
+14956:[SC] fs 1 166 2 103 107 0 4
+14957:[SC] publish 1 166 2 0
+14958:[SC] take 1 166 2
+14959:[SC] admit 1 168 26 47 96
+14960:[SC] device 108 1 3 1 258 1 1300
+14961:[SC] return 108 1 258
+14962:[SC] device 109 1 3 1 259 1 1301
+14963:[SC] return 109 1 259
+14964:[SC] device 110 1 3 1 258 1 1302
+14965:[SC] return 110 1 258
+14966:[SC] device 111 1 3 1 259 1 1303
+14967:[SC] return 111 1 259
+14968:[SC] fs 1 167 2 107 111 0 4
+14969:[SC] publish 1 167 2 0
+14970:[SC] take 1 167 2
+14971:[SC] device 112 1 3 1 259 1 1304
+14972:[SC] admit 1 169 26 46 95
+14973:[SC] return 112 1 259
+14974:[SC] fs 1 168 26 111 112 0 0
+14975:[SC] publish 1 168 26 0
+14976:[SC] take 1 168 26
+14977:[SC] device 113 1 3 1 259 1 1305
+14978:[SC] return 113 1 259
+14979:[SC] fs 1 169 26 112 113 0 0
+14980:[SC] publish 1 169 26 0
+14981:[SC] take 1 169 26
+14982:[SC] admit 1 176 2 47 96
+14983:[SC] admit 1 177 2 46 95
+14984:[SC] device 114 1 3 1 258 1 1319
+14985:[SC] return 114 1 258
+14986:[SC] device 115 1 3 1 259 1 1320
+14987:[SC] return 115 1 259
+14988:[SC] device 116 1 3 1 258 1 1321
+14989:[SC] return 116 1 258
+14990:[SC] device 117 1 3 1 259 1 1322
+14991:[SC] return 117 1 259
+14992:[SC] fs 1 176 2 113 117 0 4
+14993:[SC] publish 1 176 2 0
+14994:[SC] take 1 176 2
+14995:[SC] admit 1 178 26 47 96
+14996:[SC] device 118 1 3 1 258 1 1328
+14997:[SC] return 118 1 258
+14998:[SC] device 119 1 3 1 259 1 1329
+14999:[SC] return 119 1 259
+15000:[SC] device 120 1 3 1 258 1 1330
+15001:[SC] return 120 1 258
+15002:[SC] device 121 1 3 1 259 1 1331
+15003:[SC] return 121 1 259
+15004:[SC] fs 1 177 2 117 121 0 4
+15005:[SC] publish 1 177 2 0
+15006:[SC] take 1 177 2
+15007:[SC] admit 1 179 26 46 95
+15008:[SC] device 122 1 3 1 259 1 1332
+15009:[SC] return 122 1 259
+15010:[SC] fs 1 178 26 121 122 0 0
+15011:[SC] publish 1 178 26 0
+15012:[SC] take 1 178 26
+15013:[SC] device 123 1 3 1 259 1 1333
+15014:[SC] return 123 1 259
+15015:[SC] fs 1 179 26 122 123 0 0
+15016:[SC] publish 1 179 26 0
+15017:[SC] take 1 179 26
+15018:[SC] admit 1 186 2 47 96
+15019:[SC] admit 1 187 2 46 95
+15020:[SC] device 124 1 3 1 258 1 1347
+15021:[SC] return 124 1 258
+15022:[SC] device 125 1 3 1 259 1 1348
+15023:[SC] return 125 1 259
+15024:[SC] device 126 1 3 1 258 1 1349
+15025:[SC] return 126 1 258
+15026:[SC] device 127 1 3 1 259 1 1350
+15027:[SC] return 127 1 259
+15028:[SC] fs 1 186 2 123 127 0 4
+15029:[SC] publish 1 186 2 0
+15030:[SC] take 1 186 2
+15031:[SC] admit 1 188 26 47 96
+15032:[SC] device 128 1 3 1 258 1 1356
+15033:[SC] return 128 1 258
+15034:[SC] publish 1 187 2 0
+15035:[SC] take 1 187 2
+15036:[SC] admit 1 189 26 46 95
+15037:[SC] publish 1 188 26 0
+15038:[SC] take 1 188 26
+15039:[SC] publish 1 189 26 0
+15040:[SC] take 1 189 26
+15041:[SC] admit 1 196 2 47 96
+15042:[SC] admit 1 197 2 46 95
+15043:[SC] publish 1 196 2 0
+15044:[SC] take 1 196 2
+15045:[SC] admit 1 198 26 47 96
+15046:[SC] publish 1 197 2 0
+15047:[SC] take 1 197 2
+15048:[SC] admit 1 199 26 46 95
+15049:[SC] publish 1 198 26 0
+15050:[SC] take 1 198 26
+15051:[SC] publish 1 199 26 0
+15052:[SC] take 1 199 26
+15053:[SC] admit 1 206 2 47 96
+15054:[SC] admit 1 207 2 46 95
+15055:[SC] publish 1 206 2 0
+15056:[SC] take 1 206 2
+15057:[SC] admit 1 208 26 47 96
+15058:[SC] publish 1 207 2 0
+15059:[SC] take 1 207 2
+15060:[SC] admit 1 209 26 46 95
+15061:[SC] publish 1 208 26 0
+15062:[SC] take 1 208 26
+15063:[SC] publish 1 209 26 0
+15064:[SC] take 1 209 26
+15065:[SC] admit 1 215 38 47 96
+15066:[SC] publish 1 215 38 0
+15067:[SC] take 1 215 38
+15068:[SC] admit 1 218 38 46 95
+15069:[SC] admit 1 219 2 47 96
+15070:[SC] publish 1 218 38 0
+15071:[SC] take 1 218 38
+15072:[SC] publish 1 219 2 0
+15073:[SC] take 1 219 2
+15074:[SC] admit 1 221 26 47 96
+15075:[SC] admit 1 222 2 46 95
+15076:[SC] publish 1 221 26 0
+15077:[SC] take 1 221 26
+15078:[SC] publish 1 222 2 0
+15079:[SC] take 1 222 2
+15080:[SC] admit 1 224 26 46 95
+15081:[SC] publish 1 224 26 0
+15082:[SC] take 1 224 26
+15083:[SC] admit 1 229 2 47 96
+15084:[SC] publish 1 229 2 0
+15085:[SC] take 1 229 2
+15086:[SC] admit 1 231 26 47 96
+15087:[SC] publish 1 231 26 0
+15088:[SC] take 1 231 26
+15089:[SC] admit 1 233 2 46 95
+15090:[SC] publish 1 233 2 0
+15091:[SC] take 1 233 2
+15092:[SC] admit 1 235 26 46 95
+15093:[SC] publish 1 235 26 0
+15094:[SC] take 1 235 26
+15095:[SC] admit 1 238 2 47 96
+15096:[SC] publish 1 238 2 0
+15097:[SC] take 1 238 2
+15098:[SC] admit 1 239 26 47 96
+15099:[SC] publish 1 239 26 0
+15100:[SC] take 1 239 26
+15101:[SC] admit 1 244 2 46 95
+15102:[SC] publish 1 244 2 0
+15103:[SC] take 1 244 2
+15104:[SC] admit 1 246 26 46 95
+15105:[SC] admit 1 247 2 47 96
+15106:[SC] publish 1 246 26 0
+15107:[SC] take 1 246 26
+15108:[SC] publish 1 247 2 0
+15109:[SC] take 1 247 2
+15110:[SC] admit 1 249 26 47 96
+15111:[SC] publish 1 249 26 0
+15112:[SC] take 1 249 26
+15113:[SC] admit 1 254 2 46 95
+15114:[SC] publish 1 254 2 0
+15115:[SC] take 1 254 2
+15116:[SC] admit 1 256 26 46 95
+15117:[SC] admit 1 257 2 47 96
+15118:[SC] publish 1 256 26 0
+15119:[SC] take 1 256 26
+15120:[SC] publish 1 257 2 0
+15121:[SC] take 1 257 2
+15122:[SC] admit 1 259 26 47 96
+15123:[SC] publish 1 259 26 0
+15124:[SC] take 1 259 26
+15125:[SC] admit 1 264 2 46 95
+15126:[SC] publish 1 264 2 0
+15127:[SC] take 1 264 2
+15128:[SC] admit 1 266 26 46 95
+15129:[SC] admit 1 267 38 47 96
+15130:[SC] publish 1 266 26 0
+15131:[SC] take 1 266 26
+15132:[SC] publish 1 267 38 0
+15133:[SC] take 1 267 38
+15134:[SC] admit 1 271 2 47 96
+15135:[SC] publish 1 271 2 0
+15136:[SC] take 1 271 2
+15137:[SC] admit 1 273 26 47 96
+15138:[SC] admit 1 274 38 46 95
+15139:[SC] publish 1 273 26 0
+15140:[SC] take 1 273 26
+15141:[SC] publish 1 274 38 0
+15142:[SC] take 1 274 38
+15143:[SC] admit 1 279 2 47 96
+15144:[SC] admit 1 280 2 46 95
+15145:[SC] publish 1 279 2 0
+15146:[SC] take 1 279 2
+15147:[SC] admit 1 281 26 47 96
+15148:[SC] publish 1 280 2 0
+15149:[SC] take 1 280 2
+15150:[SC] admit 1 282 26 46 95
+15151:[SC] publish 1 281 26 0
+15152:[SC] take 1 281 26
+15153:[SC] publish 1 282 26 0
+15154:[SC] take 1 282 26
+15155:[SC] admit 1 289 2 46 95
+15156:[SC] admit 1 290 2 47 96
+15157:[SC] publish 1 289 2 0
+15158:[SC] take 1 289 2
+15159:[SC] admit 1 291 26 46 95
+15160:[SC] publish 1 290 2 0
+15161:[SC] take 1 290 2
+15162:[SC] admit 1 292 26 47 96
+15163:[SC] publish 1 291 26 0
+15164:[SC] take 1 291 26
+15165:[SC] publish 1 292 26 0
+15166:[SC] take 1 292 26
+15167:[SC] admit 1 299 2 46 95
+15168:[SC] admit 1 300 2 47 96
+15169:[SC] publish 1 299 2 0
+15170:[SC] take 1 299 2
+15171:[SC] admit 1 301 26 46 95
+15172:[SC] publish 1 300 2 0
+15173:[SC] take 1 300 2
+15174:[SC] admit 1 302 26 47 96
+15175:[SC] publish 1 301 26 0
+15176:[SC] take 1 301 26
+15177:[SC] publish 1 302 26 0
+15178:[SC] take 1 302 26
+15179:[SC] admit 1 309 2 46 95
+15180:[SC] admit 1 310 2 47 96
+15181:[SC] publish 1 309 2 0
+15182:[SC] take 1 309 2
+15183:[SC] admit 1 311 26 46 95
+15184:[SC] publish 1 310 2 0
+15185:[SC] take 1 310 2
+15186:[SC] admit 1 312 26 47 96
+15187:[SC] publish 1 311 26 0
+15188:[SC] take 1 311 26
+15189:[SC] publish 1 312 26 0
+15190:[SC] take 1 312 26
+15191:[SC] admit 1 319 38 47 96
+15192:[SC] admit 1 320 2 46 95
+15193:[SC] publish 1 319 38 0
+15194:[SC] take 1 319 38
+15195:[SC] publish 1 320 2 0
+15196:[SC] take 1 320 2
+15197:[SC] admit 1 322 26 46 95
+15198:[SC] publish 1 322 26 0
+15199:[SC] take 1 322 26
+15200:[SC] admit 1 323 2 47 96
+15201:[SC] publish 1 323 2 0
+15202:[SC] take 1 323 2
+15203:[SC] admit 1 325 26 47 96
+15204:[SC] publish 1 325 26 0
+15205:[SC] take 1 325 26
+15206:[SC] admit 1 330 38 46 95
+15207:[SC] publish 1 330 38 0
+15208:[SC] take 1 330 38
+15209:[SC] admit 1 333 2 47 96
+15210:[SC] admit 1 334 2 46 95
+15211:[SC] publish 1 333 2 0
+15212:[SC] take 1 333 2
+15213:[SC] admit 1 335 26 47 96
+15214:[SC] publish 1 334 2 0
+15215:[SC] take 1 334 2
+15216:[SC] admit 1 336 26 46 95
+15217:[SC] publish 1 335 26 0
+15218:[SC] take 1 335 26
+15219:[SC] publish 1 336 26 0
+15220:[SC] take 1 336 26
+15221:[SC] admit 1 343 2 47 96
+15222:[SC] admit 1 344 2 46 95
+15223:[SC] publish 1 343 2 0
+15224:[SC] take 1 343 2
+15225:[SC] admit 1 345 26 47 96
+15226:[SC] publish 1 344 2 0
+15227:[SC] take 1 344 2
+15228:[SC] admit 1 346 26 46 95
+15229:[SC] publish 1 345 26 0
+15230:[SC] take 1 345 26
+15231:[SC] publish 1 346 26 0
+15232:[SC] take 1 346 26
+15233:[SC] admit 1 353 2 47 96
+15234:[SC] admit 1 354 2 46 95
+15235:[SC] publish 1 353 2 0
+15236:[SC] take 1 353 2
+15237:[SC] admit 1 355 26 47 96
+15238:[SC] publish 1 354 2 0
+15239:[SC] take 1 354 2
+15240:[SC] admit 1 356 26 46 95
+15241:[SC] publish 1 355 26 0
+15242:[SC] publish 1 356 26 0
+15243:[SC] take 1 356 26
+15244:[SC] take 1 355 26
+15245:[SC] admit 1 363 2 47 96
+15246:[SC] admit 1 364 2 46 95
+15247:[SC] publish 1 363 2 0
+15248:[SC] take 1 363 2
+15249:[SC] admit 1 365 26 47 96
+15250:[SC] publish 1 364 2 0
+15251:[SC] take 1 364 2
+15252:[SC] admit 1 366 26 46 95
+15253:[SC] publish 1 365 26 0
+15254:[SC] take 1 365 26
+15255:[SC] publish 1 366 26 0
+15256:[SC] take 1 366 26
+15257:[SC] admit 1 373 38 47 96
+15258:[SC] publish 1 373 38 0
+15259:[SC] take 1 373 38
+15260:[SC] admit 1 375 2 46 95
+15261:[SC] admit 1 376 2 47 96
+15262:[SC] publish 1 375 2 0
+15263:[SC] take 1 375 2
+15264:[SC] admit 1 377 26 46 95
+15265:[SC] publish 1 376 2 0
+15266:[SC] take 1 376 2
+15267:[SC] admit 1 378 26 47 96
+15268:[SC] publish 1 377 26 0
+15269:[SC] take 1 377 26
+15270:[SC] publish 1 378 26 0
+15271:[SC] take 1 378 26
+15272:[SC] admit 1 385 2 47 96
+15273:[SC] admit 1 386 38 46 95
+15274:[SC] publish 1 385 2 0
+15275:[SC] take 1 385 2
+15276:[SC] admit 1 387 26 47 96
+15277:[SC] publish 1 386 38 0
+15278:[SC] take 1 386 38
+15279:[SC] publish 1 387 26 0
+15280:[SC] take 1 387 26
+15281:[SC] admit 1 390 2 46 95
+15282:[SC] publish 1 390 2 0
+15283:[SC] take 1 390 2
+15284:[SC] admit 1 392 26 46 95
+15285:[SC] publish 1 392 26 0
+15286:[SC] take 1 392 26
+15287:[SC] admit 1 396 2 47 96
+15288:[SC] publish 1 396 2 0
+15289:[SC] take 1 396 2
+15290:[SC] admit 1 398 26 47 96
+15291:[SC] admit 1 399 2 46 95
+15292:[SC] publish 1 398 26 0
+15293:[SC] take 1 398 26
+15294:[SC] publish 1 399 2 0
+15295:[SC] take 1 399 2
+15296:[SC] admit 1 401 26 46 95
+15297:[SC] publish 1 401 26 0
+15298:[SC] take 1 401 26
+15299:[SC] admit 1 406 2 47 96
+15300:[SC] publish 1 406 2 0
+15301:[SC] take 1 406 2
+15302:[SC] admit 1 408 26 47 96
+15303:[SC] admit 1 409 2 46 95
+15304:[SC] publish 1 408 26 0
+15305:[SC] take 1 408 26
+15306:[SC] publish 1 409 2 0
+15307:[SC] take 1 409 2
+15308:[SC] admit 1 411 26 46 95
+15309:[SC] publish 1 411 26 0
+15310:[SC] take 1 411 26
+15311:[SC] admit 1 416 2 47 96
+15312:[SC] publish 1 416 2 0
+15313:[SC] take 1 416 2
+15314:[SC] admit 1 418 26 47 96
+15315:[SC] admit 1 419 2 46 95
+15316:[SC] publish 1 418 26 0
+15317:[SC] take 1 418 26
+15318:[SC] publish 1 419 2 0
+15319:[SC] take 1 419 2
+15320:[SC] admit 1 421 26 46 95
+15321:[SC] publish 1 421 26 0
+15322:[SC] take 1 421 26
+15323:[SC] admit 1 426 38 47 96
+15324:[SC] publish 1 426 38 0
+15325:[SC] take 1 426 38
+15326:[SC] admit 1 429 2 47 96
+15327:[SC] publish 1 429 2 0
+15328:[SC] take 1 429 2
+15329:[SC] admit 1 430 26 47 96
+15330:[SC] admit 1 431 2 46 95
+15331:[SC] publish 1 430 26 0
+15332:[SC] take 1 430 26
+15333:[SC] publish 1 431 2 0
+15334:[SC] take 1 431 2
+15335:[SC] admit 1 433 26 46 95
+15336:[SC] publish 1 433 26 0
+15337:[SC] take 1 433 26
+15338:[SC] admit 1 438 2 47 96
+15339:[SC] publish 1 438 2 0
+15340:[SC] take 1 438 2
+15341:[SC] admit 1 440 26 47 96
+15342:[SC] admit 1 441 38 46 95
+15343:[SC] publish 1 440 26 0
+15344:[SC] take 1 440 26
+15345:[SC] publish 1 441 38 0
+15346:[SC] take 1 441 38
+15347:[SC] admit 1 445 2 46 95
+15348:[SC] publish 1 445 2 0
+15349:[SC] take 1 445 2
+15350:[SC] admit 1 447 26 46 95
+15351:[SC] admit 1 448 2 47 96
+15352:[SC] publish 1 447 26 0
+15353:[SC] take 1 447 26
+15354:[SC] publish 1 448 2 0
+15355:[SC] take 1 448 2
+15356:[SC] admit 1 450 26 47 96
+15357:[SC] publish 1 450 26 0
+15358:[SC] take 1 450 26
+15359:[SC] admit 1 455 2 46 95
+15360:[SC] publish 1 455 2 0
+15361:[SC] take 1 455 2
+15362:[SC] admit 1 457 26 46 95
+15363:[SC] admit 1 458 2 47 96
+15364:[SC] publish 1 457 26 0
+15365:[SC] take 1 457 26
+15366:[SC] publish 1 458 2 0
+15367:[SC] take 1 458 2
+15368:[SC] admit 1 460 26 47 96
+15369:[SC] publish 1 460 26 0
+15370:[SC] take 1 460 26
+15371:[SC] admit 1 466 2 46 95
+15372:[SC] admit 1 467 2 47 96
+15373:[SC] publish 1 466 2 0
+15374:[SC] take 1 466 2
+15375:[SC] admit 1 468 26 46 95
+15376:[SC] publish 1 467 2 0
+15377:[SC] take 1 467 2
+15378:[SC] admit 1 469 26 47 96
+15379:[SC] publish 1 468 26 0
+15380:[SC] take 1 468 26
+15381:[SC] publish 1 469 26 0
+15382:[SC] take 1 469 26
+15383:[SC] admit 1 476 2 46 95
+15384:[SC] admit 1 477 38 47 96
+15385:[SC] publish 1 476 2 0
+15386:[SC] take 1 476 2
+15387:[SC] admit 1 478 26 46 95
+15388:[SC] publish 1 477 38 0
+15389:[SC] take 1 477 38
+15390:[SC] publish 1 478 26 0
+15391:[SC] take 1 478 26
+15392:[SC] admit 1 481 2 47 96
+15393:[SC] publish 1 481 2 0
+15394:[SC] take 1 481 2
+15395:[SC] admit 1 483 26 47 96
+15396:[SC] publish 1 483 26 0
+15397:[SC] take 1 483 26
+15398:[SC] admit 1 486 2 46 95
+15399:[SC] publish 1 486 2 0
+15400:[SC] take 1 486 2
+15401:[SC] admit 1 488 26 46 95
+15402:[SC] publish 1 488 26 0
+15403:[SC] take 1 488 26
+15404:[SC] admit 1 491 2 47 96
+15405:[SC] publish 1 491 2 0
+15406:[SC] take 1 491 2
+15407:[SC] admit 1 493 26 47 96
+15408:[SC] publish 1 493 26 0
+15409:[SC] take 1 493 26
+15410:[SC] admit 1 496 38 46 95
+15411:[SC] publish 1 496 38 0
+15412:[SC] take 1 496 38
+15413:[SC] admit 1 500 2 46 95
+15414:[SC] admit 1 501 2 47 96
+15415:[SC] publish 1 500 2 0
+15416:[SC] take 1 500 2
+15417:[SC] admit 1 502 26 46 95
+15418:[SC] publish 1 501 2 0
+15419:[SC] take 1 501 2
+15420:[SC] admit 1 503 26 47 96
+15421:[SC] publish 1 502 26 0
+15422:[SC] take 1 502 26
+15423:[SC] publish 1 503 26 0
+15424:[SC] take 1 503 26
+15425:[SC] admit 1 510 2 46 95
+15426:[SC] admit 1 511 2 47 96
+15427:[SC] publish 1 510 2 0
+15428:[SC] take 1 510 2
+15429:[SC] admit 1 512 26 46 95
+15430:[SC] publish 1 511 2 0
+15431:[SC] take 1 511 2
+15432:[SC] admit 1 513 26 47 96
+15433:[SC] publish 1 512 26 0
+15434:[SC] take 1 512 26
+15435:[SC] publish 1 513 26 0
+15436:[SC] take 1 513 26
+15437:[SC] admit 1 520 2 46 95
+15438:[SC] admit 1 521 2 47 96
+15439:[SC] publish 1 520 2 0
+15440:[SC] take 1 520 2
+15441:[SC] admit 1 522 26 46 95
+15442:[SC] publish 1 521 2 0
+15443:[SC] take 1 521 2
+15444:[SC] admit 1 523 26 47 96
+15445:[SC] publish 1 522 26 0
+15446:[SC] take 1 522 26
+15447:[SC] publish 1 523 26 0
+15448:[SC] take 1 523 26
+15449:[SC] admit 1 530 2 46 95
+15450:[SC] admit 1 531 38 47 96
+15451:[SC] publish 1 530 2 0
+15452:[SC] take 1 530 2
+15453:[SC] admit 1 532 26 46 95
+15454:[SC] publish 1 531 38 0
+15455:[SC] take 1 531 38
+15456:[SC] publish 1 532 26 0
+15457:[SC] take 1 532 26
+15458:[SC] admit 1 535 2 47 96
+15459:[SC] publish 1 535 2 0
+15460:[SC] take 1 535 2
+15461:[SC] admit 1 537 26 47 96
+15462:[SC] publish 1 537 26 0
+15463:[SC] take 1 537 26
+15464:[SC] admit 1 540 2 46 95
+15465:[SC] publish 1 540 2 0
+15466:[SC] take 1 540 2
+15467:[SC] admit 1 542 26 46 95
+15468:[SC] publish 1 542 26 0
+15469:[SC] take 1 542 26
+15470:[SC] admit 1 545 2 47 96
+15471:[SC] publish 1 545 2 0
+15472:[SC] take 1 545 2
+15473:[SC] admit 1 547 26 47 96
+15474:[SC] publish 1 547 26 0
+15475:[SC] take 1 547 26
+15476:[SC] admit 1 549 38 46 95
+15477:[SC] publish 1 549 38 0
+15478:[SC] take 1 549 38
+15479:[SC] admit 1 552 2 46 95
+15480:[SC] publish 1 552 2 0
+15481:[SC] take 1 552 2
+15482:[SC] admit 1 554 26 46 95
+15483:[SC] publish 1 554 26 0
+15484:[SC] take 1 554 26
+15485:[SC] admit 1 557 2 47 96
+15486:[SC] publish 1 557 2 0
+15487:[SC] take 1 557 2
+15488:[SC] admit 1 559 26 47 96
+15489:[SC] publish 1 559 26 0
+15490:[SC] take 1 559 26
+15491:[SC] admit 1 562 2 46 95
+15492:[SC] publish 1 562 2 0
+15493:[SC] take 1 562 2
+15494:[SC] admit 1 564 26 46 95
+15495:[SC] publish 1 564 26 0
+15496:[SC] take 1 564 26
+15497:[SC] admit 1 567 2 47 96
+15498:[SC] publish 1 567 2 0
+15499:[SC] take 1 567 2
+15500:[SC] admit 1 569 26 47 96
+15501:[SC] publish 1 569 26 0
+15502:[SC] take 1 569 26
+15503:[SC] admit 1 572 2 46 95
+15504:[SC] publish 1 572 2 0
+15505:[SC] take 1 572 2
+15506:[SC] admit 1 574 26 46 95
+15507:[SC] publish 1 574 26 0
+15508:[SC] take 1 574 26
+15509:[SC] admit 1 577 2 47 96
+15510:[SC] publish 1 577 2 0
+15511:[SC] take 1 577 2
+15512:[SC] admit 1 579 26 47 96
+15513:[SC] publish 1 579 26 0
+15514:[SC] take 1 579 26
+15515:[SC] admit 1 582 2 46 95
+15516:[SC] publish 1 582 2 0
+15517:[SC] take 1 582 2
+15518:[SC] admit 1 584 26 46 95
+15519:[SC] publish 1 584 26 0
+15520:[SC] take 1 584 26
+15521:[SC] admit 1 587 38 47 96
+15522:[SC] publish 1 587 38 0
+15523:[SC] take 1 587 38
+15524:[SC] admit 1 591 2 47 96
+15525:[SC] admit 1 592 2 46 95
+15526:[SC] publish 1 591 2 0
+15527:[SC] take 1 591 2
+15528:[SC] admit 1 593 26 47 96
+15529:[SC] publish 1 592 2 0
+15530:[SC] publish 1 593 26 0
+15531:[SC] take 1 593 26
+15532:[SC] take 1 592 2
+15533:[SC] admit 1 595 26 46 95
+15534:[SC] publish 1 595 26 0
+15535:[SC] take 1 595 26
+15536:[SC] admit 1 600 2 47 96
+15537:[SC] publish 1 600 2 0
+15538:[SC] take 1 600 2
+15539:[SC] admit 1 602 26 47 96
+15540:[SC] admit 1 603 38 46 95
+15541:[SC] publish 1 602 26 0
+15542:[SC] take 1 602 26
+15543:[SC] publish 1 603 38 0
+15544:[SC] take 1 603 38
+15545:[SC] admit 1 607 2 46 95
+15546:[SC] publish 1 607 2 0
+15547:[SC] take 1 607 2
+15548:[SC] admit 1 609 26 46 95
+15549:[SC] admit 1 610 2 47 96
+15550:[SC] publish 1 609 26 0
+15551:[SC] take 1 609 26
+15552:[SC] publish 1 610 2 0
+15553:[SC] take 1 610 2
+15554:[SC] admit 1 612 26 47 96
+15555:[SC] publish 1 612 26 0
+15556:[SC] take 1 612 26
+15557:[SC] admit 1 617 2 46 95
+15558:[SC] publish 1 617 2 0
+15559:[SC] take 1 617 2
+15560:[SC] admit 1 619 26 46 95
+15561:[SC] admit 1 620 2 47 96
+15562:[SC] publish 1 619 26 0
+15563:[SC] take 1 619 26
+15564:[SC] publish 1 620 2 0
+15565:[SC] take 1 620 2
+15566:[SC] admit 1 622 26 47 96
+15567:[SC] publish 1 622 26 0
+15568:[SC] take 1 622 26
+15569:[SC] admit 1 627 2 46 95
+15570:[SC] publish 1 627 2 0
+15571:[SC] take 1 627 2
+15572:[SC] admit 1 629 26 46 95
+15573:[SC] admit 1 630 2 47 96
+15574:[SC] publish 1 629 26 0
+15575:[SC] take 1 629 26
+15576:[SC] publish 1 630 2 0
+15577:[SC] take 1 630 2
+15578:[SC] admit 1 632 26 47 96
+15579:[SC] publish 1 632 26 0
+15580:[SC] take 1 632 26
+15581:[SC] admit 1 637 2 46 95
+15582:[SC] publish 1 637 2 0
+15583:[SC] take 1 637 2
+15584:[SC] admit 1 639 26 46 95
+15585:[SC] admit 1 640 38 47 96
+15586:[SC] publish 1 639 26 0
+15587:[SC] take 1 639 26
+15588:[SC] publish 1 640 38 0
+15589:[SC] take 1 640 38
+15590:[SC] admit 1 644 2 47 96
+15591:[SC] publish 1 644 2 0
+15592:[SC] take 1 644 2
+15593:[SC] admit 1 646 26 47 96
+15594:[SC] admit 1 647 2 46 95
+15595:[SC] publish 1 646 26 0
+15596:[SC] take 1 646 26
+15597:[SC] publish 1 647 2 0
+15598:[SC] take 1 647 2
+15599:[SC] admit 1 649 26 46 95
+15600:[SC] publish 1 649 26 0
+15601:[SC] take 1 649 26
+15602:[SC] admit 1 654 2 47 96
+15603:[SC] publish 1 654 2 0
+15604:[SC] take 1 654 2
+15605:[SC] admit 1 656 26 47 96
+15606:[SC] admit 1 657 38 46 95
+15607:[SC] publish 1 656 26 0
+15608:[SC] take 1 656 26
+15609:[SC] publish 1 657 38 0
+15610:[SC] take 1 657 38
+15611:[SC] admit 1 661 2 46 95
+15612:[SC] publish 1 661 2 0
+15613:[SC] take 1 661 2
+15614:[SC] admit 1 663 26 46 95
+15615:[SC] admit 1 664 2 47 96
+15616:[SC] publish 1 663 26 0
+15617:[SC] take 1 663 26
+15618:[SC] publish 1 664 2 0
+15619:[SC] take 1 664 2
+15620:[SC] admit 1 666 26 47 96
+15621:[SC] publish 1 666 26 0
+15622:[SC] take 1 666 26
+15623:[SC] admit 1 672 2 46 95
+15624:[SC] admit 1 673 2 47 96
+15625:[SC] publish 1 672 2 0
+15626:[SC] take 1 672 2
+15627:[SC] admit 1 674 26 46 95
+15628:[SC] publish 1 673 2 0
+15629:[SC] take 1 673 2
+15630:[SC] admit 1 675 26 47 96
+15631:[SC] publish 1 674 26 0
+15632:[SC] take 1 674 26
+15633:[SC] publish 1 675 26 0
+15634:[SC] take 1 675 26
+15635:[SC] admit 1 682 2 46 95
+15636:[SC] admit 1 683 2 47 96
+15637:[SC] publish 1 682 2 0
+15638:[SC] take 1 682 2
+15639:[SC] admit 1 684 26 46 95
+15640:[SC] publish 1 683 2 0
+15641:[SC] take 1 683 2
+15642:[SC] admit 1 685 26 47 96
+15643:[SC] publish 1 684 26 0
+15644:[SC] take 1 684 26
+15645:[SC] publish 1 685 26 0
+15646:[SC] take 1 685 26
+15647:[SC] admit 1 692 2 46 95
+15648:[SC] admit 1 693 38 47 96
+15649:[SC] publish 1 692 2 0
+15650:[SC] take 1 692 2
+15651:[SC] admit 1 694 26 46 95
+15652:[SC] publish 1 693 38 0
+15653:[SC] take 1 693 38
+15654:[SC] publish 1 694 26 0
+15655:[SC] take 1 694 26
+15656:[SC] admit 1 697 2 47 96
+15657:[SC] publish 1 697 2 0
+15658:[SC] take 1 697 2
+15659:[SC] admit 1 699 26 47 96
+15660:[SC] publish 1 699 26 0
+15661:[SC] take 1 699 26
+15662:[SC] admit 1 702 2 46 95
+15663:[SC] publish 1 702 2 0
+15664:[SC] take 1 702 2
+15665:[SC] admit 1 704 26 46 95
+15666:[SC] publish 1 704 26 0
+15667:[SC] take 1 704 26
+15668:[SC] admit 1 708 2 47 96
+15669:[SC] publish 1 708 2 0
+15670:[SC] take 1 708 2
+15671:[SC] admit 1 710 26 47 96
+15672:[SC] admit 1 711 38 46 95
+15673:[SC] publish 1 710 26 0
+15674:[SC] take 1 710 26
+15675:[SC] publish 1 711 38 0
+15676:[SC] take 1 711 38
+15677:[SC] admit 1 715 2 46 95
+15678:[SC] publish 1 715 2 0
+15679:[SC] take 1 715 2
+15680:[SC] admit 1 717 26 46 95
+15681:[SC] admit 1 718 2 47 96
+15682:[SC] publish 1 717 26 0
+15683:[SC] take 1 717 26
+15684:[SC] publish 1 718 2 0
+15685:[SC] take 1 718 2
+15686:[SC] admit 1 720 26 47 96
+15687:[SC] publish 1 720 26 0
+15688:[SC] take 1 720 26
+15689:[SC] admit 1 725 2 46 95
+15690:[SC] publish 1 725 2 0
+15691:[SC] take 1 725 2
+15692:[SC] admit 1 727 26 46 95
+15693:[SC] admit 1 728 2 47 96
+15694:[SC] publish 1 727 26 0
+15695:[SC] take 1 727 26
+15696:[SC] publish 1 728 2 0
+15697:[SC] take 1 728 2
+15698:[SC] admit 1 730 26 47 96
+15699:[SC] publish 1 730 26 0
+15700:[SC] take 1 730 26
+15701:[SC] admit 1 735 2 46 95
+15702:[SC] publish 1 735 2 0
+15703:[SC] take 1 735 2
+15704:[SC] admit 1 737 26 46 95
+15705:[SC] admit 1 738 2 47 96
+15706:[SC] publish 1 737 26 0
+15707:[SC] take 1 737 26
+15708:[SC] publish 1 738 2 0
+15709:[SC] take 1 738 2
+15710:[SC] admit 1 740 26 47 96
+15711:[SC] publish 1 740 26 0
+15712:[SC] take 1 740 26
+15713:[SC] admit 1 745 2 46 95
+15714:[SC] publish 1 745 2 0
+15715:[SC] take 1 745 2
+15716:[SC] admit 1 747 26 46 95
+15717:[SC] admit 1 748 38 47 96
+15718:[SC] publish 1 747 26 0
+15719:[SC] take 1 747 26
+15720:[SC] publish 1 748 38 0
+15721:[SC] take 1 748 38
+15722:[SC] admit 1 752 2 47 96
+15723:[SC] publish 1 752 2 0
+15724:[SC] take 1 752 2
+15725:[SC] admit 1 754 26 47 96
+15726:[SC] admit 1 755 2 46 95
+15727:[SC] publish 1 754 26 0
+15728:[SC] take 1 754 26
+15729:[SC] publish 1 755 2 0
+15730:[SC] take 1 755 2
+15731:[SC] admit 1 757 26 46 95
+15732:[SC] publish 1 757 26 0
+15733:[SC] take 1 757 26
+15734:[SC] admit 1 762 2 47 96
+15735:[SC] publish 1 762 2 0
+15736:[SC] take 1 762 2
+15737:[SC] admit 1 764 26 47 96
+15738:[SC] publish 1 764 26 0
+15739:[SC] take 1 764 26
+15740:[SC] admit 1 766 38 46 95
+15741:[SC] publish 1 766 38 0
+15742:[SC] take 1 766 38
+15743:[SC] admit 1 770 2 46 95
+15744:[SC] admit 1 771 2 47 96
+15745:[SC] publish 1 770 2 0
+15746:[SC] take 1 770 2
+15747:[SC] admit 1 772 26 46 95
+15748:[SC] publish 1 771 2 0
+15749:[SC] take 1 771 2
+15750:[SC] admit 1 773 26 47 96
+15751:[SC] publish 1 772 26 0
+15752:[SC] take 1 772 26
+15753:[SC] publish 1 773 26 0
+15754:[SC] take 1 773 26
+15755:[SC] admit 1 780 2 46 95
+15756:[SC] admit 1 781 2 47 96
+15757:[SC] publish 1 780 2 0
+15758:[SC] take 1 780 2
+15759:[SC] admit 1 782 26 46 95
+15760:[SC] publish 1 781 2 0
+15761:[SC] take 1 781 2
+15762:[SC] admit 1 783 26 47 96
+15763:[SC] publish 1 782 26 0
+15764:[SC] take 1 782 26
+15765:[SC] publish 1 783 26 0
+15766:[SC] take 1 783 26
+15767:[SC] admit 1 790 2 46 95
+15768:[SC] admit 1 791 2 47 96
+15769:[SC] publish 1 790 2 0
+15770:[SC] take 1 790 2
+15771:[SC] admit 1 792 26 46 95
+15772:[SC] publish 1 791 2 0
+15773:[SC] publish 1 792 26 0
+15774:[SC] take 1 791 2
+15775:[SC] take 1 792 26
+15776:[SC] admit 1 793 26 47 96
+15777:[SC] publish 1 793 26 0
+15778:[SC] take 1 793 26
+15779:[SC] admit 1 800 38 47 96
+15780:[SC] admit 1 801 2 46 95
+15781:[SC] publish 1 800 38 0
+15782:[SC] take 1 800 38
+15783:[SC] publish 1 801 2 0
+15784:[SC] take 1 801 2
+15785:[SC] admit 1 803 26 46 95
+15786:[SC] admit 1 804 2 47 96
+15787:[SC] publish 1 803 26 0
+15788:[SC] take 1 803 26
+15789:[SC] publish 1 804 2 0
+15790:[SC] take 1 804 2
+15791:[SC] admit 1 806 26 47 96
+15792:[SC] publish 1 806 26 0
+15793:[SC] admit 1 809 2 46 95
+15794:[SC] publish 1 809 2 0
+15795:[SC] take 1 809 2
+15796:[SC] admit 1 810 26 46 95
+15797:[SC] publish 1 810 26 0
+15798:[SC] take 1 810 26
+15799:[SC] take 1 806 26
+15800:[SC] admit 1 816 38 46 95
+15801:[SC] publish 1 816 38 0
+15802:[SC] take 1 816 38
+15803:[SC] admit 1 819 2 47 96
+15804:[SC] admit 1 820 2 46 95
+15805:[SC] publish 1 819 2 0
+15806:[SC] take 1 819 2
+15807:[SC] admit 1 821 26 47 96
+15808:[SC] publish 1 820 2 0
+15809:[SC] take 1 820 2
+15810:[SC] admit 1 822 26 46 95
+15811:[SC] publish 1 821 26 0
+15812:[SC] take 1 821 26
+15813:[SC] publish 1 822 26 0
+15814:[SC] take 1 822 26
+15815:[SC] admit 1 829 2 47 96
+15816:[SC] admit 1 830 2 46 95
+15817:[SC] publish 1 829 2 0
+15818:[SC] take 1 829 2
+15819:[SC] admit 1 831 26 47 96
+15820:[SC] publish 1 830 2 0
+15821:[SC] take 1 830 2
+15822:[SC] admit 1 832 26 46 95
+15823:[SC] publish 1 831 26 0
+15824:[SC] take 1 831 26
+15825:[SC] publish 1 832 26 0
+15826:[SC] take 1 832 26
+15827:[SC] admit 1 839 2 47 96
+15828:[SC] admit 1 840 2 46 95
+15829:[SC] publish 1 839 2 0
+15830:[SC] take 1 839 2
+15831:[SC] admit 1 841 26 47 96
+15832:[SC] publish 1 840 2 0
+15833:[SC] take 1 840 2
+15834:[SC] admit 1 842 26 46 95
+15835:[SC] publish 1 841 26 0
+15836:[SC] take 1 841 26
+15837:[SC] publish 1 842 26 0
+15838:[SC] take 1 842 26
+15839:[SC] admit 1 849 2 47 96
+15840:[SC] admit 1 850 2 46 95
+15841:[SC] publish 1 849 2 0
+15842:[SC] take 1 849 2
+15843:[SC] admit 1 851 26 47 96
+15844:[SC] publish 1 850 2 0
+15845:[SC] take 1 850 2
+15846:[SC] admit 1 852 26 46 95
+15847:[SC] publish 1 851 26 0
+15848:[SC] take 1 851 26
+15849:[SC] publish 1 852 26 0
+15850:[SC] take 1 852 26
+15851:[SC] admit 1 859 38 47 96
+15852:[SC] publish 1 859 38 0
+15853:[SC] take 1 859 38
+15854:[SC] admit 1 861 2 46 95
+15855:[SC] admit 1 862 2 47 96
+15856:[SC] publish 1 861 2 0
+15857:[SC] take 1 861 2
+15858:[SC] admit 1 863 26 46 95
+15859:[SC] publish 1 862 2 0
+15860:[SC] take 1 862 2
+15861:[SC] admit 1 864 26 47 96
+15862:[SC] publish 1 863 26 0
+15863:[SC] take 1 863 26
+15864:[SC] publish 1 864 26 0
+15865:[SC] take 1 864 26
+15866:[SC] admit 1 871 38 46 95
+15867:[SC] admit 1 872 2 47 96
+15868:[SC] publish 1 871 38 0
+15869:[SC] take 1 871 38
+15870:[SC] publish 1 872 2 0
+15871:[SC] take 1 872 2
+15872:[SC] admit 1 874 26 47 96
+15873:[SC] admit 1 875 2 46 95
+15874:[SC] publish 1 874 26 0
+15875:[SC] take 1 874 26
+15876:[SC] publish 1 875 2 0
+15877:[SC] take 1 875 2
+15878:[SC] admit 1 877 26 46 95
+15879:[SC] publish 1 877 26 0
+15880:[SC] take 1 877 26
+15881:[SC] admit 1 882 2 47 96
+15882:[SC] publish 1 882 2 0
+15883:[SC] take 1 882 2
+15884:[SC] admit 1 884 26 47 96
+15885:[SC] publish 1 884 26 0
+15886:[SC] take 1 884 26
+15887:[SC] admit 1 886 2 46 95
+15888:[SC] publish 1 886 2 0
+15889:[SC] take 1 886 2
+15890:[SC] admit 1 888 26 46 95
+15891:[SC] publish 1 888 26 0
+15892:[SC] take 1 888 26
+15893:[SC] admit 1 892 2 47 96
+15894:[SC] publish 1 892 2 0
+15895:[SC] take 1 892 2
+15896:[SC] admit 1 894 26 47 96
+15897:[SC] admit 1 895 2 46 95
+15898:[SC] publish 1 894 26 0
+15899:[SC] take 1 894 26
+15900:[SC] publish 1 895 2 0
+15901:[SC] take 1 895 2
+15902:[SC] admit 1 897 26 46 95
+15903:[SC] publish 1 897 26 0
+15904:[SC] take 1 897 26
+15905:[SC] admit 1 902 2 47 96
+15906:[SC] publish 1 902 2 0
+15907:[SC] take 1 902 2
+15908:[SC] admit 1 904 26 47 96
+15909:[SC] admit 1 905 2 46 95
+15910:[SC] publish 1 904 26 0
+15911:[SC] take 1 904 26
+15912:[SC] publish 1 905 2 0
+15913:[SC] take 1 905 2
+15914:[SC] admit 1 907 26 46 95
+15915:[SC] publish 1 907 26 0
+15916:[SC] take 1 907 26
+15917:[SC] admit 1 912 38 47 96
+15918:[SC] publish 1 912 38 0
+15919:[SC] take 1 912 38
+15920:[SC] admit 1 915 2 47 96
+15921:[SC] publish 1 915 2 0
+15922:[SC] take 1 915 2
+15923:[SC] admit 1 916 2 46 95
+15924:[SC] admit 1 917 26 47 96
+15925:[SC] publish 1 916 2 0
+15926:[SC] take 1 916 2
+15927:[SC] admit 1 918 26 46 95
+15928:[SC] publish 1 917 26 0
+15929:[SC] take 1 917 26
+15930:[SC] publish 1 918 26 0
+15931:[SC] take 1 918 26
+15932:[SC] admit 1 925 2 47 96
+15933:[SC] admit 1 926 38 46 95
+15934:[SC] publish 1 925 2 0
+15935:[SC] take 1 925 2
+15936:[SC] admit 1 927 26 47 96
+15937:[SC] publish 1 926 38 0
+15938:[SC] take 1 926 38
+15939:[SC] publish 1 927 26 0
+15940:[SC] take 1 927 26
+15941:[SC] admit 1 930 2 46 95
+15942:[SC] publish 1 930 2 0
+15943:[SC] take 1 930 2
+15944:[SC] admit 1 932 26 46 95
+15945:[SC] publish 1 932 26 0
+15946:[SC] take 1 932 26
+15947:[SC] admit 1 936 2 47 96
+15948:[SC] publish 1 936 2 0
+15949:[SC] take 1 936 2
+15950:[SC] admit 1 938 26 47 96
+15951:[SC] publish 1 938 26 0
+15952:[SC] take 1 938 26
+15953:[SC] admit 1 940 2 46 95
+15954:[SC] publish 1 940 2 0
+15955:[SC] take 1 940 2
+15956:[SC] admit 1 942 26 46 95
+15957:[SC] publish 1 942 26 0
+15958:[SC] take 1 942 26
+15959:[SC] admit 1 945 2 47 96
+15960:[SC] publish 1 945 2 0
+15961:[SC] take 1 945 2
+15962:[SC] admit 1 947 26 47 96
+15963:[SC] publish 1 947 26 0
+15964:[SC] take 1 947 26
+15965:[SC] admit 1 950 2 46 95
+15966:[SC] publish 1 950 2 0
+15967:[SC] take 1 950 2
+15968:[SC] admit 1 952 26 46 95
+15969:[SC] publish 1 952 26 0
+15970:[SC] take 1 952 26
+15971:[SC] admit 1 955 2 47 96
+15972:[SC] publish 1 955 2 0
+15973:[SC] take 1 955 2
+15974:[SC] admit 1 957 26 47 96
+15975:[SC] publish 1 957 26 0
+15976:[SC] take 1 957 26
+15977:[SC] admit 1 960 2 46 95
+15978:[SC] publish 1 960 2 0
+15979:[SC] take 1 960 2
+15980:[SC] admit 1 962 26 46 95
+15981:[SC] publish 1 962 26 0
+15982:[SC] take 1 962 26
+15983:[SC] admit 1 965 38 47 96
+15984:[SC] publish 1 965 38 0
+15985:[SC] take 1 965 38
+15986:[SC] admit 1 968 2 47 96
+15987:[SC] publish 1 968 2 0
+15988:[SC] take 1 968 2
+15989:[SC] admit 1 970 26 47 96
+15990:[SC] admit 1 971 2 46 95
+15991:[SC] publish 1 970 26 0
+15992:[SC] take 1 970 26
+15993:[SC] publish 1 971 2 0
+15994:[SC] take 1 971 2
+15995:[SC] admit 1 973 26 46 95
+15996:[SC] publish 1 973 26 0
+15997:[SC] take 1 973 26
+15998:[SC] admit 1 978 2 47 96
+15999:[SC] publish 1 978 2 0
+16000:[SC] take 1 978 2
+16001:[SC] admit 1 980 26 47 96
+16002:[SC] admit 1 981 38 46 95
+16003:[SC] publish 1 980 26 0
+16004:[SC] take 1 980 26
+16005:[SC] publish 1 981 38 0
+16006:[SC] take 1 981 38
+16007:[SC] admit 1 985 2 46 95
+16008:[SC] publish 1 985 2 0
+16009:[SC] take 1 985 2
+16010:[SC] admit 1 987 26 46 95
+16011:[SC] admit 1 988 2 47 96
+16012:[SC] publish 1 987 26 0
+16013:[SC] take 1 987 26
+16014:[SC] publish 1 988 2 0
+16015:[SC] take 1 988 2
+16016:[SC] admit 1 990 26 47 96
+16017:[SC] publish 1 990 26 0
+16018:[SC] take 1 990 26
+16019:[SC] admit 1 995 2 46 95
+16020:[SC] publish 1 995 2 0
+16021:[SC] take 1 995 2
+16022:[SC] admit 1 997 26 46 95
+16023:[SC] admit 1 998 2 47 96
+16024:[SC] publish 1 997 26 0
+16025:[SC] take 1 997 26
+16026:[SC] publish 1 998 2 0
+16027:[SC] take 1 998 2
+16028:[SC] admit 1 1000 26 47 96
+16029:[SC] publish 1 1000 26 0
+16030:[SC] take 1 1000 26
+16031:[SC] admit 1 1005 2 46 95
+16032:[SC] publish 1 1005 2 0
+16033:[SC] take 1 1005 2
+16034:[SC] admit 1 1007 26 46 95
+16035:[SC] admit 1 1008 2 47 96
+16036:[SC] publish 1 1007 26 0
+16037:[SC] take 1 1007 26
+16038:[SC] publish 1 1008 2 0
+16039:[SC] take 1 1008 2
+16040:[SC] admit 1 1010 26 47 96
+16041:[SC] publish 1 1010 26 0
+16042:[SC] take 1 1010 26
+16043:[SC] admit 1 1015 2 46 95
+16044:[SC] publish 1 1015 2 0
+16045:[SC] take 1 1015 2
+16046:[SC] admit 1 1017 26 46 95
+16047:[SC] admit 1 1018 38 47 96
+16048:[SC] publish 1 1017 26 0
+16049:[SC] take 1 1017 26
+16050:[SC] publish 1 1018 38 0
+16051:[SC] take 1 1018 38
+16052:[SC] admit 1 1022 2 47 96
+16053:[SC] publish 1 1022 2 0
+16054:[SC] take 1 1022 2
+16055:[SC] admit 1 1024 26 47 96
+16056:[SC] publish 1 1024 26 0
+16057:[SC] take 1 1024 26
+16060:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+16061:[MINIX] result=Ok(())
+16072:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+16073:[MINIX] paired child=47 ms=6680
+16075:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+16076:[MINIX] result=Ok(())
+16088:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743107 source=4\n[MINIX] begin mount=9223372041149743107 source=4\n[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] result=Ok(())\n[MINIX] writer=0
+16089:[TTY]  exit: storagectl minix 4 contract -> 0
+16103:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+16104:[MINIX] begin mount=9223372041149743107 source=4
+16117:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+16118:[MINIX] begin mount=9223372041149743107 source=4
+16122:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+16125:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+16126:[MINIX] result=Ok(())
+16132:[MINIX] paired child=49 ms=8670
+16137:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+16138:[MINIX] result=Ok(())
+16150:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743107 source=4\n[MINIX] begin mount=9223372041149743107 source=4\n[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] writer=1 writes=500 verified=500
+16151:[TTY]  exit: storagectl minix 4 contract -> 0
+16165:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+16166:[MINIX] begin mount=9223372041149743107 source=4
+16179:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+16180:[MINIX] begin mount=9223372041149743107 source=4
+16184:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+16187:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+16188:[MINIX] result=Ok(())
+16194:[MINIX] paired child=51 ms=8520
+16199:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+16200:[MINIX] result=Ok(())
+16212:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743107 source=4\n[MINIX] begin mount=9223372041149743107 source=4\n[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] writer=1 writes=500 verified=500
+16213:[TTY]  exit: storagectl minix 4 contract -> 0
+16227:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+16228:[MINIX] begin mount=9223372041149743107 source=4
+16241:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+16242:[MINIX] begin mount=9223372041149743107 source=4
+16248:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+16251:[MINIX] result=Ok(())
+16260:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+16261:[MINIX] paired child=53 ms=9670
+16263:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+16264:[MINIX] result=Ok(())
+16276:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743107 source=4\n[MINIX] begin mount=9223372041149743107 source=4\n[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] result=Ok(())\n[MINIX] writer=0
+16277:[TTY]  exit: storagectl minix 4 contract -> 0
+16338:[TTY]  cmd: storagectl devices -> id=1 parent=0 start=0 blocks=24576 ops=5 partition=0 layout=2 sector=512 usb=0\nid=2 parent=1 start=2048 blocks=16384 ops=5 partition=1 layout=2 sector=512 usb=0\nid=3 parent=0 start=0 blocks=24576 ops=7 partition=0 layout
+16339:[TTY]  exit: storagectl devices -> 0
+16353:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+16354:[MINIX] begin mount=9223372041149743107 source=4
+16355:[MINIX-CENSUS] rows=0 descriptions=0
+16356:[MINIX-CENSUS] pre-release id=3 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+16357:[MINIX-CENSUS] opens id=3 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+16358:[MINIX-CENSUS] before barrier id=3 Ok(Diagnostics { fenced: false, barriers: [4000, 4832, 32, 16, 0, 16, 1, 4816, 0, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+16359:[VFS-N1O] settled lease=1 pending=0 mapping_users=0 retained_bytes=20480
+16360:[VFS-N1O] released lease=1
+16361:[MINIX-CENSUS] post-release id=3 shutdown=false global_handles=4 heap=192058
+16362:[MINIX-CENSUS] after barrier id=3 Some(Diagnostics { fenced: false, barriers: [4000, 4832, 32, 16, 0, 16, 1, 4816, 1, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+16363:[VFS-ACCT] storage=0 heap=193073->192058 names=170 sessions=0/0 files=0/0 mounts=2 budget=383
+16364:[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+16365:[MINIX] result=Ok(())
+16375:[TTY]  cmd: storagectl minix 4 detach -> [MINIX] begin mount=9223372041149743107 source=4\n[MINIX] result=Ok(())\n
+16376:[TTY]  exit: storagectl minix 4 detach -> 0
+16388:[VFS-C2J1A-NATIVE] acquired parent=3 source=4 start=2048 blocks=16384 lease=2 epoch=1
+16389:[MINIX] verified disposable VirtIO extent and barrier
+16391:[VFS-ACCT] storage=0 heap=192058->193073 names=170 sessions=0/0 files=0/0 mounts=2 budget=383
+16394:[VFS-C2J1A-NATIVE] committed parent=3 lease=2
+16406:[TTY]  cmd: storagectl mount 4 /mnt/minix-test -> <empty>
+16407:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+16421:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+16422:[MINIX] begin mount=9223372041149743115 source=4
+16424:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+16425:[MINIX] result=Ok(())
+16437:[TTY]  cmd: storagectl minix 4 check -> [MINIX] begin mount=9223372041149743115 source=4\n[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644\n[MINIX] result=Ok(())\n
+16438:[TTY]  exit: storagectl minix 4 check -> 0
+16452:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+16453:[MINIX] begin mount=9223372041149743115 source=4
+16466:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+16467:[MINIX] begin mount=9223372041149743115 source=4
+16471:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+16474:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+16475:[MINIX] result=Ok(())
+16481:[MINIX] paired child=59 ms=10490
+16486:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+16487:[MINIX] result=Ok(())
+16499:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743115 source=4\n[MINIX] begin mount=9223372041149743115 source=4\n[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] writer=1 writes=500 verified=500
+16500:[TTY]  exit: storagectl minix 4 contract -> 0
+16514:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+16515:[MINIX] begin mount=9223372041149743115 source=4
+16528:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+16529:[MINIX] begin mount=9223372041149743115 source=4
+16533:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+16534:[MINIX] result=Ok(())
+16545:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+16546:[MINIX] paired child=61 ms=9430
+16548:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+16549:[MINIX] result=Ok(())
+16561:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743115 source=4\n[MINIX] begin mount=9223372041149743115 source=4\n[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] result=Ok(())\n[MINIX] writer=0
+16562:[TTY]  exit: storagectl minix 4 contract -> 0
+16576:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+16577:[MINIX] begin mount=9223372041149743115 source=4
+16590:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+16591:[MINIX] begin mount=9223372041149743115 source=4
+16597:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+16598:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+16599:[MINIX] result=Ok(())
+16605:[MINIX] paired child=63 ms=9290
+16610:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+16611:[MINIX] result=Ok(())
+16623:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743115 source=4\n[MINIX] begin mount=9223372041149743115 source=4\n[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] writer=1 writes=500 verified=500
+16624:[TTY]  exit: storagectl minix 4 contract -> 0
+16638:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+16639:[MINIX] begin mount=9223372041149743115 source=4
+16652:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+16653:[MINIX] begin mount=9223372041149743115 source=4
+16657:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+16658:[MINIX] result=Ok(())
+16669:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+16670:[MINIX] paired child=65 ms=9310
+16672:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+16675:[MINIX] result=Ok(())
+16685:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743115 source=4\n[MINIX] begin mount=9223372041149743115 source=4\n[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] result=Ok(())\n[MINIX] writer=0
+16686:[TTY]  exit: storagectl minix 4 contract -> 0
+16747:[TTY]  cmd: storagectl devices -> id=1 parent=0 start=0 blocks=24576 ops=5 partition=0 layout=2 sector=512 usb=0\nid=2 parent=1 start=2048 blocks=16384 ops=5 partition=1 layout=2 sector=512 usb=0\nid=3 parent=0 start=0 blocks=24576 ops=7 partition=0 layout
+16748:[TTY]  exit: storagectl devices -> 0
+16762:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+16763:[MINIX] begin mount=9223372041149743115 source=4
+16764:[MINIX-CENSUS] rows=0 descriptions=0
+16765:[MINIX-CENSUS] pre-release id=11 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+16766:[MINIX-CENSUS] opens id=11 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+16767:[MINIX-CENSUS] before barrier id=11 Ok(Diagnostics { fenced: false, barriers: [4000, 4832, 32, 16, 0, 16, 1, 4816, 0, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+16768:[VFS-N1O] settled lease=2 pending=0 mapping_users=0 retained_bytes=20480
+16769:[VFS-N1O] released lease=2
+16770:[MINIX-CENSUS] post-release id=11 shutdown=false global_handles=4 heap=192058
+16771:[MINIX-CENSUS] after barrier id=11 Some(Diagnostics { fenced: false, barriers: [4000, 4832, 32, 16, 0, 16, 1, 4816, 1, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+16772:[VFS-ACCT] storage=0 heap=193073->192058 names=170 sessions=0/0 files=0/0 mounts=2 budget=382
+16773:[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+16774:[MINIX] result=Ok(())
+16784:[TTY]  cmd: storagectl minix 4 detach -> [MINIX] begin mount=9223372041149743115 source=4\n[MINIX] result=Ok(())\n
+16785:[TTY]  exit: storagectl minix 4 detach -> 0
+16797:[VFS-C2J1A-NATIVE] acquired parent=3 source=4 start=2048 blocks=16384 lease=3 epoch=1
+16798:[MINIX] verified disposable VirtIO extent and barrier
+16800:[VFS-ACCT] storage=0 heap=192058->193073 names=170 sessions=0/0 files=0/0 mounts=2 budget=382
+16803:[VFS-C2J1A-NATIVE] committed parent=3 lease=3
+16815:[TTY]  cmd: storagectl mount 4 /mnt/minix-test -> <empty>
+16816:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+16830:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+16831:[MINIX] begin mount=9223372041149743123 source=4
+16833:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+16834:[MINIX] result=Ok(())
+16846:[TTY]  cmd: storagectl minix 4 check -> [MINIX] begin mount=9223372041149743123 source=4\n[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644\n[MINIX] result=Ok(())\n
+16847:[TTY]  exit: storagectl minix 4 check -> 0
+16861:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+16862:[MINIX] begin mount=9223372041149743123 source=4
+16875:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+16876:[MINIX] begin mount=9223372041149743123 source=4
+16880:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+16881:[MINIX] result=Ok(())
+16892:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+16893:[MINIX] paired child=71 ms=9900
+16895:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+16896:[MINIX] result=Ok(())
+16908:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743123 source=4\n[MINIX] begin mount=9223372041149743123 source=4\n[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] result=Ok(())\n[MINIX] writer=0
+16909:[TTY]  exit: storagectl minix 4 contract -> 0
+16923:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+16924:[MINIX] begin mount=9223372041149743123 source=4
+16937:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+16938:[MINIX] begin mount=9223372041149743123 source=4
+16942:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+16945:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+16946:[MINIX] result=Ok(())
+16955:[MINIX] paired child=73 ms=11940
+16957:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+16958:[MINIX] result=Ok(())
+16970:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743123 source=4\n[MINIX] begin mount=9223372041149743123 source=4\n[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] writer=1 writes=500 verified=500
+16971:[TTY]  exit: storagectl minix 4 contract -> 0
+16985:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+16986:[MINIX] begin mount=9223372041149743123 source=4
+16999:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+17000:[MINIX] begin mount=9223372041149743123 source=4
+17004:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+17007:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+17008:[MINIX] result=Ok(())
+17014:[MINIX] paired child=75 ms=10960
+17019:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+17020:[MINIX] result=Ok(())
+17032:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743123 source=4\n[MINIX] begin mount=9223372041149743123 source=4\n[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] writer=1 writes=500 verified=500
+17033:[TTY]  exit: storagectl minix 4 contract -> 0
+17047:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+17048:[MINIX] begin mount=9223372041149743123 source=4
+17061:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+17062:[MINIX] begin mount=9223372041149743123 source=4
+17066:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+17067:[MINIX] result=Ok(())
+17078:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+17079:[MINIX] paired child=77 ms=9880
+17081:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+17082:[MINIX] result=Ok(())
+17094:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743123 source=4\n[MINIX] begin mount=9223372041149743123 source=4\n[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] result=Ok(())\n[MINIX] writer=0
+17095:[TTY]  exit: storagectl minix 4 contract -> 0
+17156:[TTY]  cmd: storagectl devices -> id=1 parent=0 start=0 blocks=24576 ops=5 partition=0 layout=2 sector=512 usb=0\nid=2 parent=1 start=2048 blocks=16384 ops=5 partition=1 layout=2 sector=512 usb=0\nid=3 parent=0 start=0 blocks=24576 ops=7 partition=0 layout
+17157:[TTY]  exit: storagectl devices -> 0
+17171:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+17172:[MINIX] begin mount=9223372041149743123 source=4
+17173:[MINIX-CENSUS] rows=0 descriptions=0
+17174:[MINIX-CENSUS] pre-release id=19 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+17175:[MINIX-CENSUS] opens id=19 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+17176:[MINIX-CENSUS] before barrier id=19 Ok(Diagnostics { fenced: false, barriers: [4000, 4832, 32, 16, 0, 16, 1, 4816, 0, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+17177:[VFS-N1O] settled lease=3 pending=0 mapping_users=0 retained_bytes=20480
+17178:[VFS-N1O] released lease=3
+17179:[MINIX-CENSUS] post-release id=19 shutdown=false global_handles=4 heap=192058
+17180:[MINIX-CENSUS] after barrier id=19 Some(Diagnostics { fenced: false, barriers: [4000, 4832, 32, 16, 0, 16, 1, 4816, 1, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+17181:[VFS-ACCT] storage=0 heap=193073->192058 names=170 sessions=0/0 files=0/0 mounts=2 budget=381
+17182:[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+17183:[MINIX] result=Ok(())
+17193:[TTY]  cmd: storagectl minix 4 detach -> [MINIX] begin mount=9223372041149743123 source=4\n[MINIX] result=Ok(())\n
+17194:[TTY]  exit: storagectl minix 4 detach -> 0
+17206:[VFS-C2J1A-NATIVE] acquired parent=3 source=4 start=2048 blocks=16384 lease=4 epoch=1
+17207:[MINIX] verified disposable VirtIO extent and barrier
+17209:[VFS-ACCT] storage=0 heap=192058->193073 names=170 sessions=0/0 files=0/0 mounts=2 budget=381
+17212:[VFS-C2J1A-NATIVE] committed parent=3 lease=4
+17224:[TTY]  cmd: storagectl mount 4 /mnt/minix-test -> <empty>
+17225:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+17239:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+17240:[MINIX] begin mount=9223372041149743131 source=4
+17242:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+17243:[MINIX] result=Ok(())
+17255:[TTY]  cmd: storagectl minix 4 check -> [MINIX] begin mount=9223372041149743131 source=4\n[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644\n[MINIX] result=Ok(())\n
+17256:[TTY]  exit: storagectl minix 4 check -> 0
+17270:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+17271:[MINIX] begin mount=9223372041149743131 source=4
+17284:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+17285:[MINIX] begin mount=9223372041149743131 source=4
+17289:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+17292:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+17293:[MINIX] result=Ok(())
+17299:[MINIX] paired child=83 ms=11810
+17304:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+17305:[MINIX] result=Ok(())
+17317:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743131 source=4\n[MINIX] begin mount=9223372041149743131 source=4\n[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] writer=1 writes=500 verified=500
+17318:[TTY]  exit: storagectl minix 4 contract -> 0
+17332:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+17333:[MINIX] begin mount=9223372041149743131 source=4
+17346:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+17347:[MINIX] begin mount=9223372041149743131 source=4
+17351:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+17354:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+17355:[MINIX] result=Ok(())
+17361:[MINIX] paired child=85 ms=9490
+17366:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+17367:[MINIX] result=Ok(())
+17379:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743131 source=4\n[MINIX] begin mount=9223372041149743131 source=4\n[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] writer=1 writes=500 verified=500
+17380:[TTY]  exit: storagectl minix 4 contract -> 0
+17394:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+17395:[MINIX] begin mount=9223372041149743131 source=4
+17408:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+17409:[MINIX] begin mount=9223372041149743131 source=4
+17413:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+17416:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+17417:[MINIX] result=Ok(())
+17423:[MINIX] paired child=87 ms=10410
+17428:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+17429:[MINIX] result=Ok(())
+17441:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743131 source=4\n[MINIX] begin mount=9223372041149743131 source=4\n[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] writer=1 writes=500 verified=500
+17442:[TTY]  exit: storagectl minix 4 contract -> 0
+17456:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+17457:[MINIX] begin mount=9223372041149743131 source=4
+17470:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+17471:[MINIX] begin mount=9223372041149743131 source=4
+17475:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+17476:[MINIX] result=Ok(())
+17487:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+17488:[MINIX] paired child=89 ms=9290
+17490:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+17491:[MINIX] result=Ok(())
+17503:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743131 source=4\n[MINIX] begin mount=9223372041149743131 source=4\n[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] result=Ok(())\n[MINIX] writer=0
+17504:[TTY]  exit: storagectl minix 4 contract -> 0
+17565:[TTY]  cmd: storagectl devices -> id=1 parent=0 start=0 blocks=24576 ops=5 partition=0 layout=2 sector=512 usb=0\nid=2 parent=1 start=2048 blocks=16384 ops=5 partition=1 layout=2 sector=512 usb=0\nid=3 parent=0 start=0 blocks=24576 ops=7 partition=0 layout
+17566:[TTY]  exit: storagectl devices -> 0
+17580:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+17581:[MINIX] begin mount=9223372041149743131 source=4
+17582:[MINIX-CENSUS] rows=0 descriptions=0
+17583:[MINIX-CENSUS] pre-release id=27 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+17584:[MINIX-CENSUS] opens id=27 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+17585:[MINIX-CENSUS] before barrier id=27 Ok(Diagnostics { fenced: false, barriers: [4000, 4832, 32, 16, 0, 16, 1, 4816, 0, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+17586:[VFS-N1O] settled lease=4 pending=0 mapping_users=0 retained_bytes=20480
+17587:[VFS-N1O] released lease=4
+17588:[MINIX-CENSUS] post-release id=27 shutdown=false global_handles=4 heap=192058
+17589:[MINIX-CENSUS] after barrier id=27 Some(Diagnostics { fenced: false, barriers: [4000, 4832, 32, 16, 0, 16, 1, 4816, 1, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+17590:[VFS-ACCT] storage=0 heap=193073->192058 names=170 sessions=0/0 files=0/0 mounts=2 budget=380
+17591:[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+17592:[MINIX] result=Ok(())
+17602:[TTY]  cmd: storagectl minix 4 detach -> [MINIX] begin mount=9223372041149743131 source=4\n[MINIX] result=Ok(())\n
+17603:[TTY]  exit: storagectl minix 4 detach -> 0
+17615:[VFS-C2J1A-NATIVE] acquired parent=3 source=4 start=2048 blocks=16384 lease=5 epoch=1
+17616:[MINIX] verified disposable VirtIO extent and barrier
+17618:[VFS-ACCT] storage=0 heap=192058->193073 names=170 sessions=0/0 files=0/0 mounts=2 budget=380
+17621:[VFS-C2J1A-NATIVE] committed parent=3 lease=5
+17633:[TTY]  cmd: storagectl mount 4 /mnt/minix-test -> <empty>
+17634:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+17648:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+17649:[MINIX] begin mount=9223372041149743139 source=4
+17651:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+17652:[MINIX] result=Ok(())
+17664:[TTY]  cmd: storagectl minix 4 check -> [MINIX] begin mount=9223372041149743139 source=4\n[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644\n[MINIX] result=Ok(())\n
+17665:[TTY]  exit: storagectl minix 4 check -> 0
+17679:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+17680:[MINIX] begin mount=9223372041149743139 source=4
+17693:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+17694:[MINIX] begin mount=9223372041149743139 source=4
+17698:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+17701:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+17702:[MINIX] result=Ok(())
+17708:[MINIX] paired child=95 ms=8770
+17713:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+17714:[MINIX] result=Ok(())
+17726:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743139 source=4\n[MINIX] begin mount=9223372041149743139 source=4\n[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] writer=1 writes=500 verified=500
+17727:[TTY]  exit: storagectl minix 4 contract -> 0
+17741:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+17742:[MINIX] begin mount=9223372041149743139 source=4
+17755:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+17756:[MINIX] begin mount=9223372041149743139 source=4
+17760:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+17761:[MINIX] result=Ok(())
+17772:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+17773:[MINIX] paired child=97 ms=8440
+17777:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+17778:[MINIX] result=Ok(())
+17788:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743139 source=4\n[MINIX] begin mount=9223372041149743139 source=4\n[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] result=Ok(())\n[MINIX] writer=0
+17789:[TTY]  exit: storagectl minix 4 contract -> 0
+17803:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+17804:[MINIX] begin mount=9223372041149743139 source=4
+17817:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+17818:[MINIX] begin mount=9223372041149743139 source=4
+17822:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+17823:[MINIX] result=Ok(())
+17834:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+17835:[MINIX] paired child=99 ms=8790
+17837:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+17838:[MINIX] result=Ok(())
+17850:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743139 source=4\n[MINIX] begin mount=9223372041149743139 source=4\n[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] result=Ok(())\n[MINIX] writer=0
+17851:[TTY]  exit: storagectl minix 4 contract -> 0
+17865:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+17866:[MINIX] begin mount=9223372041149743139 source=4
+17879:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+17880:[MINIX] begin mount=9223372041149743139 source=4
+17884:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+17887:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+17888:[MINIX] result=Ok(())
+17894:[MINIX] paired child=101 ms=8130
+17899:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+17900:[MINIX] result=Ok(())
+17912:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743139 source=4\n[MINIX] begin mount=9223372041149743139 source=4\n[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] writer=1 writes=500 verified=500
+17913:[TTY]  exit: storagectl minix 4 contract -> 0
+17974:[TTY]  cmd: storagectl devices -> id=1 parent=0 start=0 blocks=24576 ops=5 partition=0 layout=2 sector=512 usb=0\nid=2 parent=1 start=2048 blocks=16384 ops=5 partition=1 layout=2 sector=512 usb=0\nid=3 parent=0 start=0 blocks=24576 ops=7 partition=0 layout
+17975:[TTY]  exit: storagectl devices -> 0
+17989:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+17990:[MINIX] begin mount=9223372041149743139 source=4
+17991:[MINIX-CENSUS] rows=0 descriptions=0
+17992:[MINIX-CENSUS] pre-release id=35 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+17993:[MINIX-CENSUS] opens id=35 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+17994:[MINIX-CENSUS] before barrier id=35 Ok(Diagnostics { fenced: false, barriers: [4000, 4832, 32, 16, 0, 16, 1, 4816, 0, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+17995:[VFS-N1O] settled lease=5 pending=0 mapping_users=0 retained_bytes=20480
+17996:[VFS-N1O] released lease=5
+17997:[MINIX-CENSUS] post-release id=35 shutdown=false global_handles=4 heap=192058
+17998:[MINIX-CENSUS] after barrier id=35 Some(Diagnostics { fenced: false, barriers: [4000, 4832, 32, 16, 0, 16, 1, 4816, 1, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+17999:[VFS-ACCT] storage=0 heap=193073->192058 names=170 sessions=0/0 files=0/0 mounts=2 budget=379
+18000:[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18001:[MINIX] result=Ok(())
+18011:[TTY]  cmd: storagectl minix 4 detach -> [MINIX] begin mount=9223372041149743139 source=4\n[MINIX] result=Ok(())\n
+18012:[TTY]  exit: storagectl minix 4 detach -> 0
+18024:[VFS-C2J1A-NATIVE] acquired parent=3 source=4 start=2048 blocks=16384 lease=6 epoch=1
+18025:[MINIX] verified disposable VirtIO extent and barrier
+18027:[VFS-ACCT] storage=0 heap=192058->193073 names=170 sessions=0/0 files=0/0 mounts=2 budget=379
+18030:[VFS-C2J1A-NATIVE] committed parent=3 lease=6
+18042:[TTY]  cmd: storagectl mount 4 /mnt/minix-test -> <empty>
+18043:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+18057:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18058:[MINIX] begin mount=9223372041149743147 source=4
+18060:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+18061:[MINIX] result=Ok(())
+18073:[TTY]  cmd: storagectl minix 4 check -> [MINIX] begin mount=9223372041149743147 source=4\n[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644\n[MINIX] result=Ok(())\n
+18074:[TTY]  exit: storagectl minix 4 check -> 0
+18088:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18089:[MINIX] begin mount=9223372041149743147 source=4
+18102:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+18103:[MINIX] begin mount=9223372041149743147 source=4
+18107:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+18108:[MINIX] result=Ok(())
+18119:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+18120:[MINIX] paired child=107 ms=9860
+18122:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+18123:[MINIX] result=Ok(())
+18135:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743147 source=4\n[MINIX] begin mount=9223372041149743147 source=4\n[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] result=Ok(())\n[MINIX] writer=0
+18136:[TTY]  exit: storagectl minix 4 contract -> 0
+18150:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18151:[MINIX] begin mount=9223372041149743147 source=4
+18164:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+18165:[MINIX] begin mount=9223372041149743147 source=4
+18169:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+18170:[MINIX] result=Ok(())
+18181:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+18182:[MINIX] paired child=109 ms=8710
+18184:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+18185:[MINIX] result=Ok(())
+18197:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743147 source=4\n[MINIX] begin mount=9223372041149743147 source=4\n[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] result=Ok(())\n[MINIX] writer=0
+18198:[TTY]  exit: storagectl minix 4 contract -> 0
+18212:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18213:[MINIX] begin mount=9223372041149743147 source=4
+18226:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+18227:[MINIX] begin mount=9223372041149743147 source=4
+18231:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+18234:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+18235:[MINIX] result=Ok(())
+18241:[MINIX] paired child=111 ms=8750
+18246:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+18247:[MINIX] result=Ok(())
+18259:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743147 source=4\n[MINIX] begin mount=9223372041149743147 source=4\n[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] writer=1 writes=500 verified=500
+18260:[TTY]  exit: storagectl minix 4 contract -> 0
+18274:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18275:[MINIX] begin mount=9223372041149743147 source=4
+18288:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+18289:[MINIX] begin mount=9223372041149743147 source=4
+18295:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+18296:[MINIX] result=Ok(())
+18302:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+18303:[MINIX] paired child=113 ms=9540
+18308:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+18309:[MINIX] result=Ok(())
+18321:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743147 source=4\n[MINIX] begin mount=9223372041149743147 source=4\n[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] result=Ok(())\n[MINIX] writer=0
+18322:[TTY]  exit: storagectl minix 4 contract -> 0
+18383:[TTY]  cmd: storagectl devices -> id=1 parent=0 start=0 blocks=24576 ops=5 partition=0 layout=2 sector=512 usb=0\nid=2 parent=1 start=2048 blocks=16384 ops=5 partition=1 layout=2 sector=512 usb=0\nid=3 parent=0 start=0 blocks=24576 ops=7 partition=0 layout
+18384:[TTY]  exit: storagectl devices -> 0
+18398:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18399:[MINIX] begin mount=9223372041149743147 source=4
+18400:[MINIX-CENSUS] rows=0 descriptions=0
+18401:[MINIX-CENSUS] pre-release id=43 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18402:[MINIX-CENSUS] opens id=43 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+18403:[MINIX-CENSUS] before barrier id=43 Ok(Diagnostics { fenced: false, barriers: [4000, 4832, 32, 16, 0, 16, 1, 4816, 0, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+18404:[VFS-N1O] settled lease=6 pending=0 mapping_users=0 retained_bytes=20480
+18405:[VFS-N1O] released lease=6
+18406:[MINIX-CENSUS] post-release id=43 shutdown=false global_handles=4 heap=192058
+18407:[MINIX-CENSUS] after barrier id=43 Some(Diagnostics { fenced: false, barriers: [4000, 4832, 32, 16, 0, 16, 1, 4816, 1, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+18408:[VFS-ACCT] storage=0 heap=193073->192058 names=170 sessions=0/0 files=0/0 mounts=2 budget=378
+18409:[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18410:[MINIX] result=Ok(())
+18420:[TTY]  cmd: storagectl minix 4 detach -> [MINIX] begin mount=9223372041149743147 source=4\n[MINIX] result=Ok(())\n
+18421:[TTY]  exit: storagectl minix 4 detach -> 0
+18433:[VFS-C2J1A-NATIVE] acquired parent=3 source=4 start=2048 blocks=16384 lease=7 epoch=1
+18434:[MINIX] verified disposable VirtIO extent and barrier
+18436:[VFS-ACCT] storage=0 heap=192058->193073 names=170 sessions=0/0 files=0/0 mounts=2 budget=378
+18439:[VFS-C2J1A-NATIVE] committed parent=3 lease=7
+18451:[TTY]  cmd: storagectl mount 4 /mnt/minix-test -> <empty>
+18452:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+18466:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18467:[MINIX] begin mount=9223372041149743155 source=4
+18469:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+18470:[MINIX] result=Ok(())
+18482:[TTY]  cmd: storagectl minix 4 check -> [MINIX] begin mount=9223372041149743155 source=4\n[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644\n[MINIX] result=Ok(())\n
+18483:[TTY]  exit: storagectl minix 4 check -> 0
+18497:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18498:[MINIX] begin mount=9223372041149743155 source=4
+18510:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+18512:[MINIX] begin mount=9223372041149743155 source=4
+18516:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+18519:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+18520:[MINIX] result=Ok(())
+18526:[MINIX] paired child=119 ms=9090
+18531:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+18534:[MINIX] result=Ok(())
+18544:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743155 source=4\n[MINIX] begin mount=9223372041149743155 source=4\n[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] writer=1 writes=500 verified=500
+18545:[TTY]  exit: storagectl minix 4 contract -> 0
+18559:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18560:[MINIX] begin mount=9223372041149743155 source=4
+18573:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+18574:[MINIX] begin mount=9223372041149743155 source=4
+18578:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+18581:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+18582:[MINIX] result=Ok(())
+18588:[MINIX] paired child=121 ms=8890
+18593:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+18594:[MINIX] result=Ok(())
+18606:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743155 source=4\n[MINIX] begin mount=9223372041149743155 source=4\n[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] writer=1 writes=500 verified=500
+18607:[TTY]  exit: storagectl minix 4 contract -> 0
+18621:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18622:[MINIX] begin mount=9223372041149743155 source=4
+18635:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+18636:[MINIX] begin mount=9223372041149743155 source=4
+18640:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+18643:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+18644:[MINIX] result=Ok(())
+18650:[MINIX] paired child=123 ms=9770
+18655:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+18656:[MINIX] result=Ok(())
+18668:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743155 source=4\n[MINIX] begin mount=9223372041149743155 source=4\n[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] writer=1 writes=500 verified=500
+18669:[TTY]  exit: storagectl minix 4 contract -> 0
+18683:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18684:[MINIX] begin mount=9223372041149743155 source=4
+18697:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+18698:[MINIX] begin mount=9223372041149743155 source=4
+18702:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+18703:[MINIX] result=Ok(())
+18714:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+18715:[MINIX] paired child=125 ms=8150
+18717:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+18718:[MINIX] result=Ok(())
+18730:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743155 source=4\n[MINIX] begin mount=9223372041149743155 source=4\n[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] result=Ok(())\n[MINIX] writer=0
+18731:[TTY]  exit: storagectl minix 4 contract -> 0
+18792:[TTY]  cmd: storagectl devices -> id=1 parent=0 start=0 blocks=24576 ops=5 partition=0 layout=2 sector=512 usb=0\nid=2 parent=1 start=2048 blocks=16384 ops=5 partition=1 layout=2 sector=512 usb=0\nid=3 parent=0 start=0 blocks=24576 ops=7 partition=0 layout
+18793:[TTY]  exit: storagectl devices -> 0
+18807:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18808:[MINIX] begin mount=9223372041149743155 source=4
+18809:[MINIX-CENSUS] rows=0 descriptions=0
+18810:[MINIX-CENSUS] pre-release id=51 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18811:[MINIX-CENSUS] opens id=51 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+18812:[MINIX-CENSUS] before barrier id=51 Ok(Diagnostics { fenced: false, barriers: [4000, 4832, 32, 16, 0, 16, 1, 4816, 0, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+18813:[VFS-N1O] settled lease=7 pending=0 mapping_users=0 retained_bytes=20480
+18814:[VFS-N1O] released lease=7
+18815:[MINIX-CENSUS] post-release id=51 shutdown=false global_handles=4 heap=192058
+18816:[MINIX-CENSUS] after barrier id=51 Some(Diagnostics { fenced: false, barriers: [4000, 4832, 32, 16, 0, 16, 1, 4816, 1, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+18817:[VFS-ACCT] storage=0 heap=193073->192058 names=170 sessions=0/0 files=0/0 mounts=2 budget=377
+18818:[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18819:[MINIX] result=Ok(())
+18829:[TTY]  cmd: storagectl minix 4 detach -> [MINIX] begin mount=9223372041149743155 source=4\n[MINIX] result=Ok(())\n
+18830:[TTY]  exit: storagectl minix 4 detach -> 0
+18842:[VFS-C2J1A-NATIVE] acquired parent=3 source=4 start=2048 blocks=16384 lease=8 epoch=1
+18843:[MINIX] verified disposable VirtIO extent and barrier
+18845:[VFS-ACCT] storage=0 heap=192058->193073 names=170 sessions=0/0 files=0/0 mounts=2 budget=377
+18848:[VFS-C2J1A-NATIVE] committed parent=3 lease=8
+18860:[TTY]  cmd: storagectl mount 4 /mnt/minix-test -> <empty>
+18861:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+18875:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18876:[MINIX] begin mount=9223372041149743163 source=4
+18878:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+18879:[MINIX] result=Ok(())
+18891:[TTY]  cmd: storagectl minix 4 check -> [MINIX] begin mount=9223372041149743163 source=4\n[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644\n[MINIX] result=Ok(())\n
+18892:[TTY]  exit: storagectl minix 4 check -> 0
+18906:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18907:[MINIX] begin mount=9223372041149743163 source=4
+18920:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+18921:[MINIX] begin mount=9223372041149743163 source=4
+18925:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+18926:[MINIX] result=Ok(())
+18937:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+18938:[MINIX] paired child=131 ms=8930
+18940:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+18941:[MINIX] result=Ok(())
+18953:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743163 source=4\n[MINIX] begin mount=9223372041149743163 source=4\n[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] result=Ok(())\n[MINIX] writer=0
+18954:[TTY]  exit: storagectl minix 4 contract -> 0
+18968:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18969:[MINIX] begin mount=9223372041149743163 source=4
+18982:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+18983:[MINIX] begin mount=9223372041149743163 source=4
+18987:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+18988:[MINIX] result=Ok(())
+18999:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+19000:[MINIX] paired child=133 ms=9150
+19002:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+19003:[MINIX] result=Ok(())
+19015:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743163 source=4\n[MINIX] begin mount=9223372041149743163 source=4\n[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] result=Ok(())\n[MINIX] writer=0
+19016:[TTY]  exit: storagectl minix 4 contract -> 0
+19030:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19031:[MINIX] begin mount=9223372041149743163 source=4
+19044:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+19045:[MINIX] begin mount=9223372041149743163 source=4
+19049:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+19052:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+19053:[MINIX] result=Ok(())
+19059:[MINIX] paired child=135 ms=8280
+19064:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+19065:[MINIX] result=Ok(())
+19077:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743163 source=4\n[MINIX] begin mount=9223372041149743163 source=4\n[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] writer=1 writes=500 verified=500
+19078:[TTY]  exit: storagectl minix 4 contract -> 0
+19092:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19093:[MINIX] begin mount=9223372041149743163 source=4
+19106:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+19107:[MINIX] begin mount=9223372041149743163 source=4
+19111:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+19114:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+19115:[MINIX] result=Ok(())
+19124:[MINIX] paired child=137 ms=8720
+19126:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+19127:[MINIX] result=Ok(())
+19139:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743163 source=4\n[MINIX] begin mount=9223372041149743163 source=4\n[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] writer=1 writes=500 verified=500
+19140:[TTY]  exit: storagectl minix 4 contract -> 0
+19201:[TTY]  cmd: storagectl devices -> id=1 parent=0 start=0 blocks=24576 ops=5 partition=0 layout=2 sector=512 usb=0\nid=2 parent=1 start=2048 blocks=16384 ops=5 partition=1 layout=2 sector=512 usb=0\nid=3 parent=0 start=0 blocks=24576 ops=7 partition=0 layout
+19202:[TTY]  exit: storagectl devices -> 0
+19216:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19217:[MINIX] begin mount=9223372041149743163 source=4
+19218:[MINIX-CENSUS] rows=0 descriptions=0
+19219:[MINIX-CENSUS] pre-release id=59 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19220:[MINIX-CENSUS] opens id=59 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19221:[MINIX-CENSUS] before barrier id=59 Ok(Diagnostics { fenced: false, barriers: [4000, 4832, 32, 16, 0, 16, 1, 4816, 0, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+19222:[VFS-N1O] settled lease=8 pending=0 mapping_users=0 retained_bytes=20480
+19223:[VFS-N1O] released lease=8
+19224:[MINIX-CENSUS] post-release id=59 shutdown=false global_handles=4 heap=192058
+19225:[MINIX-CENSUS] after barrier id=59 Some(Diagnostics { fenced: false, barriers: [4000, 4832, 32, 16, 0, 16, 1, 4816, 1, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+19226:[VFS-ACCT] storage=0 heap=193073->192058 names=170 sessions=0/0 files=0/0 mounts=2 budget=376
+19227:[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19228:[MINIX] result=Ok(())
+19238:[TTY]  cmd: storagectl minix 4 detach -> [MINIX] begin mount=9223372041149743163 source=4\n[MINIX] result=Ok(())\n
+19239:[TTY]  exit: storagectl minix 4 detach -> 0
+19251:[VFS-C2J1A-NATIVE] acquired parent=3 source=4 start=2048 blocks=16384 lease=9 epoch=1
+19252:[MINIX] verified disposable VirtIO extent and barrier
+19254:[VFS-ACCT] storage=0 heap=192058->193073 names=170 sessions=0/0 files=0/0 mounts=2 budget=376
+19257:[VFS-C2J1A-NATIVE] committed parent=3 lease=9
+19269:[TTY]  cmd: storagectl mount 4 /mnt/minix-test -> <empty>
+19270:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+19284:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19285:[MINIX] begin mount=9223372041149743171 source=4
+19287:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+19288:[MINIX] result=Ok(())
+19300:[TTY]  cmd: storagectl minix 4 check -> [MINIX] begin mount=9223372041149743171 source=4\n[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644\n[MINIX] result=Ok(())\n
+19301:[TTY]  exit: storagectl minix 4 check -> 0
+19315:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19316:[MINIX] begin mount=9223372041149743171 source=4
+19328:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+19330:[MINIX] begin mount=9223372041149743171 source=4
+19334:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+19337:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+19338:[MINIX] result=Ok(())
+19344:[MINIX] paired child=143 ms=10230
+19349:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+19350:[MINIX] result=Ok(())
+19362:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743171 source=4\n[MINIX] begin mount=9223372041149743171 source=4\n[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] writer=1 writes=500 verified=500
+19363:[TTY]  exit: storagectl minix 4 contract -> 0
+19377:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19378:[MINIX] begin mount=9223372041149743171 source=4
+19391:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+19392:[MINIX] begin mount=9223372041149743171 source=4
+19396:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+19397:[MINIX] result=Ok(())
+19408:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+19409:[MINIX] paired child=145 ms=8550
+19411:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+19412:[MINIX] result=Ok(())
+19424:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743171 source=4\n[MINIX] begin mount=9223372041149743171 source=4\n[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] result=Ok(())\n[MINIX] writer=0
+19425:[TTY]  exit: storagectl minix 4 contract -> 0
+19439:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19440:[MINIX] begin mount=9223372041149743171 source=4
+19453:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+19454:[MINIX] begin mount=9223372041149743171 source=4
+19458:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+19459:[MINIX] result=Ok(())
+19470:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+19471:[MINIX] paired child=147 ms=8770
+19473:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+19474:[MINIX] result=Ok(())
+19486:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743171 source=4\n[MINIX] begin mount=9223372041149743171 source=4\n[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] result=Ok(())\n[MINIX] writer=0
+19487:[TTY]  exit: storagectl minix 4 contract -> 0
+19501:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19502:[MINIX] begin mount=9223372041149743171 source=4
+19515:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+19516:[MINIX] begin mount=9223372041149743171 source=4
+19520:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+19521:[MINIX] result=Ok(())
+19532:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+19533:[MINIX] paired child=149 ms=9260
+19535:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+19536:[MINIX] result=Ok(())
+19548:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743171 source=4\n[MINIX] begin mount=9223372041149743171 source=4\n[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] result=Ok(())\n[MINIX] writer=0
+19549:[TTY]  exit: storagectl minix 4 contract -> 0
+19610:[TTY]  cmd: storagectl devices -> id=1 parent=0 start=0 blocks=24576 ops=5 partition=0 layout=2 sector=512 usb=0\nid=2 parent=1 start=2048 blocks=16384 ops=5 partition=1 layout=2 sector=512 usb=0\nid=3 parent=0 start=0 blocks=24576 ops=7 partition=0 layout
+19611:[TTY]  exit: storagectl devices -> 0
+19625:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19626:[MINIX] begin mount=9223372041149743171 source=4
+19627:[MINIX-CENSUS] rows=0 descriptions=0
+19628:[MINIX-CENSUS] pre-release id=67 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+19629:[MINIX-CENSUS] opens id=67 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+19630:[MINIX-CENSUS] before barrier id=67 Ok(Diagnostics { fenced: false, barriers: [4000, 4832, 32, 16, 0, 16, 1, 4816, 0, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+19631:[VFS-N1O] settled lease=9 pending=0 mapping_users=0 retained_bytes=20480
+19632:[VFS-N1O] released lease=9
+19633:[MINIX-CENSUS] post-release id=67 shutdown=false global_handles=4 heap=192058
+19634:[MINIX-CENSUS] after barrier id=67 Some(Diagnostics { fenced: false, barriers: [4000, 4832, 32, 16, 0, 16, 1, 4816, 1, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+19635:[VFS-ACCT] storage=0 heap=193073->192058 names=170 sessions=0/0 files=0/0 mounts=2 budget=375
+19636:[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19637:[MINIX] result=Ok(())
+19647:[TTY]  cmd: storagectl minix 4 detach -> [MINIX] begin mount=9223372041149743171 source=4\n[MINIX] result=Ok(())\n
+19648:[TTY]  exit: storagectl minix 4 detach -> 0
+19660:[VFS-C2J1A-NATIVE] acquired parent=3 source=4 start=2048 blocks=16384 lease=10 epoch=1
+19661:[MINIX] verified disposable VirtIO extent and barrier
+19663:[VFS-ACCT] storage=0 heap=192058->193073 names=170 sessions=0/0 files=0/0 mounts=2 budget=375
+19666:[VFS-C2J1A-NATIVE] committed parent=3 lease=10
+19678:[TTY]  cmd: storagectl mount 4 /mnt/minix-test -> <empty>
+19679:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+19693:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19694:[MINIX] begin mount=9223372041149743179 source=4
+19696:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+19697:[MINIX] result=Ok(())
+19709:[TTY]  cmd: storagectl minix 4 check -> [MINIX] begin mount=9223372041149743179 source=4\n[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644\n[MINIX] result=Ok(())\n
+19710:[TTY]  exit: storagectl minix 4 check -> 0
+19724:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19725:[MINIX] begin mount=9223372041149743179 source=4
+19738:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+19739:[MINIX] begin mount=9223372041149743179 source=4
+19743:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+19744:[MINIX] result=Ok(())
+19755:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+19756:[MINIX] paired child=155 ms=9430
+19758:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+19759:[MINIX] result=Ok(())
+19771:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743179 source=4\n[MINIX] begin mount=9223372041149743179 source=4\n[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] result=Ok(())\n[MINIX] writer=0
+19772:[TTY]  exit: storagectl minix 4 contract -> 0
+19786:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19787:[MINIX] begin mount=9223372041149743179 source=4
+19800:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+19801:[MINIX] begin mount=9223372041149743179 source=4
+19805:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+19808:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+19809:[MINIX] result=Ok(())
+19815:[MINIX] paired child=157 ms=8790
+19820:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+19821:[MINIX] result=Ok(())
+19833:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743179 source=4\n[MINIX] begin mount=9223372041149743179 source=4\n[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] writer=1 writes=500 verified=500
+19834:[TTY]  exit: storagectl minix 4 contract -> 0
+19848:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19849:[MINIX] begin mount=9223372041149743179 source=4
+19862:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+19863:[MINIX] begin mount=9223372041149743179 source=4
+19867:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+19868:[MINIX] result=Ok(())
+19879:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+19880:[MINIX] paired child=159 ms=8980
+19882:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+19883:[MINIX] result=Ok(())
+19895:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743179 source=4\n[MINIX] begin mount=9223372041149743179 source=4\n[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] result=Ok(())\n[MINIX] writer=0
+19896:[TTY]  exit: storagectl minix 4 contract -> 0
+19910:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+19911:[MINIX] begin mount=9223372041149743179 source=4
+19924:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+19925:[MINIX] begin mount=9223372041149743179 source=4
+19929:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+19932:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+19933:[MINIX] result=Ok(())
+19939:[MINIX] paired child=161 ms=8750
+19944:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+19945:[MINIX] result=Ok(())
+19957:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743179 source=4\n[MINIX] begin mount=9223372041149743179 source=4\n[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] writer=1 writes=500 verified=500
+19958:[TTY]  exit: storagectl minix 4 contract -> 0
+20019:[TTY]  cmd: storagectl devices -> id=1 parent=0 start=0 blocks=24576 ops=5 partition=0 layout=2 sector=512 usb=0\nid=2 parent=1 start=2048 blocks=16384 ops=5 partition=1 layout=2 sector=512 usb=0\nid=3 parent=0 start=0 blocks=24576 ops=7 partition=0 layout
+20020:[TTY]  exit: storagectl devices -> 0
+20034:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+20035:[MINIX] begin mount=9223372041149743179 source=4
+20036:[MINIX-CENSUS] rows=0 descriptions=0
+20037:[MINIX-CENSUS] pre-release id=75 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+20038:[MINIX-CENSUS] opens id=75 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+20039:[MINIX-CENSUS] before barrier id=75 Ok(Diagnostics { fenced: false, barriers: [4000, 4832, 32, 16, 0, 16, 1, 4816, 0, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+20040:[VFS-N1O] settled lease=10 pending=0 mapping_users=0 retained_bytes=20480
+20041:[VFS-N1O] released lease=10
+20042:[MINIX-CENSUS] post-release id=75 shutdown=false global_handles=4 heap=192058
+20043:[MINIX-CENSUS] after barrier id=75 Some(Diagnostics { fenced: false, barriers: [4000, 4832, 32, 16, 0, 16, 1, 4816, 1, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+20044:[VFS-ACCT] storage=0 heap=193073->192058 names=170 sessions=0/0 files=0/0 mounts=2 budget=374
+20045:[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+20046:[MINIX] result=Ok(())
+20056:[TTY]  cmd: storagectl minix 4 detach -> [MINIX] begin mount=9223372041149743179 source=4\n[MINIX] result=Ok(())\n
+20057:[TTY]  exit: storagectl minix 4 detach -> 0
+20069:[VFS-C2J1A-NATIVE] acquired parent=3 source=4 start=2048 blocks=16384 lease=11 epoch=1
+20070:[MINIX] verified disposable VirtIO extent and barrier
+20072:[VFS-ACCT] storage=0 heap=192058->193073 names=170 sessions=0/0 files=0/0 mounts=2 budget=374
+20075:[VFS-C2J1A-NATIVE] committed parent=3 lease=11
+20087:[TTY]  cmd: storagectl mount 4 /mnt/minix-test -> <empty>
+20088:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+20102:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+20103:[MINIX] begin mount=9223372041149743187 source=4
+20105:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+20106:[MINIX] result=Ok(())
+20118:[TTY]  cmd: storagectl minix 4 check -> [MINIX] begin mount=9223372041149743187 source=4\n[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644\n[MINIX] result=Ok(())\n
+20119:[TTY]  exit: storagectl minix 4 check -> 0
+20133:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+20134:[MINIX] begin mount=9223372041149743187 source=4
+20147:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+20148:[MINIX] begin mount=9223372041149743187 source=4
+20152:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+20153:[MINIX] result=Ok(())
+20164:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+20165:[MINIX] paired child=167 ms=5690
+20167:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+20168:[MINIX] result=Ok(())
+20180:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743187 source=4\n[MINIX] begin mount=9223372041149743187 source=4\n[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] result=Ok(())\n[MINIX] writer=0
+20181:[TTY]  exit: storagectl minix 4 contract -> 0
+20195:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+20196:[MINIX] begin mount=9223372041149743187 source=4
+20209:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+20210:[MINIX] begin mount=9223372041149743187 source=4
+20214:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+20215:[MINIX] result=Ok(())
+20226:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+20227:[MINIX] paired child=169 ms=5880
+20229:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+20230:[MINIX] result=Ok(())
+20242:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743187 source=4\n[MINIX] begin mount=9223372041149743187 source=4\n[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] result=Ok(())\n[MINIX] writer=0
+20243:[TTY]  exit: storagectl minix 4 contract -> 0
+20257:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+20258:[MINIX] begin mount=9223372041149743187 source=4
+20271:[MINIX-CENSUS] inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0
+20272:[MINIX] begin mount=9223372041149743187 source=4
+20276:[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+20279:[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+20280:[MINIX] result=Ok(())
+20289:[MINIX] paired child=171 ms=7080
+20291:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+20292:[MINIX] result=Ok(())
+20304:[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149743187 source=4\n[MINIX] begin mount=9223372041149743187 source=4\n[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] writer=1 writes=500 verified=500
+20305:[TTY]  exit: storagectl minix 4 contract -> 0
+20366:[TTY]  cmd: storagectl devices -> id=1 parent=0 start=0 blocks=24576 ops=5 partition=0 layout=2 sector=512 usb=0\nid=2 parent=1 start=2048 blocks=16384 ops=5 partition=1 layout=2 sector=512 usb=0\nid=3 parent=0 start=0 blocks=24576 ops=7 partition=0 layout
+20367:[TTY]  exit: storagectl devices -> 0
+20368:[TTY]  cmd: shutdown -> Requesting orderly shutdown
+20369:[SHUTDOWN] guest_requested at_ms=634570
+20371:[SHUTDOWN] guest_received at_ms=634620
+20374:[SHUTDOWN] kernel_entry at_ms=634620
+20375:[VFS-SHUTDOWN] before descriptions=0 refs=0
+20376:[VFS-SHUTDOWN] before parent=3 status=Active committed=Some(11) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0
+20377:[SHUTDOWN] storage_dispatch at_ms=634630
+20378:[MINIX-CENSUS] pre-release id=83 shutdown=true usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+20379:[MINIX-CENSUS] opens id=83 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+20380:[MINIX-CENSUS] before barrier id=83 Ok(Diagnostics { fenced: false, barriers: [3000, 3624, 24, 12, 0, 12, 1, 3612, 0, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+20381:[VFS-N1O] settled lease=11 pending=0 mapping_users=0 retained_bytes=20480
+20382:[VFS-N1O] released lease=11
+20383:[MINIX-CENSUS] post-release id=83 shutdown=true global_handles=4 heap=192058
+20384:[MINIX-CENSUS] after barrier id=83 Some(Diagnostics { fenced: false, barriers: [3000, 3624, 24, 12, 0, 12, 1, 3612, 0, 1], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+20385:[VFS-SHUTDOWN] service settlement complete
+20386:[VFS-ACCT] storage=0 heap=193073->192058 names=170 sessions=0/0 files=0/0 mounts=2 budget=373
+20387:[SHUTDOWN] kernel_entry at_ms=634640
+20388:[SHUTDOWN] storage_reply at_ms=634640 errno=0
+20389:[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+20390:[VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+20391:[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+20397:[SHUTDOWN] acpi_s5 at_ms=634640

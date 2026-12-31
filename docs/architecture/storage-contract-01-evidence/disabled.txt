@@ -1,0 +1,6 @@
+/home/ehsantor/Projects/sunlightos-kernel/target/sc/ordinary.elf no SC receipts or contractpeer
+target/x86_64-unknown-none/release/build/sunlight-kernel-9d2aa451b7841457/out/sunlight-vfs-server no SC receipts or contractpeer
+target/x86_64-unknown-none/release/build/sunlight-kernel-9d2aa451b7841457/out/storagectl no SC receipts or contractpeer
+    Finished `release` profile [optimized] target(s) in 7m 18s
+fd7399fe9a50a455a6faa33bb65f6ffcefb4af55d0506a33cf96ddc758857f0d  target/sc/ordinary.elf
+04df0c3605c3e94fae980c362f8c94457cab755545d0fc958cd43332bfff8e69  target/sc/ordinary.resources

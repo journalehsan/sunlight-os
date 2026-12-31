@@ -1,0 +1,4 @@
+cd "$d/dev"
+exec 9<>running.lock 8<"$base/dev/running.lock"
+flock -n 8; flock -n 9
+qemu-system-x86_64 -name storage-contract -uuid a42b197b-c114-4145-bff8-a9fdb7bfb884 -S -machine q35 -accel tcg -cpu max -m 4096 -smp 2 -no-reboot -boot order=c,strict=on -serial file:serial.log -qmp unix:qmp.sock,server=on,wait=off -monitor none -drive file=disk.qcow2,if=none,id=os,format=qcow2,cache=directsync -device ide-hd,bus=ide.0,drive=os -device virtio-rng-pci,disable-modern=on -device qemu-xhci,id=xhci -device usb-mouse,bus=xhci.0 -vga std -nic none -display none -drive file=../media/guard.raw,if=none,id=guard,format=raw,cache=directsync,readonly=on -device virtio-blk-pci,drive=guard,disable-modern=on,id=g -drive file=../media/test.raw,if=none,id=test,format=raw,cache=directsync -device virtio-blk-pci,drive=test,disable-modern=on,id=t -trace enable=virtio_set_status,file="$t/$1.trace"

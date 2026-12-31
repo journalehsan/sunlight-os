@@ -1,0 +1,45 @@
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  475G  281G  189G  60% /home/ehsantor/Projects/sunlightos-kernel
+TARGET                                    SOURCE                                                     FSTYPE OPTIONS
+/home/ehsantor/Projects/sunlightos-kernel /dev/nvme0n1p2[/@home/ehsantor/Projects/sunlightos-kernel] btrfs  rw,nosuid,nodev,relatime,compress=zstd:1,ssd,discard=async,space_cache=v2,subvolid=257,subvol=/@home
+QEMU emulator version 11.2.0
+Copyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers
+8cc3545d26692ed42549f6dec529d717d0af91c0dbbf7da78f720bf18ddc3f5f  /usr/bin/qemu-system-x86_64
+No errors were found on the image.
+8195/65536 = 12.50% allocated, 0.06% fragmented, 0.00% compressed clusters
+Image end offset: 743374848
+c3115ec434bcb4bc6d5fcb1316ebf1b2f5a03c600b6aba8238596229212f6eb8  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.accounting/dev/disk.qcow2
+4d88b7ba8a030bb4d22f920ffb881238d9e9618c2c9b8045a2c23adee8102fbc  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.accounting/media/guard.raw
+c78ddad7dd87ac78ba361359c6af8dfd7de9aa3df09b52ef59c6f89b4383c048  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.accounting/media/test.raw
+{
+   "partitiontable": {
+      "label": "gpt",
+      "id": "99C35CF3-77E5-417A-A91E-5959BC8D73A8",
+      "device": "/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.accounting/media/test.raw",
+      "unit": "sectors",
+      "firstlba": 2048,
+      "lastlba": 24542,
+      "sectorsize": 512,
+      "partitions": [
+         {
+            "node": "/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.accounting/media/test.raw1",
+            "start": 2048,
+            "size": 16384,
+            "type": "EBD0A0A2-B9E5-4433-87C0-68B6B72699C7",
+            "uuid": "87F4AE80-8AA5-4F51-894F-8EA307C48902"
+         }
+      ]
+   }
+}
+{
+  "memory": 4096,
+  "cpu": 2,
+  "firmware": "bios",
+  "gpu": "std",
+  "network": "none",
+  "resolution": "auto",
+  "size": 4,
+  "profile": "alpha",
+  "accel": "tcg",
+  "uuid": "a42b197b-c114-4145-bff8-a9fdb7bfb884"
+}

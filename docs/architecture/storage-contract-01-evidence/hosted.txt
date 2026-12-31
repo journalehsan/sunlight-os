@@ -1,0 +1,117 @@
+rustc 1.98.0-nightly (8954863c8 2026-06-05)
+binary: rustc
+commit-hash: 8954863c81df429ebf96ea38a16c76f209995833
+commit-date: 2026-06-05
+host: x86_64-unknown-linux-gnu
+release: 1.98.0-nightly
+LLVM version: 22.1.6
+Python 3.14.10
+c77b9ab4e8ce05f12639131a4cf7590452a14aff7d16d31192e03d9481c2b0dc  empty.img
+ba02249910d1936e7586660aa18704df54788af9b5aeaf7d72fae12b17f86448  reference.img
+fd
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+reg2
+test ipc::vfs_registration::file::tests::detached_sync_error_after_deadline_settles_only_the_exact_request ... ok
+test ipc::vfs_registration::file::tests::expired_queued_sync_cannot_complete_a_later_sync_on_the_same_token ... ok
+test ipc::vfs_registration::file::tests::expiry_is_terminal_and_wakes_without_retransmission ... ok
+test ipc::vfs_registration::file::tests::final_exit_waits_for_accepted_sync_before_retiring_files ... ok
+test ipc::vfs_registration::file::tests::parked_write_and_sync_outlive_opener_retirement ... ok
+test ipc::vfs_registration::stat::tests::malformed_bound_reply_and_service_loss_are_terminal_and_wake_callers ... ok
+test ipc::vfs_registration::stat::tests::timeout_wraps_the_clock_and_preserves_the_first_terminal_event ... ok
+test ipc::vfs_registration::tests::terminal_capacity_completion_and_ids_survive_registration_replacement ... ok
+test ipc::vfs_registration::transport::tests::spawn_tests::spawn_terminal_failures_do_not_drain_uncertain_remote_ownership ... ok
+test result: ok. 167 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.66s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+core2
+test vfs::storage_tests::busy_close_sync_failure_retry_and_exact_remount ... ok
+test vfs::storage_tests::disconnected_writable_retirement_waits_for_descriptions_and_never_syncs ... ok
+test vfs::storage_tests::protected_shutdown_requires_close_and_successful_sync_before_withdrawal ... ok
+test result: ok. 163 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test fastlane_operation::tests::failure_is_terminal_and_responses_cannot_be_requests ... ok
+test launch_trace::tests::phase_log_is_one_complete_bounded_record ... ok
+test supervision::tests::bootstrap_budget_exhaustion_is_terminal ... ok
+test supervision::tests::registration_timeout_is_terminal_and_never_kills_or_retries_live_owner ... ok
+test supervision::tests::unreaped_manager_timeout_is_terminal_without_replacement ... ok
+test terminal_winsize_tests::invalid_and_truncating_geometry_is_rejected ... ok
+test terminal_winsize_tests::native_geometry_probe_round_trips_exact_values ... ok
+test vfs_rpc::desktop_contract_tests::withdrawal_fences_even_if_the_same_binding_returns ... ok
+test vfs_rpc::lifecycle::terminal_ids_survive_ordinary_exhaustion ... ok
+test vfs_rpc::lifecycle::tests::first_terminal_transition_wins_in_either_order ... ok
+test vfs_rpc::pending_table::tests::capacity_includes_terminal_entries_until_resources_are_reaped ... ok
+test vfs_rpc::pending_table::tests::cancelled_stat_cannot_complete_a_reused_slot_or_change_a_terminal_result ... ok
+test vfs_rpc::pending_table::tests::successful_stat_and_teardown_obey_both_terminal_orders ... ok
+test vfs_rpc::pending_table::tests::teardown_drain_skips_waiters_and_releases_each_terminal_bundle_once ... ok
+test vfs_rpc::pending_table::tests::teardown_matches_full_identity_and_preserves_first_terminal_state ... ok
+test vfs_rpc::storage_trace::tests::ordinary_build_retains_nothing ... ok
+test vfs_rpc::storage_trace::tests::prefix_never_wraps_or_reuses_credit ... ok
+test result: ok. 209 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test device_lease::admission::tests::whole_device_flush_drains_and_ambiguity_fences ... ok
+test device_lease::settlement_tests::settlement_tests_loss_keeps_fence_after_late_ack ... ok
+test device_lease::settlement_tests::settlement_tests_removed_media_keeps_flush_until_terminal_reset ... ok
+test device_lease::tests::ambiguous_write_fences_transfer_and_preserves_other_credits ... ok
+test device_lease::tests::cancellation_before_flush_keeps_accepted_work_and_invalidates_ticket ... ok
+test device_lease::tests::cancellation_during_flush_waits_for_definite_completion ... ok
+test device_lease::tests::failed_synchronization_resumes_same_owner_and_allows_retry ... ok
+test device_lease::tests::transport_loss_keeps_pending_data_or_flush_accounted_until_settlement ... ok
+test device_lease::tests::repeated_lifecycles_reclaim_all_operation_and_flush_credits ... ok
+test device_lease::tests::terminal_errors_return_only_their_own_buffer_and_fence_mutations ... ok
+test directory::attachment::device::tests::authenticated_fat_attachment_fences_unsettled_withdrawal ... ok
+test directory::attachment::tests::install_holds_publication_fence_across_consumer_commit ... ok
+test directory::attachment::tests::publication_fences_old_views_and_snapshot_installation ... ok
+test directory::attachment::device::tests::authenticated_fat_attachment_survives_reopen_and_fences_closing_views ... ok
+test result: ok. 116 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 116 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+test failed_orphan_close_consumes_one_handle_and_fences ... 16 inodes
+test lost_lease_after_barrier_fences_without_replaying_settlement ... 16 inodes
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 60.71s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+MINIX_INTEROP_OK
+drivers
+test partition::tests::flush_propagates_failure ... ok
+test quiesce::tests::m8_access_after_fence_refused ... ok
+test quiesce::tests::terminal_is_exactly_once_for_all_interleavings ... ok
+test tests::cache_flushes_dirty_slot_on_collision_evict ... ok
+test tests::cache_serves_repeat_reads_and_writes_back_on_flush ... ok
+test usb_msc::tests::scsi_initialization_read_write_sync_and_bounds ... ok
+test usb_msc::tests::w10a_device_failure_and_flush_failure_never_report_persistence ... ok
+test result: ok. 78 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test tests::fsinfo::dirty_cache_failure_blocks_eviction_and_sync ... ok
+test tests::fsinfo::failed_publication_read_keeps_private_extension_and_fences_mount ... ok
+test tests::fsinfo::retirement_flush_boundaries_preserve_the_bundle_chain ... ok
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test blk::ownership_tests::f11_withheld_ack_is_terminal_and_not_a_fence ... ok
+test blk::ownership_tests::legacy_flush_is_independent_of_configurable_writeback ... ok
+test blk::ownership_tests::t10_uncertain_flush_quarantines ... ok
+test blk::ownership_tests::t8_unsupported_flush_not_submitted ... ok
+test blk::ownership_tests::t9_failed_flush_preserves_write_uncertainty ... ok
+test blk::ownership_tests::valid_completion_and_flush_provenance ... ok
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+compat:test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+perf-off:trace=false saturated_iterations=1000000 elapsed=887.202µs
+perf-off:test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+perf-on:trace=true saturated_iterations=1000000 elapsed=2.520588ms
+perf-on:test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test_persistent_copy_requires_distinct_census_and_readback (test_settlement.CopyTests.test_persistent_copy_requires_distinct_census_and_readback) ... ok
+test_changed_cache_is_not_equivalent (test_settlement.EnduranceTests.test_changed_cache_is_not_equivalent) ... ok
+test_missing_barrier_or_short_interval (test_settlement.EnduranceTests.test_missing_barrier_or_short_interval) ... ok
+test_writeback_with_direct_io_and_flush (test_settlement.EnduranceTests.test_writeback_with_direct_io_and_flush) ... ok
+test_detached (test_settlement.LifecycleTests.test_detached) ... ok
+test_disabled (test_settlement.LifecycleTests.test_disabled) ... ok
+test_duplicate_or_missing (test_settlement.LifecycleTests.test_duplicate_or_missing) ... ok
+test_error (test_settlement.LifecycleTests.test_error) ... ok
+test_generation_and_identity (test_settlement.LifecycleTests.test_generation_and_identity) ... ok
+test_interleaved_replies_match_exact_request (test_settlement.LifecycleTests.test_interleaved_replies_match_exact_request) ... ok
+test_receipt_order (test_settlement.LifecycleTests.test_receipt_order) ... ok
+test_retirement_classification (test_settlement.LifecycleTests.test_retirement_classification) ... ok
+test_series_limit (test_settlement.LifecycleTests.test_series_limit) ... ok
+test_unsettled (test_settlement.LifecycleTests.test_unsettled) ... ok
+test_missing_or_duplicate (test_settlement.StorageTests.test_missing_or_duplicate) ... ok
+test_unrelated_or_ambiguous (test_settlement.StorageTests.test_unrelated_or_ambiguous) ... ok
+test_write_and_explicit_flush (test_settlement.StorageTests.test_write_and_explicit_flush) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.006s
+
+OK

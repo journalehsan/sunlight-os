@@ -1,0 +1,103 @@
+No errors were found on the image.
+Image end offset: 262144
+b6d076fb1fb80a2e028f20f55941d604ea0a5089ea6f7b9345f20200d0c2a540  disk.qcow2
+4d88b7ba8a030bb4d22f920ffb881238d9e9618c2c9b8045a2c23adee8102fbc  ../media/guard.raw
+c78ddad7dd87ac78ba361359c6af8dfd7de9aa3df09b52ef59c6f89b4383c048  ../media/test.raw
+GPT, FAT -n, manifest and five files verified {
+  "schema": 1,
+  "layout": 1,
+  "installation_uuid": "1431a452-6a67-413b-bf3d-4af52f511d4c",
+  "installed_at": "2026-12-31T18:15:42.765949+00:00",
+  "profile": "alpha",
+  "build_iso_sha256": null,
+  "sha256": {
+    "boot/sunlight-kernel.elf": "6376a5828a5ba44a963002028f8222325e853839866a8339f342da3c642459ff",
+    "EFI/BOOT/BOOTX64.EFI": "f089fce8536f9a85fa1c2e5b4dff9a772c4137b8a1161b3515ee8f3299edddaf",
+    "boot/limine/limine-bios.sys": "2ffe34d4bf8e6f3baf91f37912ff8aa914d73ef10a407fc3093f5f37bfda1b1d",
+    "boot/sunlight-resources.bin": "4d70db5da3853b2d075b8bd22f72ef31b6cb559e426f4f307c838d1fca75ce98",
+    "boot/limine/limine.conf": "afef8585784e40dd6622ca0a8dab3892e02db4fc910d63b1f4b32201b652b834"
+  },
+  "bootloader": "Limine g5ed5674",
+  "build": {
+    "version": "0.3.12458-alpha.3",
+    "revision": "52336dab89935e9ff3c21198a6e0946b9c7ae234",
+    "dirty": true,
+    "profile": "alpha-minix",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "6376a5828a5ba44a963002028f8222325e853839866a8339f342da3c642459ff",
+      "boot/sunlight-resources.bin": "4d70db5da3853b2d075b8bd22f72ef31b6cb559e426f4f307c838d1fca75ce98"
+    },
+    "id": "a1b1c75c8d1f49d07b2c224eb18f116da9b04f25133668ca96d16ac3c350171a"
+  },
+  "generation": 2
+}
+
+../media/test.raw:
+No errors detected.
+Header version: 1.0
+Using 1 out of 128 partitions.
+A total of 6111 free sectors is available in 1 segment.
+47fc776b955791062cd2b7930162302aeebe42a8e9484ccc95433f590a7683ee  /home/ehsantor/Projects/sunlightos-kernel/target/sc/initial.img
+Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/sc/initial.img.
+1024 inodes
+8192 blocks
+Firstdatazone=68 (68)
+Zonesize=1024
+Maxsize=2147483647
+namelen=60
+
+/keep.txt
+/a:
+/b:
+/b/dst:
+/b/dst/file
+/alias
+/ref
+/خورشید.txt
+/names03a:
+/names03a/سلام.txt
+/names03a/العربية.txt
+/names03a/متن English ۱۲۳.txt
+/names03a/سَلام.txt
+/names03a/می‌روم (۱).txt
+2027 blocks
+qemu-system-x86_64 -machine accel=tcg -cpu max -m 256 -display none -nic none -no-reboot -kernel /boot/vmlinuz-6.18-x86_64 -initrd initrd -append console=ttyS0\ quiet\ panic=1\ --\ native3b -drive file=/home/ehsantor/Projects/sunlightos-kernel/target/sc/initial.img\,format=raw\,if=virtio\,readonly=on -serial file:linux.log
+allocation inodes=14 data_zones=14 indirect_zones=0 zero_link_inodes=0
+native keep.txt size=18 mode=100644 uid=0 gid=0
+native3 alias, ref, 0640 root, moved directory, Persian bytes and cleanup OK
+native3a سلام.txt inode=10 bytes=12
+native3a العربية.txt inode=11 bytes=18
+native3a متن English ۱۲۳.txt inode=12 bytes=25
+native3a سَلام.txt inode=13 bytes=14
+native3a می‌روم (۱).txt inode=14 bytes=22
+MINIX_INTEROP_OK
+[    7.001193] reboot: Power down
+Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/sc/initial.img.
+/home/ehsantor/Projects/sunlightos-kernel/target/sc/initial.img: OK
+inode=2 fields=         18 1798678814 1798678814 1798745865
+         69
+3f60d63706fce5f82c424f9f8b173cd31c8cd2b8a6c8d65e105e2b024cabcc80  -
+inode=6 fields=          6 1798678818 1798678818 1798678819
+         73
+bef32d2c315a289576f2a6828d27edb16bb316a4d85c271f2d794045f3ea668d  -
+inode=7 fields=         10 1798678819 1798678819 1798678819
+         74
+77013b89298fbe09bbf9a46acb952e4530588d16e5646650bb1ce3350a7537b8  -
+inode=8 fields=          8 1798678823 1798678823 1798678823
+         75
+70d66fda10513f8ea20a8996fe325170f90e6795f4cea9f3b023108f9423c10b  -
+inode=10 fields=         12 1798678827 1798678827 1798678827
+         77
+c52d9d91b23e03f3dff6c2bd4b8c8dc68406d6e57900caddb3123ddff1e3d6e1  -
+inode=11 fields=         18 1798678827 1798678827 1798678827
+         78
+c0178c29e10f7e9b0455da4784d457cd1632d7ede635d24cc5deb6b26bf618e2  -
+inode=12 fields=         25 1798678827 1798678827 1798678827
+         79
+293b55981d8323f394de4aae0452c1d807e3f1028003c06f44b982b1d1b1b2a7  -
+inode=13 fields=         14 1798678827 1798678827 1798678827
+         80
+fe6edf4f24ea7739fc67aad885363482d87d9801fa1b3787141e3d99c01ee1e0  -
+inode=14 fields=         22 1798678827 1798678827 1798678827
+         81
+be83a9c04ae8b0b1fd4470519a59bf4803daeb0c579aa83551bf0c4343bb2d14  -

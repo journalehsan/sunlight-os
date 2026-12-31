@@ -1,0 +1,12 @@
+
+real	0m0.094s
+user	0m0.079s
+sys	0m0.013s
+  22773 1469407 /home/ehsantor/Projects/sunlightos-kernel/target/sc/main.serial
+   1441   33671
+admit 380
+device 128
+fs 45
+publish 380
+return 128
+take 380
