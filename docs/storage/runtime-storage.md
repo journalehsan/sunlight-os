@@ -1,5 +1,9 @@
 # Runtime storage registration and privileged mounts
 
+[Storage errors and containment](../architecture/STORAGE-ERROR-01.md)
+A positive short count can coexist with a fenced writer. Check synchronization
+separately and isolate uncertain media for inspection.
+
 For the current Ring 3 storage path, see the [completion and cache
 contract](../architecture/STORAGE-CONTRACT-01.md). It distinguishes
 filesystem success, device synchronization, caller consumption and final

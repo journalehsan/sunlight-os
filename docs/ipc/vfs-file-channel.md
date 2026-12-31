@@ -1,5 +1,11 @@
 # Copied VFS file channel
 
+[Storage errors and containment](../architecture/STORAGE-ERROR-01.md)
+A failed read publishes no payload. A failed first write or barrier returns
+errno 5 on the copied path. A positive prefix advances the cursor only by that
+count. Native EIO is signed -9. A late CLOSE acknowledgement can follow an
+owner sweep.
+
 ## Storage completion
 
 [STORAGE-CONTRACT-01](../architecture/STORAGE-CONTRACT-01.md) follows

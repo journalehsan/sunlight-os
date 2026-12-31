@@ -1,5 +1,9 @@
 # VFS-C2K4A production VirtIO storage readiness
 
+[Storage errors and containment](../architecture/STORAGE-ERROR-01.md)
+An exact terminal device error can retire a request without establishing
+persistence. A failed submitted write or flush fences the lease.
+
 For current negotiation see [STORAGE-CONTRACT-01](../architecture/STORAGE-CONTRACT-01.md).
 On legacy PCI, accepting FLUSH without CONFIG_WCE requires assuming
 writeback even when a directsync launch starts with writeback off.

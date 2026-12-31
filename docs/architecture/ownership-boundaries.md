@@ -1,5 +1,9 @@
 # Kernel and user-space ownership
 
+[Storage errors and containment](STORAGE-ERROR-01.md)
+Ring 3 checks FAT lookup health before treating a name as absent. Terminal
+device failure may retire DMA while a lease remains fenced.
+
 [Storage completion and cache ownership](STORAGE-CONTRACT-01.md) traces
 the active copied VFS path. Ring 3 owns filesystem ordering and health.
 The kernel authenticates lease operations, retains DMA and checks typed
