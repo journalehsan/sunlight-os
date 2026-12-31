@@ -1,7 +1,7 @@
 """Offline regression tests for the installed killone receipt join."""
 import unittest
 
-from settlement import copy_resources, lifecycle, resources, storage, storage_endurance, summarize
+from settlement import storage_error, copy_resources, lifecycle, resources, storage, storage_endurance, summarize
 
 
 TRACE = """[VFS-N1J] authenticated Registration { owner: EndpointOwner { endpoint: 1, pid: 3, incarnation: 50, address_space_generation: 25 }, epoch: 1 }
@@ -178,3 +178,83 @@ class CopyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             resources(lines)
         self.assertEqual(copy_resources(lines)["remaining"], 383)
+
+
+class StorageErrorTests(unittest.TestCase):
+    def setUp(self):
+        device = "DeviceIdentity { backend: VirtioLegacy, incarnation: 2 }"
+        ticket = ("Some(RequestId { device: " + device
+                  + ", queue_incarnation: 1, generation: 386, head: 0 })")
+        self.lines = TRACE.splitlines()[:3] + [
+            "[SC] admit 1 101 2 50 99",
+            "[SE] begin 1 101 2 1",
+            "[VFS-BLOCK] failure op=Write lba=2186 retired=true receipt=IoOutcome { device: "
+            + device + ", request: " + ticket + ", operation: Write, lba: 2186, requested_blocks: 1, "
+            "requested_bytes: 512, completed: Unknown, completion: Failed, source: DeviceStatus(1), "
+            "durability: Uncertain }",
+            "[SE] settled " + ticket + " Fenced(AmbiguousIo) outstanding=0 retained=0 flush=false",
+            "[SE] fs 1 101 2 1 1 5 0",
+            "[SC] publish 1 101 2 5",
+            "[SC] take 1 101 2",
+            "[SE] raw=-9 unchanged=true",
+            "[SE] followup and close passed",
+            "[TTY]  exit: storagectl minix 4 errwrite -> 0",
+        ]
+
+    def test_terminal_failure(self):
+        result = storage_error(self.lines)
+        self.assertEqual((result["errno"], result["raw"]), (5, -9))
+
+    def test_missing_and_duplicate(self):
+        for i in [0, *range(2, len(self.lines))]:
+            with self.subTest(i=i), self.assertRaises(ValueError):
+                storage_error(self.lines[:i] + self.lines[i+1:])
+            with self.subTest(i=i), self.assertRaises(ValueError):
+                storage_error(self.lines[:i] + [self.lines[i]] + self.lines[i:])
+
+    def test_mismatched_custody_and_reply(self):
+        for old, new in (("retired=true", "retired=false"), ("outstanding=0", "outstanding=1"),
+                         ("flush=false", "flush=true"), ("raw=-9", "raw=0"),
+                         ("publish 1 101", "publish 1 102"), ("publish 1 101 2 5", "publish 1 101 2 0"),
+                         ("generation: 386", "generation: 387")):
+            with self.subTest(old=old), self.assertRaises(ValueError):
+                storage_error("\n".join(self.lines).replace(old, new, 1).splitlines())
+
+    def test_mount_error_requires_one_terminal_reply_and_retained_exclusion(self):
+        fault = (self.lines[5].replace("Write", "Flush").replace("2186", "0")
+                 .replace("blocks: 1", "blocks: 0").replace("bytes: 512", "bytes: 0"))
+        lines = self.lines[:2] + [
+            "[SE] admit 1 83 12 44 93",
+            self.lines[2], fault, self.lines[6].replace("AmbiguousIo", "AmbiguousFlush"),
+            "[KV-PERSIST] preparation failed: Filesystem(Io)",
+            "[SE] publish 1 83 12 5",
+            "[SE] take 1 83 12",
+            r"[TTY]  cmd: storagectl mount 4 /mnt/minix-test -> storagectl: error -5\n",
+            "[TTY]  cmd: storagectl mounts -> <empty>",
+            "[VFS-SHUTDOWN] pre-S5 parent=3 status=Fenced(AmbiguousFlush) committed=None "
+            "active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) "
+            "flush_pending=false retained_data=0 unresolved=true retained_dma=20480",
+        ]
+        self.assertEqual(storage_error(lines)["raw"], -5)
+        with self.assertRaises(ValueError):
+            storage_error(lines[:7] + ["[KV-PERSIST] lease acquisition rejected"] + lines[7:])
+        for old, new in (("committed=None", "committed=Some(1)"), ("take 1 83", "take 1 84"),
+                         ("publish 1 83 12 5", "publish 1 83 12 0")):
+            with self.subTest(old=old), self.assertRaises(ValueError):
+                storage_error("\n".join(lines).replace(old, new).splitlines())
+
+    def test_partial_needs_two_complete_pairs_before_second_sector_failure(self):
+        rows = [self.lines[5].replace("2186", "2187"), self.lines[6],
+                "[SC] fs 1 101 2 1 5 0 512", "[SC] publish 1 101 2 0",
+                "[SC] take 1 101 2", "[SE] raw=512 unchanged=true", self.lines[-2],
+                "[TTY]  exit: storagectl minix 4 errpartial -> 0"]
+        prefix = []
+        for n, op in enumerate([258, 259, 258, 259], 2):
+            prefix.extend([f"[SC] device {n} 1 3 1 {op} 1 {380+n}", f"[SC] return {n} 1 {op}"])
+        lines = self.lines[:5] + prefix + rows
+        self.assertEqual(storage_error(lines)["raw"], 512)
+        for old, new in (("raw=512", "raw=513"), ("return 5 1", "return 5 2"),
+                         ("1 385", "1 387"), ("device 4", "device 3"),
+                         ("1 5 0 512", "1 5 0 513")):
+            with self.subTest(old=old), self.assertRaises(ValueError):
+                storage_error("\n".join(lines).replace(old, new).splitlines())

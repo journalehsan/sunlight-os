@@ -1797,3 +1797,45 @@ fn failed_orphan_close_consumes_one_handle_and_fences() {
     assert_eq!((state.orphans, state.staged), (1, 0));
     assert_eq!(v.unmount(id), Err(Io));
 }
+
+#[test]
+#[ignore = "uses disposable mkfs.minix images in tools/minix/rw.sh"]
+fn failed_directory_and_teardown_barriers_retain_the_mount() {
+    for purpose in [Purpose::Explicit, Purpose::Unmount, Purpose::Shutdown] {
+        let path = small(&format!("barrier-{}.img", purpose as usize));
+        let point = Arc::new(Mutex::new(Point {
+            kind: Fault::Flush,
+            left: 0,
+            hit: false,
+            lba: 0,
+        }));
+        let device = Inject {
+            inner: *disk(&path),
+            point: point.clone(),
+        };
+        let mut v = namespace();
+        let id = v.mount_minix_rw(ROOT, 42, Box::new(device), clock).unwrap();
+        let before = v.minix_diagnostics(id).unwrap().barriers;
+        let bytes = fs::read(&path).unwrap();
+        point.lock().unwrap().left = 1;
+        let result = match purpose {
+            Purpose::Explicit => v.sync_dir(ROOT),
+            Purpose::Unmount => v.unmount(id),
+            Purpose::Shutdown => v.unmount_minix(id, true).map(|_| ()),
+            _ => unreachable!(),
+        };
+        assert_eq!(result, Err(Io));
+        assert!(point.lock().unwrap().hit);
+        // The one-shot fault has cleared. No new mutation or sync may succeed.
+        assert_eq!(v.mkdir(FILE, 0, 0, 0o755), Err(Io));
+        assert_eq!(v.sync_dir(ROOT), Err(Io));
+        assert_eq!(v.unmount(id), Err(Io));
+        let state = v.minix_diagnostics(id).unwrap();
+        assert!(state.fenced);
+        assert_eq!(state.barriers, before);
+        assert_eq!((state.orphans, state.staged), (0, 0));
+        let census = v.minix_open_census(id).unwrap();
+        assert_eq!((census.mount_handles, census.inode_references), (0, 0));
+        assert_eq!(fs::read(path).unwrap(), bytes);
+    }
+}

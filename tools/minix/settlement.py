@@ -580,6 +580,130 @@ def storage(lines):
                 resources=resources(lines))
 
 
+def storage_error(lines):
+    """One external EIO in a serialized disposable MINIX client invocation."""
+    def one(pattern):
+        regex = re.compile(pattern)
+        (row,) = [(i, match) for i, line in enumerate(lines, 1)
+                  if (match := regex.fullmatch(line))]
+        return row
+
+    def channel(key, op, errno):
+        tag = "SE" if op in (0, 1, 12) else "SC"
+        identity = f"{epoch} {key} {op}"
+        for event in ("admit", "publish", "take"):
+            if sum(row.startswith(f"[{t}] {event} {epoch} {key} ")
+                   for row in lines for t in ("SC", "SE")) != 1:
+                raise ValueError("ambiguous channel event")
+        admit, caller = one(rf"\[{tag}\] admit {identity} (\d+) (\d+)")
+        publish, _ = one(rf"\[{tag}\] publish {identity} {errno}")
+        take, _ = one(rf"\[{tag}\] take {identity}")
+        return admit, list(map(int, caller.groups())), publish, take
+
+    _, registration = one(r"\[VFS-N1J\] authenticated .* epoch: (\d+) }")
+    epoch = int(registration[1])
+    acquired, lease = one(r"\[VFS-C2J1A-NATIVE\] acquired parent=3 source=4 start=2048 "
+                          rf"blocks=16384 lease=(\d+) epoch={epoch}")
+    failed, fault = one(r"\[VFS-BLOCK\] failure op=(Read|Write|Flush) lba=(\d+) retired=true "
+                        r"receipt=IoOutcome \{ device: (DeviceIdentity \{ backend: VirtioLegacy, "
+                        r"incarnation: \d+ \}), request: (Some\(RequestId \{ device: \3, "
+                        r"queue_incarnation: \d+, generation: \d+, head: \d+ \}\)), "
+                        r"operation: \1, lba: \2, .*completion: Failed, source: DeviceStatus\(1\), "
+                        r"durability: (NotApplicable|Uncertain) \}")
+    if any(sum(line.startswith(prefix) for line in lines) != 1 for prefix in (
+            "[VFS-BLOCK] failure", "[SE] settled ", "[VFS-C2J1A-NATIVE] acquired ")):
+        raise ValueError("ambiguous device errors")
+    command, lba, _, ticket, durability = fault.groups()
+    state = {"Read": "Active", "Write": "Fenced(AmbiguousIo)",
+             "Flush": "Fenced(AmbiguousFlush)"}[command]
+    settled, _ = one(r"\[SE\] settled " + re.escape(ticket + " " + state)
+                     + r" outstanding=0 retained=0 flush=false")
+    if any(line.startswith("[KV-PERSIST] preparation failed") for line in lines):
+        # PREPARE_STORAGE uses the storage dispatcher and negative errno.
+        # A fenced, uncommitted lease is deliberately still excluded.
+        _, request = one(rf"\[SE\] admit {epoch} (\d+) 12 \d+ \d+")
+        key = int(request[1])
+        fs, _ = one(re.escape("[KV-PERSIST] preparation failed: Filesystem(Io)"))
+        admit, caller, publish, take = channel(key, 12, 5)
+        returned, _ = one(re.escape(
+            r"[TTY]  cmd: storagectl mount 4 /mnt/minix-test -> storagectl: error -5\n"))
+        empty, _ = one(re.escape("[TTY]  cmd: storagectl mounts -> <empty>"))
+        stopped, _ = one(r"\[VFS-SHUTDOWN\] pre-S5 parent=3 status=Fenced\(AmbiguousFlush\) "
+                         r"committed=None active_lease=true pending_blocks=0 transport_pending=false "
+                         r"mapping_users=Some\(0\) flush_pending=false retained_data=0 unresolved=true .*")
+        order = [admit, acquired, failed, settled, fs, publish, take, returned, empty, stopped]
+        if (order != sorted(set(order)) or not 0 < key <= 1024
+                or (command, lba, durability) != ("Flush", "0", "Uncertain")
+                or any("lease acquisition rejected" in line for line in lines)):
+            raise ValueError("ambiguous mount refusal")
+        return dict(epoch=epoch, lease=int(lease[1]), request=key,
+                    caller=caller, mode="mount", op=12,
+                    command=command, lba=0, ticket=ticket, state=state, errno=5,
+                    raw=-5, durability=durability, lines=order)
+    starts = [(i, line) for i, line in enumerate(lines, 1) if line.startswith("[SE] begin ")
+              and i < failed]
+    if not starts:
+        raise ValueError("missing dispatch")
+    begin, line = starts[-1]
+    owner, key, op, before = map(int, line.split()[2:])
+    one(re.escape(line))
+    if owner != epoch or not 0 < key <= 1024 or not 0 < before < 128:
+        raise ValueError("outside sample")
+    identity = f"{epoch} {key} {op}"
+    if sum(row.startswith("[SE] raw=") for row in lines) != 1:
+        raise ValueError("ambiguous app receipt")
+    returned, app = one(r"\[SE\] raw=(-?\d+) unchanged=true")
+    raw = int(app[1])
+    if raw == 512 and op == 2:
+        errno, count, label = 0, 512, "SC"
+    elif raw == -9:
+        errno, count, label = 5, 0, "SE"
+    else:
+        raise ValueError("unexpected client result")
+    fs, result = one(rf"\[{label}\] fs {identity} {before} (\d+) {errno} {count}")
+    admit, caller, publish, take = channel(key, op, errno)
+    close, _ = one(r"\[SE\] followup and close passed")
+    order = [acquired, admit, begin, failed, settled, fs, publish, take, returned, close]
+    if order != sorted(set(order)) or any(
+            row.startswith("[SE] begin ") for row in lines[begin:fs-1]):
+        raise ValueError("ambiguous dispatch interval")
+    expected = {(1, "Read", 2186): "errread", (2, "Write", 2186): "errwrite",
+                (2, "Write", 2187): "errpartial", (2, "Write", 2056): "errwrite",
+                (0, "Write", 2052): "errcreate", (2, "Flush", 0): "errwrite",
+                (26, "Flush", 0): "errsync", (38, "Flush", 0): "errdir"}
+    mode = expected.get((op, command, int(lba)))
+    if (not mode or (mode == "errpartial") != bool(count)
+            or (durability == "NotApplicable") != (command == "Read")):
+        raise ValueError("unexpected fault target")
+    # Each successful sector before the fault needs a matching return.
+    # A short overwrite has committed both the first data sector and inode.
+    ops = [258, 259] * 2 if count else (
+        [258] if command == "Flush" and op == 2 else
+        [258, 259] if int(lba) == 2056 else [])
+    if int(result[1]) != before + len(ops):
+        raise ValueError("unexpected successful prefix")
+    if sum(line.startswith(("[SC] device ", "[SC] return "))
+           for line in lines[begin:fs-1]) != 2 * len(ops):
+        raise ValueError("unexpected command in dispatch")
+    cursor = begin
+    previous = 0
+    generation = int(re.search(r"generation: (\d+)", ticket)[1])
+    queue = int(re.search(r"queue_incarnation: (\d+)", ticket)[1])
+    for n, operation in enumerate(ops, before + 1):
+        device, _ = one(rf"\[SC\] device {n} {epoch} 3 {lease[1]} {operation} {queue} \d+")
+        back, _ = one(rf"\[SC\] return {n} {lease[1]} {operation}")
+        current = int(lines[device-1].split()[-1])
+        if not cursor < device < back < failed or not previous < current < generation:
+            raise ValueError("unordered sector prefix")
+        cursor, previous = back, current
+    exit_line, _ = one(rf"\[TTY\]  exit: storagectl minix 4 {mode} -> 0")
+    if exit_line <= close or int(result[1]) >= 128:
+        raise ValueError("missing completion or saturated trace")
+    return dict(epoch=epoch, lease=int(lease[1]), request=key, caller=caller,
+                mode=mode, op=op, command=command, lba=int(lba), ticket=ticket,
+                state=state, errno=errno, raw=raw, durability=durability, lines=order)
+
+
 def storage_endurance(lines, samples):
     """Match the paired storagectl workload to its raw QMP interval.
 
@@ -644,7 +768,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     for flag, handler in (
         ("--releases", releases), ("--terminal", terminal), ("--series", series),
-        ("--storage", storage), ("--desktop", desktop), ("--resources", resources),
+        ("--storage", storage), ("--storage-error", storage_error), ("--desktop", desktop), ("--resources", resources),
         ("--copy-resources", copy_resources), ("--lifecycle", lifecycle),
     ):
         mode.add_argument(flag, dest="handler", action="store_const", const=handler)
@@ -654,7 +778,7 @@ def main():
     payload = version["installed"]
     if not payload or version["running"] != payload or version["expected"] != payload:
         raise ValueError("unverified installed build")
-    if args.handler in (lifecycle, storage, copy_resources):
+    if args.handler in (lifecycle, storage, storage_error, copy_resources):
         limit = 8 * 1024 * 1024
         with args.serial.open("rb") as stream:
             data = stream.read(limit + 1)
