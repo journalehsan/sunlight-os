@@ -1378,3 +1378,26 @@ fn desktop_runtime_names_retire_independently_of_theme_directories() {
         assert_eq!(vfs.open_handle_count(), 0);
     }
 }
+
+#[test]
+fn fat_first_lookup_io_is_not_namespace_absence() {
+    for op in 0..6 {
+        let (_, disk) = fixture();
+        let mut fs = FatFs::new(Fat32::mount(disk.clone()).unwrap());
+        assert_eq!(fs.stat("/missing"), Err(FsError::NotFound));
+        // Fail the next sector read on this isolated memory device.
+        disk.bytes.borrow_mut().clear();
+        let result = match op {
+            0 => fs.stat("/HELLO.TXT").map(|_| ()),
+            1 => fs.open("/HELLO.TXT").map(|_| ()),
+            2 => fs.sync_dir("/dir"),
+            3 => fs.read_dir("/dir", &mut |_| true),
+            4 => fs.create_file_exclusive("/new", 0, 0, 0o600).map(|_| ()),
+            _ => fs.mkdir("/new", 0, 0, 0o755),
+        };
+        assert_eq!(result, Err(FsError::Io), "op={op}");
+        assert_eq!(fs.stat("/"), Err(FsError::Io));
+        assert_eq!(disk.mutations.get(), 0);
+        assert!(!disk.quarantine.get());
+    }
+}

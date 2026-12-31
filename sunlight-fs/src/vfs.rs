@@ -278,10 +278,7 @@ impl<D: BlockDevice> FatFs<D> {
     ) -> Result<(), FsError> {
         self.ensure_healthy()?;
         path::validate_absolute(path)?;
-        let stat = self
-            .fat
-            .stat_path(path.as_bytes())
-            .ok_or(FsError::NotFound)?;
+        let stat = self.lookup(path.as_bytes())?.ok_or(FsError::NotFound)?;
         if !stat.is_dir {
             return Err(FsError::NotDir);
         }
@@ -503,6 +500,14 @@ impl<D: BlockDevice> FatFs<D> {
             .ok_or(FsError::BadHandle)
     }
 
+    // FAT's optional lookup also returns None on a failed directory read.
+    // Check the mount latch before interpreting absence or admitting creation.
+    fn lookup(&mut self, path: &[u8]) -> Result<Option<sunlight_fat::FatStat>, FsError> {
+        let stat = self.fat.stat_path(path);
+        self.ensure_healthy()?;
+        Ok(stat)
+    }
+
     fn ensure_healthy(&self) -> Result<(), FsError> {
         if self.poisoned || self.fat.media_uncertain() || !self.fat.device().available() {
             Err(FsError::Io)
@@ -665,7 +670,7 @@ impl<D: BlockDevice> FatFs<D> {
             return Err(FsError::ReadOnlyFilesystem);
         }
         if self.private_owner.is_some()
-            && self.fat.stat_path(path).is_some_and(|stat| stat.read_only)
+            && self.lookup(path)?.is_some_and(|stat| stat.read_only)
         {
             return Err(FsError::ReadOnlyFilesystem);
         }
@@ -685,10 +690,7 @@ impl<D: BlockDevice> FileSystem for FatFs<D> {
     fn open(&mut self, path: &str) -> Result<FileHandle, FsError> {
         self.ensure_healthy()?;
         path::validate_absolute(path)?;
-        let stat = self
-            .fat
-            .stat_path(path.as_bytes())
-            .ok_or(FsError::NotFound)?;
+        let stat = self.lookup(path.as_bytes())?.ok_or(FsError::NotFound)?;
         let path_bytes = path.as_bytes();
         if path_bytes.len() > 128 {
             return Err(FsError::InvalidPath);
@@ -760,7 +762,7 @@ impl<D: BlockDevice> FileSystem for FatFs<D> {
     ) -> Result<FileHandle, FsError> {
         self.ensure_healthy()?;
         path::validate_absolute(path)?;
-        if self.fat.stat_path(path.as_bytes()).is_some() {
+        if self.lookup(path.as_bytes())?.is_some() {
             return Err(FsError::AlreadyExists);
         }
         self.check_path_writable(parent_path(path)?.as_bytes())?;
@@ -866,10 +868,7 @@ impl<D: BlockDevice> FileSystem for FatFs<D> {
         if self.fat.device().is_read_only() && path == "/" {
             return Ok(());
         }
-        let stat = self
-            .fat
-            .stat_path(path.as_bytes())
-            .ok_or(FsError::NotFound)?;
+        let stat = self.lookup(path.as_bytes())?.ok_or(FsError::NotFound)?;
         if !stat.is_dir {
             return Err(FsError::NotDir);
         }
@@ -917,10 +916,7 @@ impl<D: BlockDevice> FileSystem for FatFs<D> {
     fn stat(&mut self, path: &str) -> Result<FileStat, FsError> {
         self.ensure_healthy()?;
         path::validate_absolute(path)?;
-        let stat = self
-            .fat
-            .stat_path(path.as_bytes())
-            .ok_or(FsError::NotFound)?;
+        let stat = self.lookup(path.as_bytes())?.ok_or(FsError::NotFound)?;
         Ok(self.user_metadata(
             path,
             stat.read_only,
@@ -955,7 +951,7 @@ impl<D: BlockDevice> FileSystem for FatFs<D> {
     fn mkdir(&mut self, path: &str, _uid: u32, _gid: u32, _mode: u16) -> Result<(), FsError> {
         self.ensure_healthy()?;
         path::validate_absolute(path)?;
-        if self.fat.stat_path(path.as_bytes()).is_some() {
+        if self.lookup(path.as_bytes())?.is_some() {
             return Err(FsError::AlreadyExists);
         }
         self.check_path_writable(parent_path(path)?.as_bytes())?;
@@ -1042,18 +1038,14 @@ impl<D: BlockDevice> FileSystem for FatFs<D> {
             .fat
             .entry_location(old.as_bytes())
             .map_err(Self::map_error)?;
-        if let Ok(destination) = self.fat.entry_location(new.as_bytes()) {
-            // Raw rename-to-self deletes its own entry; handle all aliases here.
-            if source == destination {
-                return Ok(());
-            }
-            self.revoke_entry(destination);
+        match self.fat.entry_location(new.as_bytes()) {
+            // Raw rename-to-self deletes its own entry. Handle aliases here.
+            Ok(destination) if source == destination => return Ok(()),
+            Ok(destination) => self.revoke_entry(destination),
+            Err(FatError::NotFound) => {}
+            Err(error) => return Err(Self::map_error(error)),
         }
-        let is_dir = self
-            .fat
-            .stat_path(old.as_bytes())
-            .ok_or(FsError::NotFound)?
-            .is_dir;
+        let is_dir = self.lookup(old.as_bytes())?.ok_or(FsError::NotFound)?.is_dir;
         if is_dir {
             // No retained directory-relative resolver exists yet. Do not leave
             // textual descendant handles available for future namespace reuse.
