@@ -1,0 +1,25 @@
+5b101bb782f0b0b9e9b7ea2cc408fb9042ad6db516ba2848eba2bf5438372cad  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-error/media/inode5.raw
+20a3c425de12eca9878c564733c14fd61d753e2637bde2dc1a96dba42e50a44b  /home/ehsantor/Projects/sunlightos-kernel/target/se/inode5.img
+Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/se/inode5.img.
+
+    15 inodes used (1%)
+    83 zones used (1%)
+
+     9 regular files
+     5 directories
+     0 character device files
+     0 block device files
+     1 links
+     1 symbolic links
+------
+    16 files
+inode 2 size and first zone
+         18
+         69
+payload sha256
+af70daa13480df5c5bfbb96ed01c8eab527c51deeba0518299f28eacb7b3dfd7  -
+inode and zone bitmap sha256
+e0637bc01da72460d401b6aaa8b9e0d79d06167ad14eac4405e1a1f4b0bb9de0  -
+raw changed LBAs and changed byte counts
+      1 2186
+5b101bb782f0b0b9e9b7ea2cc408fb9042ad6db516ba2848eba2bf5438372cad  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-error/media/inode5.raw

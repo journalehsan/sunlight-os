@@ -1,0 +1,10 @@
+read2 read
+data write-only
+partial partial-only
+inode inode-only
+create create-only
+flush second-flush
+read1 read (preparation only)
+write write (mistargeted preparatory read)
+cold second-flush (byte-identical read2 copy)
+mount flush-only

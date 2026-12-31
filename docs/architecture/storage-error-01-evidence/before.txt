@@ -1,0 +1,62 @@
+42103abb5f2ca141bd8a1222d57d7e17a252c2c0
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  475G  281G  189G  60% /home/ehsantor/Projects/sunlightos-kernel
+QEMU emulator version 11.2.0
+Copyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers
+8cc3545d26692ed42549f6dec529d717d0af91c0dbbf7da78f720bf18ddc3f5f  /usr/bin/qemu-system-x86_64
+c3115ec434bcb4bc6d5fcb1316ebf1b2f5a03c600b6aba8238596229212f6eb8  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.accounting/dev/disk.qcow2
+2b21162d5ed9904642051f1b1856b25f8354c7d7b8e97794b19c9169c97131b5  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-contract/dev/disk.qcow2
+777172b8a5f6380736f51cfd5fafdb933d0c7d7f1bff7c3f62c99578e3e5b1ce  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-error/media/base.raw
+4d88b7ba8a030bb4d22f920ffb881238d9e9618c2c9b8045a2c23adee8102fbc  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-error/media/guard.raw
+{
+  "memory": 4096,
+  "cpu": 2,
+  "firmware": "bios",
+  "gpu": "std",
+  "network": "none",
+  "resolution": "auto",
+  "size": 4,
+  "profile": "alpha",
+  "accel": "tcg",
+  "uuid": "80b9afec-d8ec-40e2-acd2-e2f656213e04"
+}
+No errors were found on the image.
+3777/65536 = 5.76% allocated, 0.03% fragmented, 0.00% compressed clusters
+Image end offset: 247988224
+Formatting '/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-error/dev/disk.qcow2', fmt=qcow2 cluster_size=65536 extended_l2=off compression_type=zlib size=4294967296 backing_file=/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-contract/dev/disk.qcow2 backing_fmt=qcow2 lazy_refcounts=off refcount_bits=16
+No errors were found on the image.
+Image end offset: 262144
+{
+   "partitiontable": {
+      "label": "gpt",
+      "id": "99C35CF3-77E5-417A-A91E-5959BC8D73A8",
+      "device": "/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-error/media/base.raw",
+      "unit": "sectors",
+      "firstlba": 2048,
+      "lastlba": 24542,
+      "sectorsize": 512,
+      "partitions": [
+         {
+            "node": "/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-error/media/base.raw1",
+            "start": 2048,
+            "size": 16384,
+            "type": "EBD0A0A2-B9E5-4433-87C0-68B6B72699C7",
+            "uuid": "87F4AE80-8AA5-4F51-894F-8EA307C48902"
+         }
+      ]
+   }
+}
+38c942a84b1e96fcbe06a6e49d56ac247e4b638dbe728350c8fa072ee23fd59b  /home/ehsantor/Projects/sunlightos-kernel/target/se/base.img
+Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/se/base.img.
+
+    15 inodes used (1%)
+    83 zones used (1%)
+
+     9 regular files
+     5 directories
+     0 character device files
+     0 block device files
+     1 links
+     1 symbolic links
+------
+    16 files

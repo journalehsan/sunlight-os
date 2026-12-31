@@ -1,0 +1,13 @@
+cd "$d/dev"
+exec 7<running.lock; flock -n 7
+test ! -e qmp.sock
+test ! -e "$t/$name.serial"
+test "$(qemu-img info --output=json disk.qcow2|jq -r '."full-backing-filename"')" = "$b/dev/disk.qcow2"
+test "$(jq -r .installation_uuid installation.json)" = "$SUNLIGHT_MINIX_INSTALLATION"
+uuid=$(jq -r .uuid vm.json)
+test "$uuid" = 80b9afec-d8ec-40e2-acd2-e2f656213e04
+test ! -e "../media/$name.raw"
+if [[ $name == cold5 ]]; then cp ../media/read5.raw "../media/$name.raw"; else cp ../media/base.raw "../media/$name.raw"
+fi
+cmp ../media/base.raw "../media/$name.raw"
+qemu-system-x86_64 -name storage-error -uuid "$uuid" -machine q35 -accel tcg -cpu max -m 4096 -smp 2 -no-reboot -boot order=c,strict=on -serial file:"$t/$name.serial" -qmp unix:qmp.sock,server=on,wait=off -monitor none -drive file=disk.qcow2,if=none,id=os,format=qcow2,cache=directsync -device ide-hd,bus=ide.0,drive=os -device virtio-rng-pci,disable-modern=on -device qemu-xhci,id=xhci -device usb-mouse,bus=xhci.0 -vga std -nic none -display none -drive file=../media/guard.raw,if=none,id=guard,format=raw,cache=directsync,readonly=on -device virtio-blk-pci,drive=guard,disable-modern=on,id=g -drive "file=blkdebug:$e/$conf.conf:../media/$name.raw,if=none,id=test,format=raw,cache=directsync" -device virtio-blk-pci,drive=test,disable-modern=on,id=t

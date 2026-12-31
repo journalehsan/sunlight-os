@@ -1,0 +1,33 @@
+{
+  "epoch": 1,
+  "lease": 1,
+  "request": 87,
+  "caller": [
+    45,
+    94
+  ],
+  "mode": "errread",
+  "op": 1,
+  "command": "Read",
+  "lba": 2186,
+  "ticket": "Some(RequestId { device: DeviceIdentity { backend: VirtioLegacy, incarnation: 2 }, queue_incarnation: 1, generation: 371, head: 0 })",
+  "state": "Active",
+  "errno": 5,
+  "raw": -9,
+  "durability": "NotApplicable",
+  "lines": [
+    14737,
+    14778,
+    14779,
+    14780,
+    14781,
+    14782,
+    14783,
+    14784,
+    14785,
+    14797
+  ],
+  "generation": 4,
+  "build": "67d018c6ce4fad5445b78409a38d55a32df67450672d57e73a4799e610813d8a",
+  "serial_sha256": "c7d46172bf13a99ee2a28bc9d572e559de66d403561cd8adfaea026ace480f9e"
+}

@@ -1,0 +1,10 @@
+494feb21a154397324c100752396564e91d76c7d9e08b61fae30445fb3ffb68f  /home/ehsantor/Projects/sunlightos-kernel/target/se/read1.serial
+c7d46172bf13a99ee2a28bc9d572e559de66d403561cd8adfaea026ace480f9e  /home/ehsantor/Projects/sunlightos-kernel/target/se/read2.serial
+e5320acdb6e34e2c5c37175c651ef93af9884653d1fc3be3156ad52f1d75459e  /home/ehsantor/Projects/sunlightos-kernel/target/se/write.serial
+b066ba92ae80ca5dcf24fbf571d7f1aabaa3393cbbfe2209abde6e6a9c19f41e  /home/ehsantor/Projects/sunlightos-kernel/target/se/data.serial
+653610e4dafb21373e124415ec5d8bfee0504094db4c8c7a26729fb905686e96  /home/ehsantor/Projects/sunlightos-kernel/target/se/partial.serial
+9d04d7e01eb3a25681f986b49f7810d6b999e7e4373dada79cd83e95f30344ed  /home/ehsantor/Projects/sunlightos-kernel/target/se/inode.serial
+b82d7e34745916d971919032fbf4b39ea22973c1836c2822d29652bd37c96296  /home/ehsantor/Projects/sunlightos-kernel/target/se/create.serial
+f3b335e6b2a8cc704a7595bdbc774c6fb6c18ae91704b313edfc7c98971184c2  /home/ehsantor/Projects/sunlightos-kernel/target/se/flush.serial
+7d46e60daeb98d17b6a832cd4b1d7da9e7fca6abcd5d51258007c35de1bb7d0c  /home/ehsantor/Projects/sunlightos-kernel/target/se/cold.serial
+8fe401617d829c132865f8be169dd108b1cb00faf3e74a9eb2150dcda836d8cf  /home/ehsantor/Projects/sunlightos-kernel/target/se/mount.serial

@@ -1,0 +1,33 @@
+{
+  "epoch": 1,
+  "lease": 1,
+  "request": 83,
+  "caller": [
+    44,
+    93
+  ],
+  "mode": "mount",
+  "op": 12,
+  "command": "Flush",
+  "lba": 0,
+  "ticket": "Some(RequestId { device: DeviceIdentity { backend: VirtioLegacy, incarnation: 2 }, queue_incarnation: 1, generation: 246, head: 0 })",
+  "state": "Fenced(AmbiguousFlush)",
+  "errno": 5,
+  "raw": -5,
+  "durability": "Uncertain",
+  "lines": [
+    14735,
+    14737,
+    14738,
+    14739,
+    14740,
+    14741,
+    14743,
+    14753,
+    14779,
+    14796
+  ],
+  "generation": 5,
+  "build": "270e6446f78eb878a0a0b1449ee425eb6df02a0a4f9e49c7ad527407f75afa62",
+  "serial_sha256": "41941bb4a123e86908aa779e48320aecb534ace73cf673d864ea71aa608c7b93"
+}

@@ -1,0 +1,26 @@
+69ca750717c84951878ce4d28a4aaf47fb4434ab8119a30ebd7464fcc309c428  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-error/media/write.raw
+6332786a9f2ef200d1f7754e145713717d8b14e21c92e03d938186e9a9403baa  /home/ehsantor/Projects/sunlightos-kernel/target/se/write.img
+Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/se/write.img.
+
+    15 inodes used (1%)
+    83 zones used (1%)
+
+     9 regular files
+     5 directories
+     0 character device files
+     0 block device files
+     1 links
+     1 symbolic links
+------
+    16 files
+inode 2 size and first zone
+         18
+         69
+payload sha256
+dce327859d5637af9e612fb698e80dba496a948aeb2fdb2d191f2f36b46522ec  -
+inode and zone bitmap sha256
+e0637bc01da72460d401b6aaa8b9e0d79d06167ad14eac4405e1a1f4b0bb9de0  -
+raw changed LBAs and changed byte counts
+      5 2056
+      1 2186
+69ca750717c84951878ce4d28a4aaf47fb4434ab8119a30ebd7464fcc309c428  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-error/media/write.raw

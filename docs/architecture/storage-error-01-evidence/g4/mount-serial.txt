@@ -1,0 +1,39 @@
+108:[BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109:[DEV-BUILD] 0.3.12458-alpha.3 5a303f92aff1a8ea38e877c7270f699d9cf5b33ae6656673bde8216641fe4a10 profile=alpha-minix
+111:[DEV-RESOURCES] be4dab4f54bc521c26497a53daabe66134cd2f2d21a9fa0da19f5340b30f2243
+356:[VFS-N1J] authenticated Registration { owner: EndpointOwner { endpoint: 1, pid: 3, incarnation: 50, address_space_generation: 25 }, epoch: 1 }
+422:[VFS-ACCT] ready=0 heap=0->188455 names=111 sessions=0/0 files=0/0 mounts=2 budget=384
+13535:[VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+14673:[EXEC] storagectl fg pid=43
+14718:[SCHED] process_reaped pid=43 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+14722:[TTY]  cmd: storagectl devices -> id=1 parent=0 start=0 blocks=24576 ops=5 partition=0 layout=2 sector=512 usb=0\nid=2 parent=1 start=2048 blocks=16384 ops=5 partition=1 layout=2 sector=512 usb=0\nid=3 parent=0 start=0 blocks=24576 ops=7 partition=0 layout
+14723:[TTY]  exit: storagectl devices -> 0
+14735:[EXEC] storagectl fg pid=44
+14737:[VFS-C2J1A-NATIVE] acquired parent=3 source=4 start=2048 blocks=16384 lease=1 epoch=1
+14738:[VFS-BLOCK] failure op=Flush lba=0 retired=true receipt=IoOutcome { device: DeviceIdentity { backend: VirtioLegacy, incarnation: 2 }, request: Some(RequestId { device: DeviceIdentity { backend: VirtioLegacy, incarnation: 2 }, queue_incarnation: 1, generation: 246, head: 0 }), operation: Flush, lba: 0, requested_blocks: 0, requested_bytes: 0, completed: Unknown, completion: Failed, source: DeviceStatus(1), durability: Uncertain }
+14739:[SE] settled Some(RequestId { device: DeviceIdentity { backend: VirtioLegacy, incarnation: 2 }, queue_incarnation: 1, generation: 246, head: 0 }) Fenced(AmbiguousFlush) outstanding=0 retained=0 flush=false
+14740:[KV-PERSIST] preparation failed: Filesystem(Io)
+14741:[VFS-ACCT] storage=0 heap=188570->188570 names=170 sessions=0/0 files=0/0 mounts=2 budget=384
+14742:[KV-PERSIST] lease acquisition rejected
+14743:[VFS-ACCT] storage=0 heap=188570->188570 names=170 sessions=0/0 files=0/0 mounts=2 budget=384
+15731:[SCHED] process_reaped pid=44 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15735:[TTY]  cmd: storagectl mount 4 /mnt/minix-test -> storagectl: error -5\n
+15736:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 1
+15747:[EXEC] storagectl fg pid=45
+15750:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+15756:[SCHED] process_reaped pid=45 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15760:[TTY]  cmd: storagectl mounts -> <empty>
+15761:[TTY]  exit: storagectl mounts -> 0
+15763:[SHUTDOWN] guest_requested at_ms=41120
+15765:[SHUTDOWN] guest_received at_ms=41240
+15768:[SHUTDOWN] kernel_entry at_ms=41240
+15769:[VFS-SHUTDOWN] before descriptions=0 refs=0
+15770:[VFS-SHUTDOWN] before parent=3 status=Fenced(AmbiguousFlush) committed=None active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0
+15771:[SHUTDOWN] storage_dispatch at_ms=41240
+15772:[VFS-SHUTDOWN] service settlement complete
+15774:[SHUTDOWN] kernel_entry at_ms=41250
+15775:[SHUTDOWN] storage_reply at_ms=41250 errno=0
+15776:[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+15777:[VFS-SHUTDOWN] pre-S5 parent=3 status=Fenced(AmbiguousFlush) committed=None active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0
+15778:[SHUTDOWN] kernel_settlement_refused at_ms=41250
+lease acquisition rejected count=492

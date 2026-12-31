@@ -1,0 +1,26 @@
+1856b9fb5a09d6cbeb867ce60067e5d90cf2b528c37d70ddf1253899ca38be5f  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-error/media/partial.raw
+90fdb04e2f8c7dcb842e2352cbf95a90e0adb1cbff56e71694913a7119c3bb11  /home/ehsantor/Projects/sunlightos-kernel/target/se/partial.img
+Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/se/partial.img.
+
+    15 inodes used (1%)
+    83 zones used (1%)
+
+     9 regular files
+     5 directories
+     0 character device files
+     0 block device files
+     1 links
+     1 symbolic links
+------
+    16 files
+inode 2 size and first zone
+        512
+         69
+payload sha256
+2ea16988ca9a3b973ff11693e6de4bd078775655cd6715c5a06a120f71b3e827  -
+inode and zone bitmap sha256
+e0637bc01da72460d401b6aaa8b9e0d79d06167ad14eac4405e1a1f4b0bb9de0  -
+raw changed LBAs and changed byte counts
+      7 2056
+    512 2186
+1856b9fb5a09d6cbeb867ce60067e5d90cf2b528c37d70ddf1253899ca38be5f  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-error/media/partial.raw

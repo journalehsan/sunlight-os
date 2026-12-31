@@ -1,0 +1,14 @@
+
+thread 'vfs::storage_tests::fat_first_lookup_io_is_not_namespace_absence' (145) panicked at sunlight-fs/src/vfs/storage_tests.rs:1398:9:
+assertion `left == right` failed: op=0
+  left: Err(NotFound)
+ right: Err(Io)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    vfs::storage_tests::fat_first_lookup_io_is_not_namespace_absence
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 163 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p sunlight-fs --lib`

@@ -1,0 +1,12 @@
+direct QEMU scratch raw, second-flush.conf, write 512 then flush then read 0 512 then flush
+wrote 512/512 bytes at offset 0
+512 bytes, 1 ops; 00.01 sec (71.979 KiB/sec and 143.9575 ops/sec)
+read 512/512 bytes at offset 0
+512 bytes, 1 ops; 00.00 sec (1.379 MiB/sec and 2824.1647 ops/sec)
+rc=0
+direct QEMU scratch raw, second-flush.conf, write 512 then flush then write -P 0 0 512 then flush
+wrote 512/512 bytes at offset 0
+512 bytes, 1 ops; 00.00 sec (563.765 KiB/sec and 1127.5305 ops/sec)
+wrote 512/512 bytes at offset 0
+512 bytes, 1 ops; 00.00 sec (1.681 MiB/sec and 3442.5422 ops/sec)
+rc=1

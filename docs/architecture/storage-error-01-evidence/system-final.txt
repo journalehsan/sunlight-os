@@ -1,0 +1,10 @@
+c3115ec434bcb4bc6d5fcb1316ebf1b2f5a03c600b6aba8238596229212f6eb8  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.accounting/dev/disk.qcow2
+2b21162d5ed9904642051f1b1856b25f8354c7d7b8e97794b19c9169c97131b5  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-contract/dev/disk.qcow2
+4d88b7ba8a030bb4d22f920ffb881238d9e9618c2c9b8045a2c23adee8102fbc  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-contract/media/guard.raw
+777172b8a5f6380736f51cfd5fafdb933d0c7d7f1bff7c3f62c99578e3e5b1ce  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-contract/media/test.raw
+4d88b7ba8a030bb4d22f920ffb881238d9e9618c2c9b8045a2c23adee8102fbc  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-error/media/guard.raw
+No errors were found on the image.
+4929/65536 = 7.52% allocated, 0.08% fragmented, 0.00% compressed clusters
+Image end offset: 332136448
+ea3c306d4a348c45e6a038d5d94a22a147dc2d88d69c96584dcccdadc1367edc  disk.qcow2
+GPT, FAT -n, manifest and five files verified 270e6446f78eb878a0a0b1449ee425eb6df02a0a4f9e49c7ad527407f75afa62

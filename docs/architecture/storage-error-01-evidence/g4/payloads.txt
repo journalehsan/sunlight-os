@@ -1,0 +1,6 @@
+expected keep prefix hashes, computed from unchanged baseline and fixture pattern
+2ea16988ca9a3b973ff11693e6de4bd078775655cd6715c5a06a120f71b3e827  -
+af70daa13480df5c5bfbb96ed01c8eab527c51deeba0518299f28eacb7b3dfd7  -
+read2 vs cold
+777172b8a5f6380736f51cfd5fafdb933d0c7d7f1bff7c3f62c99578e3e5b1ce  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-error/media/read2.raw
+777172b8a5f6380736f51cfd5fafdb933d0c7d7f1bff7c3f62c99578e3e5b1ce  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-error/media/cold.raw

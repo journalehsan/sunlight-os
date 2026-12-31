@@ -1,0 +1,24 @@
+777172b8a5f6380736f51cfd5fafdb933d0c7d7f1bff7c3f62c99578e3e5b1ce  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-error/media/read2.raw
+38c942a84b1e96fcbe06a6e49d56ac247e4b638dbe728350c8fa072ee23fd59b  /home/ehsantor/Projects/sunlightos-kernel/target/se/read2.img
+Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/se/read2.img.
+
+    15 inodes used (1%)
+    83 zones used (1%)
+
+     9 regular files
+     5 directories
+     0 character device files
+     0 block device files
+     1 links
+     1 symbolic links
+------
+    16 files
+inode 2 size and first zone
+         18
+         69
+payload sha256
+3f60d63706fce5f82c424f9f8b173cd31c8cd2b8a6c8d65e105e2b024cabcc80  -
+inode and zone bitmap sha256
+e0637bc01da72460d401b6aaa8b9e0d79d06167ad14eac4405e1a1f4b0bb9de0  -
+raw changed LBAs and changed byte counts
+777172b8a5f6380736f51cfd5fafdb933d0c7d7f1bff7c3f62c99578e3e5b1ce  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-error/media/read2.raw

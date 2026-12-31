@@ -1,0 +1,9 @@
+boot mode blkdebug-config
+mount5 mount flush-only
+read5 errread read
+data5 errwrite write-only
+partial5 errpartial partial-only
+inode5 errwrite inode-only
+create5 errcreate create-only
+flush5 errwrite second-flush
+cold5 check,errsync,errdir second-flush

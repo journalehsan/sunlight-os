@@ -1,0 +1,42 @@
+108:[BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109:[DEV-BUILD] 0.3.12458-alpha.3 bafaf88259820388594c555eb7e6a2c679f161f0955b786b408f5ce3c931a43c profile=alpha-minix
+111:[DEV-RESOURCES] be4dab4f54bc521c26497a53daabe66134cd2f2d21a9fa0da19f5340b30f2243
+356:[VFS-N1J] authenticated Registration { owner: EndpointOwner { endpoint: 1, pid: 3, incarnation: 50, address_space_generation: 25 }, epoch: 1 }
+421:[VFS-ACCT] ready=0 heap=0->188455 names=111 sessions=0/0 files=0/0 mounts=2 budget=384
+13535:[VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+14673:[EXEC] storagectl fg pid=43
+14718:[SCHED] process_reaped pid=43 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+14722:[TTY]  cmd: storagectl devices -> id=1 parent=0 start=0 blocks=24576 ops=5 partition=0 layout=2 sector=512 usb=0\nid=2 parent=1 start=2048 blocks=16384 ops=5 partition=1 layout=2 sector=512 usb=0\nid=3 parent=0 start=0 blocks=24576 ops=7 partition=0 layout
+14723:[TTY]  exit: storagectl devices -> 0
+14734:[EXEC] storagectl fg pid=44
+14735:[SE] admit 1 83 12 44 93
+14737:[VFS-C2J1A-NATIVE] acquired parent=3 source=4 start=2048 blocks=16384 lease=1 epoch=1
+14738:[VFS-BLOCK] failure op=Flush lba=0 retired=true receipt=IoOutcome { device: DeviceIdentity { backend: VirtioLegacy, incarnation: 2 }, request: Some(RequestId { device: DeviceIdentity { backend: VirtioLegacy, incarnation: 2 }, queue_incarnation: 1, generation: 246, head: 0 }), operation: Flush, lba: 0, requested_blocks: 0, requested_bytes: 0, completed: Unknown, completion: Failed, source: DeviceStatus(1), durability: Uncertain }
+14739:[SE] settled Some(RequestId { device: DeviceIdentity { backend: VirtioLegacy, incarnation: 2 }, queue_incarnation: 1, generation: 246, head: 0 }) Fenced(AmbiguousFlush) outstanding=0 retained=0 flush=false
+14740:[KV-PERSIST] preparation failed: Filesystem(Io)
+14741:[SE] publish 1 83 12 5
+14742:[VFS-ACCT] storage=0 heap=188570->188570 names=170 sessions=0/0 files=0/0 mounts=2 budget=384
+14743:[SE] take 1 83 12
+14749:[SCHED] process_reaped pid=44 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+14753:[TTY]  cmd: storagectl mount 4 /mnt/minix-test -> storagectl: error -5\n
+14754:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 1
+14766:[EXEC] storagectl fg pid=45
+14768:[VFS-ACCT] storage=0 heap=188570->188570 names=170 sessions=0/0 files=0/0 mounts=2 budget=384
+14769:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+14775:[SCHED] process_reaped pid=45 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+14779:[TTY]  cmd: storagectl mounts -> <empty>
+14780:[TTY]  exit: storagectl mounts -> 0
+14782:[SHUTDOWN] guest_requested at_ms=29290
+14784:[SHUTDOWN] guest_received at_ms=29490
+14787:[SHUTDOWN] kernel_entry at_ms=29490
+14788:[VFS-SHUTDOWN] before descriptions=0 refs=0
+14789:[VFS-SHUTDOWN] before parent=3 status=Fenced(AmbiguousFlush) committed=None active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0
+14790:[SHUTDOWN] storage_dispatch at_ms=29490
+14791:[VFS-SHUTDOWN] service settlement complete
+14792:[SHUTDOWN] kernel_entry at_ms=29500
+14793:[SHUTDOWN] storage_reply at_ms=29500 errno=0
+14794:[VFS-ACCT] storage=0 heap=188570->188570 names=170 sessions=0/0 files=0/0 mounts=2 budget=384
+14795:[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+14796:[VFS-SHUTDOWN] pre-S5 parent=3 status=Fenced(AmbiguousFlush) committed=None active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0
+14797:[SHUTDOWN] kernel_settlement_refused at_ms=29500
+lease acquisition rejected count=0

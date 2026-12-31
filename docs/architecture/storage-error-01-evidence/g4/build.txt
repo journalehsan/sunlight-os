@@ -1,0 +1,10 @@
+    Finished `release` profile [optimized] target(s) in 0.55s
+    Finished `release` profile [optimized] target(s) in 0.07s
+    Finished `release` profile [optimized] target(s) in 5.32s
+    Finished `release` profile [optimized] target(s) in 0.17s
+    Finished `release` profile [optimized] target(s) in 0.14s
+Release features: --features boot_resources --features demand_main_stack --features alpha_display --features alpha_top --features alpha_font --features alpha_icons --features alpha_prompt
+Document features: --features native_document_viewer
+    Finished `release` profile [optimized] target(s) in 1m 15s
+5a303f92aff1a8ea38e877c7270f699d9cf5b33ae6656673bde8216641fe4a10  target/se/staging.elf
+be4dab4f54bc521c26497a53daabe66134cd2f2d21a9fa0da19f5340b30f2243  target/se/staging.resources

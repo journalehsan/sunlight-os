@@ -1,0 +1,52 @@
+{
+  "uuid": "80b9afec-d8ec-40e2-acd2-e2f656213e04",
+  "disks": [
+    {
+      "device": "os",
+      "file": "disk.qcow2",
+      "cache": {
+        "no-flush": false,
+        "direct": true,
+        "writeback": false
+      },
+      "ro": false
+    },
+    {
+      "device": "guard",
+      "file": "../media/guard.raw",
+      "cache": {
+        "no-flush": false,
+        "direct": true,
+        "writeback": true
+      },
+      "ro": true
+    },
+    {
+      "device": "test",
+      "file": "blkdebug:/home/ehsantor/Projects/sunlightos-kernel/docs/architecture/storage-error-01-evidence/second-flush.conf:../media/cold5.raw",
+      "cache": {
+        "no-flush": false,
+        "direct": true,
+        "writeback": true
+      },
+      "ro": false
+    }
+  ],
+  "stats": [
+    {
+      "rd_operations": 382,
+      "wr_operations": 1,
+      "flush_operations": 1,
+      "failed_flush_operations": 0,
+      "failed_wr_operations": 0,
+      "failed_rd_operations": 0
+    }
+  ],
+  "features": {
+    "dev-features": [
+      "VIRTIO_BLK_F_FLUSH: Flush command supported",
+      "VIRTIO_BLK_F_BLK_SIZE: Block size of disk available"
+    ],
+    "transports": []
+  }
+}
