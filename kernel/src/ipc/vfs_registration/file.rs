@@ -1895,6 +1895,10 @@ impl Runtime {
                 .as_mut()
                 .filter(|p| p.identity.registration == expected)
             {
+                if option_env!("SUNLIGHT_VFS_LIFECYCLE_TEST") == Some("1") {
+                    crate::serial_println!("[LC-B] retiring id={} op={} token={} replied={} dispatched={}",
+                        publication.id, publication.op, publication.token, publication.replied, publication.dispatched);
+                }
                 if publication.op == api::ACQUIRE_BACKING {
                     if !publication.detached {
                         publication.fail_backing();

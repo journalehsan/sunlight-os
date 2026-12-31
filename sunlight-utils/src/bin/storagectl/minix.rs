@@ -128,6 +128,11 @@ pub(super) fn run(source: u64, mode: &[u8]) -> Result<(), i64> {
     diagnostic(format_args!("[MINIX] begin mount={id} source={source}"));
     let result = match mode {
         b"check" => verify(),
+        b"teardown" if option_env!("SUNLIGHT_VFS_LIFECYCLE_TEST") == Some("1") => teardown(source),
+        b"retire" if option_env!("SUNLIGHT_VFS_LIFECYCLE_TEST") == Some("1") => {
+            open(TEAR).map(|_| ())
+        }
+        b"terminal" if option_env!("SUNLIGHT_VFS_LIFECYCLE_TEST") == Some("1") => terminal(),
         b"release" if option_env!("SUNLIGHT_VFS_LIFECYCLE_TEST") == Some("1") => releases(source),
         b"leave" if option_env!("SUNLIGHT_VFS_LIFECYCLE_TEST") == Some("1") => open(KEEP).map(|_| ()),
         b"readerror" => read_errors(),
@@ -1042,4 +1047,45 @@ fn releases(source: u64) -> Result<(), Errno> {
     }
     diagnostic(format_args!("[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50"));
     verify()
+}
+
+const TEAR: &[u8] = b"/mnt/minix-test/lctear";
+
+fn teardown(source: u64) -> Result<(), Errno> {
+    let source = ::alloc::format!("{source}");
+    link(KEEP, TEAR)?;
+    for _ in 0..200 {
+        let child = spawn(
+            b"/bin/storagectl",
+            &[b"storagectl", b"minix", source.as_bytes(), b"retire"],
+            None,
+        )?;
+        if waitpid(child)? != 0 {
+            return Err(Errno::Failed);
+        }
+        // Serialize with the service before admitting another child.
+        verify()?;
+    }
+    unlink(TEAR)?;
+    dir_sync(ROOT)
+}
+
+fn terminal() -> Result<(), Errno> {
+    const STOP: &[u8] = b"/mnt/minix-test/lcstop";
+    let survivor = open(KEEP)?;
+    link(KEEP, STOP)?;
+    let victim = open(STOP)?;
+    unlink(STOP)?;
+    dir_sync(ROOT)?;
+    let accepted = close(victim);
+    let readback = read(survivor, &mut [0; 18]);
+    let stale = close(survivor);
+    let reopen = open_with_flags(KEEP, O_WRONLY);
+    sunlight_ipc::debug_log(&::alloc::format!(
+        "[LC-B] close={accepted:?} read={readback:?} stale={stale:?} writable={reopen:?}"
+    ));
+    if accepted.is_err() || readback.is_ok() || reopen.is_ok() {
+        return Err(Errno::Failed);
+    }
+    Ok(())
 }

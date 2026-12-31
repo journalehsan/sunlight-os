@@ -13,6 +13,9 @@ use sunlight_ipc::vfs_rpc::{
     retention::{wire, Receipt, Scope},
 };
 
+#[cfg(feature = "vfs-c1e2-test")]
+static DENIED_OWNER: spin::Mutex<Option<Caller>> = spin::Mutex::new(None);
+
 type BackingHold<Device> = (Caller, u64, crate::open::File<Device>, alloc::vec::Vec<u8>);
 
 static QT27_ACKS: spin::Mutex<([Option<(Registration, Caller, u64)>; 4], bool)> =
@@ -230,6 +233,17 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
     /// established descriptions. Only the distinct copied FileOwnerRetired event
     /// delivers exit/exec teardown; local adapters must authenticate it likewise.
     pub fn retire_file_owner(&mut self, caller: Caller) {
+        #[cfg(feature = "vfs-c1e2-test")]
+        let denial = if option_env!("SUNLIGHT_VFS_LIFECYCLE_TEST") == Some("1")
+            && DENIED_OWNER.lock().take_if(|owner| *owner == caller).is_some()
+        {
+            let before = self.file_census();
+            sunlight_libc::alloc::qualify_teardown_denial(true);
+            let denied = alloc::vec::Vec::<u8>::new().try_reserve(1).is_err();
+            Some((before, denied))
+        } else {
+            None
+        };
         for entry in self.entries.iter_mut().flatten() {
             #[cfg(feature = "vfs-d1b-test")]
             let before = entry.files.len();
@@ -243,6 +257,15 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
                 entry.registration.epoch,
                 before,
                 entry.files.len(),
+            ));
+        }
+        #[cfg(feature = "vfs-c1e2-test")]
+        if let Some((before, denied)) = denial {
+            sunlight_libc::alloc::qualify_teardown_denial(false);
+            let after = self.file_census();
+            sunlight_ipc::debug_log(&alloc::format!(
+                "[LC-B] owner={} incarnation={} denied={denied} rows={before:?}->{after:?}",
+                caller.pid, caller.incarnation
             ));
         }
     }
@@ -380,6 +403,12 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
             entry
                 .files
                 .bind_shared(receipt.scope().caller, token, owner);
+        }
+        #[cfg(feature = "vfs-c1e2-test")]
+        if option_env!("SUNLIGHT_VFS_LIFECYCLE_TEST") == Some("1")
+            && path == "/mnt/minix-test/lctear" && caller.uid == 0
+        {
+            *DENIED_OWNER.lock() = Some(table_owner.unwrap_or(receipt.scope().caller));
         }
         Ok((token, size))
     }

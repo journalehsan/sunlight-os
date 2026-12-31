@@ -121,6 +121,7 @@ use core::sync::atomic::AtomicU64;
 static FIRST: AtomicU64 = AtomicU64::new(0);
 static SECOND: AtomicU64 = AtomicU64::new(0);
 static COPY_FAILURE: AtomicU64 = AtomicU64::new(0);
+static PERMANENT: AtomicU64 = AtomicU64::new(0);
 static REJECT: AtomicU64 = AtomicU64::new(0);
 
 pub(super) fn opened(request: &[u8], token: u64) {
@@ -131,6 +132,7 @@ pub(super) fn opened(request: &[u8], token: u64) {
         return;
     }
     match req.payload {
+        b"/mnt/minix-test/lcstop" => PERMANENT.store(token, Ordering::Relaxed),
         b"/mnt/minix-test/lca" => FIRST.store(token, Ordering::Relaxed),
         b"/mnt/minix-test/lcb" => SECOND.store(token, Ordering::Relaxed),
         #[cfg(not(test))]
@@ -156,6 +158,9 @@ pub(super) fn fail_copy(token: u64) -> bool {
 }
 
 pub(super) fn reject(token: u64) -> bool {
+    if token != 0 && PERMANENT.load(Ordering::Relaxed) == token {
+        return true;
+    }
     token != 0
         && REJECT
             .compare_exchange(token, 0, Ordering::Relaxed, Ordering::Relaxed)

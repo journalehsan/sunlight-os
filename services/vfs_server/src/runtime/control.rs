@@ -82,6 +82,12 @@ impl Control for CopiedControl {
     fn close_receipt_lost(&mut self) {
         // No subsequent work on an unaccountable registration. Normal image
         // retirement revokes the session and quarantines committed parents.
+        if option_env!("SUNLIGHT_VFS_LIFECYCLE_TEST") == Some("1") {
+            // Give the surviving FD a bounded opportunity to queue a read.
+            for _ in 0..32 {
+                sunlight_libc::yield_now();
+            }
+        }
         sunlight_ipc::debug_log("[VFS] CLOSE receipt refused twice, withdrawing owner");
         sunlight_ipc::ProcessExit::exit(1)
     }

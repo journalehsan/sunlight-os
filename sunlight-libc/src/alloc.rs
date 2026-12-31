@@ -667,7 +667,23 @@ unsafe fn validated_header(
     Some((header, info))
 }
 
+// Single-threaded, isolated VFS qualification only. Deallocation stays live.
+static DENY_TEARDOWN: AtomicBool = AtomicBool::new(false);
+
+#[doc(hidden)]
+pub fn qualify_teardown_denial(enabled: bool) {
+    if option_env!("SUNLIGHT_VFS_LIFECYCLE_TEST") == Some("1") {
+        DENY_TEARDOWN.store(enabled, Ordering::Relaxed);
+    }
+}
+
 unsafe fn allocate(user_size: usize, user_align: usize) -> *mut u8 {
+    if option_env!("SUNLIGHT_VFS_LIFECYCLE_TEST") == Some("1")
+        && DENY_TEARDOWN.load(Ordering::Relaxed)
+    {
+        FAILED_ALLOCATION_COUNT.fetch_add(1, Ordering::Relaxed);
+        return ptr::null_mut();
+    }
     let Some((backing_size, backing_align, user_offset)) = allocation_layout(user_size, user_align)
     else {
         FAILED_ALLOCATION_COUNT.fetch_add(1, Ordering::Relaxed);

@@ -1128,6 +1128,18 @@ pub(crate) fn settle_retired() {
     for test in slot.iter_mut() {
         settle_parent(test);
     }
+    #[cfg(feature = "vfs_c2j3a_candidate")]
+    if option_env!("SUNLIGHT_VFS_LIFECYCLE_TEST") == Some("1")
+        && slot.iter().any(|test| test.recovery_required && test.binding.is_none())
+    {
+        static REPORTED: core::sync::atomic::AtomicBool = core::sync::atomic::AtomicBool::new(false);
+        if !REPORTED.swap(true, core::sync::atomic::Ordering::Relaxed) {
+            drop(slot);
+            let settled = shutdown_inventory("after-loss", true);
+            crate::serial_println!("[LC-B] clean_shutdown_eligible={settled}");
+            return;
+        }
+    }
     #[cfg(feature = "vfs_c2j1a_native_test")]
     if FIXTURE_REAPED.load(core::sync::atomic::Ordering::Acquire) == 0b111
         && slot.len() == 2
