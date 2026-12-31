@@ -277,8 +277,18 @@ impl<const N: usize, Device: BlockDevice> Table<N, Device> {
         file: File<Device>,
         access: Access,
     ) -> Result<u64, FsError> {
+        self.insert_with(owner, file, access, Arc::try_new)
+    }
+
+    fn insert_with(
+        &mut self,
+        owner: Caller,
+        file: File<Device>,
+        access: Access,
+        allocate: impl FnOnce(Mutex<Description<Device>>) -> Result<Arc<Mutex<Description<Device>>>, alloc::alloc::AllocError>,
+    ) -> Result<u64, FsError> {
         self.capacity()?;
-        let description = Arc::try_new(Mutex::new(Description {
+        let description = allocate(Mutex::new(Description {
             file,
             access,
             offset: 0,

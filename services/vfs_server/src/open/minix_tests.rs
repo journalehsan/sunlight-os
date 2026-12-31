@@ -183,3 +183,31 @@ fn independent_callers_append_dup_and_retirement() {
     shared.lock().unmount(mount).unwrap();
     assert_eq!(shared.lock().minix_open_census(mount), Err(FsError::NotFound));
 }
+
+#[test]
+#[ignore = "uses the Linux MINIX fixture in tools/minix/rw.sh"]
+fn failed_description_allocation_drops_provisional_pin() {
+    const ROOT: &str = "/mnt/minix-test";
+    static SEED: &[RamEntry] = &[
+        RamEntry::dir("/mnt", 0, 0, mode::DIR_755),
+        RamEntry::dir(ROOT, 0, 0, mode::DIR_755),
+    ];
+    let path = std::path::PathBuf::from(std::env::var_os("MINIX_FIXTURES").unwrap());
+    let mut fs = Vfs::<NullDevice>::new();
+    fs.mount_tmpfs("/", Tmpfs::new(SEED)).unwrap();
+    let disk = Disk(std::fs::read(path.join("empty.img")).unwrap());
+    let id = fs.mount_minix_rw(ROOT, 42, Box::new(disk), || 0).unwrap();
+    let shared = Arc::new(Mutex::new(fs));
+    let caller = Caller { pid: 1, incarnation: 2, address_space_generation: 3 };
+    let mut table = Table::<1>::new();
+    for _ in 0..200 {
+        let handle = shared.lock().open(ROOT).unwrap();
+        let file = File::new(shared.clone(), handle);
+        assert_eq!(table.insert_with(caller, file, Access::Read, |_| Err(alloc::alloc::AllocError)),
+            Err(FsError::NoMemory));
+        table.capacity().unwrap();
+        let census = shared.lock().minix_open_census(id).unwrap();
+        assert_eq!((census.mount_handles, census.inode_references), (0, 0));
+    }
+    shared.lock().unmount(id).unwrap();
+}
