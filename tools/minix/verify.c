@@ -132,6 +132,7 @@ int main(int argc, char **argv) {
         int copy = open("proof", O_RDONLY | O_NOFOLLOW);
         require(copy >= 0 && !fstat(copy, &s) && S_ISREG(s.st_mode));
         require(s.st_ino != original && s.st_size == 18 && s.st_nlink == 1);
+        printf("contract proof size=%ld mode=%o uid=%u gid=%u\n", s.st_size, s.st_mode, s.st_uid, s.st_gid);
         require(read(copy, data, sizeof data) == 18 && !memcmp(data, "Sunlight MINIX 02\n", 18));
         ino_t copied = s.st_ino;
         require(!close(copy) && lstat("receipt", &s) == -1 && errno == ENOENT);
