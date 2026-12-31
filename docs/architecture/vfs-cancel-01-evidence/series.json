@@ -1,0 +1,26 @@
+{
+  "batches": [
+    {
+      "epoch": 1,
+      "ordinary_ticks": {
+        "0": 915,
+        "1": 84,
+        "2": 1
+      },
+      "pair_ticks": {
+        "0": 355,
+        "1": 45
+      },
+      "compensation_ticks": {
+        "1": 176,
+        "2": 23,
+        "3": 1
+      },
+      "remounts": 100
+    }
+  ],
+  "remounts": 100,
+  "generation": 2,
+  "build": "a1b1c75c8d1f49d07b2c224eb18f116da9b04f25133668ca96d16ac3c350171a",
+  "serial_sha256": "f744c87949200c3cf03d19f9d0c681595df540c950e24bfc8b30792f5ae23185"
+}

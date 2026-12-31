@@ -1,0 +1,265 @@
+{
+  "milestone": "VFS-CANCEL-01",
+  "start": "4c829c5c9",
+  "hosted_revision": "d75035c20",
+  "candidate": {
+    "version": "0.3.12458-alpha.3",
+    "revision": "52336dab89935e9ff3c21198a6e0946b9c7ae234",
+    "dirty": true,
+    "profile": "alpha-minix",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "6376a5828a5ba44a963002028f8222325e853839866a8339f342da3c642459ff",
+      "boot/sunlight-resources.bin": "4d70db5da3853b2d075b8bd22f72ef31b6cb559e426f4f307c838d1fca75ce98"
+    },
+    "id": "a1b1c75c8d1f49d07b2c224eb18f116da9b04f25133668ca96d16ac3c350171a"
+  },
+  "vm": "a42b197b-c114-4145-bff8-a9fdb7bfb884",
+  "installation": "1431a452-6a67-413b-bf3d-4af52f511d4c",
+  "generation": 2,
+  "partition": "87F4AE80-8AA5-4F51-894F-8EA307C48902",
+  "cache": "directsync",
+  "network": "none",
+  "stopped": true,
+  "experimental": true,
+  "installer_changed": false,
+  "evidence": "vfs-cancel-01-evidence/SHA256SUMS",
+  "final_close_admission": "CLOSED",
+  "resource_accounting_admission": "CLOSED",
+  "native_cancellation_admission": "BLOCKED",
+  "minix_04": "BLOCKED",
+  "accounting": {
+    "preserved": 14,
+    "new": [
+      "pending_requests"
+    ],
+    "gates": {
+      "ownership_matrix": "PASS",
+      "descriptor_accounting": "PASS",
+      "open_descriptions": "PASS",
+      "service_references": "PASS",
+      "pending_requests": "PASS",
+      "cleanup_obligations": "PASS",
+      "mount_inode": "PASS",
+      "controller_buffers": "PASS",
+      "desktop_delta": "PASS",
+      "current_growth": "PASS",
+      "retention": "PASS",
+      "mount_ceiling": "PASS",
+      "endurance": "PASS",
+      "integrity": "PASS",
+      "final_close": "PASS"
+    }
+  },
+  "cancellation": {
+    "request_lifecycle": "PASS",
+    "pre_dispatch": "PASS",
+    "service_execution": "PARTIAL",
+    "device_execution": "NOT_RUN",
+    "operation_completion": "PARTIAL",
+    "durability_completion": "PARTIAL",
+    "reply_lifecycle": "PARTIAL",
+    "detached_completion": "PASS",
+    "resource_settlement": "PASS",
+    "focused_native_endurance": "NOT_RUN",
+    "independent_offline_integrity": "PASS"
+  },
+  "boundaries": {
+    "during_service": "PARTIAL",
+    "device_outstanding": "NOT_RUN",
+    "after_device_before_barrier": "NOT_RUN",
+    "after_barrier_before_reply": "NOT_RUN",
+    "before_reply": "PARTIAL",
+    "after_reply": "PASS",
+    "native_stale_reply": "NOT_RUN",
+    "detached_error": "NOT_RUN"
+  },
+  "hosted": {
+    "target": "x86_64-unknown-linux-gnu",
+    "offline": true,
+    "fd": 25,
+    "registration": 167,
+    "fs": 163,
+    "ipc": 207,
+    "service": 116,
+    "service_minix": 3,
+    "immutable": 4,
+    "writable": 22,
+    "heap": 1,
+    "total": 708
+  },
+  "native": {
+    "sync": {
+      "verified_child_exits": 4,
+      "phases": {
+        "cancelled_before_dispatch": 1,
+        "already_terminal": 2,
+        "detached_then_completed": 1
+      },
+      "unverified_retirements": 0,
+      "unverified_signal_exits": 0,
+      "columns": [
+        "pid",
+        "incarnation",
+        "request",
+        "phase",
+        "detached_errno",
+        "retire_line",
+        "terminal_line",
+        "reply_line",
+        "verification_line"
+      ],
+      "rows": [
+        [
+          48,
+          97,
+          115,
+          "cancelled_before_dispatch",
+          null,
+          14641,
+          14644,
+          null,
+          14657
+        ],
+        [
+          51,
+          100,
+          150,
+          "already_terminal",
+          null,
+          14728,
+          14731,
+          null,
+          14744
+        ],
+        [
+          54,
+          103,
+          179,
+          "already_terminal",
+          null,
+          14815,
+          14818,
+          null,
+          14832
+        ],
+        [
+          57,
+          106,
+          224,
+          "detached_then_completed",
+          0,
+          14903,
+          14906,
+          14913,
+          14920
+        ]
+      ],
+      "generation": 2,
+      "build": "a1b1c75c8d1f49d07b2c224eb18f116da9b04f25133668ca96d16ac3c350171a",
+      "serial_sha256": "f744c87949200c3cf03d19f9d0c681595df540c950e24bfc8b30792f5ae23185"
+    },
+    "source": 4,
+    "parent": 3,
+    "epoch": 1,
+    "lease": 1,
+    "mount_id": 3,
+    "detached": {
+      "pid": 57,
+      "incarnation": 106,
+      "request": 224,
+      "operation": "SYNC",
+      "errno": 0,
+      "child_reaped_line": 14910,
+      "reply_line": 14913,
+      "owner_fds": [
+        114,
+        118,
+        114
+      ],
+      "service_rows_at_retire_and_reap": [
+        2,
+        1
+      ],
+      "service_heap_bytes": [
+        193073,
+        193235,
+        193397,
+        193235,
+        193073
+      ],
+      "detached_slot_sampled": false,
+      "settlement": "PASS"
+    },
+    "ordinary_closes": 1000,
+    "release_pairs": 200,
+    "allocation_injections": 800,
+    "release_children": 50,
+    "cycle_remounts": 100,
+    "resources": {
+      "releases": 102,
+      "ordinary_detaches": 101,
+      "last_id": 300,
+      "remaining": 282,
+      "post_release_bytes": {
+        "192058": 102
+      },
+      "inventory": {
+        "inventory=true owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 108,
+        "inventory=true owner_fds=118 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0": 3,
+        "inventory=true owner_fds=114 worker_fds=0 ipc_calls=2 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 1,
+        "inventory=true owner_fds=118 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0": 1,
+        "inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 97,
+        "inventory=true owner_fds=114 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 5,
+        "inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 50,
+        "inventory=true owner_fds=114 worker_fds=0 ipc_calls=1 ipc_reply_waits=4 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 1,
+        "inventory=false owner_fds=114 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 3,
+        "inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=4 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 1
+      },
+      "controller_bytes": 20480,
+      "sampled_files": {
+        "0/0": 704,
+        "1/1": 260,
+        "2/2": 31
+      },
+      "records": 995,
+      "serial_bytes": 92015,
+      "generation": 2,
+      "build": "a1b1c75c8d1f49d07b2c224eb18f116da9b04f25133668ca96d16ac3c350171a",
+      "serial_sha256": "f744c87949200c3cf03d19f9d0c681595df540c950e24bfc8b30792f5ae23185"
+    },
+    "cold": {
+      "releases": 1,
+      "ordinary_detaches": 1,
+      "last_id": 3,
+      "remaining": 383,
+      "post_release_bytes": {
+        "192058": 1
+      },
+      "inventory": {
+        "inventory=true owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 3,
+        "inventory=true owner_fds=114 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 1,
+        "inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 1
+      },
+      "controller_bytes": 20480,
+      "sampled_files": {
+        "0/0": 39,
+        "1/1": 28
+      },
+      "records": 67,
+      "serial_bytes": 6130,
+      "generation": 2,
+      "build": "a1b1c75c8d1f49d07b2c224eb18f116da9b04f25133668ca96d16ac3c350171a",
+      "serial_sha256": "2a56cf71467cbcf44616606547e77dd8e169bb26f10c66aff38ed9547808c88b"
+    },
+    "payload_hashes_per_inspection": 9,
+    "inspections": 3,
+    "endurance_seconds": 0
+  },
+  "limitations": [
+    "No native device or post-barrier rendezvous",
+    "No native stale reply or detached error injection",
+    "Endurance prerequisites incomplete",
+    "Orderly persistence only",
+    "Historical 2075 bytes unresolved"
+  ]
+}

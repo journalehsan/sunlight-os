@@ -1,0 +1,32 @@
+{
+  "releases": 102,
+  "ordinary_detaches": 101,
+  "last_id": 300,
+  "remaining": 282,
+  "post_release_bytes": {
+    "192058": 102
+  },
+  "inventory": {
+    "inventory=true owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 108,
+    "inventory=true owner_fds=118 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0": 3,
+    "inventory=true owner_fds=114 worker_fds=0 ipc_calls=2 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 1,
+    "inventory=true owner_fds=118 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0": 1,
+    "inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 97,
+    "inventory=true owner_fds=114 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 5,
+    "inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 50,
+    "inventory=true owner_fds=114 worker_fds=0 ipc_calls=1 ipc_reply_waits=4 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 1,
+    "inventory=false owner_fds=114 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 3,
+    "inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=4 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 1
+  },
+  "controller_bytes": 20480,
+  "sampled_files": {
+    "0/0": 704,
+    "1/1": 260,
+    "2/2": 31
+  },
+  "records": 995,
+  "serial_bytes": 92015,
+  "generation": 2,
+  "build": "a1b1c75c8d1f49d07b2c224eb18f116da9b04f25133668ca96d16ac3c350171a",
+  "serial_sha256": "f744c87949200c3cf03d19f9d0c681595df540c950e24bfc8b30792f5ae23185"
+}

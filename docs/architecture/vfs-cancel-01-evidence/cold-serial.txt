@@ -1,0 +1,48 @@
+108:[BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109:[DEV-BUILD] 0.3.12458-alpha.3 6376a5828a5ba44a963002028f8222325e853839866a8339f342da3c642459ff profile=alpha-minix
+111:[DEV-RESOURCES] 4d70db5da3853b2d075b8bd22f72ef31b6cb559e426f4f307c838d1fca75ce98
+13545:[LC-A] ack id=4 token=1 errno=9 compensation=false ticks=1
+14518:[TTY]  cmd: storagectl devices -> id=1 parent=0 start=0 blocks=24576 ops=5 partition=0 layout=2 sector=512 usb=0\nid=2 parent=1 start=2048 blocks=16384 ops=5 partition=1 layout=2 sector=512 usb=0\nid=3 parent=0 start=0 blocks=24576 ops=7 partition=0 layout
+14519:[TTY]  exit: storagectl devices -> 0
+14550:[TTY]  cmd: storagectl mount 4 /mnt/minix-test -> <empty>
+14551:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14566:[MINIX-CENSUS] inventory=true owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+14580:[LC-A] ack id=89 token=22 errno=9 compensation=false ticks=1
+14582:[TTY]  cmd: storagectl minix 4 check -> [MINIX] begin mount=9223372041149743107 source=4\n[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644\n[MINIX] result=Ok(())\n
+14583:[TTY]  exit: storagectl minix 4 check -> 0
+14597:[MINIX-CENSUS] inventory=true owner_fds=114 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+14624:[LC-A] ack id=107 token=27 errno=9 compensation=false ticks=1
+14626:[TTY]  cmd: storagectl minix 4 namecheck -> [MINIX] begin mount=9223372041149743107 source=4\n[MINIX] enumerated and reopened 5 UTF-8 names in /mnt/minix-test/names03a\n[MINIX] result=Ok(())\n
+14627:[TTY]  exit: storagectl minix 4 namecheck -> 0
+14649:[LC-A] ack id=111 token=28 errno=9 compensation=false ticks=1
+14651:[TTY]  cmd: cat /mnt/minix-test/ref -> native
+14652:[TTY]  exit: cat /mnt/minix-test/ref -> 0
+14666:[MINIX-CENSUS] inventory=true owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+14668:[MINIX-CENSUS] rows=0 descriptions=0
+14669:[MINIX-CENSUS] pre-release id=3 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+14670:[MINIX-CENSUS] opens id=3 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+14671:[MINIX-CENSUS] before barrier id=3 Ok(Diagnostics { fenced: false, barriers: [0, 0, 0, 0, 0, 0, 1, 0, 0, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+14672:[VFS-N1O] settled lease=1 pending=0 mapping_users=0 queue=0x10c2000 bounce=0x10c6000 retained_bytes=20480
+14673:[VFS-N1O] released lease=1
+14674:[MINIX-CENSUS] post-release id=3 shutdown=false global_handles=4 heap=192058
+14675:[MINIX-CENSUS] after barrier id=3 Some(Diagnostics { fenced: false, barriers: [0, 0, 0, 0, 0, 0, 1, 0, 1, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+14677:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+14688:[TTY]  cmd: storagectl minix 4 detach -> [MINIX] begin mount=9223372041149743107 source=4\n[MINIX] result=Ok(())\n
+14689:[TTY]  exit: storagectl minix 4 detach -> 0
+14703:[MINIX-CENSUS] inventory=true owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+14713:[TTY]  cmd: storagectl mounts -> <empty>
+14714:[TTY]  exit: storagectl mounts -> 0
+14715:[TTY]  cmd: shutdown -> Requesting orderly shutdown
+14716:[SHUTDOWN] guest_requested at_ms=37210
+14718:[SHUTDOWN] guest_received at_ms=37600
+14721:[SHUTDOWN] kernel_entry at_ms=37600
+14722:[VFS-SHUTDOWN] before descriptions=0 refs=0
+14723:[VFS-SHUTDOWN] before parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+14724:[SHUTDOWN] storage_dispatch at_ms=37600
+14725:[VFS-SHUTDOWN] service settlement complete
+14727:[SHUTDOWN] kernel_entry at_ms=37610
+14728:[SHUTDOWN] storage_reply at_ms=37610 errno=0
+14729:[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+14730:[VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+14731:[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+14737:[SHUTDOWN] acpi_s5 at_ms=37610

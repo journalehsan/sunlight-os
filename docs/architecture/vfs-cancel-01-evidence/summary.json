@@ -1,0 +1,70 @@
+{
+  "verified_child_exits": 4,
+  "phases": {
+    "cancelled_before_dispatch": 1,
+    "already_terminal": 2,
+    "detached_then_completed": 1
+  },
+  "unverified_retirements": 0,
+  "unverified_signal_exits": 0,
+  "columns": [
+    "pid",
+    "incarnation",
+    "request",
+    "phase",
+    "detached_errno",
+    "retire_line",
+    "terminal_line",
+    "reply_line",
+    "verification_line"
+  ],
+  "rows": [
+    [
+      48,
+      97,
+      115,
+      "cancelled_before_dispatch",
+      null,
+      14641,
+      14644,
+      null,
+      14657
+    ],
+    [
+      51,
+      100,
+      150,
+      "already_terminal",
+      null,
+      14728,
+      14731,
+      null,
+      14744
+    ],
+    [
+      54,
+      103,
+      179,
+      "already_terminal",
+      null,
+      14815,
+      14818,
+      null,
+      14832
+    ],
+    [
+      57,
+      106,
+      224,
+      "detached_then_completed",
+      0,
+      14903,
+      14906,
+      14913,
+      14920
+    ]
+  ],
+  "generation": 2,
+  "build": "a1b1c75c8d1f49d07b2c224eb18f116da9b04f25133668ca96d16ac3c350171a",
+  "serial_sha256": "f744c87949200c3cf03d19f9d0c681595df540c950e24bfc8b30792f5ae23185"
+}

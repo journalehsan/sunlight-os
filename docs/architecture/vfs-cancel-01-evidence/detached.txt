@@ -1,0 +1,95 @@
+14844:[TTY]  exit: storagectl minix 4 killone -> 0
+14857:[VFS-ACCT] storage=0 heap=193073->193073 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+14858:[MINIX-CENSUS] inventory=true owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+14860:[VFS-ACCT] storage=0 heap=193073->193073 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+14863:[NATIVE-GROUP] terminal pid=55 incarnation=104 vm=126 code=0 reason=exit
+14866:[SCHED] process_reaped pid=55 name='storagectl' user_frames=44 page_tables=8 swap_blocks=0 ipc_cleared=0
+14871:[TTY]  exit: storagectl mounts -> 0
+14884:[VFS-ACCT] storage=0 heap=193073->193073 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+14885:[MINIX-CENSUS] inventory=true owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+14886:[MINIX] begin mount=9223372041149743107 source=4
+14887:[VFS-ACCT] file=0 heap=193073->193235 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+14898:[VFS-ACCT] storage=0 heap=193235->193235 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+14899:[MINIX-CENSUS] inventory=true owner_fds=118 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+14900:[MINIX] begin mount=9223372041149743107 source=4
+14901:[VFS-ACCT] file=0 heap=193235->193397 names=170 sessions=0/0 files=2/2 mounts=3 budget=320
+14903:[MINIX-SYNC] retire pid=57 incarnation=106 id=224 dispatched=true replied=false
+14904:[LC-B] retire pid=57 denied=true service=(2, 2)
+14906:[NATIVE-GROUP] terminal pid=57 incarnation=106 vm=130 code=137 reason=signal(SIGKILL)
+14909:[LC-B] reap pid=57 denied=true service=(1, 1)
+14910:[SCHED] process_reaped pid=57 name='storagectl' user_frames=44 page_tables=8 swap_blocks=0 ipc_cleared=0
+14913:[MINIX-SYNC] settled pid=57 incarnation=106 id=224 errno=0
+14914:[VFS-ACCT] retain=0 heap=193397->193235 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+14915:[LC-A] ack id=226 token=32 errno=0 compensation=false ticks=0
+14916:[VFS-ACCT] file=6 heap=193235->193073 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+14917:[VFS-ACCT] file=0 heap=193073->193235 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+14918:[LC-A] ack id=229 token=34 errno=0 compensation=false ticks=0
+14919:[VFS-ACCT] file=6 heap=193235->193073 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+14920:[MINIX] interrupted child=57 status=137 data_verified
+14921:[MINIX] result=Ok(())
+14924:[NATIVE-GROUP] terminal pid=56 incarnation=105 vm=128 code=0 reason=exit
+14927:[SCHED] process_reaped pid=56 name='storagectl' user_frames=108 page_tables=10 swap_blocks=0 ipc_cleared=0
+14932:[TTY]  exit: storagectl minix 4 killone -> 0
+14948:[VFS-ACCT] storage=0 heap=193073->193073 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+14949:[MINIX-CENSUS] inventory=true owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+14951:[VFS-ACCT] storage=0 heap=193073->193073 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+14954:[NATIVE-GROUP] terminal pid=58 incarnation=107 vm=132 code=0 reason=exit
+14957:[SCHED] process_reaped pid=58 name='storagectl' user_frames=44 page_tables=8 swap_blocks=0 ipc_cleared=0
+14962:[TTY]  exit: storagectl mounts -> 0
+14974:[MINIX-FD] pid=1 parent=0 fds=3
+14975:[MINIX-FD] pid=3 parent=0 fds=3
+14976:[MINIX-FD] pid=4 parent=0 fds=3
+14977:[MINIX-FD] pid=6 parent=1 fds=3
+14978:[MINIX-FD] pid=7 parent=1 fds=3
+14979:[MINIX-FD] pid=8 parent=1 fds=3
+14980:[MINIX-FD] pid=11 parent=1 fds=3
+14981:[MINIX-FD] pid=12 parent=1 fds=3
+14982:[MINIX-FD] pid=13 parent=1 fds=3
+14983:[MINIX-FD] pid=14 parent=12 fds=3
+14984:[MINIX-FD] pid=15 parent=1 fds=3
+14985:[MINIX-FD] pid=16 parent=12 fds=3
+14986:[MINIX-FD] pid=17 parent=1 fds=3
+14987:[MINIX-FD] pid=18 parent=12 fds=3
+14988:[MINIX-FD] pid=19 parent=1 fds=3
+14989:[MINIX-FD] pid=20 parent=12 fds=3
+14990:[MINIX-FD] pid=21 parent=1 fds=3
+14991:[MINIX-FD] pid=22 parent=12 fds=3
+14992:[MINIX-FD] pid=23 parent=1 fds=3
+14993:[MINIX-FD] pid=25 parent=1 fds=3
+14994:[MINIX-FD] pid=24 parent=12 fds=3
+14995:[MINIX-FD] pid=26 parent=12 fds=3
+14996:[MINIX-FD] pid=27 parent=1 fds=3
+14997:[MINIX-FD] pid=28 parent=12 fds=3
+14998:[MINIX-FD] pid=29 parent=1 fds=3
+14999:[MINIX-FD] pid=30 parent=12 fds=3
+15000:[MINIX-FD] pid=31 parent=12 fds=3
+15001:[MINIX-FD] pid=32 parent=12 fds=3
+15002:[MINIX-FD] pid=34 parent=12 fds=3
+15003:[MINIX-FD] pid=35 parent=12 fds=3
+15004:[MINIX-FD] pid=36 parent=12 fds=3
+15005:[MINIX-FD] pid=37 parent=12 fds=3
+15006:[MINIX-FD] pid=38 parent=12 fds=3
+15007:[MINIX-FD] pid=39 parent=12 fds=3
+15008:[MINIX-FD] pid=40 parent=12 fds=3
+15009:[MINIX-FD] pid=41 parent=12 fds=3
+15010:[MINIX-FD] pid=42 parent=38 fds=3
+15011:[MINIX-FD] pid=59 parent=42 fds=3
+15012:[MINIX-FD] pid=57 parent=56 fds=0
+15015:[NATIVE-GROUP] terminal pid=59 incarnation=108 vm=134 code=0 reason=exit
+15018:[SCHED] process_reaped pid=59 name='storagectl' user_frames=44 page_tables=8 swap_blocks=0 ipc_cleared=0
+15023:[TTY]  exit: storagectl devices -> 0
+15036:[VFS-ACCT] storage=0 heap=193073->193073 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+15037:[MINIX-CENSUS] inventory=true owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+15038:[MINIX] begin mount=9223372041149743107 source=4
+15039:[MINIX-CENSUS] rows=0 descriptions=0
+15040:[MINIX-CENSUS] pre-release id=3 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+15041:[MINIX-CENSUS] opens id=3 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+15042:[MINIX-CENSUS] before barrier id=3 Ok(Diagnostics { fenced: false, barriers: [4, 20, 16, 8, 0, 8, 1, 70, 0, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+15043:[VFS-N1O] settled lease=1 pending=0 mapping_users=0 queue=0x10c2000 bounce=0x10c6000 retained_bytes=20480
+15044:[VFS-N1O] released lease=1
+15045:[MINIX-CENSUS] post-release id=3 shutdown=false global_handles=4 heap=192058
+15046:[MINIX-CENSUS] after barrier id=3 Some(Diagnostics { fenced: false, barriers: [4, 20, 16, 8, 0, 8, 1, 70, 1, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+15047:[VFS-ACCT] storage=0 heap=193073->192058 names=170 sessions=0/0 files=0/0 mounts=2 budget=383
+15048:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+15049:[MINIX] result=Ok(())
+15052:[NATIVE-GROUP] terminal pid=60 incarnation=109 vm=136 code=0 reason=exit

@@ -1,0 +1,24 @@
+{
+  "releases": 1,
+  "ordinary_detaches": 1,
+  "last_id": 3,
+  "remaining": 383,
+  "post_release_bytes": {
+    "192058": 1
+  },
+  "inventory": {
+    "inventory=true owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 3,
+    "inventory=true owner_fds=114 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 1,
+    "inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 1
+  },
+  "controller_bytes": 20480,
+  "sampled_files": {
+    "0/0": 39,
+    "1/1": 28
+  },
+  "records": 67,
+  "serial_bytes": 6130,
+  "generation": 2,
+  "build": "a1b1c75c8d1f49d07b2c224eb18f116da9b04f25133668ca96d16ac3c350171a",
+  "serial_sha256": "2a56cf71467cbcf44616606547e77dd8e169bb26f10c66aff38ed9547808c88b"
+}

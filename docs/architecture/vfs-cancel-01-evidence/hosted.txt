@@ -1,0 +1,38 @@
+rustc 1.98.0-nightly (8954863c8 2026-06-05)
+binary: rustc
+commit-hash: 8954863c81df429ebf96ea38a16c76f209995833
+commit-date: 2026-06-05
+host: x86_64-unknown-linux-gnu
+release: 1.98.0-nightly
+LLVM version: 22.1.6
+QEMU emulator version 11.2.0
+Copyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers
+c77b9ab4e8ce05f12639131a4cf7590452a14aff7d16d31192e03d9481c2b0dc  empty.img
+ba02249910d1936e7586660aa18704df54788af9b5aeaf7d72fae12b17f86448  reference.img
+fd
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+core
+empty.img: OK
+reference.img: OK
+test result: ok. 163 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 207 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 116 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 116 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 68.08s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+MINIX_INTEROP_OK
+empty.img: OK
+reference.img: OK
+reg-ok
+test ipc::vfs_registration::file::tests::backing_late_completion_after_caller_retirement_or_timeout ... ok
+test ipc::vfs_registration::file::tests::cancelled_mapping_read_rejects_late_reply_and_preserves_exact_close ... ok
+test ipc::vfs_registration::file::tests::detached_sync_error_after_deadline_settles_only_the_exact_request ... ok
+test ipc::vfs_registration::file::tests::expired_queued_sync_cannot_complete_a_later_sync_on_the_same_token ... ok
+test ipc::vfs_registration::file::tests::final_exit_waits_for_accepted_sync_before_retiring_files ... ok
+test ipc::vfs_registration::file::tests::lifecycle_tests::refused_orphan_receipt_withdraws_without_reexecuting_close ... ok
+test ipc::vfs_registration::file::tests::lifecycle_tests::retirement_during_io_and_reply ... ok
+test ipc::vfs_registration::file::tests::undelivered_close_survives_issuer_exit_once ... ok
+test result: ok. 167 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.38s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
