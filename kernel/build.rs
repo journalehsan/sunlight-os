@@ -749,6 +749,7 @@ fn main() {
         if env::var_os("CARGO_FEATURE_BOOT_RESOURCES").is_some() {
             features.push_str(",boot-resources");
             println!("cargo:rerun-if-env-changed=SUNLIGHT_MINIX_RW");
+            println!("cargo:rerun-if-env-changed=SUNLIGHT_STORAGE_TRACE");
             println!("cargo:rerun-if-env-changed=SUNLIGHT_VFS_LIFECYCLE_TEST");
             println!("cargo:rerun-if-env-changed=SUNLIGHT_MINIX_TEST_IMAGE");
             if let Some(image) = env::var_os("SUNLIGHT_MINIX_TEST_IMAGE") {

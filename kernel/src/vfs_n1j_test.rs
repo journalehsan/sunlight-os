@@ -1034,6 +1034,18 @@ pub(crate) fn native_block(
         }
         _ => return Err(Error::Unauthorized),
     }
+    // Only after typed retirement, purpose-independent barrier verification
+    // (for FLUSH), and successful lease completion. No release-flush credit.
+    if matches!(op, 0x102 | 0x103) {
+        if let Some(n) = sunlight_ipc::vfs_rpc::storage_trace::completed() {
+            if let Some(id) = probe.previous {
+                crate::serial_println!(
+                    "[SC] device {n} {} {} {generation} {op} {} {}",
+                    binding.registration.epoch, test.physical.id, id.queue_incarnation, id.generation
+                );
+            }
+        }
+    }
     Ok(0)
 }
 

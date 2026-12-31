@@ -60,6 +60,13 @@ impl Device {
     }
 }
 
+fn observe_completion(lease: u64, op: u64) {
+    use sunlight_ipc::vfs_rpc::storage_trace;
+    if let Some(n) = storage_trace::completed() {
+        storage_trace::emit(format_args!("[SC] return {n} {lease} {op}"));
+    }
+}
+
 impl BlockDevice for Device {
     fn write_rejected(&self, error: BlockError) -> bool {
         matches!(error, BlockError::OutOfRange | BlockError::Unsupported)
@@ -119,7 +126,9 @@ impl BlockDevice for Device {
                 .map_err(|_| BlockError::Io)?;
             return volume.write(lba, bytes).map_err(|_| BlockError::Uncertain);
         }
-        self.sector(0x102, bytes.as_ptr() as u64, lba)
+        self.sector(0x102, bytes.as_ptr() as u64, lba)?;
+        observe_completion(self.lease.0, 0x102);
+        Ok(())
     }
 
     fn flush(&mut self) -> Result<(), BlockError> {
@@ -132,7 +141,9 @@ impl BlockDevice for Device {
                 .map_err(|_| BlockError::Io)?;
             return volume.flush().map_err(|_| BlockError::Uncertain);
         }
-        self.lease.control(0x103).map_err(|_| BlockError::Io)
+        self.lease.control(0x103).map_err(|_| BlockError::Io)?;
+        observe_completion(self.lease.0, 0x103);
+        Ok(())
     }
 
     fn block_count(&self) -> u64 {

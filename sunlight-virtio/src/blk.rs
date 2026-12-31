@@ -25,6 +25,11 @@ const VIRTIO_BLK_T_IN: u32 = 0;
 const VIRTIO_BLK_T_OUT: u32 = 1;
 const VIRTIO_BLK_T_FLUSH: u32 = 4;
 const VIRTIO_BLK_F_FLUSH: u32 = 1 << 9;
+
+fn legacy_features(offered: u32) -> u32 {
+    offered & ((1 << 1) | (1 << 5) | (1 << 6) | VIRTIO_BLK_F_FLUSH)
+}
+
 // virtio-blk status: OK
 const VIRTIO_BLK_S_OK: u8 = 0;
 
@@ -163,7 +168,7 @@ impl VirtioBlk {
         // negotiated the stable-media barrier required by persistent state.
         let features = inl(io_base + REG_DEVICE_FEATURES);
         // Explicitly implemented: SIZE_MAX, RO, BLK_SIZE and FLUSH only.
-        let accepted_features = features & ((1 << 1) | (1 << 5) | (1 << 6) | VIRTIO_BLK_F_FLUSH);
+        let accepted_features = legacy_features(features);
         outl(io_base + REG_DRIVER_FEATURES, accepted_features);
 
         // Legacy virtio-blk device-specific configuration starts at 0x14
@@ -977,6 +982,16 @@ unsafe impl Send for VirtioBlk {}
 
 #[cfg(test)]
 mod ownership_tests {
+    #[test]
+    fn legacy_flush_is_independent_of_configurable_writeback() {
+        const CONFIG_WCE: u32 = 1 << 11;
+        assert_eq!(legacy_features(CONFIG_WCE), 0);
+        assert_eq!(legacy_features(0), 0);
+        assert_eq!(legacy_features(512), 512);
+        assert_eq!(legacy_features(512 | CONFIG_WCE), 512);
+        assert_eq!(legacy_features(u32::MAX), 0x262);
+    }
+
     use super::*;
 
     #[test]

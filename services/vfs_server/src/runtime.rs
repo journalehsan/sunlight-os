@@ -954,7 +954,17 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
         if request.registration != authenticated {
             return None;
         }
+        use sunlight_ipc::vfs_rpc::storage_trace;
+        let before = storage_trace::position();
         let reply = |errno: u64, result0: u64, result1: u64, payload: &[u8]| {
+            let after = storage_trace::position();
+            // The final sample may straddle saturation. Never claim its tail.
+            if before < after && after < storage_trace::LIMIT {
+                storage_trace::emit(format_args!(
+                    "[SC] fs {} {} {} {before} {after} {errno} {result0}",
+                    authenticated.epoch, request.request_id, request.op
+                ));
+            }
             let reply = api::Reply {
                 registration: authenticated,
                 caller: request.caller,

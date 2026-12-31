@@ -894,6 +894,10 @@ impl Runtime {
         sched.processes[idx].state = ProcessState::BlockedOnIpc;
         #[cfg(feature = "vfs_wake_trace")]
         record(Stage::Queued, request_id, identity.caller.pid, identity.registration.epoch);
+        if trace_storage(op, request_id) {
+            crate::serial_println!("[SC] admit {} {request_id} {op} {} {}",
+                identity.registration.epoch, identity.caller.pid, identity.caller.incarnation);
+        }
         Ok(())
     }
 
@@ -1566,6 +1570,10 @@ impl Runtime {
         }
         #[cfg(feature = "cpu_accounting_diag")]
         crate::telemetry::vfs_activity::completed(reply.caller.pid, reply.op);
+        if trace_storage(reply.op, reply.request_id) {
+            crate::serial_println!("[SC] publish {} {} {} {}",
+                registration.epoch, reply.request_id, reply.op, reply.errno);
+        }
         if self.file_publications[slot].as_ref().unwrap().detached {
             if option_env!("SUNLIGHT_MINIX_RW") == Some("1") && reply.op == api::SYNC
                 && self.file_publications[slot].as_ref().unwrap().identity.uid == 0
@@ -1738,6 +1746,10 @@ impl Runtime {
                 registration_epoch: publication.identity.registration.epoch,
                 payload: alloc::vec::Vec::new(),
             });
+        }
+        if trace_storage(op, publication.id) {
+            crate::serial_println!("[SC] take {} {} {op}",
+                publication.identity.registration.epoch, publication.id);
         }
         let reply = api::Reply::decode(&publication.buffer).ok()?;
         Some(FileCompletion {
@@ -1962,6 +1974,11 @@ impl Runtime {
             publication.woken = true;
         }
     }
+}
+
+fn trace_storage(op: u64, id: u64) -> bool {
+    sunlight_ipc::vfs_rpc::storage_trace::enabled()
+        && id <= 1024 && matches!(op, api::WRITE | api::SYNC | api::DIR_SYNC)
 }
 
 fn private_caller_authorized(idx: usize, sched: &Scheduler) -> bool {

@@ -23,6 +23,7 @@ pub mod context;
 mod desktop_contract_tests;
 #[path = "vfs_rpc/file_transport.rs"]
 pub mod file_transport;
+pub mod storage_trace;
 #[path = "vfs_rpc/lifecycle.rs"]
 pub mod lifecycle;
 #[path = "vfs_rpc/pending_table.rs"]
