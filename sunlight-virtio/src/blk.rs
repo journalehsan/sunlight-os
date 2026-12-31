@@ -1311,6 +1311,40 @@ mod ownership_tests {
         assert!(q.0 == before);
     }
     #[test]
+    fn device_unsupported_preserves_submission_and_mutation_uncertainty() {
+        use sunlight_block::BlockError;
+
+        for operation in [Operation::Read, Operation::Write, Operation::Flush] {
+            let (mut q, mut r) = fixture();
+            let mut d = device(&mut q, &mut r);
+            let mut output = [0x91; 512];
+            d.injection = Some((1, 0, 1, 2, false));
+            let result = unsafe {
+                match operation {
+                    Operation::Read => d.read_typed(0, &mut output),
+                    Operation::Write => d.write_typed(0, &[9; 512]),
+                    Operation::Flush => d.flush_typed(),
+                }
+            };
+            assert_eq!(output, [0x91; 512]);
+            assert_eq!(result.source, StatusSource::DeviceStatus(2));
+            assert_eq!(result.completion, Completion::Unsupported);
+            assert!(result.request.is_some());
+            assert_eq!(result.completed, Amount::Unknown);
+            assert_eq!(d.ownership(), Ownership::Retired);
+            assert_eq!(d.outstanding(), None);
+            assert_eq!(d.mapping_users(), Some(0));
+            if operation == Operation::Read {
+                assert_eq!(result.legacy(), Err(BlockError::Unsupported));
+                assert_eq!(d.first_uncertain(), None);
+            } else {
+                assert_eq!(result.legacy(), Err(BlockError::Uncertain));
+                assert_eq!(d.first_uncertain(), Some(result));
+            }
+        }
+    }
+
+    #[test]
     fn t9_failed_flush_preserves_write_uncertainty() {
         let (mut q, mut r) = fixture();
         let mut d = device(&mut q, &mut r);
