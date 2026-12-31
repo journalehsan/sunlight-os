@@ -1797,10 +1797,9 @@ impl<D: BlockDevice> Vfs<D> {
         if mount.open_handles != 0 {
             return Err(FsError::Busy);
         }
-        #[cfg(any(not(target_os = "none"), feature = "attachment-transactions"))]
+        // Volatile attachments have no persistent directory barrier. In
+        // particular the native attachment build must not shadow this test.
         let volatile = matches!(mount.fs, FsNode::Ram(_));
-        #[cfg(target_os = "none")]
-        let volatile = false;
         // Keep the complete mount/cache installed on any barrier failure.
         let mut diagnostics = None;
         if let FsNode::Minix(fs) = &mut mount.fs {

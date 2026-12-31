@@ -1231,7 +1231,7 @@ impl RetainedStorage {
                         owner,
                         |error| storage_errno(error.into()),
                         |id| {
-                            let token = mount_token(id).expect("validated epoch and u16 mount tag");
+                            let token = mount_token(id).expect("validated epoch and nonzero u32 mount ID");
                             Self::unmount(
                                 namespace,
                                 registration.epoch,
