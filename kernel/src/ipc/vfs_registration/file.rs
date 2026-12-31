@@ -519,7 +519,13 @@ impl Runtime {
         };
         if let Some(slot) = self.caller_publication(caller) {
             let publication = self.file_publications[slot].as_ref().unwrap();
-            return matches(publication).then_some(slot);
+            // Withdrawal wakes the issuer with a local failure. Consume that
+            // result even though the old registration cannot admit work.
+            // Never hand the retired continuation to a related caller.
+            let terminal = publication.failed && publication.replied
+                && publication.cleanup.is_none() && publication.op != api::ACQUIRE_BACKING
+                && publication.op == op && publication.writev_fd == writev_fd;
+            return (matches(publication) || terminal).then_some(slot);
         }
         let mut related = self.file_publications.iter().enumerate().filter(|(_, p)| {
             p.as_ref().is_some_and(|p| {

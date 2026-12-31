@@ -323,7 +323,11 @@ fn withdrawal_wakes_the_exact_waiter_and_invalidates_the_old_epoch() {
             rt.wake_file_callers(&mut sched);
             assert_eq!(sched.processes[0].state, ProcessState::Ready);
             assert_eq!(rt.reply_file(reg, &late, &mut sched), Err(Error::Identity));
-            assert_eq!(rt.take_file(identity.caller, api::SYNC).unwrap().errno, 5);
+            assert!(rt.continuation_slot(identity.caller, api::READ, None).is_none());
+            let sibling = Caller { pid: identity.caller.pid + 1, ..identity.caller };
+            assert!(rt.continuation_slot(sibling, api::SYNC, None).is_none());
+            let slot = rt.continuation_slot(identity.caller, api::SYNC, None).unwrap();
+            assert_eq!(rt.take_file_at(slot, api::SYNC).unwrap().errno, 5);
             assert!(rt.take_file(identity.caller, api::SYNC).is_none());
             let next = rt.register(reg.owner).unwrap();
             assert!(next.epoch > reg.epoch);

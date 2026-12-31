@@ -1202,6 +1202,12 @@ fn settle_parent(test: &mut Qualification) {
                 test.queue.as_u64(), test.bounce.as_u64(), (QUEUE_PAGES + 1) * 4096
             );
         }
+        #[cfg(vfs_teardown_denial)]
+        if test.probe.authority.recovery_required() {
+            let result = test.probe.authority.bind_registration(binding.registration);
+            assert_eq!(result, Err(Error::Fenced));
+            crate::serial_println!("[LC-B] parent={} after drain rebind=fenced", test.physical.id);
+        }
         test.binding = None;
         #[cfg(feature = "vfs_c2j1a_native_test")]
         crate::serial_println!(
