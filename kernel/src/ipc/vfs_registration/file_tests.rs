@@ -65,6 +65,73 @@ fn parked_write_and_sync_outlive_opener_retirement() {
 }
 
 #[test]
+fn expired_queued_sync_cannot_complete_a_later_sync_on_the_same_token() {
+    let (mut runtime, mut sched, identity) = setup();
+    let reg = identity.registration;
+    let sync = || FileOperation::Sync { token: 119, allow_volatile: false };
+    runtime.publish_file(identity, sync(), None, &mut sched).unwrap();
+    let slot = runtime.pullable_file(reg).unwrap();
+    let old = runtime.file_publications[slot].as_ref().unwrap().id;
+    sched.global_tick += TIMEOUT_TICKS;
+    runtime.expire_files(sched.global_tick);
+    assert_eq!(runtime.pullable_file(reg), None);
+    runtime.wake_file_callers(&mut sched);
+    assert_eq!(sched.processes[0].state, ProcessState::Ready);
+    sched.processes[0].state = ProcessState::Running;
+    assert_eq!(runtime.take_file(identity.caller, api::SYNC).unwrap().errno, 5);
+    assert!(runtime.take_file(identity.caller, api::SYNC).is_none());
+
+    runtime.publish_file(identity, sync(), None, &mut sched).unwrap();
+    let mut frame = [0; api::FRAME_BYTES];
+    let id = runtime.next_file(reg, &mut frame).unwrap().unwrap();
+    assert_ne!(id, old);
+    let stale = reply_frame(identity, old, api::SYNC, 0, 0, &[]);
+    assert_eq!(runtime.reply_file(reg, &stale, &mut sched), Err(Error::Identity));
+    assert!(runtime.take_file(identity.caller, api::SYNC).is_none());
+    let reply = reply_frame(identity, id, api::SYNC, 0, 0, &[]);
+    runtime.reply_file(reg, &reply, &mut sched).unwrap();
+    runtime.expire_files(sched.global_tick + TIMEOUT_TICKS);
+    assert_eq!(runtime.take_file(identity.caller, api::SYNC).unwrap().errno, 0);
+    assert!(runtime.file_publications.iter().all(Option::is_none));
+}
+
+#[test]
+fn detached_sync_error_after_deadline_settles_only_the_exact_request() {
+    let (mut runtime, mut sched, identity) = setup();
+    let reg = identity.registration;
+    insert_acked_caller(&mut runtime, identity.caller);
+    runtime.publish_file(
+        identity,
+        FileOperation::Sync { token: 119, allow_volatile: false },
+        None,
+        &mut sched,
+    ).unwrap();
+    let mut frame = [0; api::FRAME_BYTES];
+    let id = runtime.next_file(reg, &mut frame).unwrap().unwrap();
+    runtime.retire_process(identity.caller);
+    sched.global_tick += TIMEOUT_TICKS;
+    runtime.expire_files(sched.global_tick);
+    let mut other = identity;
+    other.caller.incarnation += 1;
+    for stale in [
+        reply_frame(other, id, api::SYNC, 5, 0, &[]),
+        reply_frame(identity, id + 1, api::SYNC, 5, 0, &[]),
+        reply_frame(identity, id, api::WRITE, 5, 0, &[]),
+    ] {
+        assert_eq!(runtime.reply_file(reg, &stale, &mut sched), Err(Error::Identity));
+        assert_eq!(runtime.next_control(reg), Ok(None));
+        assert_eq!(runtime.next_file(reg, &mut frame), Ok(None));
+    }
+    let reply = reply_frame(identity, id, api::SYNC, 5, 0, &[]);
+    runtime.reply_file(reg, &reply, &mut sched).unwrap();
+    assert!(runtime.take_file(identity.caller, api::SYNC).is_none());
+    assert!(runtime.file_publications.iter().all(Option::is_none));
+    assert_eq!(runtime.reply_file(reg, &reply, &mut sched), Err(Error::Identity));
+    assert!(matches!(runtime.next_control(reg),
+        Ok(Some(Frame::FileOwnerRetired { caller, .. })) if caller == identity.caller));
+}
+
+#[test]
 fn final_exit_waits_for_accepted_sync_before_retiring_files() {
     let (mut runtime, mut sched, identity) = setup();
     let reg = identity.registration;
