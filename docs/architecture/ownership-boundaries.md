@@ -5,6 +5,12 @@ open descriptions and mount reference checks in the Ring 3 VFS. The native
 syscall boundary authenticates the caller, retains directory receipts and
 copies bounded results. Writable MINIX remains experimental and opt-in.
 
+[MINIX-03B](MINIX-03B.md) retains the final-close publication across queue
+deadlines and failed copyout. The kernel still owns copied-channel lifetime
+and exact caller identity. The Ring 3 owner retains the backend pin, accounts
+for inode references and samples the final barrier after lease settlement.
+Final-close admission and native cancellation qualification remain open.
+
 [HELIOS-PULSE-01A](../apps/HELIOS-PULSE-01A.md) keeps the Pulse wire
 protocol and cookie verification in the session gateway. Sessiond starts
 the embedded helper and provisions the runtime directory through VFS.
