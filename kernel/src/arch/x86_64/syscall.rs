@@ -14041,6 +14041,14 @@ fn sys_close(frame: &mut SyscallFrame) -> u64 {
         return if crate::ipc::close_vfs_service_descriptor(caller, token, epoch, &mut sched, &caps) {
             0
         } else {
+            #[cfg(vfs_teardown_denial)]
+            {
+                let descriptions = crate::process::fd_table::FdTable::service_description_counts();
+                let pending = crate::ipc::vfs_registration::publication_counts();
+                crate::serial_println!(
+                    "[LC-B] stale close token={token} epoch={epoch} service={descriptions:?} slots={pending:?}"
+                );
+            }
             ERR_EIO
         };
     }

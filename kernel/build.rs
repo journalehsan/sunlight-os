@@ -13,6 +13,12 @@ struct EmbeddedBinary<'a> {
 }
 
 fn main() {
+    println!("cargo:rustc-check-cfg=cfg(vfs_teardown_denial)");
+    if cfg!(all(feature = "boot_resources", feature = "vfs_c2j3a_candidate", not(feature = "kernel_heap_profile")))
+        && env::var("SUNLIGHT_VFS_LIFECYCLE_TEST").as_deref() == Ok("1")
+    {
+        println!("cargo:rustc-cfg=vfs_teardown_denial");
+    }
     println!("cargo:rerun-if-env-changed=SUNLIGHT_DEV_INPUTS");
     println!("cargo:rustc-check-cfg=cfg(devvm_apps)");
     if cfg!(feature = "ssh_dev") && env::var_os("SUNLIGHT_DEV_INPUTS").is_some() {

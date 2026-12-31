@@ -2583,6 +2583,8 @@ impl Scheduler {
 
     fn close_owned_ipc_endpoints(&mut self, pid: usize) {
         if let Some(process) = self.processes.iter().find(|p| p.pid == pid) {
+            #[cfg(vfs_teardown_denial)]
+            let _guard = crate::memory::heap::teardown_denial::begin(process, "retire");
             crate::ipc::retire_vfs_process(crate::ipc::vfs_process_identity(process));
         }
         #[cfg(all(debug_assertions, feature = "fastlane_lifecycle_trace"))]
@@ -2758,7 +2760,11 @@ impl Scheduler {
         let timing = cfg!(feature = "timezone_recovery") && name == "timezone_service"
             && self.processes[idx].service_reap_watcher.is_some();
         let cleanup_ns = timing.then(crate::arch::x86_64::shadow_clock::monotonic_now_ns);
-        let leaked_fds = self.processes[idx].fd_table.take_all_handles();
+        let leaked_fds = {
+            #[cfg(vfs_teardown_denial)]
+            let _guard = crate::memory::heap::teardown_denial::begin(&self.processes[idx], "reap");
+            self.processes[idx].fd_table.take_all_handles()
+        };
         #[cfg(feature = "authenticated_cancel_test")]
         crate::capability::exec_retirement_trace::caller_reap(&self.processes[idx], "reap-ready", self.processes[idx].address_space.identity().generation);
         for handle in leaked_fds.into_iter().flatten() {
