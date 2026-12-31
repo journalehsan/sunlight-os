@@ -1,5 +1,11 @@
 # Kernel and user-space ownership
 
+[VFS-LIFECYCLE-01](VFS-LIFECYCLE-01.md) separates kernel release admission
+from service-owned teardown. The [file IPC contract](../ipc/vfs-file-channel.md)
+retains terminal work across caller exit. The controller retires DMA and the
+lease authority records uncertain outcomes. Only Ring 3 decides filesystem
+mutation policy. MINIX-04 remains blocked.
+
 [MINIX-03A](MINIX-03A.md) keeps link inspection, no-replace publication,
 open descriptions and mount reference checks in the Ring 3 VFS. The native
 syscall boundary authenticates the caller, retains directory receipts and

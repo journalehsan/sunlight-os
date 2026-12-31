@@ -1,0 +1,527 @@
+{
+  "milestone": "VFS-LIFECYCLE-01",
+  "status": "PARTIAL",
+  "admission": "BLOCKED",
+  "minix": "experimental",
+  "installer_defaults_changed": false,
+  "base": "bab879799540812123f43059d2188a541f8253ef",
+  "closure_matrix": "d188e8afd",
+  "evidence": "vfs-lifecycle-01-evidence/SHA256SUMS",
+  "environment": {
+    "uuid": "202ad62e-99d5-4b5b-81f9-42dbb70042eb",
+    "installation": "e42cba85-f2e4-458e-9117-fd318902e31a",
+    "test_partuuid": "87F4AE80-8AA5-4F51-894F-8EA307C48902",
+    "cache": "directsync",
+    "network": "none",
+    "guard_read_only": true,
+    "system": "4 GiB qcow2",
+    "test": "8 MiB partition at sector 2048 on raw VirtIO disk"
+  },
+  "changes": {
+    "60a1f861e": [
+      "B1",
+      "B2",
+      "B5"
+    ],
+    "07858402b": [
+      "B1"
+    ],
+    "9d6147fdf": [
+      "B1",
+      "B4"
+    ],
+    "c6966e141": [
+      "B2",
+      "B4"
+    ],
+    "58460eeb5": [
+      "B4",
+      "B5"
+    ],
+    "28a0d511f": [
+      "B1",
+      "B5"
+    ],
+    "e1c671d21": [
+      "B4"
+    ],
+    "58f60fbbd": [
+      "B1",
+      "B2"
+    ],
+    "62e5b5f58": [
+      "B1",
+      "B2"
+    ],
+    "4a4db4b7e": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B5"
+    ]
+  },
+  "hosted": {
+    "core": {
+      "revision": "e1c671d21",
+      "status": "PASS",
+      "passed": 511,
+      "fs": 160,
+      "ipc": 206,
+      "vfs": 115,
+      "fixtures": 3,
+      "immutable": 4,
+      "writable": 22,
+      "heap": 1
+    },
+    "variants": [
+      123,
+      124
+    ],
+    "registration": {
+      "revision": "4a4db4b7e",
+      "ordinary": 162,
+      "fixture_inclusive": 163,
+      "withdrawal_queued": 100,
+      "withdrawal_dispatched": 100,
+      "pid_reuse": 200,
+      "full_compensation": 200,
+      "retirements_per_phase": 200,
+      "phases": [
+        "service read",
+        "inside write",
+        "after write before flush",
+        "after barrier before reply",
+        "after publication",
+        "orphan close"
+      ],
+      "media": "memory"
+    },
+    "fd": {
+      "revision": "62e5b5f58",
+      "passed": 25,
+      "replays": 10,
+      "concurrent_reaper_pairs_per_run": 200
+    },
+    "faults": {
+      "total": 659,
+      "pre_submission": 254,
+      "rejected_inspection_or_reopen": 286,
+      "uncertain": 119,
+      "bytes": {
+        "original_only": 29,
+        "completed_only": 76,
+        "both": 1,
+        "intermediate": 13
+      }
+    },
+    "other_passed": {
+      "block": 78,
+      "compat_linux": 34,
+      "files": 40,
+      "fat": 31,
+      "kernel_mm": 255,
+      "virtio": 36,
+      "libc": 161,
+      "libc_static": 174
+    },
+    "dynamic_libc": {
+      "status": "FAIL",
+      "passed": 163,
+      "failed": 9,
+      "reason": "host mapping syscall stub"
+    },
+    "utilities": {
+      "status": "FAIL",
+      "baseline": "bab879799",
+      "each": {
+        "passed": 198,
+        "failed": 30,
+        "timeout": 8,
+        "ignored": 1
+      },
+      "new_failures": 0,
+      "classification": "utilities.tsv"
+    }
+  },
+  "isolated_kernel": {
+    "status": "PASS",
+    "scope": "one generation 3 boot, isolated runtime, no external service",
+    "saturation": 200,
+    "description_failure": 200,
+    "transfer_failure": 200,
+    "release_while_full": 200,
+    "frame_free_releases": 12800,
+    "copyout_retry": 13000,
+    "stale_ack": 13000,
+    "file_registration_retirement": 100,
+    "pending_at_end": 0,
+    "release_slots": 64,
+    "ordinary_slots": 64,
+    "reserve_bytes": 26112,
+    "scratch_bytes": 4272
+  },
+  "not_run": [
+    "live simultaneous exits during saturation",
+    "native service death with outstanding I/O",
+    "live service hang",
+    "native PID recycling",
+    "complete allocator failure matrix",
+    "native write, metadata, allocation, directory, flush, sync, unmount and orphan errors",
+    "30 minute final mixed workload"
+  ],
+  "external": {
+    "guarded_fat32_publication": "BLOCKED",
+    "ui_text_01a": "PARTIAL",
+    "historical_qcow2_incident": "BLOCKED",
+    "vmware_storage": "BLOCKED",
+    "supplementary_utilities": "FAIL"
+  },
+  "final_candidate": {
+    "version": "0.3.12458-alpha.3",
+    "revision": "58f60fbbd66b63f582d1ad81b491e3cf12d64d0d",
+    "dirty": true,
+    "profile": "alpha-minix",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "092d2c1a2498a8acb3916e92b4781e8f097d3602d438e3bce010308b0a2bc4b3",
+      "boot/sunlight-resources.bin": "4d70db5da3853b2d075b8bd22f72ef31b6cb559e426f4f307c838d1fca75ce98"
+    },
+    "id": "cb3a372e2812fd5f7301c824ff12de2538df3cf9dd6e581edd7b03cff8cec2c0"
+  },
+  "generation": 3,
+  "main_workload": {
+    "descriptor_cycles": 1000,
+    "descriptor_ms": 329770,
+    "independent_children": 100,
+    "remounts": 100,
+    "uid0_copies": 10,
+    "child_exits": 1001,
+    "sync": {
+      "already_terminal": 309,
+      "cancelled_before_dispatch": 394,
+      "detached_then_completed": 168,
+      "no_sync_at_exit": 130
+    },
+    "inventory_histograms": {
+      "fd": {
+        "114": 216,
+        "118": 1103
+      },
+      "worker": {
+        "0": 1319
+      },
+      "refs": {
+        "0": 216,
+        "1": 1103
+      },
+      "detached": {
+        "0": 1319
+      },
+      "closes": {
+        "0": 1319
+      },
+      "pre": {
+        "193247": 100,
+        "193303": 1,
+        "193464": 1
+      },
+      "post": {
+        "192232": 101
+      },
+      "receipts": 101,
+      "settled": 101
+    },
+    "controller_retained_bytes": 20480,
+    "block_delta": {
+      "failed_flush_operations": 0,
+      "failed_rd_operations": 0,
+      "failed_wr_operations": 0,
+      "flush_operations": 79071,
+      "invalid_flush_operations": 0,
+      "invalid_rd_operations": 0,
+      "invalid_wr_operations": 0,
+      "rd_operations": 1306388,
+      "wr_operations": 71503
+    }
+  },
+  "offline": {
+    "fsck_minix": "PASS",
+    "allocation": "PASS",
+    "linux_read": "PASS",
+    "linux_write_disposable": "PASS",
+    "fat_esp": "PASS",
+    "qcow2": "PASS",
+    "cold_read": "PASS",
+    "orderly_sha256": "c4237e92d7970a64662626b51279b811106bcfba04ad292cb427a5d2d087c937",
+    "inodes": 14,
+    "data_zones": 14,
+    "indirect_zones": 0,
+    "allocated_zero_link": 0,
+    "first_cold_session": "PARTIAL",
+    "excluded_interruption": "Host SIGTERM after 64 rounds. Stopped hashes unchanged."
+  },
+  "gates": [
+    {
+      "blocker": "B1",
+      "gate": "Final-close cleanup",
+      "status": "PARTIAL",
+      "scope": "Live saturation with simultaneous exits, backend OOM, interrupted close and missing owner reply"
+    },
+    {
+      "blocker": "B2",
+      "gate": "Resource ownership",
+      "status": "PARTIAL",
+      "scope": "Per-allocation, lease credit and stale-owner attribution"
+    },
+    {
+      "blocker": "B2",
+      "gate": "Resource settlement",
+      "status": "PARTIAL",
+      "scope": "Missing synchronized census and unexplained desktop heap"
+    },
+    {
+      "blocker": "B3",
+      "gate": "Cancellation boundaries",
+      "status": "PARTIAL",
+      "scope": "Native device execution, post-barrier and final-close rendezvous"
+    },
+    {
+      "blocker": "B3",
+      "gate": "Detached completion",
+      "status": "PARTIAL",
+      "scope": "Native error and service loss during detached work"
+    },
+    {
+      "blocker": "B5",
+      "gate": "Request identity",
+      "status": "PARTIAL",
+      "scope": "Native PID reuse, waiter recycling and late old-generation replies"
+    },
+    {
+      "blocker": "B5",
+      "gate": "Independent-process authorization",
+      "status": "PARTIAL",
+      "scope": "Cross-user descriptor handoff, pending request ownership and supplementary groups"
+    },
+    {
+      "blocker": "B4",
+      "gate": "Native storage-error propagation",
+      "status": "PARTIAL",
+      "scope": "Write and metadata faults, publication, cleanup and uncertain completion"
+    },
+    {
+      "blocker": "B4",
+      "gate": "Synchronization error handling",
+      "status": "PARTIAL",
+      "scope": "Native failed flush, SYNC, unmount and settlement"
+    },
+    {
+      "blocker": "B4",
+      "gate": "Offline filesystem integrity",
+      "status": "PASS",
+      "scope": "Orderly partition and ESP, Linux read and disposable write"
+    },
+    {
+      "blocker": "B4",
+      "gate": "Host-image integrity",
+      "status": "PASS",
+      "scope": "Stopped qcow2 checks and unchanged guard"
+    },
+    {
+      "blocker": "B1–B5",
+      "gate": "Final-generation native regression",
+      "status": "PARTIAL",
+      "scope": "List of deterministic cuts incomplete. Sustained run NOT_RUN"
+    }
+  ],
+  "authorization": {
+    "uid": 1000,
+    "denial_processes": 4,
+    "rounds": 128,
+    "chown": "unsupported",
+    "block_delta": {
+      "failed_flush_operations": 0,
+      "failed_rd_operations": 0,
+      "failed_wr_operations": 0,
+      "flush_operations": 1,
+      "invalid_flush_operations": 0,
+      "invalid_rd_operations": 0,
+      "invalid_wr_operations": 0,
+      "rd_operations": 2668,
+      "wr_operations": 0
+    }
+  },
+  "native_read_error": {
+    "status": "PASS",
+    "lba": 2186,
+    "caller_eio": 200,
+    "unchanged_buffers": 200,
+    "terminal_errors": 200,
+    "block_delta": {
+      "failed_flush_operations": 0,
+      "failed_rd_operations": 200,
+      "failed_wr_operations": 0,
+      "flush_operations": 3,
+      "invalid_flush_operations": 0,
+      "invalid_rd_operations": 0,
+      "invalid_wr_operations": 0,
+      "rd_operations": 973,
+      "wr_operations": 0
+    }
+  },
+  "desktop": {
+    "status": "PARTIAL",
+    "histograms": {
+      "fd": {
+        "114": 3,
+        "128": 10
+      },
+      "worker": {
+        "0": 13
+      },
+      "refs": {
+        "0": 13
+      },
+      "detached": {
+        "0": 13
+      },
+      "closes": {
+        "0": 13
+      },
+      "pre": {
+        "193073": 1,
+        "193277": 3
+      },
+      "post": {
+        "192058": 1,
+        "192262": 3
+      },
+      "receipts": 4,
+      "settled": 4
+    },
+    "delta_fds": 14,
+    "delta_heap_bytes_unattributed": 204,
+    "historical_unresolved_bytes": 2075,
+    "block_delta": {
+      "failed_flush_operations": 0,
+      "failed_rd_operations": 0,
+      "failed_wr_operations": 0,
+      "flush_operations": 12,
+      "invalid_flush_operations": 0,
+      "invalid_rd_operations": 0,
+      "invalid_wr_operations": 0,
+      "rd_operations": 1232,
+      "wr_operations": 0
+    }
+  },
+  "resources": {
+    "status": "PARTIAL",
+    "checkpoints": [
+      {
+        "checkpoint": 1,
+        "phase": "boot",
+        "status": "PARTIAL"
+      },
+      {
+        "checkpoint": 2,
+        "phase": "initialization",
+        "status": "PARTIAL"
+      },
+      {
+        "checkpoint": 3,
+        "phase": "before mount",
+        "status": "PARTIAL"
+      },
+      {
+        "checkpoint": 4,
+        "phase": "mounted",
+        "status": "PARTIAL"
+      },
+      {
+        "checkpoint": 5,
+        "phase": "before workload",
+        "status": "PARTIAL"
+      },
+      {
+        "checkpoint": 6,
+        "phase": "active",
+        "status": "PARTIAL"
+      },
+      {
+        "checkpoint": 7,
+        "phase": "after workload",
+        "status": "PARTIAL"
+      },
+      {
+        "checkpoint": 8,
+        "phase": "after termination",
+        "status": "PARTIAL"
+      },
+      {
+        "checkpoint": 9,
+        "phase": "after detached completion",
+        "status": "PARTIAL"
+      },
+      {
+        "checkpoint": 10,
+        "phase": "after release",
+        "status": "PARTIAL"
+      },
+      {
+        "checkpoint": 11,
+        "phase": "cache",
+        "status": "PARTIAL"
+      },
+      {
+        "checkpoint": 12,
+        "phase": "unmounted",
+        "status": "PASS"
+      },
+      {
+        "checkpoint": 13,
+        "phase": "remounted",
+        "status": "PASS"
+      },
+      {
+        "checkpoint": 14,
+        "phase": "desktop",
+        "status": "PARTIAL"
+      },
+      {
+        "checkpoint": 15,
+        "phase": "shutdown",
+        "status": "PASS"
+      }
+    ],
+    "clean_mount_bytes": 1015,
+    "busy_increment_bytes": 217,
+    "empty_orphan_leaf_bytes": 56,
+    "auth_shutdown_unmounted_bytes": 192182
+  },
+  "sustained": {
+    "status": "NOT_RUN",
+    "reason": "Mandatory focused qualification incomplete"
+  },
+  "service_loss": {
+    "status": "PARTIAL",
+    "live_withdrawal": "NOT_RUN",
+    "restart": "NOT_RUN"
+  },
+  "queue": {
+    "isolated": "PASS",
+    "integrated": "PARTIAL"
+  },
+  "allocation_failures": {
+    "status": "PARTIAL",
+    "hosted_description": 200,
+    "installed_isolated_description": 200,
+    "installed_isolated_transfer": 200
+  },
+  "status_by_blocker": {
+    "B1": "PARTIAL",
+    "B2": "PARTIAL",
+    "B3": "PARTIAL",
+    "B4": "PARTIAL",
+    "B5": "PARTIAL"
+  }
+}

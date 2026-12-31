@@ -1,5 +1,9 @@
 # Native and Helios syscall and IPC performance roadmap
 
+The [copied VFS file channel](vfs-file-channel.md) has its own admission,
+single-delivery and retirement rules. Preserve the final-release reserve
+and authenticated reply checks when changing syscall or wakeup costs.
+
 **Status:** The phase 0 release baseline runner passed on one- and two-vCPU
 QEMU TCG guests. Phase 1 reuses the entry CPU identity, combines the entry
 scheduler reads for PID calls, and looks up Native process identity using

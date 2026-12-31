@@ -1,5 +1,13 @@
 # Userspace VFS migration
 
+## Shared descriptor and storage lifecycle
+
+[The copied channel](../ipc/vfs-file-channel.md) reserves capacity for final
+release separately from ordinary calls. Ring 3 owns the last backend close
+and unmount decisions. A failed MINIX settlement fences future mutations.
+See [VFS-LIFECYCLE-01](../architecture/VFS-LIFECYCLE-01.md) for admission
+limits, error mappings and remaining qualification.
+
 ## Namespace consistency staging (2026-11-27)
 
 The [namespace audit](vfs-namespace-consistency-audit.md) found five unmatched
