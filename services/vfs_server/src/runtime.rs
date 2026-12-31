@@ -368,9 +368,13 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
             return Err(Error::Identity);
         }
         let size = file.executable_size();
-        let token = entry
-            .files
-            .insert(receipt.scope().caller, file, access)
+        let token = if option_env!("SUNLIGHT_VFS_LIFECYCLE_TEST") == Some("1")
+            && path == "/mnt/minix-test/lcarc"
+        {
+            entry.files.insert_with(receipt.scope().caller, file, access, |_| Err(alloc::alloc::AllocError))
+        } else {
+            entry.files.insert(receipt.scope().caller, file, access)
+        }
             .map_err(Error::Filesystem)?;
         if let Some(owner) = table_owner {
             entry

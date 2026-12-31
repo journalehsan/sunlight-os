@@ -213,7 +213,7 @@ impl<Device: BlockDevice> Drop for File<Device> {
         }
     }
 }
-struct Description<Device: BlockDevice> {
+pub(crate) struct Description<Device: BlockDevice> {
     file: File<Device>,
     access: Access,
     offset: usize,
@@ -280,7 +280,7 @@ impl<const N: usize, Device: BlockDevice> Table<N, Device> {
         self.insert_with(owner, file, access, Arc::try_new)
     }
 
-    fn insert_with(
+    pub(crate) fn insert_with(
         &mut self,
         owner: Caller,
         file: File<Device>,

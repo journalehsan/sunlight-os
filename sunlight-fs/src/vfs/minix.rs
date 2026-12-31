@@ -307,7 +307,14 @@ impl FileSystem for MinixFs {
             if slot.is_none() {
                 if let Some(next) = next_handle_generation(*gen) {
                     let mut owned = String::new();
-                    owned.try_reserve_exact(path.len()).map_err(|_| FsError::NoMemory)?;
+                    let capacity = if option_env!("SUNLIGHT_VFS_LIFECYCLE_TEST") == Some("1")
+                        && path == "/lcpath"
+                    {
+                        usize::MAX
+                    } else {
+                        path.len()
+                    };
+                    owned.try_reserve_exact(capacity).map_err(|_| FsError::NoMemory)?;
                     owned.push_str(path);
                     *gen = next;
                     *slot = Some(Open {

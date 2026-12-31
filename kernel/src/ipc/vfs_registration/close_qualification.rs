@@ -1,5 +1,4 @@
-//! Opt-in installed-kernel exercise. No user entry point, live endpoint,
-//! client or device. Only kernel-origin replies reach the scheduler.
+//! Opt-in isolated boot checks and a separate installed close fixture.
 use super::*;
 use core::sync::atomic::{AtomicBool, Ordering};
 
@@ -50,7 +49,9 @@ pub(super) fn run_once(sched: &mut Scheduler) {
         // The older obligation can settle while admission is still full.
         runtime.retire_file_publications(other);
         exercise(&mut runtime, sched, reg, other, 100);
-        assert!(runtime.file_publications[..FILE_SLOTS].iter().all(Option::is_some));
+        assert!(runtime.file_publications[..FILE_SLOTS]
+            .iter()
+            .all(Option::is_some));
         for token in 101..=100 + CLOSE_SLOTS as u64 {
             for _ in 0..2 {
                 runtime.publish_file_close(reg, owner, token, 0).unwrap();
@@ -112,4 +113,113 @@ fn exercise(
     assert_eq!(rt.reply_file(reg, &stale, sched), Err(Error::Identity));
     rt.reply_file(reg, &valid, sched).unwrap();
     assert_eq!(rt.reply_file(reg, &valid, sched), Err(Error::Identity));
+}
+
+// Installed fixture only. Serialize a single pair under RUNTIME. The service
+// still executes both real releases, with ordinary authorization and replies.
+use core::sync::atomic::AtomicU64;
+static FIRST: AtomicU64 = AtomicU64::new(0);
+static SECOND: AtomicU64 = AtomicU64::new(0);
+static COPY_FAILURE: AtomicU64 = AtomicU64::new(0);
+static REJECT: AtomicU64 = AtomicU64::new(0);
+
+pub(super) fn opened(request: &[u8], token: u64) {
+    let Ok(req) = api::Request::decode(request) else {
+        return;
+    };
+    if req.uid != 0 {
+        return;
+    }
+    match req.payload {
+        b"/mnt/minix-test/lca" => FIRST.store(token, Ordering::Relaxed),
+        b"/mnt/minix-test/lcb" => SECOND.store(token, Ordering::Relaxed),
+        #[cfg(not(test))]
+        b"/mnt/minix-test/lcfd" => {
+            crate::process::fd_table::FAIL_DESCRIPTION.store(token, Ordering::Relaxed)
+        }
+        _ => {}
+    }
+}
+
+pub(super) fn defer(p: &Publication) -> bool {
+    p.close_obligation()
+        && !p.orphaned
+        && SECOND.load(Ordering::Relaxed) != 0
+        && p.token == FIRST.load(Ordering::Relaxed)
+}
+
+pub(super) fn fail_copy(token: u64) -> bool {
+    token != 0
+        && COPY_FAILURE
+            .compare_exchange(token, 0, Ordering::Relaxed, Ordering::Relaxed)
+            .is_ok()
+}
+
+pub(super) fn reject(token: u64) -> bool {
+    token != 0
+        && REJECT
+            .compare_exchange(token, 0, Ordering::Relaxed, Ordering::Relaxed)
+            .is_ok()
+}
+
+pub(super) fn pressure(
+    rt: &mut Runtime,
+    reg: Registration,
+    caller: Caller,
+    token: u64,
+    tick: u64,
+) -> Result<(), Error> {
+    SECOND.store(0, Ordering::Relaxed);
+    let first = FIRST.swap(0, Ordering::Relaxed);
+    let other = Caller {
+        pid: caller.pid + 1,
+        ..caller
+    };
+    // Fill only vacant ordinary slots. Synthetic transfers are removed
+    // under the same lock before NEXT can observe them.
+    let mut filled = [false; FILE_SLOTS];
+    for (i, flag) in filled.iter_mut().enumerate() {
+        if rt.file_publications[i].is_none() {
+            rt.publish_file_transfer(reg, caller, other, token, tick)
+                .unwrap();
+            *flag = true;
+        }
+    }
+    assert_eq!(
+        rt.publish_file_transfer(reg, caller, other, token, tick),
+        Err(Error::Capacity)
+    );
+    let result = rt
+        .publish_file_close(reg, caller, token, tick)
+        .and_then(|_| rt.publish_file_close(reg, caller, token, tick));
+    let count = rt.file_publications[FILE_SLOTS..]
+        .iter()
+        .flatten()
+        .filter(|p| {
+            p.identity.caller == caller
+                && (p.token == token || p.token == first)
+                && p.buffer.capacity() == 0
+        })
+        .count();
+    crate::serial_println!(
+        "[LC-A] full={} pair={} tokens={},{} epoch={}",
+        FILE_SLOTS,
+        count,
+        first,
+        token,
+        reg.epoch
+    );
+    for (i, flag) in filled.iter().enumerate() {
+        if *flag {
+            rt.file_publications[i] = None;
+        }
+    }
+    result?;
+    COPY_FAILURE.store(token, Ordering::Relaxed);
+    REJECT.store(token, Ordering::Relaxed);
+    Ok(())
+}
+
+pub(super) fn second(token: u64) -> bool {
+    token != 0 && SECOND.load(Ordering::Relaxed) == token
 }

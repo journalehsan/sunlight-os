@@ -838,6 +838,12 @@ impl Runtime {
             payload,
         };
         let bytes = request.encode().map_err(|_| Error::Protocol)?;
+        if option_env!("SUNLIGHT_VFS_LIFECYCLE_TEST") == Some("1") && op == api::OPEN
+            && identity.uid == 0 && payload == b"/mnt/minix-test/lcreq"
+        {
+            crate::serial_println!("[LC-A] request reserve denied id={}", request_id);
+            return Err(Error::Capacity);
+        }
         let mut buffer = alloc::vec::Vec::new();
         buffer
             .try_reserve_exact(api::FRAME_BYTES)
@@ -900,6 +906,9 @@ impl Runtime {
     ) -> Result<(), Error> {
         if self.registry.active() != Some(registration) {
             return Err(Error::NotReady);
+        }
+        if option_env!("SUNLIGHT_VFS_LIFECYCLE_TEST") == Some("1") && qualification::second(token) {
+            return qualification::pressure(self, registration, caller, token, now_tick);
         }
         if let Some(reserved) = self.file_publications.iter_mut().flatten().find(|p| {
             p.holds_private_close() && p.identity.registration == registration
@@ -1008,6 +1017,8 @@ impl Runtime {
             .filter(|(_, publication)| {
                 if publication.identity.registration != registration
                     || (fresh_only && !publication.fresh_wake)
+                    || (option_env!("SUNLIGHT_VFS_LIFECYCLE_TEST") == Some("1")
+                        && qualification::defer(publication))
                 {
                     return false;
                 }
@@ -1087,6 +1098,13 @@ impl Runtime {
             publication.dispatched = publication.single_delivery();
         }
         let id = publication.id;
+        if option_env!("SUNLIGHT_VFS_LIFECYCLE_TEST") == Some("1")
+            && slot >= FILE_SLOTS && qualification::fail_copy(publication.token)
+        {
+            crate::serial_println!("[LC-A] undelivered id={} token={}", id, publication.token);
+            self.backing_copy_failed(output);
+            return Ok(None);
+        }
         #[cfg(feature = "vfs_c2j3a_candidate")]
         if publication.op == api::SETTLE_SHUTDOWN {
             crate::serial_println!("[SHUTDOWN] storage_dispatch at_ms={}", crate::timekeeping::monotonic_ms());
@@ -1504,6 +1522,20 @@ impl Runtime {
         }
         {
             let publication = self.file_publications[slot].as_mut().unwrap();
+            if option_env!("SUNLIGHT_VFS_LIFECYCLE_TEST") == Some("1") {
+                if reply.op == api::OPEN && reply.errno == 0 {
+                    qualification::opened(&publication.buffer, reply.result0);
+                }
+                if reply.op == api::CLOSE {
+                    if qualification::reject(publication.token) {
+                        crate::serial_println!("[LC-A] withheld id={} token={}", publication.id, publication.token);
+                        return Err(Error::Protocol);
+                    }
+                    crate::serial_println!("[LC-A] ack id={} token={} errno={} compensation={} ticks={}",
+                        publication.id, publication.token, reply.errno, publication.compensation,
+                        sched.global_tick.saturating_sub(publication.started_tick));
+                }
+            }
             if slot < FILE_SLOTS {
                 publication.buffer.copy_from_slice(bytes);
             }

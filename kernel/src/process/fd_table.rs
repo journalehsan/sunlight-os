@@ -865,6 +865,16 @@ impl FdTable {
         rights: CapRights,
         flags: u32,
     ) -> Result<i32, FdError> {
+        if option_env!("SUNLIGHT_VFS_LIFECYCLE_TEST") == Some("1") && token != 0
+            && FAIL_DESCRIPTION.compare_exchange(token, 0, core::sync::atomic::Ordering::Relaxed,
+                core::sync::atomic::Ordering::Relaxed).is_ok()
+        {
+            return self.open_service_with(token, epoch, rights, flags, |_| {
+                #[cfg(target_os = "none")]
+                crate::serial_println!("[LC-A] description denied token={}", token);
+                Err(())
+            });
+        }
         self.open_service_with(token, epoch, rights, flags, try_new_description)
     }
 
@@ -1767,3 +1777,5 @@ mod thread_snapshot_tests {
         assert!(child.take_all_handles().iter().all(Option::is_none));
     }
 }
+
+pub(crate) static FAIL_DESCRIPTION: core::sync::atomic::AtomicU64 = core::sync::atomic::AtomicU64::new(0);

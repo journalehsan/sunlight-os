@@ -128,6 +128,8 @@ pub(super) fn run(source: u64, mode: &[u8]) -> Result<(), i64> {
     diagnostic(format_args!("[MINIX] begin mount={id} source={source}"));
     let result = match mode {
         b"check" => verify(),
+        b"release" if option_env!("SUNLIGHT_VFS_LIFECYCLE_TEST") == Some("1") => releases(source),
+        b"leave" if option_env!("SUNLIGHT_VFS_LIFECYCLE_TEST") == Some("1") => open(KEEP).map(|_| ()),
         b"readerror" => read_errors(),
         b"isolation" => isolation(source),
         b"childfd" => {
@@ -984,4 +986,60 @@ fn isolation(source: u64) -> Result<(), Errno> {
     close(alias)?;
     diagnostic(format_args!("[MINIX] independent children rejected fd=199 rounds=100"));
     Ok(())
+}
+
+// Dedicated installed guest with pre-existing, independently verified KEEP.
+// Hard links avoid copying data and isolate the four controlled failure sites.
+fn releases(source: u64) -> Result<(), Errno> {
+    let source = ::alloc::format!("{source}");
+    let paths: [&[u8]; 6] = [
+        b"/mnt/minix-test/lcreq",
+        b"/mnt/minix-test/lcpath",
+        b"/mnt/minix-test/lcarc",
+        b"/mnt/minix-test/lcfd",
+        b"/mnt/minix-test/lca",
+        b"/mnt/minix-test/lcb",
+    ];
+    for path in paths {
+        link(KEEP, path)?;
+    }
+    for i in 0..200 {
+        for (index, expected) in [Errno::Failed, Errno::NoMemory, Errno::NoMemory, Errno::Failed]
+            .into_iter().enumerate()
+        {
+            let actual = open(paths[index]);
+            if actual.as_ref().err() != Some(&expected) {
+                diagnostic(format_args!("[LC-A] round={i} site={index} actual={actual:?}"));
+                return Err(Errno::Failed);
+            }
+        }
+        let a = open(paths[4])?;
+        let b = open(paths[5])?;
+        let alias = dup(a)?;
+        close(a)?;
+        if fstat(alias)?.size != 18 {
+            return Err(Errno::Failed);
+        }
+        close(alias)?;
+        close(b)?;
+        for _ in 0..5 {
+            let fd = open(KEEP)?;
+            close(fd)?;
+        }
+        if i % 4 == 0 {
+            let child = spawn(
+                b"/bin/storagectl",
+                &[b"storagectl", b"minix", source.as_bytes(), b"leave"],
+                None,
+            )?;
+            if waitpid(child)? != 0 {
+                return Err(Errno::Failed);
+            }
+        }
+    }
+    for path in paths {
+        unlink(path)?;
+    }
+    diagnostic(format_args!("[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50"));
+    verify()
 }
