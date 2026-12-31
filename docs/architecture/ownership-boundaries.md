@@ -4,6 +4,9 @@
 tables, retained directory authority, Ring 3 permission checks and request
 settlement. Storage administration requires UID 0 and explicit StorageAdmin.
 
+[Credential transitions and concurrent ownership](VFS-AUTH-01A.md) records
+standard stream lifetime, retained seat policy and native correlation limits.
+
 [VirtIO block failure qualification](STORAGE-FAULT-LAB-01.md) maps device
 completion, lease settlement and the limits of backend event evidence.
 

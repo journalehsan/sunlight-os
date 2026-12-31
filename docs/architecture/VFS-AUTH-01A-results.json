@@ -1,0 +1,291 @@
+{
+  "milestone": "VFS-AUTH-01A",
+  "baseline": "5099e71cc",
+  "historical_report": "VFS-AUTH-01.md",
+  "confirmed_production_defects": [],
+  "production_changes": [],
+  "minix": "experimental",
+  "installer_defaults_changed": false,
+  "evidence": {
+    "commit": "69022c143",
+    "inventory": "vfs-auth-01a-evidence/SHA256SUMS",
+    "files": 41,
+    "sha256": "f3f35b64e1d4c5c5b8d74cd984bc29986c0ffd380c81516c91228bee32035373"
+  },
+  "candidate": {
+    "version": "0.3.12458-alpha.3",
+    "revision": "a4d40cf8a013a842eae8ac9d8ac3a98e8554d7f7",
+    "dirty": false,
+    "profile": "alpha-minix",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "d31870e1837a858b61a3a0b63bcdf886a5bea09f98d10970fb4164f1c43fb1be",
+      "boot/sunlight-resources.bin": "dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff"
+    },
+    "id": "080d627363ab97fd7fb42615493ccf09375c98bb9866bda4706aeebf91b040a8"
+  },
+  "provenance": {
+    "source": "PASS",
+    "bit_identical_rebuild": "NOT_RUN",
+    "preliminary_builds_identical": false,
+    "preliminary_generation_4": {
+      "status": "FAIL",
+      "reason": "Required fstab OPEN did not complete successfully. Cause unresolved. QMP quit, no orderly shutdown credit.",
+      "test_mounts": 0,
+      "offline": "PASS"
+    }
+  },
+  "hosted": {
+    "target": "x86_64-unknown-linux-gnu",
+    "rustc": "1.98.0-nightly 8954863c8",
+    "offline": true,
+    "baseline_revision": "9dd106fb5",
+    "baseline_executions": 1056,
+    "baseline_distinct": 1055,
+    "baseline_name_multiset_match": true,
+    "passed": {
+      "fs": 164,
+      "ipc": 209,
+      "server": 116,
+      "explicit_server_fixtures": 3,
+      "minix": 4,
+      "minix_rw": 24,
+      "heap": 1,
+      "fd": 25,
+      "registration": 167,
+      "block": 78,
+      "compat_linux": 34,
+      "fat": 31,
+      "virtio": 38,
+      "release_trace_off": 1,
+      "release_trace_on": 1,
+      "uac": 30,
+      "capability": 130,
+      "supplemental_stream": 1
+    },
+    "executions": 1057,
+    "distinct_names": 1056,
+    "diagnostics_passed": 24,
+    "failed": 0
+  },
+  "native": {
+    "vm": "cff245a0-4acd-4c51-b2e6-a2964a4dfcfa",
+    "installation": "1431a452-6a67-413b-bf3d-4af52f511d4c",
+    "generation": 5,
+    "system": ".vfs-lifecycle-01.autha/dev/disk.qcow2",
+    "network": "none",
+    "test_partition": "87f4ae80-8aa5-4f51-894f-8ea307c48902",
+    "test_source": 4,
+    "parent": 3,
+    "boots": [
+      "copy",
+      "reg",
+      "cold"
+    ],
+    "matching_builds": 3,
+    "per_boot_mount": {
+      "slots": 8,
+      "incarnations_per_slot": 64,
+      "protected": 2,
+      "initial": 384,
+      "used": 1,
+      "id": 3,
+      "available_while_mounted": 320,
+      "remaining": 383
+    },
+    "streams": {
+      "same_user_redirected_io": "PASS",
+      "uids": [
+        0,
+        1000
+      ],
+      "cross_credential_workflows_observed": 0,
+      "live_transition": "BLOCKED",
+      "reason": "No installed approved workflow joins a retained service stream across a credential change."
+    },
+    "isolation_rounds": 100,
+    "owner_mode_changes": 1000,
+    "symlink_stats": 1000,
+    "append_records": 1000,
+    "shared_cursor_records": 1000,
+    "denial_rounds": 128,
+    "access_denials": 896,
+    "denied_open_joins": 384,
+    "overlap": {
+      "boot": "reg",
+      "uid": 0,
+      "epoch": 1,
+      "issuers": [
+        {
+          "pid": 45,
+          "incarnation": 94,
+          "image": 106,
+          "writes": 468,
+          "with_fs": 16
+        },
+        {
+          "pid": 46,
+          "incarnation": 95,
+          "image": 108,
+          "writes": 460,
+          "with_fs": 10
+        }
+      ],
+      "example_ids": [
+        102,
+        103
+      ],
+      "traced_writes": 928,
+      "admissions_during_peer_pending": 918,
+      "without_explicit_fs": 902,
+      "pending_after_take": 0,
+      "independent_user_pairs_observed": 0,
+      "limitation": "Retained seat requires same account. No independent user overlap, per-user recipient and release join or concurrent cross-user metadata observed."
+    },
+    "copy": {
+      "status": "PASS",
+      "source": "keep.txt",
+      "temporary": "receipt",
+      "destination": "proof",
+      "guest_readback_boots": [
+        "copy",
+        "cold"
+      ],
+      "bytes": 18,
+      "sha256_of_decoded_guest_bytes": "3f60d63706fce5f82c424f9f8b173cd31c8cd2b8a6c8d65e105e2b024cabcc80",
+      "inodes": [
+        2,
+        15
+      ],
+      "uid": 0,
+      "gid": 0,
+      "mode": "0644",
+      "linux_contract": "PASS"
+    },
+    "settlement": {
+      "copy": {
+        "releases": 1,
+        "ordinary_detaches": 1,
+        "last_id": 3,
+        "remaining": 383,
+        "post_release_bytes": {
+          "192058": 1
+        },
+        "inventory": {
+          "inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 3,
+          "inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 1
+        },
+        "controller_bytes": 20480,
+        "sampled_files": {
+          "0/0": 41,
+          "1/1": 30,
+          "2/2": 2
+        },
+        "records": 73,
+        "serial_bytes": 6685,
+        "generation": 5,
+        "build": "080d627363ab97fd7fb42615493ccf09375c98bb9866bda4706aeebf91b040a8",
+        "serial_sha256": "4bc7a71626a96f8d47b56713cdd51be712390fca11fbdefcf081e5059836a8ba"
+      },
+      "cold": {
+        "releases": 1,
+        "ordinary_detaches": 1,
+        "last_id": 3,
+        "remaining": 383,
+        "post_release_bytes": {
+          "192058": 1
+        },
+        "inventory": {
+          "inventory=true owner_fds=117 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 2,
+          "inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 1,
+          "inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 1
+        },
+        "controller_bytes": 20480,
+        "sampled_files": {
+          "0/0": 47,
+          "1/1": 34,
+          "2/2": 2
+        },
+        "records": 83,
+        "serial_bytes": 7597,
+        "generation": 5,
+        "build": "080d627363ab97fd7fb42615493ccf09375c98bb9866bda4706aeebf91b040a8",
+        "serial_sha256": "0da4d8dd713a1173c14488955c702d5e86b1edb1ec9138e3e71752436d46ca47"
+      },
+      "reg": {
+        "direct_census": "PASS",
+        "copy_only_validator": "FAIL",
+        "reason": "1071 byte release includes 56 byte empty orphan node beyond copy-only fixture",
+        "before": 193129,
+        "after": 192058
+      },
+      "all_final_boots": {
+        "detached_owner_fds": 117,
+        "worker_fds": 0,
+        "reply_waits": 5,
+        "pending_calls": 0,
+        "service_rows": 0,
+        "service_refs": 0,
+        "stat_slots": 0,
+        "file_slots": 0,
+        "detached": 0,
+        "closes": 0,
+        "global_handles": 4,
+        "test_handles": 0,
+        "inode_refs": 0,
+        "orphans": 0,
+        "staged": 0,
+        "unresolved": false,
+        "pending_blocks": 0,
+        "flush_pending": false,
+        "controller_bytes": 20480,
+        "channel_reserve": 26112,
+        "acpi_s5": true
+      }
+    },
+    "integrity": {
+      "non_repairing_checks": "PASS",
+      "cold_persistence": "PASS",
+      "reg_and_cold_partition_sha256": "2f8f8b1abd6ab53a9e0738ddd617c148f7f6ef91833ab56a29426b37bb99d776",
+      "power_loss_credit": false
+    }
+  },
+  "gates": {
+    "architecture": "PASS",
+    "credential_authorities": "PASS",
+    "process_identity": "PASS",
+    "descriptor_ownership": "PASS",
+    "descriptor_sharing": "PARTIAL",
+    "service_stream_inheritance": "PARTIAL",
+    "credential_transition": "BLOCKED",
+    "sequential_user_authorization": "PASS",
+    "permissions": "PASS",
+    "mount_authorization": "PASS",
+    "ipc_ownership": "PARTIAL",
+    "independent_user_overlap": "BLOCKED",
+    "cross_user_completion_and_settlement": "BLOCKED",
+    "service_identity": "PASS",
+    "privileged_policy": "PASS",
+    "observed_settlement": "PASS",
+    "final_close_regression": "PASS",
+    "copy_guest_readback": "PASS",
+    "candidate_provenance": "PASS",
+    "focused_endurance": "NOT_RUN",
+    "offline_integrity": "PASS"
+  },
+  "endurance": {
+    "required_seconds": 600,
+    "credited_seconds": 0,
+    "reason": "Missing mandatory focused native transition and cross-user ownership evidence"
+  },
+  "admissions": {
+    "final_close": "CLOSED",
+    "resource_accounting": "CLOSED 15/15",
+    "storage_contract": "PASS 14/14",
+    "virtio_audit": "PASS",
+    "storage_error": "BLOCKED 10/14",
+    "native_cancellation": "BLOCKED",
+    "authorization_and_request_identity": "BLOCKED",
+    "minix_04": "BLOCKED",
+    "vfs_mount_id_01_can_proceed_independently": true
+  }
+}
