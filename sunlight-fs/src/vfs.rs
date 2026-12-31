@@ -1374,7 +1374,7 @@ pub struct Vfs<D: BlockDevice = NullDevice> {
     downloads_authority: DownloadsAuthority,
     #[cfg(any(not(target_os = "none"), feature = "attachment-transactions"))]
     topology_revision: u64,
-    // Upper handle byte: 3 slot bits and 5 incarnation bits. Retire a slot
+    // Nine mount bits: 3 slot bits and 6 incarnation bits. Retire a slot
     // instead of wrapping; closed handles must never alias a remounted volume.
     next_tags: [u16; MAX_MOUNTS],
 }
@@ -1389,6 +1389,23 @@ impl<D: BlockDevice> Vfs<D> {
             topology_revision: 0,
             next_tags: [0, 1, 2, 3, 4, 5, 6, 7],
         }
+    }
+
+    /// Occupied slots, future installations in currently vacant slots
+    /// (assuming each is detached), and tmpfs dynamic name capacity in bytes.
+    pub fn resource_census(&self) -> (usize, usize, usize) {
+        let mut available = 0;
+        let mut names = 0;
+        for (mount, &next) in self.mounts.iter().zip(&self.next_tags) {
+            if let Some(mount) = mount {
+                if let FsNode::Ram(fs) = &mount.fs {
+                    names += fs.name_capacity();
+                }
+            } else if next <= MAX_MOUNT_TAG {
+                available += 1 + usize::from(MAX_MOUNT_TAG - next) / MAX_MOUNTS;
+            }
+        }
+        (self.count, available, names)
     }
 
     /// Fence the empty boot mountpoint before any legacy backend is installed.

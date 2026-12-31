@@ -71,6 +71,9 @@ use sunlight_fs::NullDevice as StorageDevice;
 #[cfg(feature = "vfs-c1e2-test")]
 use sunlight_vfs_server::directory::attachment::{RetainedStorage, StorageDevice};
 
+#[cfg(feature = "vfs-c1e2-test")]
+mod accounting;
+
 struct State {
     #[cfg(feature = "vfs-consent")]
     consent: Option<vfs_consent::Fixture>,
@@ -310,6 +313,8 @@ pub extern "C" fn _start() -> ! {
         }
     }
 
+    #[cfg(feature = "vfs-c1e2-test")]
+    accounting::sample(&state, "ready", 0, true);
     // IPC server loop
     let mut next_usb_probe = 0;
     let mut checked_usb = false;
@@ -317,6 +322,8 @@ pub extern "C" fn _start() -> ! {
     let mut msg = ipc_recv(ep);
     loop {
         drain_retention(&mut state);
+        #[cfg(feature = "vfs-c1e2-test")]
+        accounting::sample(&state, "retain", 0, false);
         drain_stats(&mut state);
         drain_files(&mut state);
         if sunlight_ipc::block_grant::VFS_READ_PROFILE
@@ -389,7 +396,11 @@ pub extern "C" fn _start() -> ! {
             }
             continue;
         }
+        #[cfg(feature = "vfs-c1e2-test")]
+        let label = msg.label;
         let reply = handle_request(&mut state, msg);
+        #[cfg(feature = "vfs-c1e2-test")]
+        accounting::sample(&state, "ipc", label, matches!(label, VfsMsg::SESSION_RUNTIME_CREATE | VfsMsg::SESSION_RUNTIME_RETIRE));
         #[cfg(not(feature = "vfs-c1e2-test"))]
         {
             msg = ipc_reply_and_wait(ep, reply);
@@ -948,6 +959,7 @@ fn drain_files(state: &mut State) {
                     state.retention.shutdown_files_settled()
                 })
         {
+            accounting::sample(state, "storage", 0, true);
             if !accepted {
                 break;
             }
@@ -956,6 +968,12 @@ fn drain_files(state: &mut State) {
         let accepted = state
             .retention
             .dispatch_file(&mut control, registration, &frame);
+        #[cfg(feature = "vfs-c1e2-test")]
+        if accounting::enabled() {
+            if let Ok(req) = sunlight_ipc::vfs_rpc::file_transport::Request::decode(&frame) {
+                accounting::sample(state, "file", req.op, false);
+            }
+        }
         #[cfg(feature = "vfs-d1b-test")]
         {
             let after = state.vfs.lock().open_handle_count();

@@ -150,6 +150,11 @@ struct RamOpen {
 }
 
 impl Tmpfs {
+    /// Dynamic name buffers only. Excludes directory chunks and PMM pages.
+    pub(crate) fn name_capacity(&self) -> usize {
+        self.dynamic.entries.iter().map(|e| e.path.capacity()).sum()
+    }
+
     #[cfg(any(not(target_os = "none"), feature = "attachment-transactions"))]
     pub fn validate_attachment_backend(&mut self) -> Result<(), FsError> {
         if self.handles.iter().any(Option::is_some) {
