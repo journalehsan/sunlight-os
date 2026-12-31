@@ -59,6 +59,12 @@ impl RequestIds {
             next: core::num::NonZeroU64::new(1),
         }
     }
+    /// Leave enough boot-unique IDs for already admitted terminal work.
+    pub fn allocate_leaving(&mut self, reserve: u64) -> Option<u64> {
+        self.next?.get().checked_add(reserve)?;
+        self.allocate()
+    }
+
     pub fn allocate(&mut self) -> Option<u64> {
         let id = self.next?.get();
         self.next = id.checked_add(1).and_then(core::num::NonZeroU64::new);
@@ -426,4 +432,15 @@ mod tests {
         assert_eq!(p.state(), State::Waiting);
         assert!(p.complete(CALLER, SERVICE, reply(REPLY)).is_ok());
     }
+}
+
+#[test]
+fn terminal_ids_survive_ordinary_exhaustion() {
+    let mut ids = RequestIds { next: core::num::NonZeroU64::new(u64::MAX - 64) };
+    assert_eq!(ids.allocate_leaving(64), Some(u64::MAX - 64));
+    for left in (0..64).rev() {
+        assert_eq!(ids.allocate_leaving(64), None);
+        assert_eq!(ids.allocate(), Some(u64::MAX - left));
+    }
+    assert_eq!(ids.allocate(), None);
 }

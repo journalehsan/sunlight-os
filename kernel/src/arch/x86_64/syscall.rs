@@ -7661,9 +7661,9 @@ fn sys_storage_ctl(frame: &mut SyscallFrame) -> u64 {
                         (owner_fds, worker_fds, ipc_calls, ipc_reply_waits)
                     });
                     let (rows, refs) = crate::process::fd_table::FdTable::service_description_counts();
-                    let (stat, file) = crate::ipc::vfs_registration::publication_counts();
+                    let (stat, file, detached, closes) = crate::ipc::vfs_registration::publication_counts();
                     crate::serial_println!(
-                        "[MINIX-CENSUS] inventory={inventory} owner_fds={owner_fds} worker_fds={worker_fds} ipc_calls={ipc_calls} ipc_reply_waits={ipc_reply_waits} service_rows={rows} refs={refs} stat_slots={stat} file_slots={file}"
+                        "[MINIX-CENSUS] inventory={inventory} owner_fds={owner_fds} worker_fds={worker_fds} ipc_calls={ipc_calls} ipc_reply_waits={ipc_reply_waits} service_rows={rows} refs={refs} stat_slots={stat} file_slots={file} detached={detached} closes={closes}"
                     );
                 }
                 if completion.errno != 0 || !inventory {
@@ -8927,21 +8927,23 @@ fn sys_vfs_retention(frame: &mut SyscallFrame) -> u64 {
         Some(length) => length,
         _ => return u64::MAX,
     };
-    // The copied file channel shares this syscall but uses its own pull/reply
-    // opcodes and a much larger fixed frame. Dispatch it before the small
-    // retention buffer below and keep the 4 KiB frame on the heap.
+    // The synchronous dispatcher is the sole owner of this scratch frame.
+    // Never hold a blocking lock through user copies or allocate on the
+    // acknowledgement path. Control revalidates the owner and epoch below.
     {
         use ::sunlight_ipc::vfs_rpc::file_transport as file;
         if matches!(frame.rdi, file::NEXT | file::REPLY | file::VALIDATE_OPEN) {
-            let mut buffer = alloc::vec::Vec::new();
-            if buffer.try_reserve_exact(file::FRAME_BYTES).is_err() {
+            static FRAME: spin::Mutex<[u8; file::FRAME_BYTES]> = spin::Mutex::new([0; file::FRAME_BYTES]);
+            if !crate::sched::with_scheduler(|sched| {
+                crate::ipc::vfs_registration::is_registered_service(sched.current_process())
+            }) {
                 return u64::MAX;
             }
-            buffer.resize(file::FRAME_BYTES, 0);
-            let bytes: &mut [u8; file::FRAME_BYTES] = match buffer.as_mut_slice().try_into() {
-                Ok(bytes) => bytes,
-                Err(_) => return u64::MAX,
+            let Some(mut buffer) = FRAME.try_lock() else {
+                return u64::MAX;
             };
+            let bytes = &mut *buffer;
+            bytes.fill(0);
             if matches!(frame.rdi, file::REPLY | file::VALIDATE_OPEN) {
                 if let Err(error) = copy_from_user(frame.rsi, bytes) {
                     return error;
@@ -9918,16 +9920,15 @@ fn sys_linux_dup3(frame: &mut SyscallFrame) -> u64 {
     match process.fd_table.dup3(old_fd, new_fd, cloexec) {
         Ok(result) => {
             let caller = crate::ipc::shared_descriptor_caller(&sched);
-            drop(sched);
-            if let Some(handle) = result.displaced {
-                close_file_handle(handle);
-            }
             if let (Some((token, epoch)), Some(caller)) = (result.service_close, caller) {
                 // The displaced descriptor is already gone; publish the close
                 // without parking so a re-executed dup3 cannot resend it.
-                let mut sched = crate::sched::SCHEDULER.lock();
                 let caps = crate::capability::CAP_BROKER.lock();
                 crate::ipc::close_vfs_service_descriptor(caller, token, epoch, &mut sched, &caps);
+            }
+            drop(sched);
+            if let Some(handle) = result.displaced {
+                close_file_handle(handle);
             }
             result.fd as u64
         }
@@ -13982,12 +13983,10 @@ fn sys_chown(frame: &mut SyscallFrame) -> u64 {
 fn sys_close(frame: &mut SyscallFrame) -> u64 {
     let fd = frame.rdi as i32;
 
-    // Remove first.  Close is a consuming operation: even if backend cleanup
-    // reports an error, libc must not retry this fd and accidentally close a
-    // newly reused slot.  The current backend calls are synchronous, so there
-    // is no ambiguous IPC completion to reconcile here.
+    // Consume once and retain scheduler serialization through publication.
+    // A close acknowledgement never resumes this syscall.
+    let mut sched = crate::sched::SCHEDULER.lock();
     let (handle, service, caller) = {
-        let mut sched = crate::sched::SCHEDULER.lock();
         crate::process::epoll::detach_fd(fd, sched.current_shared_process());
         // Capture the opaque token while the descriptor is still installed;
         // `take` releases the kernel row, so the token is otherwise lost.
@@ -14026,9 +14025,8 @@ fn sys_close(frame: &mut SyscallFrame) -> u64 {
         // close(2) would find the descriptor gone. Publish the exact token and
         // let the service own the teardown.
         let Some((token, epoch)) = service else {
-            return 0;
+            return ERR_EIO;
         };
-        let mut sched = crate::sched::SCHEDULER.lock();
         if qt19_trace_file(&sched) {
             crate::serial_println!("[QT19-FD] final close owner={caller:?} fd={fd} token={token} epoch={epoch}");
         }
@@ -14040,9 +14038,14 @@ fn sys_close(frame: &mut SyscallFrame) -> u64 {
             crate::serial_println!("[RUNTIME-CENSUS] close token={} descriptions={} refs={}", token, rows, refs);
         }
         let caps = crate::capability::CAP_BROKER.lock();
-        crate::ipc::close_vfs_service_descriptor(caller, token, epoch, &mut sched, &caps);
-        return 0;
-    } else if handle.is_pipe() {
+        return if crate::ipc::close_vfs_service_descriptor(caller, token, epoch, &mut sched, &caps) {
+            0
+        } else {
+            ERR_EIO
+        };
+    }
+    drop(sched);
+    if handle.is_pipe() {
         close_file_handle(handle);
         crate::sched::with_scheduler(|s| s.wake_linux_pipe(handle.pipe_index()));
         0
@@ -14791,16 +14794,15 @@ fn sys_dup2(frame: &mut SyscallFrame) -> u64 {
             // The displaced descriptor belonged to this table, so name its
             // owner exactly as OPEN and close do.
             let caller = crate::ipc::shared_descriptor_caller(&sched);
-            drop(sched);
-            if let Some(handle) = result.displaced {
-                close_file_handle(handle);
-            }
             if let (Some((token, epoch)), Some(caller)) = (result.service_close, caller) {
                 // The displaced descriptor is already gone; publish the close
                 // without parking so a re-executed dup2 cannot resend it.
-                let mut sched = crate::sched::SCHEDULER.lock();
                 let caps = crate::capability::CAP_BROKER.lock();
                 crate::ipc::close_vfs_service_descriptor(caller, token, epoch, &mut sched, &caps);
+            }
+            drop(sched);
+            if let Some(handle) = result.displaced {
+                close_file_handle(handle);
             }
             result.fd as u64
         }

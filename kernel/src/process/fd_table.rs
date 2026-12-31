@@ -849,6 +849,11 @@ impl FdTable {
         Ok(fd)
     }
 
+    /// One final release per live row, regardless of descriptor or mapping aliases.
+    pub(crate) fn service_rows_in_epoch(epoch: u64) -> usize {
+        SERVICE_DESCRIPTIONS.lock().iter().flatten().filter(|row| row.epoch == epoch).count()
+    }
+
     /// Install an fd backed by a service-owned description. The kernel row
     /// owns one reference; `dup`/fork share it and only the final close may
     /// release the service object.

@@ -40,7 +40,7 @@ pub(super) struct Publication {
     dispatched: bool,
     cleanup: Option<Cleanup>,
     frames: Option<super::physical::Frames>,
-    detached: bool,
+    pub(super) detached: bool,
     /// Index of the task blocked on this publication. The exact issuer is
     /// recorded; a later resume from a sibling of the same address space is
     /// admitted by `descriptor_owner_relation` and may replace the waiter.
@@ -82,7 +82,7 @@ impl Publication {
             || matches!(self.op, api::PUBLISH_STORAGE | api::PUBLISH_PRIVATE)
     }
 
-    fn close_obligation(&self) -> bool {
+    pub(super) fn close_obligation(&self) -> bool {
         self.op == api::CLOSE && self.woken
     }
 
@@ -630,7 +630,7 @@ impl Runtime {
             return Err(Error::Busy);
         }
         let slot = self
-            .file_publications
+            .file_publications[..FILE_SLOTS]
             .iter()
             .position(Option::is_none)
             .ok_or(Error::Capacity)?;
@@ -645,11 +645,11 @@ impl Runtime {
         if operation.op() == api::OPEN && operation.private()
             && self.file_publications.iter().flatten().filter(|p| {
                 p.private && matches!(p.op, api::OPEN | api::CLOSE)
-            }).count() >= self.file_publications.len() / 2
+            }).count() >= FILE_SLOTS / 2
         {
             return Err(Error::Capacity);
         }
-        let request_id = self.file_ids.allocate().ok_or(Error::Capacity)?;
+        let request_id = self.file_ids.allocate_leaving((FILE_SLOTS + CLOSE_SLOTS) as u64).ok_or(Error::Capacity)?;
         #[cfg(feature = "vfs_wake_trace")]
         record(Stage::Submit, request_id, identity.caller.pid, operation.op());
         let (op, token, arg0, arg1, payload, receipt_words) = match &operation {
@@ -911,18 +911,17 @@ impl Runtime {
             reserved.private = false;
             return Ok(());
         }
-        let slot = self
-            .file_publications
-            .iter()
-            .position(Option::is_none)
-            .ok_or(Error::Capacity)?;
+        if self.file_publications[FILE_SLOTS..].iter().flatten().any(|p| {
+            p.identity.registration == registration && p.token == token
+        }) {
+            return Ok(());
+        }
+        let slot = FILE_SLOTS + self.file_publications[FILE_SLOTS..]
+            .iter().position(Option::is_none).ok_or(Error::Capacity)?;
         let request_id = self.file_ids.allocate().ok_or(Error::Capacity)?;
-        let bytes = Self::file_close_frame(registration, caller, token, request_id)?;
-        let mut buffer = alloc::vec::Vec::new();
-        buffer
-            .try_reserve_exact(api::FRAME_BYTES)
-            .map_err(|_| Error::Capacity)?;
-        buffer.extend_from_slice(&bytes);
+        // NEXT encodes directly from the retained identity. No heap-backed
+        // frame or reply buffer is needed for this kernel-only completion.
+        let buffer = alloc::vec::Vec::new();
         self.file_publications[slot] = Some(Publication {
             id: request_id,
             identity: AdmissionIdentity {
@@ -1065,10 +1064,15 @@ impl Runtime {
         if publication.mapping_settled() {
             publication.release_backing();
         }
-        if publication.buffer.len() != api::FRAME_BYTES {
-            return Err(Error::Protocol);
+        if slot >= FILE_SLOTS {
+            *output = Self::file_close_frame(registration, publication.identity.caller,
+                publication.token, publication.id)?;
+        } else {
+            if publication.buffer.len() != api::FRAME_BYTES {
+                return Err(Error::Protocol);
+            }
+            output.copy_from_slice(&publication.buffer);
         }
-        output.copy_from_slice(&publication.buffer);
         publication.fresh_wake = false;
         match publication.cleanup {
             Some(Cleanup::Reserved) => publication.cleanup = Some(Cleanup::Dispatched),
@@ -1142,7 +1146,10 @@ impl Runtime {
         let publication = slot.as_mut().unwrap();
         match (request.op, publication.cleanup) {
             (api::CLOSE, None) if publication.close_obligation()
-                && publication.dispatched && !publication.replied && publication.buffer == bytes =>
+                && publication.dispatched && !publication.replied
+                && publication.token == request.token
+                && Self::file_close_frame(request.registration, request.caller, request.token,
+                    request.request_id).as_ref() == Ok(bytes) =>
             {
                 // NEXT copyout failed. The service did not accept the frame,
                 // and the kernel still owes this exact token release.
@@ -1497,7 +1504,9 @@ impl Runtime {
         }
         {
             let publication = self.file_publications[slot].as_mut().unwrap();
-            publication.buffer.copy_from_slice(bytes);
+            if slot < FILE_SLOTS {
+                publication.buffer.copy_from_slice(bytes);
+            }
             publication.replied = true;
         }
         let caller = self.file_publications[slot]
@@ -1586,11 +1595,11 @@ impl Runtime {
             return Err(Error::Identity);
         }
         let slot = self
-            .file_publications
+            .file_publications[..FILE_SLOTS]
             .iter()
             .position(Option::is_none)
             .ok_or(Error::Capacity)?;
-        let request_id = self.file_ids.allocate().ok_or(Error::Capacity)?;
+        let request_id = self.file_ids.allocate_leaving((FILE_SLOTS + CLOSE_SLOTS) as u64).ok_or(Error::Capacity)?;
         let payload = api::encode_caller(new);
         let request = api::Request {
             registration,
@@ -1698,6 +1707,7 @@ impl Runtime {
         slot: usize,
         install: impl FnOnce(u64, u64) -> Result<u64, u64>,
     ) -> Result<FileCompletion, Error> {
+        let queued = self.file_publications[FILE_SLOTS..].iter().flatten().count();
         let publication = self.file_publications[slot].as_mut().unwrap();
         let caller = publication.identity.caller;
         if publication.failed {
@@ -1710,7 +1720,14 @@ impl Runtime {
         let token = reply.result0;
         let size = reply.result1;
         let registration = publication.identity.registration;
-        let result = if !publication.executable && size != 0 {
+        // Scheduler serialization covers both installation and the final
+        // row-to-publication handoff. Failure reuses this OPEN for compensation.
+        let result = if !publication.executable && !publication.private
+            && queued + crate::process::fd_table::FdTable::service_rows_in_epoch(registration.epoch)
+                >= CLOSE_SLOTS
+        {
+            Err(24)
+        } else if !publication.executable && size != 0 {
             Err(5)
         } else {
             install(token, registration.epoch)
@@ -1985,6 +2002,9 @@ pub(crate) fn file_call(
     caps: &CapabilityBroker,
     install: impl FnOnce(&mut Scheduler, u64, u64) -> Result<u64, u64>,
 ) -> Result<FileCall, Error> {
+    if option_env!("SUNLIGHT_VFS_LIFECYCLE_TEST") == Some("1") {
+        qualification::run_once(sched);
+    }
     let routed = sched
         .processes
         .iter()
@@ -2359,3 +2379,6 @@ pub(crate) fn wake_file_callers(sched: &mut Scheduler, now_tick: u64) {
 #[cfg(test)]
 #[path = "file_tests.rs"]
 pub(in crate::ipc::vfs_registration) mod tests;
+
+#[path = "close_qualification.rs"]
+mod qualification;

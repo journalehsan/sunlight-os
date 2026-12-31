@@ -98,6 +98,11 @@ enum NamespaceRetentionError {
     Ownership(OwnershipError),
 }
 
+// Only the prefix admits ordinary work. The tail backs one final release
+// per row of the native Ring 3 open table, including while NEXT is blocked.
+const FILE_SLOTS: usize = 64;
+const CLOSE_SLOTS: usize = 64;
+
 /// One boot-lived owner and serialization point for registration, local namespace
 /// policy, pending resources and remote lease obligations. Never recreate this
 /// owner on replacement: namespace generations and RPC IDs are boot-scoped;
@@ -106,7 +111,7 @@ struct Runtime {
     publications: [Option<stat::Publication>; 64],
     chdirs: [Option<chdir::Call>; 64],
     spawns: [Option<spawn::Call>; 8],
-    file_publications: [Option<file::Publication>; 64],
+    file_publications: [Option<file::Publication>; FILE_SLOTS + CLOSE_SLOTS],
     file_ids: RequestIds,
     registry: Registry,
     namespaces: NamespacePolicy<64>,
@@ -120,7 +125,7 @@ impl Runtime {
             publications: [const { None }; 64],
             chdirs: [const { None }; 64],
             spawns: [const { None }; 8],
-            file_publications: [const { None }; 64],
+            file_publications: [const { None }; FILE_SLOTS + CLOSE_SLOTS],
             file_ids: RequestIds::new(),
             registry: Registry::new(),
             namespaces: NamespacePolicy::new(),
@@ -674,10 +679,12 @@ static CLEANUP_PENDING: core::sync::atomic::AtomicBool = core::sync::atomic::Ato
 static RUNTIME: spin::Mutex<Runtime> = spin::Mutex::new(Runtime::new());
 
 #[cfg(all(feature = "vfs_c1e2_test", feature = "vfs_c2j3a_candidate"))]
-pub(crate) fn publication_counts() -> (usize, usize) {
+pub(crate) fn publication_counts() -> (usize, usize, usize, usize) {
     let runtime = RUNTIME.lock();
     (runtime.publications.iter().flatten().count(),
-     runtime.file_publications.iter().flatten().count())
+     runtime.file_publications.iter().flatten().count(),
+     runtime.file_publications.iter().flatten().filter(|p| p.detached).count(),
+     runtime.file_publications.iter().flatten().filter(|p| p.close_obligation() && !p.replied).count())
 }
 
 
