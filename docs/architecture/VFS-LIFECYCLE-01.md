@@ -1,6 +1,6 @@
 # VFS-LIFECYCLE-01
 
-For current admission see [VFS-CANCEL-01](VFS-CANCEL-01.md) and the
+For current admission see [VFS-CANCEL-01A](VFS-CANCEL-01A.md) and the
 [accounting addendum](VFS-ACCOUNTING-01-addendum.md). Final-close and
 resource accounting are closed. Native cancellation and MINIX-04 remain
 blocked. The following records the original milestone.

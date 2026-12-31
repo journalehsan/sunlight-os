@@ -1,0 +1,101 @@
+{
+  "milestone": "VFS-CANCEL-01A",
+  "initial_head": "c787b93ab",
+  "admission": {
+    "final_close": "CLOSED",
+    "resource_accounting": "CLOSED",
+    "resource_gates_passed": 15,
+    "resource_gates_total": 15,
+    "native_cancellation": "BLOCKED",
+    "MINIX-04": "BLOCKED"
+  },
+  "gates": {
+    "request_lifecycle_contract": "PASS",
+    "pre_dispatch": "PASS",
+    "service_execution": "PARTIAL",
+    "device_execution_cancellation": "BLOCKED",
+    "post_device_cancellation": "BLOCKED",
+    "post_durability_cancellation": "BLOCKED",
+    "reply_lifecycle": "PARTIAL",
+    "detached_completion": "PASS",
+    "resource_settlement": "PASS",
+    "diagnostic_overhead_and_retention": "PASS",
+    "ten_minute_endurance": "NOT_RUN",
+    "independent_offline_integrity": "PASS"
+  },
+  "remaining": [
+    "Observe handler entry and issuer retirement with an outstanding identified device command",
+    "Observe retirement after typed device completion before filesystem completion",
+    "Observe retirement after required barrier completion before publication with exact reply disposition",
+    "Complete native reply coverage and verify resource drain at every cut",
+    "Run ten-minute endurance only after deterministic gates pass"
+  ],
+  "confirmed_production_defects": [],
+  "guest_changes": false,
+  "candidate": {
+    "vm": "a42b197b-c114-4145-bff8-a9fdb7bfb884",
+    "installation": "1431a452-6a67-413b-bf3d-4af52f511d4c",
+    "generation": 2,
+    "revision": "52336dab89935e9ff3c21198a6e0946b9c7ae234",
+    "dirty": true,
+    "profile": "alpha-minix",
+    "SUNLIGHT_MINIX_RW": 1,
+    "SUNLIGHT_VFS_LIFECYCLE_TEST": 1,
+    "build": "a1b1c75c8d1f49d07b2c224eb18f116da9b04f25133668ca96d16ac3c350171a",
+    "staged_installed_running_match_both_boots": true,
+    "test_partition": "87F4AE80-8AA5-4F51-894F-8EA307C48902",
+    "launch_cache": "directsync",
+    "live_direct_all": true,
+    "live_flush_enabled_all": true,
+    "live_writeback": {"os": false, "guard": true, "test": true},
+    "excluded_preflights": ["S5 before mount", "WCE disabled, required storage stopped, QMP quit, all disk hashes rechecked"],
+    "stopped": true
+  },
+  "hosted": {
+    "target": "x86_64-unknown-linux-gnu",
+    "offline": true,
+    "rust_passed": 708,
+    "rust_suites": {"fd": 25, "registration": 167, "fs": 163, "ipc": 207, "server": 116, "server_minix": 3, "immutable": 4, "writable": 22, "heap": 1},
+    "python_checker_passed": 10
+  },
+  "diagnostics": {
+    "mode": "offline --lifecycle",
+    "input_bytes_limit": 8388608,
+    "newline_limit": 100000,
+    "children_limit": 12,
+    "new_guest_bytes": 0,
+    "sync_log_bytes": 458,
+    "host_default_ms_single_sample": 64,
+    "host_lifecycle_ms_single_sample": 66
+  },
+  "native": {
+    "verified_children": 5,
+    "pre_dispatch_ids": [102, 131],
+    "already_terminal_ids": [162, 206],
+    "detached": {"pid": 60, "incarnation": 109, "request": 243, "op": "SYNC", "errno": 0, "reply_after_reap": true, "individual_durability_observed": false},
+    "service_epoch_context": 1,
+    "storage_cuts_observed": 0,
+    "ordinary_closes": 1000,
+    "release_pairs": 200,
+    "injections": 800,
+    "compensations": 200,
+    "child_exits_in_release": 50,
+    "writable_remounts": 100,
+    "identities": {"initial": 384, "run_used": 102, "run_remaining": 282, "cold_used": 1, "cold_remaining": 383},
+    "settlement": {
+      "owner_fd_samples": [117, 121, 117],
+      "pending_file_slots": 0,
+      "detached": 0,
+      "service_refs": 0,
+      "cleanup_obligations": 0,
+      "pending_blocks": 0,
+      "flush_pending": false,
+      "controller_bytes": 20480,
+      "release_heap_bytes": 192058,
+      "stable_run_checkpoints": 102
+    },
+    "pre_shutdown_test_totals": {"rd_operations": 328468, "wr_operations": 107, "flush_operations": 482}
+  },
+  "integrity": {"minix": "PASS", "fat32": "PASS", "qcow2": "PASS", "cold_boot": "PASS", "payloads_matched": 9, "power_loss": "NOT_RUN"},
+  "evidence": {"directory": "vfs-cancel-01a-evidence", "checksums": "SHA256SUMS", "files": 27, "join": "lifecycle.json", "release_series": "series.json"}
+}

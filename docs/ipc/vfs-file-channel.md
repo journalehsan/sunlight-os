@@ -2,6 +2,13 @@
 
 ## Cancellation and completion
 
+The [native observation matrix](../architecture/VFS-CANCEL-01A.md) defines
+the evidence available for each boundary. A SYNC retirement and detached
+receipt share caller PID, incarnation and request ID. The authenticated
+registration and lease epoch provide boot context. Neither record identifies
+an outstanding device command or the final required barrier. Keep the
+service result, caller delivery and resource drain separate.
+
 The [lifecycle contract](../architecture/VFS-CANCEL-01.md) distinguishes
 queue expiry, service acceptance, storage completion, publication and
 settlement. A failed publication can also be marked replied. Check the
