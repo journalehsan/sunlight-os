@@ -63,6 +63,20 @@ impl Probe {
         retired
     }
 
+    fn trace_failure(&self, receipt: IoOutcome) {
+        use core::sync::atomic::{AtomicUsize, Ordering};
+        use sunlight_ipc::vfs_rpc::storage_trace;
+        static FAILURES: AtomicUsize = AtomicUsize::new(0);
+        if storage_trace::enabled() && FAILURES.fetch_update(Ordering::Relaxed, Ordering::Relaxed,
+            |n| (n < storage_trace::LIMIT).then_some(n + 1)).is_ok() {
+            let state = self.authority.snapshot();
+            crate::serial_println!(
+                "[SE] settled {:?} {:?} outstanding={} retained={} flush={}",
+                receipt.request, state.status, state.outstanding, state.retained_data, state.flush_pending
+            );
+        }
+    }
+
     pub(crate) fn try_execute(&mut self, ticket: Operation) -> Result<Block, Error> {
         let (lba, payload) = self.authority.command(&ticket)?;
         let mut bytes = [0; 512];
@@ -80,6 +94,7 @@ impl Probe {
         if receipt.legacy().is_err() || device.has_uncertain_io() {
             if self.retired_error(receipt, operation, lba) {
                 self.authority.fail_live(&ticket)?;
+                self.trace_failure(receipt);
                 if operation == WireOp::Read {
                     return Err(Error::Io);
                 }
@@ -119,6 +134,7 @@ impl Probe {
         if receipt.legacy().is_err() || device.has_uncertain_io() {
             if self.retired_error(receipt, WireOp::Flush, 0) {
                 self.authority.complete_flush(&ticket, Outcome::Ambiguous { applied: false })?;
+                self.trace_failure(receipt);
             }
             return Err(Error::Fenced);
         }

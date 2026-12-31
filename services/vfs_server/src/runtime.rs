@@ -959,6 +959,12 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
         let reply = |errno: u64, result0: u64, result1: u64, payload: &[u8]| {
             let after = storage_trace::position();
             // The final sample may straddle saturation. Never claim its tail.
+            if storage_trace::enabled() && request.request_id <= 1024 && errno != 0 {
+                storage_trace::emit(format_args!(
+                    "[SE] fs {} {} {} {before} {after} {errno} {result0}",
+                    authenticated.epoch, request.request_id, request.op
+                ));
+            }
             if before < after && after < storage_trace::LIMIT {
                 storage_trace::emit(format_args!(
                     "[SC] fs {} {} {} {before} {after} {errno} {result0}",

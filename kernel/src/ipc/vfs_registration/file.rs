@@ -1978,7 +1978,7 @@ impl Runtime {
 
 fn trace_storage(op: u64, id: u64) -> bool {
     sunlight_ipc::vfs_rpc::storage_trace::enabled()
-        && id <= 1024 && matches!(op, api::WRITE | api::SYNC | api::DIR_SYNC)
+        && id <= 1024 && matches!(op, api::READ | api::OPEN | api::WRITE | api::SYNC | api::DIR_SYNC)
 }
 
 fn private_caller_authorized(idx: usize, sched: &Scheduler) -> bool {

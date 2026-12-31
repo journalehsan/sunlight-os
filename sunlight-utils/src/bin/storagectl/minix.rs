@@ -137,6 +137,8 @@ pub(super) fn run(source: u64, mode: &[u8]) -> Result<(), i64> {
         b"terminal" if option_env!("SUNLIGHT_VFS_LIFECYCLE_TEST") == Some("1") => terminal(),
         b"release" if option_env!("SUNLIGHT_VFS_LIFECYCLE_TEST") == Some("1") => releases(source),
         b"leave" if option_env!("SUNLIGHT_VFS_LIFECYCLE_TEST") == Some("1") => open(KEEP).map(|_| ()),
+        b"errread" | b"errwrite" | b"errpartial" | b"errsync" | b"errdir" | b"errcreate"
+            if option_env!("SUNLIGHT_STORAGE_TRACE") == Some("1") => storage_error(mode),
         b"readerror" => read_errors(),
         b"isolation" => isolation(source),
         b"childfd" => {
@@ -948,6 +950,53 @@ fn names() -> Result<(), Errno> {
         ));
     }
     dir_sync(ROOT)
+}
+
+// External blkdebug only. Run once per disposable mount. No fault controls.
+fn storage_error(mode: &[u8]) -> Result<(), Errno> {
+    let fd = open_with_flags(KEEP, O_RDWR)?;
+    let mut bytes = [0xa5u8; 513];
+    let raw = unsafe {
+        match mode {
+            b"errread" => sys::syscall3(sys::SYS_READ, fd.0 as u64, bytes.as_mut_ptr() as u64, 18),
+            b"errsync" => sys::syscall1(sys::SYS_FILE_SYNC, fd.0 as u64),
+            b"errdir" => sys::syscall1(sys::SYS_DIR_SYNC, c"/mnt/minix-test".as_ptr() as u64),
+            b"errcreate" => sys::syscall3(
+                sys::SYS_OPEN,
+                c"/mnt/minix-test/error-probe".as_ptr() as u64,
+                O_WRONLY | O_CREAT | O_EXCL,
+                0o600,
+            ),
+            _ => sys::syscall3(
+                sys::SYS_WRITE,
+                fd.0 as u64,
+                bytes.as_ptr() as u64,
+                if mode == b"errpartial" { 513 } else { 1 },
+            ),
+        }
+    };
+    let expected = if mode == b"errpartial" { 512 } else { sys::EIO_RAW };
+    let unchanged = bytes == [0xa5; 513];
+    diagnostic(format_args!("[SE] raw={} unchanged={unchanged}", raw as i64));
+    if raw != expected || !unchanged {
+        close(fd)?;
+        return Err(Errno::Failed);
+    }
+    let healthy = if mode == b"errread" {
+        read(fd, &mut bytes) == Ok(18) && bytes[..18] == *b"Sunlight MINIX 02\n"
+            && file_sync(fd).is_ok()
+    } else {
+        let next = write(fd, &[0]);
+        let sync = file_sync(fd);
+        diagnostic(format_args!("[SE] next={next:?} sync={sync:?}"));
+        next.is_err() && sync.is_err()
+    };
+    close(fd)?;
+    if !healthy {
+        return Err(Errno::Failed);
+    }
+    diagnostic(format_args!("[SE] followup and close passed"));
+    Ok(())
 }
 
 // Requires an external fault on the data sector of keep.txt. This client
