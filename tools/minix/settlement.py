@@ -94,7 +94,7 @@ def summarize(lines):
 def releases(lines, start=None):
     """Match one release workload, excluding the separate boot Runtime."""
     if start is None:
-        start, = [i for i, line in enumerate(lines) if line.startswith("[VFS-LIFECYCLE] isolated channel ")]
+        start, = [i + 1 for i, line in enumerate(lines) if line.startswith("[VFS-LIFECYCLE] isolated channel ")]
     end, = [i for i, line in enumerate(lines) if line == "[TTY]  exit: storagectl minix 4 release -> 0"]
     summary = "[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50"
     if lines[start:end].count(summary) != 1:
@@ -104,7 +104,7 @@ def releases(lines, start=None):
     requests = set()
     pairs = []
     ids = set()
-    for number, line in enumerate(lines[start + 1:end], start + 2):
+    for number, line in enumerate(lines[start:end], start + 1):
         if not line.startswith("[LC-A] "):
             continue
         event = line[7:]
@@ -238,7 +238,7 @@ def series(lines):
     batches = []
     for end, line in enumerate(lines):
         if line.startswith("[TTY]  exit: storagectl minix 4 release ->"):
-            batch = releases(lines[start:end + 1], start=0)
+            batch = releases(lines[start + 1:end + 1], start=0)
             batches.append({k: batch[k] for k in ("epoch", "ordinary_ticks", "pair_ticks")})
             batches[-1]["compensation_ticks"] = dict(Counter(t for _, _, t in batch["compensations"]))
             start = end
