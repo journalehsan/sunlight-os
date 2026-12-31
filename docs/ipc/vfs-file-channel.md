@@ -1,5 +1,11 @@
 # Copied VFS file channel
 
+[VFS-AUTH-01](../architecture/VFS-AUTH-01.md) traces issuer, table owner,
+service token and registration separately. Path operations carry captured
+credentials. Descriptor-only operations use existing reference authority.
+Correlate replies by registration, complete caller identity, operation and
+request ID within one boot.
+
 [Explicit synchronization](../architecture/STORAGE-ERROR-01A.md) covers
 writable MINIX SYNC and DIR_SYNC. Each requires a fresh volume barrier
 even after completed writes. A later refusal on a fenced mount cannot

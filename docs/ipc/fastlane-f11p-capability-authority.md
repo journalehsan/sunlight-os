@@ -1,5 +1,10 @@
 # FastLane F1.1P: capability issuance and authenticated authority
 
+For the later storage application of these boundaries, see
+[VFS-AUTH-01](../architecture/VFS-AUTH-01.md). Endpoint ownership, a
+service registration epoch, an open reference and StorageAdmin authorize
+different operations.
+
 Baseline: `4c70511d0`, 2026-10-20. This phase repairs ordinary bearer issuance;
 it does not implement restricted SHM grants. The [F1.1 audit](fastlane-f11-grants.md)
 records the before-state, including the reproducible XOR prediction attack.

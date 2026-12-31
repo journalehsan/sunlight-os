@@ -1,5 +1,10 @@
 # SunlightOS Authentication & Privilege System Implementation
 
+For native storage, see the [current credential path](../architecture/VFS-AUTH-01.md).
+The scheduler supplies UID and primary GID to VFS. Account group membership
+does not populate a supplementary group list on this path. Session membership
+alone conveys no authority over another process's descriptors.
+
 > Phase 0.1 note (July 20, 2026): the active authentication path now uses the
 > `uac` broker with `/etc/passwd` + `/etc/shadow` and Argon2id PHC hashes.
 > Historical sections below describing JSON auth stores or plaintext shadow

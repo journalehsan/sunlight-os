@@ -1,5 +1,9 @@
 # SunlightOS Filesystem Write Policy
 
+See the [VFS authorization matrix](../architecture/VFS-AUTH-01.md#authorization-matrix)
+for the scope of this path policy, private attachment checks, backend metadata
+limits and the separate administrative capability required for mount changes.
+
 ## Immutable Root
 
 Root and OS directories are immutable by default. Read/list operations are separate from write policy, so readable immutable directories can still be listed.

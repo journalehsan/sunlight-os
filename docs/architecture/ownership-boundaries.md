@@ -1,5 +1,9 @@
 # Kernel and user-space ownership
 
+[VFS authorization](VFS-AUTH-01.md) maps scheduler credentials, descriptor
+tables, retained directory authority, Ring 3 permission checks and request
+settlement. Storage administration requires UID 0 and explicit StorageAdmin.
+
 [VirtIO block failure qualification](STORAGE-FAULT-LAB-01.md) maps device
 completion, lease settlement and the limits of backend event evidence.
 
