@@ -91,9 +91,10 @@ def summarize(lines):
     }
 
 
-def releases(lines):
+def releases(lines, start=None):
     """Match one release workload, excluding the separate boot Runtime."""
-    start, = [i for i, line in enumerate(lines) if line.startswith("[VFS-LIFECYCLE] isolated channel ")]
+    if start is None:
+        start, = [i for i, line in enumerate(lines) if line.startswith("[VFS-LIFECYCLE] isolated channel ")]
     end, = [i for i, line in enumerate(lines) if line == "[TTY]  exit: storagectl minix 4 release -> 0"]
     summary = "[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50"
     if lines[start:end].count(summary) != 1:
@@ -182,11 +183,82 @@ def releases(lines):
     }
 
 
+def terminal(lines):
+    """Correlate the single-client installed teardown and loss fixture."""
+    start, = [i for i, line in enumerate(lines) if line.startswith("[VFS-LIFECYCLE] isolated channel ")]
+    lines = lines[start + 1:]
+    end = lines.index("[TTY]  exit: storagectl minix 4 teardown -> 0")
+    children = {}
+    counts = Counter(lines[:end])
+    for line in lines[:end]:
+        event = re.fullmatch(
+            r"\[LC-B\] owner=(\d+) incarnation=(\d+) denied=true rows=\(1, 1\)->\(0, 0\)", line)
+        if not event:
+            continue
+        pid, incarnation = event.groups()
+        if (pid in children or not counts[f"[LC-B] retire pid={pid} denied=true service=(1, 1)"]
+                or counts[f"[LC-B] reap pid={pid} denied=true service=(0, 0)"] != 1
+                or sum(line.startswith(f"[NATIVE-GROUP] terminal pid={pid} incarnation={incarnation} ")
+                       and line.endswith(" code=0 reason=exit") for line in counts) != 1):
+            raise ValueError(f"unmatched owner {pid}")
+        children[pid] = int(incarnation)
+    if len(children) != 200 or any("denied=false" in line for line in lines):
+        raise ValueError("incomplete teardown")
+    log = "\n".join(lines[end:])
+    withheld = re.findall(r"^\[LC-A\] withheld id=(\d+) token=(\d+)$", log, re.M)
+    if len(withheld) != 2 or withheld[0] != withheld[1]:
+        raise ValueError("expected two refusals of one receipt")
+    request, token = withheld[0]
+    if any(line.startswith(f"[LC-A] ack id={request} ") for line in lines[end:]):
+        raise ValueError("refused release was acknowledged")
+    read, = re.findall(r"\[LC-B\] retiring id=\d+ op=1 token=(\d+) replied=false dispatched=false", log)
+    (parent, epoch, generation), = re.findall(
+        r"\[VFS-SHUTDOWN\] parent=(\d+) lost epoch=(\d+) committed=Some\((\d+)\)", log)
+    for marker in (
+        f"committed parent={parent} lease={generation}",
+        "[VFS] CLOSE receipt refused twice, withdrawing owner",
+        f"retiring id={request} op=6 token={token} replied=false dispatched=true",
+        f"stale close token={read} epoch={epoch} service=(0, 0) slots=(0, 0, 0, 0)",
+        "exact service image retired lease=vacant pending=0 mapping_users=0",
+        f"parent={parent} after drain rebind=fenced",
+        f"after-loss parent={parent} recovery_required=true",
+        "clean_shutdown_eligible=false",
+        "close=Ok(()) read=Err(Failed) stale=Err(Failed) writable=Err(Failed)",
+        "[TTY]  exit: storagectl minix 4 terminal -> 0",
+    ):
+        if log.count(marker) != 1:
+            raise ValueError(f"missing or repeated {marker}")
+    return dict(denied_children=children, refused=withheld, read_token=read,
+                parent=parent, epoch=epoch, committed=generation)
+
+
+def series(lines):
+    """Keep the original single-workload checks for each completed interval."""
+    start, = [i for i, line in enumerate(lines) if line.startswith("[VFS-LIFECYCLE] isolated channel ")]
+    batches = []
+    for end, line in enumerate(lines):
+        if line.startswith("[TTY]  exit: storagectl minix 4 release ->"):
+            batch = releases(lines[start:end + 1], start=0)
+            batches.append({k: batch[k] for k in ("epoch", "ordinary_ticks", "pair_ticks")})
+            batches[-1]["compensation_ticks"] = dict(Counter(t for _, _, t in batch["compensations"]))
+            start = end
+    if not batches or any(line.startswith("[LC-A] full=") for line in lines[start:]):
+        raise ValueError("missing or trailing workload")
+    cycles = lines.count("[TTY]  exit: storagectl minix 4 cycles -> 0")
+    remounts = sum(line.startswith("[MINIX] remounts=100 ms=") for line in lines)
+    if cycles != len(batches) or cycles != remounts or len({b["epoch"] for b in batches}) != 1:
+        raise ValueError("unmatched remounts or mixed epochs")
+    return dict(batches=batches, remounts=cycles * 100)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("serial", type=Path)
     parser.add_argument("version", type=Path, help="installed dev.sh version JSON")
-    parser.add_argument("--releases", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    for flag, handler in (("--releases", releases), ("--terminal", terminal), ("--series", series)):
+        mode.add_argument(flag, dest="handler", action="store_const", const=handler)
+    parser.set_defaults(handler=summarize)
     args = parser.parse_args()
     version = json.loads(args.version.read_text())
     payload = version["installed"]
@@ -199,7 +271,7 @@ def main():
         any(digest in marker.split() for marker in markers) for digest in payload["sha256"].values()
     ):
         raise ValueError("mixed or mismatched serial boot")
-    result = releases(lines) if args.releases else summarize(lines)
+    result = args.handler(lines)
     result.update(generation=version["generation"], build=payload["id"],
                   serial_sha256=hashlib.sha256(data).hexdigest())
     print(json.dumps(result))
