@@ -14,6 +14,7 @@ enum Cut {
     BeforeReply,
     AfterReply,
     OrphanClose,
+    PermanentRefusal,
 }
 
 struct Harness {
@@ -23,6 +24,7 @@ struct Harness {
     armed: Option<Cut>,
     writes: usize,
     barriers: usize,
+    refusals: usize,
 }
 
 impl Harness {
@@ -81,6 +83,14 @@ impl BlockDevice for Disk {
 struct Channel(Arc<Mutex<Harness>>);
 
 impl Control for Channel {
+    fn close_receipt_lost(&mut self) {
+        let mut h = self.0.lock().unwrap();
+        assert_eq!(h.armed.take(), Some(Cut::PermanentRefusal));
+        assert_eq!(h.refusals, 2);
+        let reg = h.identity.registration;
+        h.rt.retire_registration(reg);
+    }
+
     fn snapshot(&mut self) -> Option<Registration> {
         None
     }
@@ -102,6 +112,12 @@ impl Control for Channel {
             (reg.epoch, h.identity.caller, 0)
         );
         assert!(h.writes > 0 && h.barriers >= h.writes);
+        if h.armed == Some(Cut::PermanentRefusal) {
+            assert_eq!(reply.op, api::CLOSE);
+            assert_eq!(h.rt.file_publications.iter().flatten().count(), 1);
+            h.refusals += 1;
+            return false;
+        }
         h.hit(Cut::BeforeReply);
         let Harness { rt, sched, .. } = &mut *h;
         rt.reply_file(reg, bytes, sched).unwrap();
@@ -131,6 +147,16 @@ fn retirement_during_io_and_reply() {
     }
 }
 
+#[test]
+#[ignore = "set MINIX_FIXTURES for tools/test_vfs_registration_host.py"]
+fn refused_orphan_receipt_withdraws_without_reexecuting_close() {
+    let path = std::path::PathBuf::from(std::env::var_os("MINIX_FIXTURES").unwrap());
+    let image = std::fs::read(path.join("empty.img")).unwrap();
+    for _ in 0..100 {
+        exercise(&image, Cut::PermanentRefusal);
+    }
+}
+
 fn exercise(image: &[u8], cut: Cut) {
     let (mut rt, sched, identity) = setup();
     let reg = identity.registration;
@@ -142,6 +168,7 @@ fn exercise(image: &[u8], cut: Cut) {
         armed: None,
         writes: 0,
         barriers: 0,
+        refusals: 0,
     }));
     let mut fs = Vfs::new();
     fs.mount_tmpfs("/", Tmpfs::new(&[])).unwrap();
@@ -199,14 +226,15 @@ fn exercise(image: &[u8], cut: Cut) {
         .request(reg, &Frame::Release(receipt).encode().unwrap())
         .unwrap();
     server.retire_caller(identity.caller);
-    if cut == Cut::OrphanClose {
+    let closing = matches!(cut, Cut::OrphanClose | Cut::PermanentRefusal);
+    if closing {
         owner.lock().unlink(path).unwrap();
     }
     let mut frame = [0; api::FRAME_BYTES];
     {
         let mut h = shared.lock().unwrap();
         let Harness { rt, sched, .. } = &mut *h;
-        if cut == Cut::OrphanClose {
+        if closing {
             rt.publish_file_close(reg, identity.caller, token, 0)
                 .unwrap();
         } else {
@@ -227,7 +255,28 @@ fn exercise(image: &[u8], cut: Cut) {
         h.barriers = 0;
         h.armed = Some(cut);
     }
-    assert!(server.dispatch_file(&mut Channel(shared.clone()), reg, &frame));
+    let accepted = server.dispatch_file(&mut Channel(shared.clone()), reg, &frame);
+    if cut == Cut::PermanentRefusal {
+        assert!(!accepted);
+        let mut h = shared.lock().unwrap();
+        assert_eq!(h.armed, None);
+        assert!(h.rt.file_publications.iter().all(Option::is_none));
+        assert_eq!(
+            h.rt.publish_file_close(reg, identity.caller, token, 1),
+            Err(Error::NotReady)
+        );
+        let counts = (h.writes, h.barriers);
+        drop(h);
+        assert!(server.close_file(reg, identity.caller, token).is_err());
+        let h = shared.lock().unwrap();
+        assert_eq!((h.writes, h.barriers), counts);
+        drop(h);
+        let mut fs = owner.lock();
+        assert_eq!(fs.minix_open_census(mount).unwrap().inode_references, 0);
+        assert_eq!(fs.minix_usage(mount).unwrap(), baseline);
+        return;
+    }
+    assert!(accepted);
     {
         let mut h = shared.lock().unwrap();
         assert_eq!(h.armed, None);
@@ -240,7 +289,7 @@ fn exercise(image: &[u8], cut: Cut) {
     server.retire_file_owner(identity.caller);
     let mut fs = owner.lock();
     assert_eq!(fs.minix_open_census(mount).unwrap().inode_references, 0);
-    if cut != Cut::OrphanClose {
+    if !closing {
         let fd = fs.open(path).unwrap();
         let mut bytes = [0; 3];
         assert_eq!(fs.read(fd, 0, &mut bytes).unwrap(), 3);
