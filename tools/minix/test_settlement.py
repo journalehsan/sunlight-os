@@ -1,7 +1,7 @@
 """Offline regression tests for the installed killone receipt join."""
 import unittest
 
-from settlement import lifecycle, storage, storage_endurance, summarize
+from settlement import copy_resources, lifecycle, resources, storage, storage_endurance, summarize
 
 
 TRACE = """[VFS-N1J] authenticated Registration { owner: EndpointOwner { endpoint: 1, pid: 3, incarnation: 50, address_space_generation: 25 }, epoch: 1 }
@@ -167,3 +167,14 @@ class EnduranceTests(unittest.TestCase):
                 storage_endurance(self.lines, [self.samples[0], dict(self.samples[1], **{key: value})])
         with self.assertRaises(ValueError):
             storage_endurance(self.lines[:-1], self.samples)
+
+
+class CopyTests(unittest.TestCase):
+    def test_persistent_copy_requires_distinct_census_and_readback(self):
+        lines = TRACE.replace("0, 14, 14", "0, 15, 15").splitlines()
+        with self.assertRaises(ValueError):
+            copy_resources(lines)
+        lines.insert(8, "[TTY]  exit: cat /mnt/minix-test/proof -> 0")
+        with self.assertRaises(ValueError):
+            resources(lines)
+        self.assertEqual(copy_resources(lines)["remaining"], 383)

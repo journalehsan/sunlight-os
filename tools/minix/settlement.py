@@ -332,8 +332,16 @@ def desktop(lines):
     return dict(baseline=baseline, theme_names=mkdir, cycles=sessions)
 
 
-def resources(lines):
+def copy_resources(lines):
+    """Only for the extra independent file checked by verify.sh contract."""
+    if lines.count("[TTY]  exit: cat /mnt/minix-test/proof -> 0") != 1:
+        raise ValueError("missing copy readback")
+    return resources(lines, copied=True)
+
+
+def resources(lines, *, copied=False):
     """Summarize clean accounting fixture receipts, including mounted shutdown."""
+    allocation = 15 if copied else 14
     ready, = [line for line in lines if line.startswith("[VFS-ACCT] ready=")]
     if not ready.endswith(" mounts=2 budget=384"):
         raise ValueError("unexpected initial mount topology")
@@ -359,7 +367,7 @@ def resources(lines):
         if line.startswith("[MINIX-CENSUS] pre-release "):
             match = re.fullmatch(
                 r"\[MINIX-CENSUS\] pre-release id=(\d+) shutdown=(true|false) "
-                r"usage=Ok\(\(0, 14, 14\)\) global_handles=4 heap=(\d+)", line)
+                rf"usage=Ok\(\(0, {allocation}, {allocation}\)\) global_handles=4 heap=(\d+)", line)
             if not match:
                 raise ValueError(line)
             mounted.append((int(match[1]), int(match[3])))
@@ -636,7 +644,8 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     for flag, handler in (
         ("--releases", releases), ("--terminal", terminal), ("--series", series),
-        ("--storage", storage), ("--desktop", desktop), ("--resources", resources), ("--lifecycle", lifecycle),
+        ("--storage", storage), ("--desktop", desktop), ("--resources", resources),
+        ("--copy-resources", copy_resources), ("--lifecycle", lifecycle),
     ):
         mode.add_argument(flag, dest="handler", action="store_const", const=handler)
     parser.set_defaults(handler=summarize)
@@ -645,7 +654,7 @@ def main():
     payload = version["installed"]
     if not payload or version["running"] != payload or version["expected"] != payload:
         raise ValueError("unverified installed build")
-    if args.handler in (lifecycle, storage):
+    if args.handler in (lifecycle, storage, copy_resources):
         limit = 8 * 1024 * 1024
         with args.serial.open("rb") as stream:
             data = stream.read(limit + 1)

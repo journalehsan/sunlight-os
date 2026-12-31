@@ -113,7 +113,8 @@ int main(int argc, char **argv) {
     int fd = open("keep.txt", O_RDONLY);
     int desktop = argc == 2 && !strcmp(argv[1], "desktop");
     int gui = argc == 2 && !strcmp(argv[1], "gui3a");
-    int native3b = argc == 2 && !strcmp(argv[1], "native3b");
+    int contract = argc == 2 && !strcmp(argv[1], "contract");
+    int native3b = contract || (argc == 2 && !strcmp(argv[1], "native3b"));
     int write3b = argc == 2 && !strcmp(argv[1], "writecopy03b");
     if (native3b || write3b || (argc == 2 && !strcmp(argv[1], "allocation"))) {
         int raw = open("/dev/vda", O_RDONLY);
@@ -124,6 +125,17 @@ int main(int argc, char **argv) {
         require(read(fd, data, sizeof(data)) == 18 && !memcmp(data,"Sunlight MINIX 02\n",18));
         require(s.st_uid == 0 && s.st_gid == 0 && (s.st_mode & 0777) == 0644);
         printf("native keep.txt size=%ld mode=%o uid=%u gid=%u\n",s.st_size,s.st_mode,s.st_uid,s.st_gid);
+    }
+    if (contract) {
+        require(fd >= 0);
+        ino_t original = s.st_ino;
+        int copy = open("proof", O_RDONLY | O_NOFOLLOW);
+        require(copy >= 0 && !fstat(copy, &s) && S_ISREG(s.st_mode));
+        require(s.st_ino != original && s.st_size == 18 && s.st_nlink == 1);
+        require(read(copy, data, sizeof data) == 18 && !memcmp(data, "Sunlight MINIX 02\n", 18));
+        ino_t copied = s.st_ino;
+        require(!close(copy) && lstat("receipt", &s) == -1 && errno == ENOENT);
+        printf("contract independent copy inode=%lu original=%lu bytes=18\n", copied, original);
     }
     if (argc == 2 && !strcmp(argv[1], "posix")) {
         struct stat alias;
