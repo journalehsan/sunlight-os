@@ -1,0 +1,62 @@
+e1c671d21f579efc3581e33931ed3391f90e81ad
+tools/minix/rw.sh
+core3
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.20s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_fs-208005a131d14e25)
+test result: ok. 160 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_ipc-aac010c0de2f5f5d)
+test result: ok. 206 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_vfs_server-ea4488857fa9fd05)
+test device_lease::tests::terminal_errors_return_only_their_own_buffer_and_fence_mutations ... ok
+test open::minix_tests::failed_description_allocation_drops_provisional_pin ... ignored, uses the Linux MINIX fixture in tools/minix/rw.sh
+test runtime::tests::file_channel::minix_tests::storage_errors_survive_file_reply_encoding ... ignored, uses the Linux MINIX fixture in tools/minix/rw.sh
+test runtime::tests::file_channel::rejected_descriptor_replies_release_only_the_provisional_row ... ok
+test result: ok. 115 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.01s
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.23s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_vfs_server-ea4488857fa9fd05)
+test open::minix_tests::failed_description_allocation_drops_provisional_pin ... ok
+test runtime::tests::file_channel::minix_tests::storage_errors_survive_file_reply_encoding ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 115 filtered out; finished in 0.02s
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.16s
+     Running tests/minix.rs (target/x86_64-unknown-linux-gnu/debug/deps/minix-31cbb34a77567eb2)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+     Running tests/minix_rw.rs (target/x86_64-unknown-linux-gnu/debug/deps/minix_rw-5136162bf8675261)
+barrier mount writes=0 flushes=1 wait_ns=448293 io_ns=45730 total_ns=533954
+barrier create writes=4 flushes=4 wait_ns=2037382 io_ns=84357 total_ns=2166065
+barrier write3 writes=5 flushes=5 wait_ns=2433921 io_ns=58876 total_ns=2507248
+barrier rename writes=3 flushes=3 wait_ns=1615116 io_ns=58943 total_ns=1699902
+barrier truncate1 writes=1 flushes=1 wait_ns=494549 io_ns=18958 total_ns=521335
+barrier sync writes=0 flushes=1 wait_ns=2303 io_ns=0 total_ns=3016
+barrier unlink writes=5 flushes=5 wait_ns=2484764 io_ns=67285 total_ns=2572383
+barrier unmount writes=0 flushes=1 wait_ns=409917 io_ns=15464 total_ns=451545
+barrier mount writes=0 flushes=1 wait_ns=2121 io_ns=15257 total_ns=53697
+barrier shutdown writes=0 flushes=1 wait_ns=546 io_ns=2425 total_ns=6064
+injected=659
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 87.01s
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.14s
+     Running tests/minix_heap.rs (target/x86_64-unknown-linux-gnu/debug/deps/minix_heap-4953e5d717f02ea6)
+test orphan_set_retains_one_empty_node_until_unmount ... orphan cycles=1000 empty_set_node=56 pinned_delta=65 settled_delta=56 post_unmount_delta=0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+MINIX_INTEROP_OK
+final-vfs-c1e2-test,vfs-c2e-candidate
+    Finished `test` profile [optimized + debuginfo] target(s) in 11.27s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_vfs_server-e983a4bc194ab24f)
+test device_lease::tests::terminal_errors_return_only_their_own_buffer_and_fence_mutations ... ok
+test open::minix_tests::failed_description_allocation_drops_provisional_pin ... ok
+test runtime::tests::file_channel::rejected_descriptor_replies_release_only_the_provisional_row ... ok
+test runtime::tests::file_channel::minix_tests::storage_errors_survive_file_reply_encoding ... ok
+test result: ok. 124 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+final-vfs-c2e-candidate
+    Finished `test` profile [optimized + debuginfo] target(s) in 9.55s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_vfs_server-014f8ec6802569f1)
+test device_lease::tests::terminal_errors_return_only_their_own_buffer_and_fence_mutations ... ok
+test open::minix_tests::failed_description_allocation_drops_provisional_pin ... ok
+test runtime::tests::file_channel::minix_tests::storage_errors_survive_file_reply_encoding ... ok
+test runtime::tests::file_channel::rejected_descriptor_replies_release_only_the_provisional_row ... ok
+test result: ok. 123 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+16e90b6929ecf602acb8d466f1b348eaf88d5670ad80f4a14c4c5c0cef829899  /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.FcOM1uLg/faults.tsv
+census before usage=(0, 1, 1) opens=MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 }
+census during opens=MinixOpenCensus { mount_handles: 2, inode_references: 2, distinct_inodes: 1, path_capacity_bytes: 14 }
+census after first retirement opens=MinixOpenCensus { mount_handles: 1, inode_references: 1, distinct_inodes: 1, path_capacity_bytes: 7 }
+census after final retirement usage=(0, 1, 1) opens=MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 } Diagnostics { fenced: false, barriers: [1002, 1014, 13, 5, 0, 12, 1, 0, 0, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 }
+census description Arc requested_bytes=136

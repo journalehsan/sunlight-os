@@ -1,0 +1,26 @@
+c4237e92d7970a64662626b51279b811106bcfba04ad292cb427a5d2d087c937  orderly.img
+Forcing filesystem check on orderly.img.
+1024 inodes
+8192 blocks
+Firstdatazone=68 (68)
+Zonesize=1024
+Maxsize=2147483647
+namelen=60
+
+/keep.txt
+/a:
+/b:
+/b/dst:
+/b/dst/file
+/alias
+/ref
+/خورشید.txt
+/names03a:
+/names03a/سلام.txt
+/names03a/العربية.txt
+/names03a/متن English ۱۲۳.txt
+/names03a/سَلام.txt
+/names03a/می‌روم (۱).txt
+c4237e92d7970a64662626b51279b811106bcfba04ad292cb427a5d2d087c937  orderly.img
+keep.txt offset=1119232 sector=2186
+3f60d63706fce5f82c424f9f8b173cd31c8cd2b8a6c8d65e105e2b024cabcc80  -

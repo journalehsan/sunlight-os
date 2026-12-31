@@ -1,0 +1,12 @@
+{
+  "version": "0.3.12458-alpha.3",
+  "revision": "58f60fbbd66b63f582d1ad81b491e3cf12d64d0d",
+  "dirty": true,
+  "profile": "alpha-minix",
+  "sha256": {
+    "boot/sunlight-kernel.elf": "092d2c1a2498a8acb3916e92b4781e8f097d3602d438e3bce010308b0a2bc4b3",
+    "boot/sunlight-resources.bin": "4d70db5da3853b2d075b8bd22f72ef31b6cb559e426f4f307c838d1fca75ce98"
+  },
+  "id": "cb3a372e2812fd5f7301c824ff12de2538df3cf9dd6e581edd7b03cff8cec2c0"
+}
+verified generation 3

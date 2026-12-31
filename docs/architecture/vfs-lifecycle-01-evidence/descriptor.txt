@@ -1,0 +1,52 @@
+62e5b5f58bc972f47a61a63558c884716ac63ed1
+cargo test --manifest-path tools/tests/fd-description/Cargo.toml --offline --target x86_64-unknown-linux-gnu --lib
+---- shared_table_close_race_reuse_and_last_participant_cleanup stdout ----
+
+thread 'shared_table_close_race_reuse_and_last_participant_cleanup' (241) panicked at src/lib.rs:73:5:
+assertion `left == right` failed
+  left: Some((1, 1))
+ right: None
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    shared_table_close_race_reuse_and_last_participant_cleanup
+
+test result: FAILED. 24 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `--lib`
+test fd_table::tests::cloexec_and_reaping_release_service_only_once ... ok
+test fd_table::tests::cloexec_handles_are_removed_without_touching_standard_streams ... ok
+test fd_table::tests::cloexec_on_standard_streams_is_honoured ... ok
+test fd_table::tests::closed_standard_stream_is_reused ... ok
+test fd_table::tests::dup2_displacing_the_final_service_reference_returns_its_close_token ... ok
+test fd_table::tests::closing_each_service_duplicate_releases_its_reference ... ok
+test fd_table::tests::dup2_returns_displaced_handle_and_clears_cloexec ... ok
+test fd_table::tests::dup3_rejects_same_fd_and_honours_cloexec ... ok
+test fd_table::tests::dup_clears_cloexec_on_the_new_descriptor ... ok
+test fd_table::tests::exit_cleanup_consumes_stale_descriptor_alias_without_double_release ... ok
+test fd_table::tests::exit_cleanup_leaves_replacement_description_owned_by_its_table ... ok
+test fd_table::tests::open_and_dup_fill_the_lowest_hole ... ok
+test fd_table::tests::spawn_and_dup_share_description_and_final_close_ownership ... ok
+test fd_table::tests::status_is_shared_by_dup_but_not_independent_open ... ok
+test fd_table::tests::failed_description_allocation_unwinds_reserved_service_row ... ok
+test fd_table::tests::take_makes_close_consuming_and_prevents_a_second_release ... ok
+test fd_table::tests::take_all_handles_empties_the_table ... ok
+test fd_table::thread_snapshot_tests::shared_descriptor_placeholder_allocates_no_descriptions ... ok
+test thread_admission::tests::quota_boundaries_and_overflow ... ok
+test shared_table_close_race_reuse_and_last_participant_cleanup ... ok
+test open_unlink::vfs_open_unlink_seek_dup_and_exit_cleanup ... ok
+test fd_table::thread_snapshot_tests::failed_and_uncommitted_snapshots_never_adopt_references ... ok
+test fd_table::tests::closed_descriptor_is_reused_indefinitely ... ok
+test fd_table::tests::full_table_rejects_service_install_without_leaking_a_description ... ok
+test concurrent_table_retirement_preserves_the_surviving_owner ... ok
+/home/ehsantor/Projects/sunlightos-kernel/target/lifecycle/fd5.1:test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+/home/ehsantor/Projects/sunlightos-kernel/target/lifecycle/fd5.10:test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+/home/ehsantor/Projects/sunlightos-kernel/target/lifecycle/fd5.2:test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+/home/ehsantor/Projects/sunlightos-kernel/target/lifecycle/fd5.3:test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+/home/ehsantor/Projects/sunlightos-kernel/target/lifecycle/fd5.4:test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+/home/ehsantor/Projects/sunlightos-kernel/target/lifecycle/fd5.5:test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+/home/ehsantor/Projects/sunlightos-kernel/target/lifecycle/fd5.6:test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+/home/ehsantor/Projects/sunlightos-kernel/target/lifecycle/fd5.7:test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+/home/ehsantor/Projects/sunlightos-kernel/target/lifecycle/fd5.8:test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+/home/ehsantor/Projects/sunlightos-kernel/target/lifecycle/fd5.9:test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s

@@ -1,0 +1,11 @@
+SUNLIGHTD spawn set, 03B orderly2 versus generation 3
+@@ -6,6 +6,7 @@
+ sunlight-account-broker
+ sunlight-clipd
+ sunlight-dialogd
++sunlight-docserv
+ sunlight-gpu-comp
+ sunlight-kv
+ sunlight-sessiond
+[SUNLIGHTD] spawned sunlight-docserv pid=37
+[MINIX-FD] pid=37 parent=12 fds=3

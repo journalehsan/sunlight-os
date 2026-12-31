@@ -1,0 +1,55 @@
+bab879799540812123f43059d2188a541f8253ef
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  475G  274G  196G  59% /home/ehsantor/Projects/sunlightos-kernel
+QEMU emulator version 11.2.0
+Copyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers
+{
+  "memory": 4096,
+  "cpu": 2,
+  "firmware": "bios",
+  "gpu": "std",
+  "network": "none",
+  "resolution": "auto",
+  "size": 4,
+  "profile": "alpha",
+  "accel": "tcg",
+  "uuid": "202ad62e-99d5-4b5b-81f9-42dbb70042eb"
+}
+{
+   "partitiontable": {
+      "label": "gpt",
+      "id": "99C35CF3-77E5-417A-A91E-5959BC8D73A8",
+      "device": "/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.B2IWkcoB/media/test.raw",
+      "unit": "sectors",
+      "firstlba": 2048,
+      "lastlba": 24542,
+      "sectorsize": 512,
+      "partitions": [
+         {
+            "node": "/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.B2IWkcoB/media/test.raw1",
+            "start": 2048,
+            "size": 16384,
+            "type": "EBD0A0A2-B9E5-4433-87C0-68B6B72699C7",
+            "uuid": "87F4AE80-8AA5-4F51-894F-8EA307C48902"
+         }
+      ]
+   }
+}
+Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.B2IWkcoB/media/volume.img.
+1024 inodes
+8192 blocks
+Firstdatazone=68 (68)
+Zonesize=1024
+Maxsize=2147483647
+namelen=60
+
+No errors were found on the image.
+3713/65536 = 5.67% allocated, 0.00% fragmented, 0.00% compressed clusters
+Image end offset: 243728384
+fsck.fat 4.2 (2021-01-31)
+/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.B2IWkcoB/tmpyrhb80fa/esp.img: 11 files, 59231/130811 clusters
+
+Verified GPT, manifest and ESP {'boot/sunlight-kernel.elf': '39fcb9cddad6565160f1993e721264b90e3e4a42a9fd2b1ef8c69c09b37d92de', 'EFI/BOOT/BOOTX64.EFI': 'f089fce8536f9a85fa1c2e5b4dff9a772c4137b8a1161b3515ee8f3299edddaf', 'boot/limine/limine-bios.sys': '2ffe34d4bf8e6f3baf91f37912ff8aa914d73ef10a407fc3093f5f37bfda1b1d', 'boot/sunlight-resources.bin': '04df0c3605c3e94fae980c362f8c94457cab755545d0fc958cd43332bfff8e69', 'boot/limine/limine.conf': 'c6a99d0b775d1a99fe1616416cb5ebbcdbc99a26f0621843073a0ca960ef6a3f'}
+b550dc3f0e57bffeea623c4f07968eade1dc961c470c8fb1c8d5b24ddeb04025  disk.qcow2
+4d88b7ba8a030bb4d22f920ffb881238d9e9618c2c9b8045a2c23adee8102fbc  ../media/guard.raw
+c460b0afb94d7a32c34671c76620315bd350ad168a8cd1bf9bd68b5694ccd6f1  ../media/test.raw

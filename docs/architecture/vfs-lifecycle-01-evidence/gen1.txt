@@ -1,0 +1,290 @@
+[ACPI] RSDP structure located at physical address: 0xffff8000000f64d0
+[ACPI] Checksum verified completely. ACPI Revision: 0.0 (RSDT active)
+[ACPI] Found table: RSDT (Root System Description Table) at 0x7ffe23c2
+[ACPI] Found table: FACP at 0x7ffe21b2
+[ACPI] Found table: APIC at 0x7ffe22a6
+[ACPI] Found table: HPET at 0x7ffe2326
+[ACPI] Found table: MCFG at 0x7ffe235e
+[ACPI] Found table: WAET at 0x7ffe239a
+[ACPI] PM1a_CNT_BLK port assigned: 0x604
+[ACPI] PM1b_CNT_BLK port assigned: 0x0
+[ACPI] Enabling ACPI mode via SMI_CMD port 0xb2... Done.
+[ACPI] _S5 Sleep Types: a=0x0, b=0x0
+[ACPI] Initialization complete. System is ACPI revision 0
+[ACPI] OK
+[ACPI] MADT: Local APIC base = 0xfee00000, flags = 0x1
+[ACPI] MADT:  Local APIC  proc_uid=  0  apic_id=  0  flags=0x1  [enabled]
+[ACPI] MADT:  Local APIC  proc_uid=  1  apic_id=  1  flags=0x1  [enabled]
+[ACPI] MADT:  I/O APIC    id=  0  addr=0xfec00000  gsi_base=0
+[ACPI] MADT:  IRQ override bus=0  src=  0  gsi=  2  flags=0x0
+[ACPI] MADT:  IRQ override bus=0  src=  5  gsi=  5  flags=0xd
+[ACPI] MADT:  IRQ override bus=0  src=  9  gsi=  9  flags=0xd
+[ACPI] MADT:  IRQ override bus=0  src= 10  gsi= 10  flags=0xd
+[ACPI] MADT:  IRQ override bus=0  src= 11  gsi= 11  flags=0xd
+[ACPI] MADT:  LAPIC NMI   proc_uid=255  lint=1  flags=0x0
+[ACPI] MADT: 2 logical processor(s) found, 2 usable
+[ACPI] MADT: 2 logical processor(s) detected (2 usable)
+[BOOT-SOURCE] media=0 installation=e42cba85-f2e4-458e-9117-fd318902e31a
+[DEV-BUILD] 0.3.12458-alpha.3 85f76ebf5cfdc520bfdd40e5bf8ec25252ca2387cfcf40e8f5740639cb3aa0e3 profile=alpha-minix
+[DEV-RESOURCES] 4d70db5da3853b2d075b8bd22f72ef31b6cb559e426f4f307c838d1fca75ce98
+[VFS-LIFECYCLE] isolated channel saturation=200 no_frame=12800 copyout=12800 stale_ack=12800 retire_files=100 settled=0 reserve_bytes=26112
+[ACPI] enabled fixed power button port=0x600
+[TTY]  Login success: root (uid=0, gid=0)
+[TTY]  exit: storagectl devices -> 0
+[MINIX] verified disposable VirtIO extent and barrier
+[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+[TTY]  exit: storagectl mounts -> 0
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] sparse direct through triple and file sync passed
+[MINIX] random pairs=1 ms=0
+[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+[MINIX] result=Ok(())
+[TTY]  exit: storagectl minix 4 quick -> 0
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] result=Ok(())
+[MINIX] independent children rejected fd=199 rounds=100
+[MINIX] result=Ok(())
+[TTY]  exit: storagectl minix 4 isolation -> 0
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX-CENSUS] pre-release id=3 shutdown=false usage=Ok((1, 3, 3)) global_handles=5 heap=193290
+[MINIX] holder=149 retiring sole orphan reference
+[MINIX] result=Ok(())
+[MINIX] child=149 rename unlink truncate busy replacement passed ms=140
+[MINIX] result=Ok(())
+[TTY]  exit: storagectl minix 4 overlap -> 0
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX-SYNC] retire pid=151 incarnation=200 id=524 dispatched=true replied=true
+[MINIX] interrupted child=151 status=137 data_verified
+[MINIX] result=Ok(())
+[TTY]  exit: storagectl minix 4 killone -> 0
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] starting link
+[MINIX] starting symlink
+[MINIX] starting rename
+[MINIX] starting ftruncate
+[MINIX] posix=1 atime=1798677833000000000 ms=180
+[MINIX] posix=100 atime=1798677855000000000 ms=23070
+[MINIX] posix=200 atime=1798677881000000000 ms=48260
+[MINIX] posix=300 atime=1798677909000000000 ms=76330
+[MINIX] posix=400 atime=1798677936000000000 ms=103170
+[MINIX] posix=500 atime=1798677965000000000 ms=133360
+[MINIX] posix=600 atime=1798678000000000000 ms=167370
+[MINIX] posix=700 atime=1798678034000000000 ms=201590
+[MINIX] posix=800 atime=1798678072000000000 ms=240000
+[MINIX] posix=900 atime=1798678106000000000 ms=273160
+[MINIX] posix=1000 atime=1798678135000000000 ms=302180
+[MINIX] result=Ok(())
+[TTY]  exit: storagectl minix 4 posix -> 0
+[ACPI] fixed power button acknowledged port=0x600
+[VFS-SHUTDOWN] before descriptions=0 refs=0
+[VFS-SHUTDOWN] before parent=3 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0
+[MINIX-CENSUS] pre-release id=3 shutdown=true usage=Ok((0, 2, 2)) global_handles=4 heap=193129
+[MINIX-CENSUS] post-release id=3 shutdown=true global_handles=4 heap=192058
+[VFS-SHUTDOWN] service settlement complete
+[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+[ACPI] Shutdown: PM1a_CNT=0x604 SLP_TYPa=0x0
+[ACPI] Enabling ACPI mode via SMI_CMD 0xb2
+[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604

@@ -1,0 +1,141 @@
+108:[BOOT-SOURCE] media=0 installation=e42cba85-f2e4-458e-9117-fd318902e31a
+109:[DEV-BUILD] 0.3.12458-alpha.3 092d2c1a2498a8acb3916e92b4781e8f097d3602d438e3bce010308b0a2bc4b3 profile=alpha-minix
+111:[DEV-RESOURCES] 4d70db5da3853b2d075b8bd22f72ef31b6cb559e426f4f307c838d1fca75ce98
+263:[NATIVE-GROUP] terminal pid=48879 incarnation=45 vm=20 code=137 reason=self-test(SIGKILL-live)
+345:[VFS]  VFS server started
+350:[VFS-N1J] authenticated Registration { owner: EndpointOwner { endpoint: 1, pid: 3, incarnation: 50, address_space_generation: 25 }, epoch: 1 }
+353:[VFS]  Registered as 'vfs'
+428:[VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+621:[SUNLIGHTD] spawned timezone_service pid=14
+652:[SUNLIGHTD] spawned niced pid=16
+679:[SUNLIGHTD] spawned gcd pid=18
+711:[SUNLIGHTD] spawned uac_service pid=20
+744:[SUNLIGHTD] spawned sunlight-sm pid=22
+835:[SUNLIGHTD] spawned sunapp-installer pid=25
+934:[SUNLIGHTD] spawned sunbus pid=28
+950:[SUNLIGHTD] spawned sunlight-kv pid=29
+1045:[SUNLIGHTD] spawned sunlight-clipd pid=30
+1058:[SUNLIGHTD] spawned wiseowl-braind pid=31
+1071:[SUNLIGHTD] spawned sunlight-dialogd pid=32
+1099:[SUNLIGHTD] spawned rand_service pid=33
+1115:[SUNLIGHTD] spawned sunlight-gpu-comp pid=35
+1127:[SUNLIGHTD] spawned sunlight-docserv pid=36
+1145:[SUNLIGHTD] spawned timed pid=37
+1161:[SUNLIGHTD] spawned sunlight-sessiond pid=38
+1179:[SUNLIGHTD] spawned wiseowl-memorydb pid=39
+1202:[SUNLIGHTD] spawned sunlight-tls pid=40
+1234:[SUNLIGHTD] spawned sunlight-account-broker pid=41
+1256:[TTY]  Login success: root (uid=0, gid=0)
+1305:[MINIX-FD] pid=1 parent=0 fds=3
+1306:[MINIX-FD] pid=3 parent=0 fds=3
+1307:[MINIX-FD] pid=4 parent=0 fds=3
+1308:[MINIX-FD] pid=6 parent=1 fds=3
+1309:[MINIX-FD] pid=7 parent=1 fds=3
+1310:[MINIX-FD] pid=8 parent=1 fds=3
+1311:[MINIX-FD] pid=11 parent=1 fds=3
+1312:[MINIX-FD] pid=12 parent=1 fds=3
+1313:[MINIX-FD] pid=13 parent=1 fds=3
+1314:[MINIX-FD] pid=14 parent=12 fds=3
+1315:[MINIX-FD] pid=15 parent=1 fds=3
+1316:[MINIX-FD] pid=17 parent=1 fds=3
+1317:[MINIX-FD] pid=16 parent=12 fds=3
+1318:[MINIX-FD] pid=18 parent=12 fds=3
+1319:[MINIX-FD] pid=19 parent=1 fds=3
+1320:[MINIX-FD] pid=20 parent=12 fds=3
+1321:[MINIX-FD] pid=21 parent=1 fds=3
+1322:[MINIX-FD] pid=22 parent=12 fds=3
+1323:[MINIX-FD] pid=23 parent=1 fds=3
+1324:[MINIX-FD] pid=24 parent=1 fds=3
+1325:[MINIX-FD] pid=25 parent=12 fds=3
+1326:[MINIX-FD] pid=26 parent=1 fds=3
+1327:[MINIX-FD] pid=27 parent=1 fds=3
+1328:[MINIX-FD] pid=28 parent=12 fds=3
+1329:[MINIX-FD] pid=29 parent=12 fds=3
+1330:[MINIX-FD] pid=30 parent=12 fds=3
+1331:[MINIX-FD] pid=31 parent=12 fds=3
+1332:[MINIX-FD] pid=32 parent=12 fds=3
+1333:[MINIX-FD] pid=33 parent=12 fds=3
+1334:[MINIX-FD] pid=35 parent=12 fds=3
+1335:[MINIX-FD] pid=36 parent=12 fds=3
+1336:[MINIX-FD] pid=37 parent=12 fds=3
+1337:[MINIX-FD] pid=38 parent=12 fds=3
+1338:[MINIX-FD] pid=39 parent=12 fds=3
+1339:[MINIX-FD] pid=40 parent=12 fds=3
+1340:[MINIX-FD] pid=41 parent=12 fds=3
+1341:[MINIX-FD] pid=42 parent=38 fds=3
+1342:[MINIX-FD] pid=43 parent=42 fds=3
+1352:[TTY]  cmd: storagectl devices -> id=1 parent=0 start=0 blocks=24576 ops=5 partition=0 layout=2 sector=512 usb=0\nid=2 parent=1 start=2048 blocks=16384 ops=5 partition=1 layout=2 sector=512 usb=0\nid=3 parent=0 start=0 blocks=24576 ops=7 partition=0 layout
+1353:[TTY]  exit: storagectl devices -> 0
+1368:[MINIX] verified disposable VirtIO extent and barrier
+1384:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+1397:[MINIX-CENSUS] inventory=true owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+1408:[TTY]  cmd: storagectl mounts -> mount=9223372041149743107 device=4 protected=0 /mnt/minix-test\n
+1409:[TTY]  exit: storagectl mounts -> 0
+1422:[MINIX-CENSUS] inventory=true owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+1423:[MINIX] begin mount=9223372041149743107 source=4
+1424:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+1425:[MINIX] result=Ok(())
+1436:[TTY]  exit: storagectl minix 4 check -> 0
+1449:[MINIX-CENSUS] inventory=true owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+1450:[MINIX] begin mount=9223372041149743107 source=4
+1452:[MINIX] enumerated and reopened 5 UTF-8 names in /mnt/minix-test/names03a
+1453:[MINIX] result=Ok(())
+1464:[TTY]  exit: storagectl minix 4 namecheck -> 0
+1485:[TTY]  cmd: cat /mnt/minix-test/ref -> native
+1486:[TTY]  exit: cat /mnt/minix-test/ref -> 0
+1498:[TTY]  Login success: user (uid=1000, gid=1000)
+1518:[SCHED] CREATED process #61 'sunlight-vortex-shell' idx=37 burst_score=256 (reused reaped slot)
+1534:[SCHED] CREATED process #63 'wayland' idx=39 burst_score=256
+1618:[SESSION-FOUNDATION] SHELL_READY PASS
+1630:[SCHED] CREATED process #64 'sunlight-pulse' idx=40 burst_score=256
+2823:[TTY]  Login success: user (uid=1000, gid=1000)
+3013:[TTY]  exit: mkdir /tmp/positive03b -> 0
+3096:[TTY]  exit: rmdir /tmp/positive03b -> 0
+3168:[MINIX] uid=1000 read write follow lstat readlink chmod mkdir=[Err(Access), Err(Access), Err(Access), Err(Access), Err(Access), Err(Access), Err(Access)] chown=Err(Unsupported) mount=Err(-1) unmount=Err(-1)
+3177:[MINIX] uid=1000 verified_denial_rounds=32
+3188:[TTY]  exit: storagectl minix 4 denied -> 0
+3260:[MINIX] uid=1000 read write follow lstat readlink chmod mkdir=[Err(Access), Err(Access), Err(Access), Err(Access), Err(Access), Err(Access), Err(Access)] chown=Err(Unsupported) mount=Err(-1) unmount=Err(-1)
+3261:[MINIX] uid=1000 verified_denial_rounds=32
+3272:[TTY]  exit: storagectl minix 4 denied -> 0
+3344:[MINIX] uid=1000 read write follow lstat readlink chmod mkdir=[Err(Access), Err(Access), Err(Access), Err(Access), Err(Access), Err(Access), Err(Access)] chown=Err(Unsupported) mount=Err(-1) unmount=Err(-1)
+3353:[MINIX] uid=1000 verified_denial_rounds=32
+3364:[TTY]  exit: storagectl minix 4 denied -> 0
+3436:[MINIX] uid=1000 read write follow lstat readlink chmod mkdir=[Err(Access), Err(Access), Err(Access), Err(Access), Err(Access), Err(Access), Err(Access)] chown=Err(Unsupported) mount=Err(-1) unmount=Err(-1)
+3501:[MINIX] uid=1000 verified_denial_rounds=32
+3512:[TTY]  exit: storagectl minix 4 denied -> 0
+3722:[TTY]  cmd: cp /mnt/minix-test/keep.txt /tmp/denied03b -> cp: cannot open '/mnt/minix-test/keep.txt'\n
+3723:[TTY]  exit: cp /mnt/minix-test/keep.txt /tmp/denied03b -> 1
+3787:[TTY]  cmd: cat /tmp/denied03b -> cat: cannot open /tmp/denied03b\n
+3788:[TTY]  exit: cat /tmp/denied03b -> 1
+3869:[TTY]  cmd: cat /mnt/minix-test/ref -> cat: cannot open /mnt/minix-test/ref\n
+3870:[TTY]  exit: cat /mnt/minix-test/ref -> 1
+3986:[TTY]  exit: storagectl unmount 9223372041149743107 -> 1
+4471:[SHUTDOWN] acpi_button at_ms=189320
+4472:[SHUTDOWN] host_received at_ms=189320
+4474:[SHUTDOWN] session_drain_begin at_ms=189320
+4476:[SHUTDOWN] application_close at_ms=189320 owners=[]
+4478:[SHUTDOWN] applications_settled at_ms=189320
+4482:[NATIVE-GROUP] terminal pid=50 incarnation=99 vm=116 code=137 reason=signal(SIGKILL)
+4484:[SCHED] terminating pid=50 name='wayland' reason=signal(SIGKILL)
+4490:[NATIVE-GROUP] terminal pid=52 incarnation=103 vm=118 code=137 reason=signal(SIGKILL)
+4492:[SCHED] terminating pid=52 name='sunlight-pulse' reason=signal(SIGKILL)
+4512:[SHUTDOWN] session_logout_requested at_ms=189360
+4516:[SHUTDOWN] session_settled at_ms=189460
+4519:[SHUTDOWN] kernel_entry at_ms=189460
+4520:[VFS-SHUTDOWN] before descriptions=0 refs=0
+4521:[VFS-SHUTDOWN] before parent=3 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0
+4522:[SHUTDOWN] storage_dispatch at_ms=189460
+4523:[MINIX-CENSUS] pre-release id=3 shutdown=true usage=Ok((0, 14, 14)) global_handles=2 heap=193197
+4524:[MINIX-CENSUS] opens id=3 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+4525:[MINIX-CENSUS] before barrier id=3 Ok(Diagnostics { fenced: false, barriers: [0, 0, 0, 0, 0, 0, 1, 0, 0, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+4526:[VFS-N1O] settled lease=1 pending=0 mapping_users=0 queue=0x10c2000 bounce=0x10c6000 retained_bytes=20480
+4528:[MINIX-CENSUS] post-release id=3 shutdown=true global_handles=2 heap=192182
+4529:[MINIX-CENSUS] after barrier id=3 Some(Diagnostics { fenced: false, barriers: [0, 0, 0, 0, 0, 0, 1, 0, 0, 1], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+4530:[VFS-SHUTDOWN] service settlement complete
+4531:[SHUTDOWN] kernel_entry at_ms=189480
+4532:[SHUTDOWN] storage_reply at_ms=189480 errno=0
+4533:[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+4534:[VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+4535:[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+4540:[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+4541:[SHUTDOWN] acpi_s5 at_ms=189490

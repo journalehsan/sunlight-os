@@ -1,0 +1,2 @@
+QEMU session 88829 terminated by signal 15 from the Codex app-server daemon after 64 verified denial rounds. No ACPI settlement or final QMP statistics. Excluded from completed runs.
+Partition equal to orderly extraction.

@@ -1,0 +1,167 @@
+rename-Before-2 vs before, then vs success. One-based byte positions and octal values
+  6273   0   2
+  6277   0 156
+  6278   0 145
+  6279   0 167
+----
+  4233 200 300
+  5249   2   0
+  5253 146   0
+  5254 151   0
+  5255 154   0
+  5256 145   0
+rename-After-1 vs before, then vs success. One-based byte positions and octal values
+  6273   0   2
+  6277   0 156
+  6278   0 145
+  6279   0 167
+----
+  4233 200 300
+  5249   2   0
+  5253 146   0
+  5254 151   0
+  5255 154   0
+  5256 145   0
+rename-Short-1 vs before, then vs success. One-based byte positions and octal values
+  6273   0   2
+  6277   0 156
+  6278   0 145
+  6279   0 167
+----
+  4233 200 300
+  5249   2   0
+  5253 146   0
+  5254 151   0
+  5255 154   0
+  5256 145   0
+rename-Flush-1 vs before, then vs success. One-based byte positions and octal values
+  6273   0   2
+  6277   0 156
+  6278   0 145
+  6279   0 167
+----
+  4233 200 300
+  5249   2   0
+  5253 146   0
+  5254 151   0
+  5255 154   0
+  5256 145   0
+move_dir-Before-2 vs before, then vs success. One-based byte positions and octal values
+ 11393   0   3
+ 11397   0 143
+ 11398   0 150
+ 11399   0 151
+ 11400   0 154
+ 11401   0 144
+----
+  4099   4   3
+  4291   2   3
+  4297 200 300
+  5313   3   0
+  5317 144   0
+  5318 151   0
+  5319 162   0
+  6209   1   4
+move_dir-After-1 vs before, then vs success. One-based byte positions and octal values
+ 11393   0   3
+ 11397   0 143
+ 11398   0 150
+ 11399   0 151
+ 11400   0 154
+ 11401   0 144
+----
+  4099   4   3
+  4291   2   3
+  4297 200 300
+  5313   3   0
+  5317 144   0
+  5318 151   0
+  5319 162   0
+  6209   1   4
+move_dir-Short-1 vs before, then vs success. One-based byte positions and octal values
+ 11393   0   3
+ 11397   0 143
+ 11398   0 150
+ 11399   0 151
+ 11400   0 154
+ 11401   0 144
+----
+  4099   4   3
+  4291   2   3
+  4297 200 300
+  5313   3   0
+  5317 144   0
+  5318 151   0
+  5319 162   0
+  6209   1   4
+move_dir-Flush-1 vs before, then vs success. One-based byte positions and octal values
+ 11393   0   3
+ 11397   0 143
+ 11398   0 150
+ 11399   0 151
+ 11400   0 154
+ 11401   0 144
+----
+  4099   4   3
+  4291   2   3
+  4297 200 300
+  5313   3   0
+  5317 144   0
+  5318 151   0
+  5319 162   0
+  6209   1   4
+rename_link-Before-2 vs before, then vs success. One-based byte positions and octal values
+  6273   0   4
+  6277   0 162
+  6278   0 145
+  6279   0 146
+----
+  4233 200 300
+  5377   4   0
+  5381 162   0
+  5382 145   0
+  5383 146   0
+rename_link-After-1 vs before, then vs success. One-based byte positions and octal values
+  6273   0   4
+  6277   0 162
+  6278   0 145
+  6279   0 146
+----
+  4233 200 300
+  5377   4   0
+  5381 162   0
+  5382 145   0
+  5383 146   0
+rename_link-Short-1 vs before, then vs success. One-based byte positions and octal values
+  6273   0   4
+  6277   0 162
+  6278   0 145
+  6279   0 146
+----
+  4233 200 300
+  5377   4   0
+  5381 162   0
+  5382 145   0
+  5383 146   0
+rename_link-Short-2 vs before, then vs success. One-based byte positions and octal values
+  6273   0   4
+  6277   0 162
+  6278   0 145
+  6279   0 146
+----
+  4233 200 300
+  5377   4   0
+  5381 162   0
+  5382 145   0
+  5383 146   0
+rename_link-Flush-1 vs before, then vs success. One-based byte positions and octal values
+  6273   0   4
+  6277   0 162
+  6278   0 145
+  6279   0 146
+----
+  4233 200 300
+  5377   4   0
+  5381 162   0
+  5382 145   0
+  5383 146   0

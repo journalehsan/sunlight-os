@@ -1,0 +1,10 @@
+No errors were found on the image.
+7426/65536 = 11.33% allocated, 0.05% fragmented, 0.00% compressed clusters
+Image end offset: 491454464
+fsck.fat 4.2 (2021-01-31)
+/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.B2IWkcoB/tmph9fpvc7_/esp.img: 11 files, 59325/130811 clusters
+
+Verified GPT, manifest and ESP {'boot/sunlight-kernel.elf': '85f76ebf5cfdc520bfdd40e5bf8ec25252ca2387cfcf40e8f5740639cb3aa0e3', 'EFI/BOOT/BOOTX64.EFI': 'f089fce8536f9a85fa1c2e5b4dff9a772c4137b8a1161b3515ee8f3299edddaf', 'boot/limine/limine-bios.sys': '2ffe34d4bf8e6f3baf91f37912ff8aa914d73ef10a407fc3093f5f37bfda1b1d', 'boot/sunlight-resources.bin': '4d70db5da3853b2d075b8bd22f72ef31b6cb559e426f4f307c838d1fca75ce98', 'boot/limine/limine.conf': 'c6a99d0b775d1a99fe1616416cb5ebbcdbc99a26f0621843073a0ca960ef6a3f'}
+4c299724d68442705465dd77caeaa55f7d401b01502e70209b0850c9cf267666  disk.qcow2
+4d88b7ba8a030bb4d22f920ffb881238d9e9618c2c9b8045a2c23adee8102fbc  ../media/guard.raw
+a6d15c5f5cc48e0831f6b48da751a91dc47f62354469378aa836a1af74bc4fda  ../media/test.raw

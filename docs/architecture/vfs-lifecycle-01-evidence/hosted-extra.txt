@@ -1,0 +1,122 @@
+28a0d511fa1a15884a50ba76bfe6cef4173fde4c
+rustc 1.98.0-nightly (8954863c8 2026-06-05)
+binary: rustc
+commit-hash: 8954863c81df429ebf96ea38a16c76f209995833
+commit-date: 2026-06-05
+host: x86_64-unknown-linux-gnu
+release: 1.98.0-nightly
+LLVM version: 22.1.6
+== check2 ==
+    Finished `dev` profile [optimized + debuginfo] target(s) in 3m 02s
+== files ==
+    Finished `test` profile [optimized + debuginfo] target(s) in 2m 56s
+     Running unittests src/main.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_files-07e46da67bffdd06)
+test result: ok. 40 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.17s
+== fd ==
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.33s
+     Running unittests src/lib.rs (tools/tests/fd-description/target/x86_64-unknown-linux-gnu/debug/deps/fd_description_tests-c8a9ab4076931a78)
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+== variants ==
+    Finished `test` profile [optimized + debuginfo] target(s) in 2m 00s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_block-f902ce7218ed8a02)
+test result: ok. 78 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_compat_linux-cfc8197114f4cbf4)
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_fat-9ba690f8a717a106)
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/mm2a_host.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_kernel_mm2a-98b34d16f3eecd86)
+test result: ok. 255 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_libc-db7efe70a84ef97e)
+test alloc::tests::c_calloc_and_realloc_contract ... FAILED
+test alloc::tests::rust_global_alloc_supports_core_alloc_types_and_threads ... FAILED
+test alloc::tests::rust_realloc_uses_recorded_size_not_disagreeing_old_layout ... FAILED
+test alloc::tests::heap_stats_track_live_bytes_and_recovery ... FAILED
+test alloc::tests::c_reuses_repeated_mixed_size_blocks ... FAILED
+test alloc::tests::c_coalesces_with_each_neighbor_direction ... FAILED
+test alloc::tests::raw_layouts_are_reclaimed_and_honor_large_alignment ... FAILED
+test alloc::tests::c_reuses_blocks_in_non_lifo_order ... FAILED
+test dirent::tests::empty_streams_allocation_failure_and_close ... FAILED
+thread 'alloc::tests::c_calloc_and_realloc_contract' (5266) panicked at sunlight-libc/src/alloc.rs:1026:13:
+thread 'alloc::tests::rust_global_alloc_supports_core_alloc_types_and_threads' (5272) panicked at sunlight-libc/src/alloc.rs:1169:17:
+thread 'alloc::tests::rust_realloc_uses_recorded_size_not_disagreeing_old_layout' (5273) panicked at sunlight-libc/src/alloc.rs:1210:13:
+thread 'alloc::tests::heap_stats_track_live_bytes_and_recovery' (5270) panicked at sunlight-libc/src/alloc.rs:961:13:
+thread 'alloc::tests::c_reuses_repeated_mixed_size_blocks' (5269) panicked at sunlight-libc/src/alloc.rs:940:47:
+thread 'alloc::tests::c_coalesces_with_each_neighbor_direction' (5267) panicked at sunlight-libc/src/alloc.rs:991:47:
+thread 'alloc::tests::raw_layouts_are_reclaimed_and_honor_large_alignment' (5271) panicked at sunlight-libc/src/alloc.rs:1068:47:
+thread 'alloc::tests::c_reuses_blocks_in_non_lifo_order' (5268) panicked at sunlight-libc/src/alloc.rs:922:47:
+thread 'dirent::tests::empty_streams_allocation_failure_and_close' (5281) panicked at sunlight-libc/src/dirent.rs:460:61:
+test result: FAILED. 163 passed; 9 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+== libc-base ==
+    Finished `test` profile [optimized + debuginfo] target(s) in 1.38s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_libc-799dd012346e6124)
+test result: ok. 161 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+== libc-serial ==
+test alloc::tests::c_calloc_and_realloc_contract ... FAILED
+test alloc::tests::c_coalesces_with_each_neighbor_direction ... FAILED
+test alloc::tests::c_reuses_blocks_in_non_lifo_order ... FAILED
+test alloc::tests::c_reuses_repeated_mixed_size_blocks ... FAILED
+test alloc::tests::heap_stats_track_live_bytes_and_recovery ... FAILED
+test alloc::tests::raw_layouts_are_reclaimed_and_honor_large_alignment ... FAILED
+test alloc::tests::rust_global_alloc_supports_core_alloc_types_and_threads ... FAILED
+test alloc::tests::rust_realloc_uses_recorded_size_not_disagreeing_old_layout ... FAILED
+test dirent::tests::empty_streams_allocation_failure_and_close ... FAILED
+thread 'alloc::tests::c_calloc_and_realloc_contract' (6) panicked at sunlight-libc/src/alloc.rs:1026:13:
+thread 'alloc::tests::c_coalesces_with_each_neighbor_direction' (7) panicked at sunlight-libc/src/alloc.rs:999:13:
+thread 'alloc::tests::c_reuses_blocks_in_non_lifo_order' (8) panicked at sunlight-libc/src/alloc.rs:927:13:
+thread 'alloc::tests::c_reuses_repeated_mixed_size_blocks' (9) panicked at sunlight-libc/src/alloc.rs:946:17:
+thread 'alloc::tests::heap_stats_track_live_bytes_and_recovery' (10) panicked at sunlight-libc/src/alloc.rs:961:13:
+thread 'alloc::tests::raw_layouts_are_reclaimed_and_honor_large_alignment' (11) panicked at sunlight-libc/src/alloc.rs:1068:47:
+thread 'alloc::tests::rust_global_alloc_supports_core_alloc_types_and_threads' (12) panicked at sunlight-libc/src/alloc.rs:1126:47:
+thread 'alloc::tests::rust_realloc_uses_recorded_size_not_disagreeing_old_layout' (13) panicked at sunlight-libc/src/alloc.rs:1203:47:
+thread 'dirent::tests::empty_streams_allocation_failure_and_close' (21) panicked at sunlight-libc/src/dirent.rs:460:61:
+test result: FAILED. 163 passed; 9 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+== libc-dynamic ==
+    Finished `test` profile [optimized + debuginfo] target(s) in 3.27s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_libc-2d165b8b526d9529)
+test alloc::tests::c_calloc_and_realloc_contract ... FAILED
+test alloc::tests::c_coalesces_with_each_neighbor_direction ... FAILED
+test alloc::tests::c_reuses_blocks_in_non_lifo_order ... FAILED
+test alloc::tests::c_reuses_repeated_mixed_size_blocks ... FAILED
+test alloc::tests::heap_stats_track_live_bytes_and_recovery ... FAILED
+test alloc::tests::raw_layouts_are_reclaimed_and_honor_large_alignment ... FAILED
+test alloc::tests::rust_global_alloc_supports_core_alloc_types_and_threads ... FAILED
+test alloc::tests::rust_realloc_uses_recorded_size_not_disagreeing_old_layout ... FAILED
+test dirent::tests::empty_streams_allocation_failure_and_close ... FAILED
+thread 'alloc::tests::c_calloc_and_realloc_contract' (374) panicked at sunlight-libc/src/alloc.rs:1026:13:
+thread 'alloc::tests::c_coalesces_with_each_neighbor_direction' (375) panicked at sunlight-libc/src/alloc.rs:999:13:
+thread 'alloc::tests::c_reuses_blocks_in_non_lifo_order' (376) panicked at sunlight-libc/src/alloc.rs:927:13:
+thread 'alloc::tests::c_reuses_repeated_mixed_size_blocks' (377) panicked at sunlight-libc/src/alloc.rs:946:17:
+thread 'alloc::tests::heap_stats_track_live_bytes_and_recovery' (378) panicked at sunlight-libc/src/alloc.rs:961:13:
+thread 'alloc::tests::raw_layouts_are_reclaimed_and_honor_large_alignment' (379) panicked at sunlight-libc/src/alloc.rs:1068:47:
+thread 'alloc::tests::rust_global_alloc_supports_core_alloc_types_and_threads' (380) panicked at sunlight-libc/src/alloc.rs:1126:47:
+thread 'alloc::tests::rust_realloc_uses_recorded_size_not_disagreeing_old_layout' (381) panicked at sunlight-libc/src/alloc.rs:1203:47:
+thread 'dirent::tests::empty_streams_allocation_failure_and_close' (389) panicked at sunlight-libc/src/dirent.rs:460:61:
+test result: FAILED. 163 passed; 9 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+== libc-static ==
+    Finished `test` profile [optimized + debuginfo] target(s) in 3.23s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_libc-ccd05f0c7f116f61)
+test result: ok. 174 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+== virtio ==
+    Finished `test` profile [optimized + debuginfo] target(s) in 1.02s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_virtio-f711facbf60cc5c1)
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== mount0 ==
+    Finished `test` profile [optimized + debuginfo] target(s) in 3.67s
+     Running tests/minix_rw.rs (target/x86_64-unknown-linux-gnu/debug/deps/minix_rw-5136162bf8675261)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.00s
+== mount1 ==
+    Finished `test` profile [optimized + debuginfo] target(s) in 3.97s
+     Running tests/minix_rw.rs (target/x86_64-unknown-linux-gnu/debug/deps/minix_rw-5136162bf8675261)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.00s
+== reject-before ==
+    Finished `test` profile [optimized + debuginfo] target(s) in 9.28s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_vfs_server-ea4488857fa9fd05)
+test runtime::tests::file_channel::rejected_descriptor_replies_release_only_the_provisional_row ... FAILED
+thread 'runtime::tests::file_channel::rejected_descriptor_replies_release_only_the_provisional_row' (177) panicked at services/vfs_server/src/runtime/tests/file_channel.rs:1384:13:
+  left: 0
+ right: 9
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 116 filtered out; finished in 0.00s
+== reject-after ==
+    Finished `test` profile [optimized + debuginfo] target(s) in 7.69s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_vfs_server-ea4488857fa9fd05)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 116 filtered out; finished in 0.02s

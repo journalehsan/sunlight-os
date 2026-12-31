@@ -1,0 +1,7 @@
+58f60fbbd66b63f582d1ad81b491e3cf12d64d0d
+Alpha artifacts-only, SUNLIGHT_MINIX_RW=1 SUNLIGHT_VFS_LIFECYCLE_TEST=1, see report for fstab
+    Finished `release` profile [optimized] target(s) in 1m 16s
+092d2c1a2498a8acb3916e92b4781e8f097d3602d438e3bce010308b0a2bc4b3  target/lifecycle/staging.elf
+4d70db5da3853b2d075b8bd22f72ef31b6cb559e426f4f307c838d1fca75ce98  target/lifecycle/staging.resources
+cargo check --offline -p sunlight-kernel
+    Finished `dev` profile [optimized + debuginfo] target(s) in 2m 42s

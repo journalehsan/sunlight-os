@@ -1,0 +1,12 @@
+2027 blocks
+Disposable Linux writer: /home/ehsantor/Projects/sunlightos-kernel/target/minix-linux.1oH9oZnZ/linux-copy.img
+qemu-system-x86_64 -machine accel=tcg -cpu max -m 256 -display none -nic none -no-reboot -kernel /boot/vmlinuz-6.18-x86_64 -initrd initrd -append console=ttyS0\ quiet\ panic=1\ --\ writecopy03b -drive file=/home/ehsantor/Projects/sunlightos-kernel/target/minix-linux.1oH9oZnZ/linux-copy.img\,format=raw\,if=virtio\,readonly=off -serial file:linux.log
+allocation inodes=14 data_zones=14 indirect_zones=0 zero_link_inodes=0
+native keep.txt size=18 mode=100644 uid=0 gid=0
+native3 alias, ref, 0640 root, moved directory, Persian bytes and cleanup OK
+allocation inodes=15 data_zones=15 indirect_zones=0 zero_link_inodes=0
+Linux disposable write, fsync, rename, link and ro remount OK
+MINIX_INTEROP_OK
+[    2.312747] reboot: Power down
+Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-linux.1oH9oZnZ/linux-copy.img.
+/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.B2IWkcoB/media/orderly.img: OK
