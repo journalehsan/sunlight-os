@@ -1,0 +1,56 @@
+# Separate commands run from repository root with VM and installation variables from build.txt
+# Build
+set -eu
+export SUNLIGHT_MINIX_RW=1 SUNLIGHT_VFS_LIFECYCLE_TEST=1 SUNLIGHT_STORAGE_TRACE=1
+export SUNLIGHT_DEV_HOME="$(cat sunlight-fs/etc/fstab)
+
+PARTUUID=87F4AE80-8AA5-4F51-894F-8EA307C48902 /mnt/minix-test minix3 rw,noauto,user-data=0
+"
+git rev-parse HEAD
+git status --porcelain --untracked-files=all
+git diff --stat 5099e71cc
+rustc -Vv
+cargo -V
+strip --version
+sha256sum Cargo.lock rust-toolchain.toml .cargo/config.toml tools/alpha-release.sh
+env |grep -E '^(SUNLIGHT_|CARGO_NET_OFFLINE|RUSTFLAGS|DOCSERV_BACKEND|RUSTUP_TOOLCHAIN)'
+printf '%s\n' "$SUNLIGHT_DEV_HOME"
+cargo tree --locked --offline -p sunlight-kernel --target x86_64-unknown-none --features boot_resources,demand_main_stack,alpha_display,alpha_top,alpha_font,alpha_icons,alpha_prompt,native_document_viewer --prefix none |sort -u
+python3 tools/minix/stage.py --clean-build
+cp "$SUNLIGHT_VM_DIR/staging.json" target/auth01a/final-build.json
+# Deploy in stopped qualification branch only
+set -eu
+export PYTHONPATH=$PWD/tools
+t=$PWD/target/auth01a
+cd "$SUNLIGHT_VM_DIR/dev"
+test "$(qemu-img info --output=json disk.qcow2 |jq -r '."full-backing-filename"')" = "$(dirname "$PYTHONPATH")/.vfs-lifecycle-01.storage-contract/dev/disk.qcow2"
+cmp ../staging.json "$t/final-build.json"
+mkdir "$t/install5"
+flock -n running.lock python3 -c 'import sys,vm_install as vm
+vm.deploy(vm.Path(sys.argv[1]),4<<30)' "$t/install5"
+cat installation.json
+sha256sum ../staging.elf ../staging.resources disk.qcow2 ../media/*.raw
+# Stopped inspection with boot label and verification mode as arguments
+set -eu
+t=$PWD/target/auth01a
+w=$t/$1
+mkdir "$w"
+export PYTHONPATH=$PWD/tools
+(
+cd "$SUNLIGHT_VM_DIR/dev"
+flock -n running.lock qemu-img check disk.qcow2
+sha256sum disk.qcow2 ../media/*.raw
+python3 -c 'import vm_install as v,sys,json
+w=v.Path(sys.argv[1])
+r=v.Path("installation.json").read_bytes()
+v.layout(w,4<<30,json.loads(r))
+v.extract(w/"esp",v.ESP_START,v.ESP_SECTORS)
+v.verify_esp(w/"esp",r)
+print("GPT, manifest and five ESP files verified",r.decode())' "$w"
+fsck.fat -n "$w/esp"
+sfdisk --verify ../media/test.raw
+sfdisk --json ../media/test.raw
+dd if=../media/test.raw of="$w.img" bs=512 skip=2048 count=16384 status=none
+sha256sum "$w.img"
+)
+bash tools/minix/verify.sh "$w.img" "$2"

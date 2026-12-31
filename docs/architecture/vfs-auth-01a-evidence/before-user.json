@@ -1,0 +1,704 @@
+{
+  "uuid": {
+    "UUID": "cff245a0-4acd-4c51-b2e6-a2964a4dfcfa"
+  },
+  "status": {
+    "status": "running",
+    "running": true
+  },
+  "block": [
+    {
+      "io-status": "ok",
+      "device": "os",
+      "locked": false,
+      "removable": false,
+      "inserted": {
+        "iops_rd": 0,
+        "detect_zeroes": "off",
+        "active": true,
+        "image": {
+          "backing-image": {
+            "backing-image": {
+              "limits": {
+                "write-zeroes-alignment": 65536,
+                "request-alignment": 1,
+                "min-mem-alignment": 4096,
+                "discard-alignment": 65536,
+                "opt-mem-alignment": 4096,
+                "max-iov": 1024
+              },
+              "snapshots": [
+                {
+                  "icount": 0,
+                  "vm-clock-nsec": 0,
+                  "name": "dev-previous",
+                  "date-sec": 1798741174,
+                  "date-nsec": 86746000,
+                  "vm-clock-sec": 0,
+                  "id": "1",
+                  "vm-state-size": 0
+                },
+                {
+                  "icount": 0,
+                  "vm-clock-nsec": 0,
+                  "name": "dev-previous-g1",
+                  "date-sec": 1798741364,
+                  "date-nsec": 856540000,
+                  "vm-clock-sec": 0,
+                  "id": "2",
+                  "vm-state-size": 0
+                }
+              ],
+              "virtual-size": 4294967296,
+              "filename": "/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.accounting/dev/disk.qcow2",
+              "cluster-size": 65536,
+              "format": "qcow2",
+              "actual-size": 743129088,
+              "format-specific": {
+                "type": "qcow2",
+                "data": {
+                  "compat": "1.1",
+                  "compression-type": "zlib",
+                  "lazy-refcounts": false,
+                  "refcount-bits": 16,
+                  "corrupt": false,
+                  "extended-l2": false
+                }
+              },
+              "dirty-flag": false
+            },
+            "limits": {
+              "write-zeroes-alignment": 65536,
+              "request-alignment": 1,
+              "min-mem-alignment": 4096,
+              "discard-alignment": 65536,
+              "opt-mem-alignment": 4096,
+              "max-iov": 1024
+            },
+            "backing-filename-format": "qcow2",
+            "snapshots": [
+              {
+                "icount": 0,
+                "vm-clock-nsec": 0,
+                "name": "dev-previous",
+                "date-sec": 1798747816,
+                "date-nsec": 979712000,
+                "vm-clock-sec": 0,
+                "id": "1",
+                "vm-state-size": 0
+              }
+            ],
+            "virtual-size": 4294967296,
+            "filename": "/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-contract/dev/disk.qcow2",
+            "cluster-size": 65536,
+            "format": "qcow2",
+            "actual-size": 247803904,
+            "format-specific": {
+              "type": "qcow2",
+              "data": {
+                "compat": "1.1",
+                "compression-type": "zlib",
+                "lazy-refcounts": false,
+                "refcount-bits": 16,
+                "corrupt": false,
+                "extended-l2": false
+              }
+            },
+            "full-backing-filename": "/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.accounting/dev/disk.qcow2",
+            "backing-filename": "/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.accounting/dev/disk.qcow2",
+            "dirty-flag": false
+          },
+          "limits": {
+            "write-zeroes-alignment": 65536,
+            "request-alignment": 1,
+            "min-mem-alignment": 4096,
+            "discard-alignment": 65536,
+            "opt-mem-alignment": 4096,
+            "max-iov": 1024
+          },
+          "backing-filename-format": "qcow2",
+          "snapshots": [
+            {
+              "icount": 0,
+              "vm-clock-nsec": 0,
+              "name": "dev-previous",
+              "date-sec": 1798756843,
+              "date-nsec": 316254000,
+              "vm-clock-sec": 0,
+              "id": "1",
+              "vm-state-size": 0
+            },
+            {
+              "icount": 0,
+              "vm-clock-nsec": 0,
+              "name": "dev-previous-g4",
+              "date-sec": 1798757215,
+              "date-nsec": 991783000,
+              "vm-clock-sec": 0,
+              "id": "2",
+              "vm-state-size": 0
+            }
+          ],
+          "virtual-size": 4294967296,
+          "filename": "disk.qcow2",
+          "cluster-size": 65536,
+          "format": "qcow2",
+          "actual-size": 415776768,
+          "format-specific": {
+            "type": "qcow2",
+            "data": {
+              "compat": "1.1",
+              "compression-type": "zlib",
+              "lazy-refcounts": false,
+              "refcount-bits": 16,
+              "corrupt": false,
+              "extended-l2": false
+            }
+          },
+          "full-backing-filename": "/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-contract/dev/disk.qcow2",
+          "backing-filename": "/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-contract/dev/disk.qcow2",
+          "dirty-flag": false
+        },
+        "iops_wr": 0,
+        "ro": false,
+        "children": [
+          {
+            "node-name": "#block353",
+            "child": "backing"
+          },
+          {
+            "node-name": "#block093",
+            "child": "file"
+          }
+        ],
+        "node-name": "#block155",
+        "backing_file_depth": 2,
+        "drv": "qcow2",
+        "iops": 0,
+        "bps_wr": 0,
+        "write_threshold": 0,
+        "backing_file": "/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-contract/dev/disk.qcow2",
+        "encrypted": false,
+        "bps": 0,
+        "bps_rd": 0,
+        "cache": {
+          "no-flush": false,
+          "direct": true,
+          "writeback": false
+        },
+        "file": "disk.qcow2"
+      },
+      "qdev": "/machine/peripheral-anon/device[0]",
+      "type": "unknown"
+    },
+    {
+      "io-status": "ok",
+      "device": "guard",
+      "locked": false,
+      "removable": false,
+      "inserted": {
+        "iops_rd": 0,
+        "detect_zeroes": "off",
+        "active": true,
+        "image": {
+          "limits": {
+            "request-alignment": 1,
+            "min-mem-alignment": 4096,
+            "opt-mem-alignment": 4096,
+            "max-iov": 1024
+          },
+          "virtual-size": 12582912,
+          "filename": "../media/guard.raw",
+          "format": "raw",
+          "actual-size": 4096,
+          "dirty-flag": false
+        },
+        "iops_wr": 0,
+        "ro": true,
+        "children": [
+          {
+            "node-name": "#block694",
+            "child": "file"
+          }
+        ],
+        "node-name": "#block715",
+        "backing_file_depth": 0,
+        "drv": "raw",
+        "iops": 0,
+        "bps_wr": 0,
+        "write_threshold": 0,
+        "encrypted": false,
+        "bps": 0,
+        "bps_rd": 0,
+        "cache": {
+          "no-flush": false,
+          "direct": true,
+          "writeback": true
+        },
+        "file": "../media/guard.raw"
+      },
+      "qdev": "/machine/peripheral-anon/device[3]/virtio-backend",
+      "type": "unknown"
+    },
+    {
+      "io-status": "ok",
+      "device": "test",
+      "locked": false,
+      "removable": false,
+      "inserted": {
+        "iops_rd": 0,
+        "detect_zeroes": "off",
+        "active": true,
+        "image": {
+          "limits": {
+            "request-alignment": 1,
+            "min-mem-alignment": 4096,
+            "opt-mem-alignment": 4096,
+            "max-iov": 1024
+          },
+          "virtual-size": 12582912,
+          "filename": "../media/test.raw",
+          "format": "raw",
+          "actual-size": 8429568,
+          "dirty-flag": false
+        },
+        "iops_wr": 0,
+        "ro": false,
+        "children": [
+          {
+            "node-name": "#block893",
+            "child": "file"
+          }
+        ],
+        "node-name": "#block961",
+        "backing_file_depth": 0,
+        "drv": "raw",
+        "iops": 0,
+        "bps_wr": 0,
+        "write_threshold": 0,
+        "encrypted": false,
+        "bps": 0,
+        "bps_rd": 0,
+        "cache": {
+          "no-flush": false,
+          "direct": true,
+          "writeback": true
+        },
+        "file": "../media/test.raw"
+      },
+      "qdev": "/machine/peripheral-anon/device[4]/virtio-backend",
+      "type": "unknown"
+    }
+  ],
+  "blockstats": [
+    {
+      "device": "os",
+      "parent": {
+        "stats": {
+          "unmap_operations": 0,
+          "unmap_merged": 0,
+          "failed_zone_append_operations": 0,
+          "flush_total_time_ns": 0,
+          "wr_highest_offset": 415961088,
+          "wr_total_time_ns": 0,
+          "failed_wr_operations": 0,
+          "failed_rd_operations": 0,
+          "wr_merged": 0,
+          "wr_bytes": 0,
+          "timed_stats": [],
+          "failed_unmap_operations": 0,
+          "zone_append_merged": 0,
+          "failed_flush_operations": 0,
+          "account_invalid": false,
+          "rd_total_time_ns": 0,
+          "invalid_unmap_operations": 0,
+          "flush_operations": 0,
+          "wr_operations": 0,
+          "unmap_bytes": 0,
+          "rd_merged": 0,
+          "rd_bytes": 0,
+          "unmap_total_time_ns": 0,
+          "invalid_flush_operations": 0,
+          "account_failed": false,
+          "zone_append_total_time_ns": 0,
+          "zone_append_operations": 0,
+          "rd_operations": 0,
+          "zone_append_bytes": 0,
+          "invalid_zone_append_operations": 0,
+          "invalid_wr_operations": 0,
+          "invalid_rd_operations": 0
+        },
+        "node-name": "#block093",
+        "driver-specific": {
+          "discard-bytes-ok": 0,
+          "discard-nb-ok": 0,
+          "driver": "file",
+          "discard-nb-failed": 0
+        }
+      },
+      "stats": {
+        "unmap_operations": 0,
+        "unmap_merged": 0,
+        "failed_zone_append_operations": 0,
+        "flush_total_time_ns": 0,
+        "wr_highest_offset": 512,
+        "wr_total_time_ns": 1236608,
+        "failed_wr_operations": 0,
+        "failed_rd_operations": 0,
+        "wr_merged": 0,
+        "wr_bytes": 512,
+        "timed_stats": [],
+        "failed_unmap_operations": 0,
+        "zone_append_merged": 0,
+        "failed_flush_operations": 0,
+        "account_invalid": true,
+        "rd_total_time_ns": 1095505527,
+        "invalid_unmap_operations": 0,
+        "flush_operations": 0,
+        "wr_operations": 1,
+        "unmap_bytes": 0,
+        "rd_merged": 0,
+        "rd_bytes": 248359936,
+        "unmap_total_time_ns": 0,
+        "invalid_flush_operations": 0,
+        "account_failed": true,
+        "idle_time_ns": 38599659947,
+        "zone_append_total_time_ns": 0,
+        "zone_append_operations": 0,
+        "rd_operations": 7747,
+        "zone_append_bytes": 0,
+        "invalid_zone_append_operations": 0,
+        "invalid_wr_operations": 0,
+        "invalid_rd_operations": 0
+      },
+      "backing": {
+        "parent": {
+          "stats": {
+            "unmap_operations": 0,
+            "unmap_merged": 0,
+            "failed_zone_append_operations": 0,
+            "flush_total_time_ns": 0,
+            "wr_highest_offset": 0,
+            "wr_total_time_ns": 0,
+            "failed_wr_operations": 0,
+            "failed_rd_operations": 0,
+            "wr_merged": 0,
+            "wr_bytes": 0,
+            "timed_stats": [],
+            "failed_unmap_operations": 0,
+            "zone_append_merged": 0,
+            "failed_flush_operations": 0,
+            "account_invalid": false,
+            "rd_total_time_ns": 0,
+            "invalid_unmap_operations": 0,
+            "flush_operations": 0,
+            "wr_operations": 0,
+            "unmap_bytes": 0,
+            "rd_merged": 0,
+            "rd_bytes": 0,
+            "unmap_total_time_ns": 0,
+            "invalid_flush_operations": 0,
+            "account_failed": false,
+            "zone_append_total_time_ns": 0,
+            "zone_append_operations": 0,
+            "rd_operations": 0,
+            "zone_append_bytes": 0,
+            "invalid_zone_append_operations": 0,
+            "invalid_wr_operations": 0,
+            "invalid_rd_operations": 0
+          },
+          "node-name": "#block243",
+          "driver-specific": {
+            "discard-bytes-ok": 0,
+            "discard-nb-ok": 0,
+            "driver": "file",
+            "discard-nb-failed": 0
+          }
+        },
+        "stats": {
+          "unmap_operations": 0,
+          "unmap_merged": 0,
+          "failed_zone_append_operations": 0,
+          "flush_total_time_ns": 0,
+          "wr_highest_offset": 0,
+          "wr_total_time_ns": 0,
+          "failed_wr_operations": 0,
+          "failed_rd_operations": 0,
+          "wr_merged": 0,
+          "wr_bytes": 0,
+          "timed_stats": [],
+          "failed_unmap_operations": 0,
+          "zone_append_merged": 0,
+          "failed_flush_operations": 0,
+          "account_invalid": false,
+          "rd_total_time_ns": 0,
+          "invalid_unmap_operations": 0,
+          "flush_operations": 0,
+          "wr_operations": 0,
+          "unmap_bytes": 0,
+          "rd_merged": 0,
+          "rd_bytes": 0,
+          "unmap_total_time_ns": 0,
+          "invalid_flush_operations": 0,
+          "account_failed": false,
+          "zone_append_total_time_ns": 0,
+          "zone_append_operations": 0,
+          "rd_operations": 0,
+          "zone_append_bytes": 0,
+          "invalid_zone_append_operations": 0,
+          "invalid_wr_operations": 0,
+          "invalid_rd_operations": 0
+        },
+        "backing": {
+          "parent": {
+            "stats": {
+              "unmap_operations": 0,
+              "unmap_merged": 0,
+              "failed_zone_append_operations": 0,
+              "flush_total_time_ns": 0,
+              "wr_highest_offset": 0,
+              "wr_total_time_ns": 0,
+              "failed_wr_operations": 0,
+              "failed_rd_operations": 0,
+              "wr_merged": 0,
+              "wr_bytes": 0,
+              "timed_stats": [],
+              "failed_unmap_operations": 0,
+              "zone_append_merged": 0,
+              "failed_flush_operations": 0,
+              "account_invalid": false,
+              "rd_total_time_ns": 0,
+              "invalid_unmap_operations": 0,
+              "flush_operations": 0,
+              "wr_operations": 0,
+              "unmap_bytes": 0,
+              "rd_merged": 0,
+              "rd_bytes": 0,
+              "unmap_total_time_ns": 0,
+              "invalid_flush_operations": 0,
+              "account_failed": false,
+              "zone_append_total_time_ns": 0,
+              "zone_append_operations": 0,
+              "rd_operations": 0,
+              "zone_append_bytes": 0,
+              "invalid_zone_append_operations": 0,
+              "invalid_wr_operations": 0,
+              "invalid_rd_operations": 0
+            },
+            "node-name": "#block402",
+            "driver-specific": {
+              "discard-bytes-ok": 0,
+              "discard-nb-ok": 0,
+              "driver": "file",
+              "discard-nb-failed": 0
+            }
+          },
+          "stats": {
+            "unmap_operations": 0,
+            "unmap_merged": 0,
+            "failed_zone_append_operations": 0,
+            "flush_total_time_ns": 0,
+            "wr_highest_offset": 0,
+            "wr_total_time_ns": 0,
+            "failed_wr_operations": 0,
+            "failed_rd_operations": 0,
+            "wr_merged": 0,
+            "wr_bytes": 0,
+            "timed_stats": [],
+            "failed_unmap_operations": 0,
+            "zone_append_merged": 0,
+            "failed_flush_operations": 0,
+            "account_invalid": false,
+            "rd_total_time_ns": 0,
+            "invalid_unmap_operations": 0,
+            "flush_operations": 0,
+            "wr_operations": 0,
+            "unmap_bytes": 0,
+            "rd_merged": 0,
+            "rd_bytes": 0,
+            "unmap_total_time_ns": 0,
+            "invalid_flush_operations": 0,
+            "account_failed": false,
+            "zone_append_total_time_ns": 0,
+            "zone_append_operations": 0,
+            "rd_operations": 0,
+            "zone_append_bytes": 0,
+            "invalid_zone_append_operations": 0,
+            "invalid_wr_operations": 0,
+            "invalid_rd_operations": 0
+          },
+          "node-name": "#block555"
+        },
+        "node-name": "#block353"
+      },
+      "node-name": "#block155",
+      "qdev": "/machine/peripheral-anon/device[0]"
+    },
+    {
+      "device": "guard",
+      "parent": {
+        "stats": {
+          "unmap_operations": 0,
+          "unmap_merged": 0,
+          "failed_zone_append_operations": 0,
+          "flush_total_time_ns": 0,
+          "wr_highest_offset": 0,
+          "wr_total_time_ns": 0,
+          "failed_wr_operations": 0,
+          "failed_rd_operations": 0,
+          "wr_merged": 0,
+          "wr_bytes": 0,
+          "timed_stats": [],
+          "failed_unmap_operations": 0,
+          "zone_append_merged": 0,
+          "failed_flush_operations": 0,
+          "account_invalid": false,
+          "rd_total_time_ns": 0,
+          "invalid_unmap_operations": 0,
+          "flush_operations": 0,
+          "wr_operations": 0,
+          "unmap_bytes": 0,
+          "rd_merged": 0,
+          "rd_bytes": 0,
+          "unmap_total_time_ns": 0,
+          "invalid_flush_operations": 0,
+          "account_failed": false,
+          "zone_append_total_time_ns": 0,
+          "zone_append_operations": 0,
+          "rd_operations": 0,
+          "zone_append_bytes": 0,
+          "invalid_zone_append_operations": 0,
+          "invalid_wr_operations": 0,
+          "invalid_rd_operations": 0
+        },
+        "node-name": "#block694",
+        "driver-specific": {
+          "discard-bytes-ok": 0,
+          "discard-nb-ok": 0,
+          "driver": "file",
+          "discard-nb-failed": 0
+        }
+      },
+      "stats": {
+        "unmap_operations": 0,
+        "unmap_merged": 0,
+        "failed_zone_append_operations": 0,
+        "flush_total_time_ns": 0,
+        "wr_highest_offset": 512,
+        "wr_total_time_ns": 17209,
+        "failed_wr_operations": 1,
+        "failed_rd_operations": 0,
+        "wr_merged": 0,
+        "wr_bytes": 0,
+        "timed_stats": [],
+        "failed_unmap_operations": 0,
+        "zone_append_merged": 0,
+        "failed_flush_operations": 0,
+        "account_invalid": true,
+        "rd_total_time_ns": 17482317,
+        "invalid_unmap_operations": 0,
+        "flush_operations": 0,
+        "wr_operations": 0,
+        "unmap_bytes": 0,
+        "rd_merged": 0,
+        "rd_bytes": 384000,
+        "unmap_total_time_ns": 0,
+        "invalid_flush_operations": 0,
+        "account_failed": true,
+        "idle_time_ns": 34045676182,
+        "zone_append_total_time_ns": 0,
+        "zone_append_operations": 0,
+        "rd_operations": 140,
+        "zone_append_bytes": 0,
+        "invalid_zone_append_operations": 0,
+        "invalid_wr_operations": 0,
+        "invalid_rd_operations": 0
+      },
+      "node-name": "#block715",
+      "qdev": "/machine/peripheral-anon/device[3]/virtio-backend"
+    },
+    {
+      "device": "test",
+      "parent": {
+        "stats": {
+          "unmap_operations": 0,
+          "unmap_merged": 0,
+          "failed_zone_append_operations": 0,
+          "flush_total_time_ns": 0,
+          "wr_highest_offset": 4096,
+          "wr_total_time_ns": 0,
+          "failed_wr_operations": 0,
+          "failed_rd_operations": 0,
+          "wr_merged": 0,
+          "wr_bytes": 0,
+          "timed_stats": [],
+          "failed_unmap_operations": 0,
+          "zone_append_merged": 0,
+          "failed_flush_operations": 0,
+          "account_invalid": false,
+          "rd_total_time_ns": 0,
+          "invalid_unmap_operations": 0,
+          "flush_operations": 0,
+          "wr_operations": 0,
+          "unmap_bytes": 0,
+          "rd_merged": 0,
+          "rd_bytes": 0,
+          "unmap_total_time_ns": 0,
+          "invalid_flush_operations": 0,
+          "account_failed": false,
+          "zone_append_total_time_ns": 0,
+          "zone_append_operations": 0,
+          "rd_operations": 0,
+          "zone_append_bytes": 0,
+          "invalid_zone_append_operations": 0,
+          "invalid_wr_operations": 0,
+          "invalid_rd_operations": 0
+        },
+        "node-name": "#block893",
+        "driver-specific": {
+          "discard-bytes-ok": 0,
+          "discard-nb-ok": 0,
+          "driver": "file",
+          "discard-nb-failed": 0
+        }
+      },
+      "stats": {
+        "unmap_operations": 0,
+        "unmap_merged": 0,
+        "failed_zone_append_operations": 0,
+        "flush_total_time_ns": 75976,
+        "wr_highest_offset": 512,
+        "wr_total_time_ns": 195480,
+        "failed_wr_operations": 0,
+        "failed_rd_operations": 0,
+        "wr_merged": 0,
+        "wr_bytes": 512,
+        "timed_stats": [],
+        "failed_unmap_operations": 0,
+        "zone_append_merged": 0,
+        "failed_flush_operations": 0,
+        "account_invalid": true,
+        "rd_total_time_ns": 51521044,
+        "invalid_unmap_operations": 0,
+        "flush_operations": 1,
+        "wr_operations": 1,
+        "unmap_bytes": 0,
+        "rd_merged": 0,
+        "rd_bytes": 621056,
+        "unmap_total_time_ns": 0,
+        "invalid_flush_operations": 0,
+        "account_failed": true,
+        "idle_time_ns": 11774872264,
+        "zone_append_total_time_ns": 0,
+        "zone_append_operations": 0,
+        "rd_operations": 603,
+        "zone_append_bytes": 0,
+        "invalid_zone_append_operations": 0,
+        "invalid_wr_operations": 0,
+        "invalid_rd_operations": 0
+      },
+      "node-name": "#block961",
+      "qdev": "/machine/peripheral-anon/device[4]/virtio-backend"
+    }
+  ]
+}

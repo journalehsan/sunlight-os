@@ -1,0 +1,3 @@
+pid 45 admitted 468 with_fs 16 without_fs 452 pending 0
+pid 46 admitted 460 with_fs 10 without_fs 450 pending 0
+admissions while peer pending through take 918

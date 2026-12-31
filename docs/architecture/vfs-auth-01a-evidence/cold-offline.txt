@@ -1,0 +1,79 @@
+No errors were found on the image.
+6209/65536 = 9.47% allocated, 0.06% fragmented, 0.00% compressed clusters
+Image end offset: 416022528
+f3a86c9880da12a842eb545abee2b8b4e1b02f8f719d4168b9ff3c74b435f257  disk.qcow2
+4d88b7ba8a030bb4d22f920ffb881238d9e9618c2c9b8045a2c23adee8102fbc  ../media/guard.raw
+5159d83c2d0237c63f6ebb39fc3bd89042ace6cfc707b4cf4821cfc468e01fe2  ../media/test.raw
+GPT, manifest and five ESP files verified {
+  "schema": 1,
+  "layout": 1,
+  "installation_uuid": "1431a452-6a67-413b-bf3d-4af52f511d4c",
+  "installed_at": "2026-12-31T18:15:42.765949+00:00",
+  "profile": "alpha",
+  "build_iso_sha256": null,
+  "sha256": {
+    "boot/sunlight-kernel.elf": "d31870e1837a858b61a3a0b63bcdf886a5bea09f98d10970fb4164f1c43fb1be",
+    "EFI/BOOT/BOOTX64.EFI": "f089fce8536f9a85fa1c2e5b4dff9a772c4137b8a1161b3515ee8f3299edddaf",
+    "boot/limine/limine-bios.sys": "2ffe34d4bf8e6f3baf91f37912ff8aa914d73ef10a407fc3093f5f37bfda1b1d",
+    "boot/sunlight-resources.bin": "dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff",
+    "boot/limine/limine.conf": "afef8585784e40dd6622ca0a8dab3892e02db4fc910d63b1f4b32201b652b834"
+  },
+  "bootloader": "Limine g5ed5674",
+  "build": {
+    "version": "0.3.12458-alpha.3",
+    "revision": "a4d40cf8a013a842eae8ac9d8ac3a98e8554d7f7",
+    "dirty": false,
+    "profile": "alpha-minix",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "d31870e1837a858b61a3a0b63bcdf886a5bea09f98d10970fb4164f1c43fb1be",
+      "boot/sunlight-resources.bin": "dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff"
+    },
+    "id": "080d627363ab97fd7fb42615493ccf09375c98bb9866bda4706aeebf91b040a8"
+  },
+  "generation": 5
+}
+
+fsck.fat 4.2 (2021-01-31)
+/home/ehsantor/Projects/sunlightos-kernel/target/auth01a/cold/esp: 11 files, 59334/130811 clusters
+../media/test.raw:
+No errors detected.
+Header version: 1.0
+Using 1 out of 128 partitions.
+A total of 6111 free sectors is available in 1 segment.
+{
+   "partitiontable": {
+      "label": "gpt",
+      "id": "99C35CF3-77E5-417A-A91E-5959BC8D73A8",
+      "device": "../media/test.raw",
+      "unit": "sectors",
+      "firstlba": 2048,
+      "lastlba": 24542,
+      "sectorsize": 512,
+      "partitions": [
+         {
+            "node": "../media/test.raw1",
+            "start": 2048,
+            "size": 16384,
+            "type": "EBD0A0A2-B9E5-4433-87C0-68B6B72699C7",
+            "uuid": "87F4AE80-8AA5-4F51-894F-8EA307C48902"
+         }
+      ]
+   }
+}
+2f8f8b1abd6ab53a9e0738ddd617c148f7f6ef91833ab56a29426b37bb99d776  /home/ehsantor/Projects/sunlightos-kernel/target/auth01a/cold.img
+2027 blocks
+qemu-system-x86_64 -machine accel=tcg -cpu max -m 256 -display none -nic none -no-reboot -kernel /boot/vmlinuz-6.18-x86_64 -initrd initrd -append console=ttyS0\ quiet\ panic=1\ --\ contract -drive file=/home/ehsantor/Projects/sunlightos-kernel/target/auth01a/cold.img\,format=raw\,if=virtio\,readonly=on -serial file:linux.log
+allocation inodes=15 data_zones=15 indirect_zones=0 zero_link_inodes=0
+native keep.txt size=18 mode=100644 uid=0 gid=0
+contract proof size=18 mode=100644 uid=0 gid=0
+contract independent copy inode=15 original=2 bytes=18
+native3 alias, ref, 0640 root, moved directory, Persian bytes and cleanup OK
+native3a سلام.txt inode=10 bytes=12
+native3a العربية.txt inode=11 bytes=18
+native3a متن English ۱۲۳.txt inode=12 bytes=25
+native3a سَلام.txt inode=13 bytes=14
+native3a می‌روم (۱).txt inode=14 bytes=22
+MINIX_INTEROP_OK
+[    2.183445] reboot: Power down
+Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/auth01a/cold.img.
+/home/ehsantor/Projects/sunlightos-kernel/target/auth01a/cold.img: OK

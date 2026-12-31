@@ -1,0 +1,11 @@
+108:[BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109:[DEV-BUILD] 0.3.12458-alpha.3 e2ed9de52ce539ee2bd9cfcb1ccb8c69435b01067db03c106139d98a97a0c4be profile=alpha-minix
+111:[DEV-RESOURCES] be4dab4f54bc521c26497a53daabe66134cd2f2d21a9fa0da19f5340b30f2243
+356:[VFS-N1J] authenticated Registration { owner: EndpointOwner { endpoint: 1, pid: 3, incarnation: 50, address_space_generation: 25 }, epoch: 1 }
+13535:[VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13536:[SE] admit 1 1 0 5 52
+13537:[FSTAB] cannot open /etc/fstab
+13538:[FSTAB] cannot open /etc/fstab
+13554:[FSTAB] REQUIRED FAILURE: inspect storagectl diagnostics
+13555:[init] required storage failed; ordinary service admission stopped
+13556:[KBD] first hardware IRQ1 received

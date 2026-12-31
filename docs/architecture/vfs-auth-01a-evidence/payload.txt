@@ -1,0 +1,12 @@
+[TTY]  exit: cat /mnt/minix-test/keep.txt -> 0
+18
+3f60d63706fce5f82c424f9f8b173cd31c8cd2b8a6c8d65e105e2b024cabcc80  -
+[TTY]  exit: cat /mnt/minix-test/proof -> 0
+18
+3f60d63706fce5f82c424f9f8b173cd31c8cd2b8a6c8d65e105e2b024cabcc80  -
+[TTY]  exit: cat /mnt/minix-test/keep.txt -> 0
+18
+3f60d63706fce5f82c424f9f8b173cd31c8cd2b8a6c8d65e105e2b024cabcc80  -
+[TTY]  exit: cat /mnt/minix-test/proof -> 0
+18
+3f60d63706fce5f82c424f9f8b173cd31c8cd2b8a6c8d65e105e2b024cabcc80  -

@@ -1,0 +1,97 @@
+108:[BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109:[DEV-BUILD] 0.3.12458-alpha.3 d31870e1837a858b61a3a0b63bcdf886a5bea09f98d10970fb4164f1c43fb1be profile=alpha-minix
+111:[DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+356:[VFS-N1J] authenticated Registration { owner: EndpointOwner { endpoint: 1, pid: 3, incarnation: 50, address_space_generation: 25 }, epoch: 1 }
+422:[VFS-ACCT] ready=0 heap=0->188455 names=111 sessions=0/0 files=0/0 mounts=2 budget=384
+13535:[VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13548:[FSTAB] apply PASS
+13549:[FSTAB] apply PASS
+13554:[NATIVE-GROUP] terminal pid=5 incarnation=52 vm=28 code=0 reason=exit
+13557:[FSTAB] boot apply complete
+13559:[SCHED] process_reaped pid=5 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+13669:[NATIVE-GROUP] terminal pid=10 incarnation=57 vm=38 code=0 reason=exit
+14117:[VFS-ACCT] storage=0 heap=188455->188455 names=111 sessions=0/0 files=0/0 mounts=2 budget=384
+14602:[TTY]  Login success: root (uid=0, gid=0)
+14634:[TTY]  Built-in shell ready
+14684:[VFS-ACCT] storage=0 heap=188570->193073 names=170 sessions=0/0 files=0/0 mounts=2 budget=384
+14690:[VFS-ACCT] storage=0 heap=193073->193073 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+14693:[NATIVE-GROUP] terminal pid=43 incarnation=92 vm=102 code=0 reason=exit
+14696:[SCHED] process_reaped pid=43 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+14700:[TTY]  cmd: storagectl mount 4 /mnt/minix-test -> <empty>
+14701:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14714:[VFS-ACCT] storage=0 heap=193073->193073 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+14715:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+14729:[NATIVE-GROUP] terminal pid=44 incarnation=93 vm=104 code=0 reason=exit
+14732:[SCHED] process_reaped pid=44 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+14739:[TTY]  cmd: storagectl minix 4 check -> [MINIX] begin mount=9223372041149743107 source=4\n[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644\n[MINIX] result=Ok(())\n
+14740:[TTY]  exit: storagectl minix 4 check -> 0
+14766:[NATIVE-GROUP] terminal pid=45 incarnation=94 vm=106 code=0 reason=exit
+14769:[SCHED] process_reaped pid=45 name='cat' user_frames=8 page_tables=8 swap_blocks=0 ipc_cleared=0
+14776:[TTY]  cmd: cat /mnt/minix-test/keep.txt -> Sunlight MINIX 02\n
+14777:[TTY]  exit: cat /mnt/minix-test/keep.txt -> 0
+14859:[NATIVE-GROUP] terminal pid=46 incarnation=95 vm=108 code=0 reason=exit
+14862:[SCHED] process_reaped pid=46 name='cp' user_frames=162 page_tables=8 swap_blocks=0 ipc_cleared=0
+14869:[TTY]  cmd: cp /mnt/minix-test/keep.txt /mnt/minix-test/receipt -> \r[########################################] 100%\n
+14870:[TTY]  exit: cp /mnt/minix-test/keep.txt /mnt/minix-test/receipt -> 0
+14900:[NATIVE-GROUP] terminal pid=47 incarnation=96 vm=110 code=0 reason=exit
+14903:[SCHED] process_reaped pid=47 name='mv' user_frames=162 page_tables=8 swap_blocks=0 ipc_cleared=0
+14907:[TTY]  cmd: mv /mnt/minix-test/receipt /mnt/minix-test/proof -> <empty>
+14908:[TTY]  exit: mv /mnt/minix-test/receipt /mnt/minix-test/proof -> 0
+14934:[NATIVE-GROUP] terminal pid=48 incarnation=97 vm=112 code=0 reason=exit
+14937:[SCHED] process_reaped pid=48 name='cat' user_frames=8 page_tables=8 swap_blocks=0 ipc_cleared=0
+14944:[TTY]  cmd: cat /mnt/minix-test/proof -> Sunlight MINIX 02\n
+14945:[TTY]  exit: cat /mnt/minix-test/proof -> 0
+14981:[NATIVE-GROUP] terminal pid=49 incarnation=98 vm=114 code=0 reason=exit
+14984:[SCHED] process_reaped pid=49 name='cat' user_frames=8 page_tables=8 swap_blocks=0 ipc_cleared=0
+14989:[TTY]  cmd: cat < /mnt/minix-test/keep.txt > /tmp/stdout -> <empty>
+14990:[TTY]  exit: cat < /mnt/minix-test/keep.txt > /tmp/stdout -> 0
+15016:[NATIVE-GROUP] terminal pid=50 incarnation=99 vm=116 code=0 reason=exit
+15019:[SCHED] process_reaped pid=50 name='cat' user_frames=8 page_tables=8 swap_blocks=0 ipc_cleared=0
+15026:[TTY]  cmd: cat /tmp/stdout -> Sunlight MINIX 02\n
+15027:[TTY]  exit: cat /tmp/stdout -> 0
+15063:[NATIVE-GROUP] terminal pid=51 incarnation=100 vm=118 code=1 reason=exit
+15066:[SCHED] process_reaped pid=51 name='cat' user_frames=8 page_tables=8 swap_blocks=0 ipc_cleared=0
+15071:[TTY]  cmd: cat /tmp/absent01a 2> /tmp/stderr -> <empty>
+15072:[TTY]  exit: cat /tmp/absent01a 2> /tmp/stderr -> 1
+15098:[NATIVE-GROUP] terminal pid=52 incarnation=101 vm=120 code=0 reason=exit
+15101:[SCHED] process_reaped pid=52 name='cat' user_frames=8 page_tables=8 swap_blocks=0 ipc_cleared=0
+15108:[TTY]  cmd: cat /tmp/stderr -> cat: cannot open /tmp/absent01a\n
+15109:[TTY]  exit: cat /tmp/stderr -> 0
+15127:[NATIVE-GROUP] terminal pid=53 incarnation=102 vm=122 code=0 reason=exit
+15130:[SCHED] process_reaped pid=53 name='rm' user_frames=162 page_tables=8 swap_blocks=0 ipc_cleared=0
+15134:[TTY]  cmd: rm /tmp/stdout -> <empty>
+15135:[TTY]  exit: rm /tmp/stdout -> 0
+15153:[NATIVE-GROUP] terminal pid=54 incarnation=103 vm=124 code=0 reason=exit
+15156:[SCHED] process_reaped pid=54 name='rm' user_frames=162 page_tables=8 swap_blocks=0 ipc_cleared=0
+15160:[TTY]  cmd: rm /tmp/stderr -> <empty>
+15161:[TTY]  exit: rm /tmp/stderr -> 0
+15174:[VFS-ACCT] storage=0 heap=193073->193073 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+15175:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+15177:[MINIX-CENSUS] rows=0 descriptions=0
+15178:[MINIX-CENSUS] pre-release id=3 shutdown=false usage=Ok((0, 15, 15)) global_handles=4 heap=193073
+15179:[MINIX-CENSUS] opens id=3 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+15180:[MINIX-CENSUS] before barrier id=3 Ok(Diagnostics { fenced: false, barriers: [1, 5, 2, 2, 0, 2, 1, 1, 0, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+15183:[VFS-N1O] settled lease=1 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+15185:[MINIX-CENSUS] post-release id=3 shutdown=false global_handles=4 heap=192058
+15186:[MINIX-CENSUS] after barrier id=3 Some(Diagnostics { fenced: false, barriers: [1, 5, 2, 2, 0, 2, 1, 1, 1, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+15187:[VFS-ACCT] storage=0 heap=193073->192058 names=170 sessions=0/0 files=0/0 mounts=2 budget=383
+15188:[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+15192:[NATIVE-GROUP] terminal pid=55 incarnation=104 vm=126 code=0 reason=exit
+15195:[SCHED] process_reaped pid=55 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15199:[TTY]  cmd: storagectl minix 4 detach -> [MINIX] begin mount=9223372041149743107 source=4\n[MINIX] result=Ok(())\n
+15200:[TTY]  exit: storagectl minix 4 detach -> 0
+15213:[VFS-ACCT] storage=0 heap=192058->192058 names=170 sessions=0/0 files=0/0 mounts=2 budget=383
+15214:[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+15217:[NATIVE-GROUP] terminal pid=56 incarnation=105 vm=128 code=0 reason=exit
+15220:[SCHED] process_reaped pid=56 name='storagectl' user_frames=45 page_tables=8 swap_blocks=0 ipc_cleared=0
+15224:[TTY]  cmd: storagectl mounts -> <empty>
+15225:[TTY]  exit: storagectl mounts -> 0
+15226:[TTY]  cmd: shutdown -> Requesting orderly shutdown
+15233:[VFS-SHUTDOWN] before descriptions=0 refs=0
+15234:[VFS-SHUTDOWN] before parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+15236:[VFS-SHUTDOWN] service settlement complete
+15237:[VFS-ACCT] storage=0 heap=192058->192058 names=170 sessions=0/0 files=0/0 mounts=2 budget=383
+15240:[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+15241:[VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+15242:[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+15247:[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604

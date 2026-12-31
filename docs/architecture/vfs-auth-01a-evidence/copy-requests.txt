@@ -1,0 +1,180 @@
+14621:[SE] admit 1 76 0 42 91
+14624:[SE] begin 1 76 0 0
+14625:[SE] publish 1 76 0 0
+14626:[VFS-ACCT] file=0 heap=188514->188666 names=170 sessions=0/0 files=1/1 mounts=2 budget=384
+14629:[SE] admit 1 77 1 42 91
+14631:[SE] begin 1 77 1 0
+14632:[SE] publish 1 77 1 0
+14633:[SE] take 1 77 1
+14635:[SE] admit 1 78 1 42 91
+14636:[SE] begin 1 78 1 0
+14637:[SE] publish 1 78 1 0
+14638:[SE] take 1 78 1
+14645:[LC-A] ack id=79 token=21 errno=0 compensation=false ticks=1
+14646:[VFS-ACCT] file=6 heap=188666->188514 names=170 sessions=0/0 files=0/0 mounts=2 budget=384
+14653:[VFS-ACCT] retain=0 heap=188514->188570 names=170 sessions=0/0 files=0/0 mounts=2 budget=384
+14654:[SE] admit 1 81 0 42 91
+14655:[SE] begin 1 81 0 0
+14656:[SE] fs 1 81 0 0 0 2 0
+14657:[SE] publish 1 81 0 2
+14658:[SE] take 1 81 0
+14659:[SE] admit 1 82 0 42 91
+14660:[SE] begin 1 82 0 0
+14661:[SE] fs 1 82 0 0 0 2 0
+14662:[SE] publish 1 82 0 2
+14663:[SE] take 1 82 0
+14676:[SE] admit 1 83 12 43 92
+14683:[SE] publish 1 83 12 0
+14685:[SE] take 1 83 12
+14717:[SE] admit 1 86 0 44 93
+14718:[SE] begin 1 86 0 1
+14719:[SE] publish 1 86 0 0
+14720:[VFS-ACCT] file=0 heap=193073->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+14721:[SE] admit 1 87 1 44 93
+14722:[SE] begin 1 87 1 1
+14723:[SE] publish 1 87 1 0
+14724:[SE] take 1 87 1
+14735:[VFS-ACCT] retain=0 heap=193234->193073 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+14736:[SE] fs 1 89 6 1 1 9 0
+14737:[LC-A] ack id=89 token=22 errno=9 compensation=false ticks=1
+14752:[SE] admit 1 90 0 45 94
+14753:[SE] begin 1 90 0 1
+14754:[SE] publish 1 90 0 0
+14755:[VFS-ACCT] file=0 heap=193073->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+14756:[SE] admit 1 91 1 45 94
+14757:[SE] begin 1 91 1 1
+14758:[SE] publish 1 91 1 0
+14759:[SE] take 1 91 1
+14760:[SE] admit 1 92 1 45 94
+14761:[SE] begin 1 92 1 1
+14762:[SE] publish 1 92 1 0
+14763:[SE] take 1 92 1
+14772:[VFS-ACCT] retain=0 heap=193234->193073 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+14773:[SE] fs 1 93 6 1 1 9 0
+14774:[LC-A] ack id=93 token=23 errno=9 compensation=false ticks=1
+14790:[SE] admit 1 94 0 46 95
+14791:[SE] begin 1 94 0 1
+14792:[SE] publish 1 94 0 0
+14793:[VFS-ACCT] file=0 heap=193073->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+14794:[SE] admit 1 96 0 46 95
+14795:[SE] begin 1 96 0 1
+14812:[SC] fs 1 96 0 1 9 0 25
+14813:[SE] publish 1 96 0 0
+14814:[VFS-ACCT] file=0 heap=193234->193394 names=170 sessions=0/0 files=2/2 mounts=3 budget=320
+14815:[SE] admit 1 97 1 46 95
+14816:[SE] begin 1 97 1 9
+14817:[SE] publish 1 97 1 0
+14818:[SE] take 1 97 1
+14819:[SC] admit 1 98 2 46 95
+14820:[SE] begin 1 98 2 9
+14841:[SC] fs 1 98 2 9 19 0 18
+14842:[SC] publish 1 98 2 0
+14843:[SC] take 1 98 2
+14844:[SE] admit 1 99 1 46 95
+14845:[SE] begin 1 99 1 19
+14846:[SE] publish 1 99 1 0
+14847:[SE] take 1 99 1
+14848:[SC] admit 1 101 26 46 95
+14849:[LC-A] ack id=100 token=24 errno=0 compensation=false ticks=0
+14850:[VFS-ACCT] file=6 heap=193394->193233 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+14851:[SE] begin 1 101 26 19
+14854:[SC] fs 1 101 26 19 20 0 0
+14855:[SC] publish 1 101 26 0
+14856:[SC] take 1 101 26
+14865:[VFS-ACCT] retain=0 heap=193233->193073 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+14866:[SE] fs 1 102 6 20 20 9 0
+14867:[LC-A] ack id=102 token=25 errno=9 compensation=false ticks=1
+14897:[SC] fs 1 103 21 20 26 0 0
+14920:[SE] admit 1 104 0 48 97
+14921:[SE] begin 1 104 0 26
+14922:[SE] publish 1 104 0 0
+14923:[VFS-ACCT] file=0 heap=193073->193231 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+14924:[SE] admit 1 105 1 48 97
+14925:[SE] begin 1 105 1 26
+14926:[SE] publish 1 105 1 0
+14927:[SE] take 1 105 1
+14928:[SE] admit 1 106 1 48 97
+14929:[SE] begin 1 106 1 26
+14930:[SE] publish 1 106 1 0
+14931:[SE] take 1 106 1
+14940:[VFS-ACCT] retain=0 heap=193231->193073 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+14941:[SE] fs 1 107 6 26 26 9 0
+14942:[LC-A] ack id=107 token=26 errno=9 compensation=false ticks=1
+14946:[SE] admit 1 108 0 42 91
+14947:[SE] begin 1 108 0 26
+14948:[SE] publish 1 108 0 0
+14949:[VFS-ACCT] file=0 heap=193073->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+14950:[SE] admit 1 109 0 42 91
+14951:[SE] begin 1 109 0 26
+14952:[SE] publish 1 109 0 0
+14953:[VFS-ACCT] file=0 heap=193234->193397 names=181 sessions=0/0 files=2/2 mounts=3 budget=320
+14965:[SE] admit 1 112 1 49 98
+14966:[LC-A] ack id=110 token=27 errno=0 compensation=false ticks=0
+14967:[LC-A] ack id=111 token=28 errno=0 compensation=false ticks=0
+14968:[SE] begin 1 112 1 26
+14969:[SE] publish 1 112 1 0
+14970:[SE] take 1 112 1
+14971:[SC] admit 1 113 2 49 98
+14972:[SE] begin 1 113 2 26
+14973:[SC] publish 1 113 2 0
+14974:[SC] take 1 113 2
+14975:[SE] admit 1 114 1 49 98
+14976:[SE] begin 1 114 1 26
+14977:[SE] publish 1 114 1 0
+14978:[SE] take 1 114 1
+14987:[VFS-ACCT] retain=0 heap=193397->193084 names=181 sessions=0/0 files=0/0 mounts=3 budget=320
+15002:[SE] admit 1 115 0 50 99
+15003:[SE] begin 1 115 0 26
+15004:[SE] publish 1 115 0 0
+15005:[VFS-ACCT] file=0 heap=193084->193236 names=181 sessions=0/0 files=1/1 mounts=3 budget=320
+15006:[SE] admit 1 116 1 50 99
+15007:[SE] begin 1 116 1 26
+15008:[SE] publish 1 116 1 0
+15009:[SE] take 1 116 1
+15010:[SE] admit 1 117 1 50 99
+15011:[SE] begin 1 117 1 26
+15012:[SE] publish 1 117 1 0
+15013:[SE] take 1 117 1
+15022:[VFS-ACCT] retain=0 heap=193236->193084 names=181 sessions=0/0 files=0/0 mounts=3 budget=320
+15023:[SE] fs 1 118 6 26 26 9 0
+15024:[LC-A] ack id=118 token=29 errno=9 compensation=false ticks=1
+15028:[SE] admit 1 119 0 42 91
+15029:[SE] begin 1 119 0 26
+15030:[SE] publish 1 119 0 0
+15031:[VFS-ACCT] file=0 heap=193084->193247 names=192 sessions=0/0 files=1/1 mounts=3 budget=320
+15043:[SE] admit 1 121 0 51 100
+15044:[LC-A] ack id=120 token=30 errno=0 compensation=false ticks=0
+15045:[SE] begin 1 121 0 26
+15046:[SE] fs 1 121 0 26 26 2 0
+15047:[SE] publish 1 121 0 2
+15048:[SE] take 1 121 0
+15049:[SC] admit 1 122 2 51 100
+15050:[SE] begin 1 122 2 26
+15051:[SC] publish 1 122 2 0
+15052:[SC] take 1 122 2
+15053:[SC] admit 1 123 2 51 100
+15054:[SE] begin 1 123 2 26
+15055:[SC] publish 1 123 2 0
+15056:[SC] take 1 123 2
+15057:[SC] admit 1 124 2 51 100
+15058:[SE] begin 1 124 2 26
+15059:[SC] publish 1 124 2 0
+15060:[SC] take 1 124 2
+15069:[VFS-ACCT] retain=0 heap=193247->193095 names=192 sessions=0/0 files=0/0 mounts=3 budget=320
+15084:[SE] admit 1 125 0 52 101
+15085:[SE] begin 1 125 0 26
+15086:[SE] publish 1 125 0 0
+15087:[VFS-ACCT] file=0 heap=193095->193247 names=192 sessions=0/0 files=1/1 mounts=3 budget=320
+15088:[SE] admit 1 126 1 52 101
+15089:[SE] begin 1 126 1 26
+15090:[SE] publish 1 126 1 0
+15091:[SE] take 1 126 1
+15092:[SE] admit 1 127 1 52 101
+15093:[SE] begin 1 127 1 26
+15094:[SE] publish 1 127 1 0
+15095:[SE] take 1 127 1
+15104:[VFS-ACCT] retain=0 heap=193247->193095 names=192 sessions=0/0 files=0/0 mounts=3 budget=320
+15105:[SE] fs 1 128 6 26 26 9 0
+15106:[LC-A] ack id=128 token=31 errno=9 compensation=false ticks=1
+15124:[VFS-ACCT] file=20 heap=193095->193084 names=181 sessions=0/0 files=0/0 mounts=3 budget=320
+15150:[VFS-ACCT] file=20 heap=193084->193073 names=170 sessions=0/0 files=0/0 mounts=3 budget=320

@@ -1,0 +1,56 @@
+# From target/auth01a with original serial logs
+# bash payload copy.serial cold.serial
+set -eu
+for f in "$@"; do
+for file in keep.txt proof; do
+payload=$(grep -F "[TTY]  cmd: cat /mnt/minix-test/$file -> " "$f")
+test "$payload" = "[TTY]  cmd: cat /mnt/minix-test/$file -> Sunlight MINIX 02\n"
+grep -Fx "[TTY]  exit: cat /mnt/minix-test/$file -> 0" "$f"
+printf '%b' "${payload#* -> }" |wc -c
+printf '%b' "${payload#* -> }" |sha256sum
+done
+done
+# awk -f writes.awk reg.serial
+/^\[S[CE]\]/ && $3==1 && $5==2 {
+ id=$4
+ if ($2=="admit" && (($6==45 && $7==94)||($6==46 && $7==95))) {
+   if (id in pid) exit 2
+   pid[id]=$6
+   if (pending[91-$6]) overlap++
+   pending[$6]++
+   count[$6]++
+ }
+ if (!(id in pid)) next
+ if ($2=="fs" && ($8!=0 || $9!=4)) exit 3
+ if ($2=="publish" && $6!=0) exit 4
+ if ($2=="take") pending[pid[id]]--
+ seq[id]=seq[id] " " $2
+}
+END {
+ for (id in pid) {
+   if (seq[id]==" admit begin fs publish take") full[pid[id]]++
+   else if (seq[id]==" admit begin publish take") short[pid[id]]++
+   else print "incomplete",id,seq[id]
+ }
+ for (i=45;i<=46;i++) print "pid",i,"admitted",count[i],"with_fs",full[i],"without_fs",short[i],"pending",pending[i]
+ print "admissions while peer pending through take",overlap
+}
+# awk -f denied.awk cold.serial
+/^\[SE\]/ && $3==1 && $5==0 {
+ id=$4
+ if ($2=="admit" && $6>=52 && $6<=55 && $7==$6+49) pid[id]=$6
+ if (!(id in pid)) next
+ if ($2=="fs" && ($8!=13 || $9!=0)) exit 2
+ if ($2=="publish" && $6!=13) exit 3
+ seq[id]=seq[id] " " $2
+}
+END {
+ for(id in pid) {
+   if(seq[id]!=" admit begin fs publish take") exit 4
+   n[pid[id]]++
+ }
+ for(i=52;i<=55;i++) {
+   print "pid",i,"incarnation",i+49,"OPEN Access through take",n[i]
+   if(n[i]!=96) exit 5
+ }
+}

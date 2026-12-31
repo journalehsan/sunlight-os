@@ -1,0 +1,154 @@
+a4d40cf8a013a842eae8ac9d8ac3a98e8554d7f7
+ .../vfs_server/src/runtime/tests/open_files.rs     | 34 ++++++++++++++++++++
+ tools/minix/stage.py                               | 37 ++++++++++++++++++++--
+ tools/minix/verify.c                               |  1 +
+ 3 files changed, 70 insertions(+), 2 deletions(-)
+rustc 1.98.0-nightly (8954863c8 2026-06-05)
+binary: rustc
+commit-hash: 8954863c81df429ebf96ea38a16c76f209995833
+commit-date: 2026-06-05
+host: x86_64-unknown-linux-gnu
+release: 1.98.0-nightly
+LLVM version: 22.1.6
+cargo 1.98.0-nightly (0b1123a48 2026-06-01)
+GNU strip (GNU Binutils) 2.47
+Copyright (C) 2026 Free Software Foundation, Inc.
+This program is free software; you may redistribute it under the terms of
+the GNU General Public License version 3 or (at your option) any later version.
+This program has absolutely no warranty.
+c792d3f1adda76375b0346d526fbd03f009c67d79095ae74a93e65265acb407e  Cargo.lock
+973e644b5e87baf1e58d608c00ab077d5519c93e8c793244189e87529131b8b0  rust-toolchain.toml
+185727c35b0d99ffb5332b5ef9f5cf5b7cea2b5e4376467f791f7b9d8571e854  .cargo/config.toml
+164de3db30b9e3efd5e749e5111302429b2f5de66578bb5d1364b008a9e83c57  tools/alpha-release.sh
+SUNLIGHT_VM_DIR=/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.autha
+SUNLIGHT_DEV_HOME=# source    target    type    options (exactly four fields)
+SUNLIGHT_MINIX_INSTALLATION=1431a452-6a67-413b-bf3d-4af52f511d4c
+SUNLIGHT_MINIX_RW=1
+SUNLIGHT_VFS_LIFECYCLE_TEST=1
+SUNLIGHT_STORAGE_TRACE=1
+# source    target    type    options (exactly four fields)
+/dev/sda1   /boot     bootfs  defaults
+/dev/ram0   /         tmpfs   defaults
+# Runtime FAT32 example (GPT only; pre-existing root-owned empty target):
+# PARTUUID=12345678-1234-5678-9abc-123456789abc /mnt fat32 rw,nofail
+
+PARTUUID=87F4AE80-8AA5-4F51-894F-8EA307C48902 /mnt/minix-test minix3 rw,noauto,user-data=0
+
+adler2 v2.0.1
+ahash v0.8.12
+arrayref v0.3.9
+arrayvec v0.7.8
+base64 v0.22.1
+bit_field v0.10.3
+bitflags v1.3.2
+bitflags v2.13.0
+block-buffer v0.10.4
+bytemuck v1.25.0
+byteorder v1.5.0
+cfg-if v1.0.4
+const_fn v0.4.12 (proc-macro)
+cpufeatures v0.2.17
+crc32fast v1.5.0
+crc32fast v1.5.0 (*)
+crypto-common v0.1.7
+data-url v0.3.1
+digest v0.10.7
+fdeflate v0.3.7
+flate2 v1.1.9
+flate2 v1.1.9 (*)
+float-cmp v0.9.0
+fontdue v0.7.3
+generic-array v0.14.7
+generic-array v0.14.7 (*)
+hash32 v0.3.1
+hashbrown v0.13.2
+heapless v0.8.0
+heapless v0.8.0 (*)
+imagesize v0.13.0
+kurbo v0.11.3
+kurbo v0.11.3 (*)
+limine v0.6.3
+linked_list_allocator v0.10.6
+lock_api v0.4.14
+lock_api v0.4.14 (*)
+log v0.4.33
+lz4_flex v0.11.6
+managed v0.8.0
+miniz_oxide v0.8.9
+miniz_oxide v0.8.9 (*)
+once_cell v1.21.4
+pico-args v0.5.0
+png v0.17.16
+raw-cpuid v10.7.0
+resvg v0.45.1
+rgb v0.8.52
+roxmltree v0.20.0
+rustversion v1.0.23 (proc-macro)
+scopeguard v1.2.0
+sha2 v0.10.9
+simd-adler32 v0.3.9
+simplecss v0.2.2
+siphasher v1.0.4
+smallvec v1.15.2
+smoltcp v0.11.0
+spin v0.9.8
+spin v0.9.8 (*)
+spinning_top v0.2.5
+stable_deref_trait v1.2.1
+strict-num v0.1.1
+strict-num v0.1.1 (*)
+sunlight-block v0.3.12458-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/sunlight-block)
+sunlight-compat-linux v0.3.12458-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/compat-linux)
+sunlight-elf v0.3.12458-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/sunlight-elf)
+sunlight-fastlane-doorbell v0.3.12458-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/fastlane-doorbell)
+sunlight-fat v0.3.12458-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/sunlight-fat)
+sunlight-fs v0.3.12458-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/sunlight-fs)
+sunlight-ipc v0.3.12458-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/ipc)
+sunlight-kernel v0.3.12458-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/kernel)
+sunlight-mm v0.3.12458-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/sunlight-mm)
+sunlight-net v0.3.12458-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/sunlight-net)
+sunlight-sensors v0.3.12458-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/sunlight-sensors)
+sunlight-smbios v0.3.12458-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/sunlight-smbios)
+sunlight-tui v0.0.0 (/home/ehsantor/Projects/sunlightos-kernel/sunlight-tui)
+sunlight-virtio v0.3.12458-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/sunlight-virtio)
+sunlight-virtio v0.3.12458-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/sunlight-virtio) (*)
+svgtypes v0.15.3
+svgtypes v0.15.3 (*)
+tiny-skia v0.11.4
+tiny-skia-path v0.11.4
+tiny-skia-path v0.11.4 (*)
+ttf-parser v0.15.2
+typenum v1.20.1
+uart_16550 v0.3.2
+unicode-segmentation v1.13.3
+unicode-width v0.2.3
+usvg v0.45.1
+version_check v0.9.5
+volatile v0.4.6
+x86 v0.52.0
+x86_64 v0.15.4
+x86_64 v0.15.4 (*)
+xmlwriter v0.1.0
+zerocopy v0.8.54
+Building clean revision a4d40cf8a013a842eae8ac9d8ac3a98e8554d7f7
+    Finished `release` profile [optimized] target(s) in 0.56s
+    Finished `release` profile [optimized] target(s) in 0.07s
+    Finished `release` profile [optimized] target(s) in 5.27s
+    Finished `release` profile [optimized] target(s) in 0.20s
+    Finished `release` profile [optimized] target(s) in 0.17s
+Release features: --features boot_resources --features demand_main_stack --features alpha_display --features alpha_top --features alpha_font --features alpha_icons --features alpha_prompt
+Document features: --features native_document_viewer
+warning: sunlight-kernel@0.3.12458-alpha.3: prebuilding embedded binary sunlight-vfs-server for kernel
+    Finished `release` profile [optimized] target(s) in 4m 01s
+dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff  /home/ehsantor/Projects/sunlightos-kernel/target/tmp6a0lu3ja/staging.resources
+{
+  "version": "0.3.12458-alpha.3",
+  "revision": "a4d40cf8a013a842eae8ac9d8ac3a98e8554d7f7",
+  "dirty": false,
+  "profile": "alpha-minix",
+  "sha256": {
+    "boot/sunlight-kernel.elf": "d31870e1837a858b61a3a0b63bcdf886a5bea09f98d10970fb4164f1c43fb1be",
+    "boot/sunlight-resources.bin": "dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff"
+  },
+  "id": "080d627363ab97fd7fb42615493ccf09375c98bb9866bda4706aeebf91b040a8"
+}
