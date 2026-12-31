@@ -1348,8 +1348,10 @@ fn rejected_descriptor_replies_release_only_the_provisional_row() {
         token: u64,
         first: Option<[u8; api::FRAME_BYTES]>,
         recover: bool,
+        terminal: usize,
     }
     impl Control for Reject {
+        fn close_receipt_lost(&mut self) { self.terminal += 1; }
         fn snapshot(&mut self) -> Option<Registration> {
             None
         }
@@ -1383,7 +1385,7 @@ fn rejected_descriptor_replies_release_only_the_provisional_row() {
     let (mut runtime, mut channel, _) = fixture::<2>();
     let open = || request(api::OPEN, 0, api::ACCESS_READ, 0, b"data");
     let original = drive(&mut runtime, &mut channel, open()).result0;
-    let mut reject = Reject { token: original, first: None, recover: false };
+    let mut reject = Reject { token: original, first: None, recover: false, terminal: 0 };
     for _ in 0..200 {
         for operation in [open(), io(api::DUP, original, 0, 0, &[])] {
             let previous = reject.token;
@@ -1399,6 +1401,7 @@ fn rejected_descriptor_replies_release_only_the_provisional_row() {
         let close = io(api::CLOSE, token, 0, 0, &[]);
         assert_eq!(runtime.dispatch_file(&mut reject, registration(), &close.encode().unwrap()), recover);
         assert!(reject.first.is_none());
+        assert_eq!(reject.terminal, usize::from(!recover));
         assert_eq!(drive(&mut runtime, &mut channel, close).errno, 9);
     }
     let read = drive(&mut runtime, &mut channel, io(api::READ, original, 0, 6, &[]));

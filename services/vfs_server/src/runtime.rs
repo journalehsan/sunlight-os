@@ -840,6 +840,9 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
             return true;
         }
         if let Ok(reply) = api::Reply::decode(&reply_bytes) {
+            if reply.op == api::CLOSE {
+                control.close_receipt_lost();
+            }
             if matches!(reply.op, api::OPEN | api::DUP) && reply.errno == 0 {
                 let _ = self.close_file(registration, reply.caller, reply.result0);
             }

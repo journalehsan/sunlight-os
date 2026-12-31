@@ -9,6 +9,9 @@ use sunlight_ipc::vfs_rpc::{
 /// Implementations must obtain identity/lifecycle evidence independently of
 /// request payloads. Ordinary IPC must never implement this trusted interface.
 pub trait Control {
+    /// The token was consumed but the copied channel cannot certify release.
+    /// Hosted adapters can observe this boundary without exiting the test process.
+    fn close_receipt_lost(&mut self) {}
     fn derive_streams(&mut self, _epoch: u64, _bytes: &[u8; FRAME_BYTES]) -> Option<[u64; 3]> {
         Some([0; 3])
     }
@@ -76,6 +79,13 @@ pub trait Control {
 
 pub struct CopiedControl;
 impl Control for CopiedControl {
+    fn close_receipt_lost(&mut self) {
+        // No subsequent work on an unaccountable registration. Normal image
+        // retirement revokes the session and quarantines committed parents.
+        sunlight_ipc::debug_log("[VFS] CLOSE receipt refused twice, withdrawing owner");
+        sunlight_ipc::ProcessExit::exit(1)
+    }
+
     fn derive_streams(&mut self, epoch: u64, bytes: &[u8; FRAME_BYTES]) -> Option<[u64; 3]> {
         transport::derive_streams(epoch, bytes)
     }
