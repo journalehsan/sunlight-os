@@ -1,0 +1,21 @@
+[BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+[DEV-BUILD] 0.3.12458-alpha.3 6376a5828a5ba44a963002028f8222325e853839866a8339f342da3c642459ff profile=alpha-minix
+[DEV-RESOURCES] 4d70db5da3853b2d075b8bd22f72ef31b6cb559e426f4f307c838d1fca75ce98
+[VFS-ACCT] ready=0 heap=0->188455 names=111 sessions=0/0 files=0/0 mounts=2 budget=384
+[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[SHUTDOWN] acpi_s5 at_ms=34600
+14519:[TTY]  exit: storagectl devices -> 0
+14535:[VFS-ACCT] storage=0 heap=188570->193073 names=170 sessions=0/0 files=0/0 mounts=2 budget=384
+14551:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14580:[LC-A] ack id=89 token=22 errno=9 compensation=false ticks=1
+14583:[TTY]  exit: storagectl minix 4 check -> 0
+14624:[LC-A] ack id=107 token=27 errno=9 compensation=false ticks=1
+14627:[TTY]  exit: storagectl minix 4 namecheck -> 0
+14649:[LC-A] ack id=111 token=28 errno=9 compensation=false ticks=1
+14651:[TTY]  cmd: cat /mnt/minix-test/ref -> native
+14652:[TTY]  exit: cat /mnt/minix-test/ref -> 0
+14669:[MINIX-CENSUS] pre-release id=3 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+14674:[MINIX-CENSUS] post-release id=3 shutdown=false global_handles=4 heap=192058
+14689:[TTY]  exit: storagectl minix 4 detach -> 0
+14714:[TTY]  exit: storagectl mounts -> 0

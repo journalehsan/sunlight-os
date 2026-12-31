@@ -1,0 +1,13 @@
+{
+  "expected": null,
+  "installed": {
+    "boot/sunlight-kernel.elf": "39fcb9cddad6565160f1993e721264b90e3e4a42a9fd2b1ef8c69c09b37d92de",
+    "EFI/BOOT/BOOTX64.EFI": "f089fce8536f9a85fa1c2e5b4dff9a772c4137b8a1161b3515ee8f3299edddaf",
+    "boot/limine/limine-bios.sys": "2ffe34d4bf8e6f3baf91f37912ff8aa914d73ef10a407fc3093f5f37bfda1b1d",
+    "boot/sunlight-resources.bin": "04df0c3605c3e94fae980c362f8c94457cab755545d0fc958cd43332bfff8e69",
+    "boot/limine/limine.conf": "afef8585784e40dd6622ca0a8dab3892e02db4fc910d63b1f4b32201b652b834"
+  },
+  "generation": 0,
+  "running": null,
+  "staging_error": "[Errno 2] No such file or directory: '../staging.json'"
+}

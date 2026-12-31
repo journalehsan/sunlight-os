@@ -1,0 +1,71 @@
+[BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+[DEV-BUILD] 0.3.12458-alpha.3 6376a5828a5ba44a963002028f8222325e853839866a8339f342da3c642459ff profile=alpha-minix
+[DEV-RESOURCES] 4d70db5da3853b2d075b8bd22f72ef31b6cb559e426f4f307c838d1fca75ce98
+[VFS-ACCT] ready=0 heap=0->188455 names=111 sessions=0/0 files=0/0 mounts=2 budget=384
+[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[SHUTDOWN] acpi_s5 at_ms=108570
+13542:[LC-A] ack id=4 token=1 errno=9 compensation=false ticks=1
+14519:[TTY]  exit: storagectl devices -> 0
+14535:[VFS-ACCT] storage=0 heap=188570->193073 names=170 sessions=0/0 files=0/0 mounts=2 budget=384
+14551:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14580:[LC-A] ack id=89 token=22 errno=9 compensation=false ticks=1
+14583:[TTY]  exit: storagectl minix 4 check -> 0
+14600:[MINIX-CENSUS] pre-release id=3 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+14605:[MINIX-CENSUS] post-release id=3 shutdown=false global_handles=4 heap=192058
+14620:[TTY]  exit: storagectl minix 4 detach -> 0
+14651:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+18934:[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50
+18945:[LC-A] ack id=16810 token=1673 errno=9 compensation=false ticks=1
+18948:[TTY]  exit: storagectl minix 4 release -> 0
+18968:[MINIX-CENSUS] pre-release id=11 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18973:[MINIX-CENSUS] post-release id=11 shutdown=false global_handles=4 heap=192058
+21186:[LC-A] ack id=17215 token=1674 errno=9 compensation=false ticks=1
+21189:[TTY]  exit: storagectl minix 4 cycles -> 0
+21216:[TTY]  exit: storagectl mounts -> 0
+25033:[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50
+25044:[LC-A] ack id=33934 token=3325 errno=9 compensation=false ticks=1
+25047:[TTY]  exit: storagectl minix 4 release -> 0
+25084:[TTY]  exit: storagectl minix 4 detach -> 0
+25115:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+25142:[TTY]  exit: storagectl mounts -> 0
+25153:[MINIX-CENSUS] pre-release id=308 shutdown=true usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+25158:[MINIX-CENSUS] post-release id=308 shutdown=true global_handles=4 heap=192058
+[MINIX-CENSUS] inventory=true owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[LC-A] request reserve denied id=101
+[VFS-ACCT] file=0 heap=193073->193230 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+[LC-A] description denied token=23
+[LC-A] ack id=104 token=23 errno=0 compensation=true ticks=1
+[VFS-ACCT] file=6 heap=193230->193073 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+[VFS-ACCT] file=0 heap=193073->193229 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+[VFS-ACCT] file=0 heap=193229->193385 names=170 sessions=0/0 files=2/2 mounts=3 budget=320
+[LC-A] full=64 pair=2 tokens=24,25 epoch=1
+[LC-A] ack id=108 token=24 errno=0 compensation=false ticks=0
+[VFS-ACCT] file=6 heap=193385->193229 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+[LC-A] undelivered id=173 token=25
+[LC-A] withheld id=173 token=25
+[LC-A] ack id=173 token=25 errno=0 compensation=false ticks=0
+[VFS-ACCT] file=6 heap=193229->193073 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+[VFS-ACCT] file=0 heap=193073->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+[LC-A] ack id=175 token=26 errno=0 compensation=false ticks=0
+[VFS-ACCT] file=6 heap=193234->193073 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+[VFS-ACCT] file=0 heap=193073->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+[LC-A] ack id=177 token=27 errno=0 compensation=false ticks=0
+[VFS-ACCT] file=6 heap=193234->193073 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+[VFS-ACCT] file=0 heap=193073->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+[LC-A] ack id=179 token=28 errno=0 compensation=false ticks=1
+[VFS-ACCT] file=6 heap=193234->193073 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+[VFS-ACCT] file=0 heap=193073->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+[LC-A] ack id=181 token=29 errno=0 compensation=false ticks=0
+[VFS-ACCT] file=6 heap=193234->193073 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+[VFS-ACCT] file=0 heap=193073->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+[LC-A] ack id=183 token=30 errno=0 compensation=false ticks=1
+[VFS-ACCT] file=6 heap=193234->193073 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+[VFS-ACCT] storage=0 heap=193073->193073 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[VFS-ACCT] file=0 heap=193073->193234 names=170 sessions=0/0 files=1/1 mounts=3 budget=320
+[NATIVE-GROUP] terminal pid=49 incarnation=98 vm=114 code=0 reason=exit
+[LC-A] request reserve denied id=186
+[SCHED] process_reaped pid=49 name='storagectl' user_frames=44 page_tables=8 swap_blocks=0 ipc_cleared=0
+[VFS-ACCT] retain=0 heap=193234->193073 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+[VFS-ACCT] file=0 heap=193073->193230 names=170 sessions=0/0 files=1/1 mounts=3 budget=320

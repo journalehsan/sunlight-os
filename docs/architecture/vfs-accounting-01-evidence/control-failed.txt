@@ -1,0 +1,7 @@
+108:[BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109:[DEV-BUILD] 0.3.12458-alpha.3 6e87e7f37aa10fdbdca9bb4540103aac4cf7771de009c18cf5f7ee731b9de3ae profile=alpha-minix
+111:[DEV-RESOURCES] a3139d5f3e072abfec10e7fdf139d7fe9e20f21b563462d852500dceaa3a3007
+13529:[FSTAB] cannot open /etc/fstab
+13530:[FSTAB] cannot open /etc/fstab
+13546:[FSTAB] REQUIRED FAILURE: inspect storagectl diagnostics
+13547:[init] required storage failed; ordinary service admission stopped

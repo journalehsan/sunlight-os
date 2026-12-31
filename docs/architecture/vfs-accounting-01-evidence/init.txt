@@ -1,0 +1,7 @@
+108:[BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+432:[FSTAB] optional automatic VirtIO failed runtime=4 /mnt errno=-5
+433:[FSTAB] optional automatic VirtIO failed runtime=4 /mnt errno=-5
+436:[FSTAB] apply PASS
+437:[FSTAB] apply PASS
+448:[FSTAB] boot apply complete
+1324:[SHUTDOWN] acpi_s5 at_ms=18000

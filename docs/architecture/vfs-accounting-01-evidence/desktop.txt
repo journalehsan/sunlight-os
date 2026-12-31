@@ -1,0 +1,229 @@
+108:[BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109:[DEV-BUILD] 0.3.12458-alpha.3 6376a5828a5ba44a963002028f8222325e853839866a8339f342da3c642459ff profile=alpha-minix
+111:[DEV-RESOURCES] 4d70db5da3853b2d075b8bd22f72ef31b6cb559e426f4f307c838d1fca75ce98
+416:[VFS-ACCT] ready=0 heap=0->188455 names=111 sessions=0/0 files=0/0 mounts=2 budget=384
+14150:[VFS-ACCT] storage=0 heap=188455->188455 names=111 sessions=0/0 files=0/0 mounts=2 budget=384
+14418:[TTY]  Login success: root (uid=0, gid=0)
+14458:[VFS-ACCT] retain=0 heap=188514->188570 names=170 sessions=0/0 files=0/0 mounts=2 budget=384
+14535:[VFS-ACCT] storage=0 heap=188570->193073 names=170 sessions=0/0 files=0/0 mounts=2 budget=384
+14540:[VFS-ACCT] storage=0 heap=193073->193073 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+14565:[VFS-ACCT] storage=0 heap=193073->193073 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+14566:[MINIX-CENSUS] inventory=true owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+14596:[VFS-ACCT] storage=0 heap=193073->193073 names=170 sessions=0/0 files=0/0 mounts=3 budget=320
+14597:[MINIX-CENSUS] inventory=true owner_fds=114 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+14600:[MINIX-CENSUS] pre-release id=3 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+14605:[MINIX-CENSUS] post-release id=3 shutdown=false global_handles=4 heap=192058
+14607:[VFS-ACCT] storage=0 heap=193073->192058 names=170 sessions=0/0 files=0/0 mounts=2 budget=383
+14608:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+14689:[TTY]  Login success: root (uid=0, gid=0)
+14701:[VFS-ACCT] ipc=18 heap=192058->192193 names=209 sessions=1/96 files=0/0 mounts=2 budget=383
+14756:[VFS-ACCT] file=19 heap=192193->192205 names=221 sessions=1/96 files=0/0 mounts=2 budget=383
+14757:[VFS-ACCT] file=19 heap=192205->192232 names=248 sessions=1/96 files=0/0 mounts=2 budget=383
+14758:[VFS-ACCT] file=19 heap=192232->192262 names=278 sessions=1/96 files=0/0 mounts=2 budget=383
+14855:[SESSION-FOUNDATION] SHELL_READY PASS
+15267:[MINIX-FD] pid=48 parent=38 fds=3
+15268:[MINIX-FD] pid=50 parent=48 fds=3
+15269:[MINIX-FD] pid=49 parent=38 fds=4
+15270:[MINIX-FD] pid=51 parent=38 fds=4
+15467:[VFS-ACCT] storage=0 heap=192262->193277 names=278 sessions=1/96 files=0/0 mounts=2 budget=383
+15472:[VFS-ACCT] storage=0 heap=193277->193277 names=278 sessions=1/96 files=0/0 mounts=3 budget=320
+15609:[VFS-ACCT] storage=0 heap=193277->193277 names=278 sessions=1/96 files=0/0 mounts=3 budget=320
+15610:[MINIX-CENSUS] inventory=true owner_fds=128 worker_fds=0 ipc_calls=0 ipc_reply_waits=6 service_rows=0 refs=0 stat_slots=0 file_slots=1 detached=0 closes=0
+15781:[VFS-ACCT] storage=0 heap=193277->193277 names=278 sessions=1/96 files=0/0 mounts=3 budget=320
+15782:[MINIX-CENSUS] inventory=true owner_fds=128 worker_fds=0 ipc_calls=0 ipc_reply_waits=6 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+15785:[MINIX-CENSUS] pre-release id=11 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193277
+15790:[MINIX-CENSUS] post-release id=11 shutdown=false global_handles=4 heap=192262
+15792:[VFS-ACCT] storage=0 heap=193277->192262 names=278 sessions=1/96 files=0/0 mounts=2 budget=382
+15793:[MINIX-CENSUS] inventory=false owner_fds=128 worker_fds=0 ipc_calls=0 ipc_reply_waits=6 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+15948:[MINIX-FD] pid=48 parent=38 fds=3
+15949:[MINIX-FD] pid=50 parent=48 fds=3
+15950:[MINIX-FD] pid=49 parent=38 fds=4
+15951:[MINIX-FD] pid=51 parent=38 fds=4
+18593:[SCHED] process_reaped pid=49 name='wayland' user_frames=2081 page_tables=13 swap_blocks=0 ipc_cleared=0
+18601:[SCHED] process_reaped pid=51 name='sunlight-pulse' user_frames=79 page_tables=10 swap_blocks=0 ipc_cleared=0
+18610:[SCHED] process_reaped pid=50 name='sunlight-vortex-shell' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+18617:[SCHED] process_reaped pid=48 name='sunlight-vortex-shell' user_frames=7535 page_tables=25 swap_blocks=0 ipc_cleared=0
+18620:[VFS-ACCT] ipc=19 heap=192262->192223 names=239 sessions=0/96 files=0/0 mounts=2 budget=382
+18621:[SESSION-FOUNDATION] LOGOUT PASS
+18645:[VFS-ACCT] storage=0 heap=192223->192223 names=239 sessions=0/96 files=0/0 mounts=2 budget=382
+18646:[MINIX-CENSUS] inventory=true owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=6 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+18660:[TTY]  Login success: root (uid=0, gid=0)
+18670:[VFS-ACCT] ipc=18 heap=192223->192262 names=278 sessions=1/96 files=0/0 mounts=2 budget=382
+18793:[SESSION-FOUNDATION] SHELL_READY PASS
+19090:[SCHED] process_reaped pid=59 name='wayland' user_frames=2081 page_tables=13 swap_blocks=0 ipc_cleared=0
+19098:[SCHED] process_reaped pid=61 name='sunlight-pulse' user_frames=79 page_tables=10 swap_blocks=0 ipc_cleared=0
+19107:[SCHED] process_reaped pid=60 name='sunlight-vortex-shell' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+19114:[SCHED] process_reaped pid=58 name='sunlight-vortex-shell' user_frames=7535 page_tables=25 swap_blocks=0 ipc_cleared=0
+19117:[VFS-ACCT] ipc=19 heap=192262->192223 names=239 sessions=0/96 files=0/0 mounts=2 budget=382
+19118:[SESSION-FOUNDATION] LOGOUT PASS
+19133:[TTY]  Login success: root (uid=0, gid=0)
+19143:[VFS-ACCT] ipc=18 heap=192223->192262 names=278 sessions=1/96 files=0/0 mounts=2 budget=382
+19266:[SESSION-FOUNDATION] SHELL_READY PASS
+19561:[SCHED] process_reaped pid=63 name='wayland' user_frames=2081 page_tables=13 swap_blocks=0 ipc_cleared=0
+19569:[SCHED] process_reaped pid=65 name='sunlight-pulse' user_frames=79 page_tables=10 swap_blocks=0 ipc_cleared=0
+19578:[SCHED] process_reaped pid=64 name='sunlight-vortex-shell' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+19585:[SCHED] process_reaped pid=62 name='sunlight-vortex-shell' user_frames=7535 page_tables=25 swap_blocks=0 ipc_cleared=0
+19588:[VFS-ACCT] ipc=19 heap=192262->192223 names=239 sessions=0/96 files=0/0 mounts=2 budget=382
+19589:[SESSION-FOUNDATION] LOGOUT PASS
+19604:[TTY]  Login success: root (uid=0, gid=0)
+19614:[VFS-ACCT] ipc=18 heap=192223->192262 names=278 sessions=1/96 files=0/0 mounts=2 budget=382
+19737:[SESSION-FOUNDATION] SHELL_READY PASS
+20032:[SCHED] process_reaped pid=67 name='wayland' user_frames=2081 page_tables=13 swap_blocks=0 ipc_cleared=0
+20040:[SCHED] process_reaped pid=69 name='sunlight-pulse' user_frames=79 page_tables=10 swap_blocks=0 ipc_cleared=0
+20049:[SCHED] process_reaped pid=68 name='sunlight-vortex-shell' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+20056:[SCHED] process_reaped pid=66 name='sunlight-vortex-shell' user_frames=7535 page_tables=25 swap_blocks=0 ipc_cleared=0
+20059:[VFS-ACCT] ipc=19 heap=192262->192223 names=239 sessions=0/96 files=0/0 mounts=2 budget=382
+20060:[SESSION-FOUNDATION] LOGOUT PASS
+20074:[TTY]  Login success: root (uid=0, gid=0)
+20085:[VFS-ACCT] ipc=18 heap=192223->192262 names=278 sessions=1/96 files=0/0 mounts=2 budget=382
+20208:[SESSION-FOUNDATION] SHELL_READY PASS
+20507:[SCHED] process_reaped pid=71 name='wayland' user_frames=2081 page_tables=13 swap_blocks=0 ipc_cleared=0
+20515:[SCHED] process_reaped pid=73 name='sunlight-pulse' user_frames=79 page_tables=10 swap_blocks=0 ipc_cleared=0
+20524:[SCHED] process_reaped pid=72 name='sunlight-vortex-shell' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+20531:[SCHED] process_reaped pid=70 name='sunlight-vortex-shell' user_frames=7535 page_tables=25 swap_blocks=0 ipc_cleared=0
+20534:[VFS-ACCT] ipc=19 heap=192262->192223 names=239 sessions=0/96 files=0/0 mounts=2 budget=382
+20535:[SESSION-FOUNDATION] LOGOUT PASS
+20550:[TTY]  Login success: root (uid=0, gid=0)
+20560:[VFS-ACCT] ipc=18 heap=192223->192262 names=278 sessions=1/96 files=0/0 mounts=2 budget=382
+20683:[SESSION-FOUNDATION] SHELL_READY PASS
+20965:[SCHED] process_reaped pid=75 name='wayland' user_frames=2081 page_tables=13 swap_blocks=0 ipc_cleared=0
+20973:[SCHED] process_reaped pid=77 name='sunlight-pulse' user_frames=79 page_tables=10 swap_blocks=0 ipc_cleared=0
+20982:[SCHED] process_reaped pid=76 name='sunlight-vortex-shell' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+20989:[SCHED] process_reaped pid=74 name='sunlight-vortex-shell' user_frames=7535 page_tables=25 swap_blocks=0 ipc_cleared=0
+20992:[VFS-ACCT] ipc=19 heap=192262->192223 names=239 sessions=0/96 files=0/0 mounts=2 budget=382
+20993:[SESSION-FOUNDATION] LOGOUT PASS
+21008:[TTY]  Login success: root (uid=0, gid=0)
+21018:[VFS-ACCT] ipc=18 heap=192223->192262 names=278 sessions=1/96 files=0/0 mounts=2 budget=382
+21141:[SESSION-FOUNDATION] SHELL_READY PASS
+21429:[SCHED] process_reaped pid=79 name='wayland' user_frames=2081 page_tables=13 swap_blocks=0 ipc_cleared=0
+21437:[SCHED] process_reaped pid=81 name='sunlight-pulse' user_frames=79 page_tables=10 swap_blocks=0 ipc_cleared=0
+21446:[SCHED] process_reaped pid=80 name='sunlight-vortex-shell' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+21453:[SCHED] process_reaped pid=78 name='sunlight-vortex-shell' user_frames=7535 page_tables=25 swap_blocks=0 ipc_cleared=0
+21456:[VFS-ACCT] ipc=19 heap=192262->192223 names=239 sessions=0/96 files=0/0 mounts=2 budget=382
+21457:[SESSION-FOUNDATION] LOGOUT PASS
+21471:[TTY]  Login success: root (uid=0, gid=0)
+21482:[VFS-ACCT] ipc=18 heap=192223->192262 names=278 sessions=1/96 files=0/0 mounts=2 budget=382
+21605:[SESSION-FOUNDATION] SHELL_READY PASS
+21900:[SCHED] process_reaped pid=83 name='wayland' user_frames=2081 page_tables=13 swap_blocks=0 ipc_cleared=0
+21908:[SCHED] process_reaped pid=85 name='sunlight-pulse' user_frames=79 page_tables=10 swap_blocks=0 ipc_cleared=0
+21917:[SCHED] process_reaped pid=84 name='sunlight-vortex-shell' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+21924:[SCHED] process_reaped pid=82 name='sunlight-vortex-shell' user_frames=7535 page_tables=25 swap_blocks=0 ipc_cleared=0
+21927:[VFS-ACCT] ipc=19 heap=192262->192223 names=239 sessions=0/96 files=0/0 mounts=2 budget=382
+21928:[SESSION-FOUNDATION] LOGOUT PASS
+21942:[TTY]  Login success: root (uid=0, gid=0)
+21953:[VFS-ACCT] ipc=18 heap=192223->192263 names=279 sessions=1/96 files=0/0 mounts=2 budget=382
+22076:[SESSION-FOUNDATION] SHELL_READY PASS
+22377:[SCHED] process_reaped pid=87 name='wayland' user_frames=2081 page_tables=13 swap_blocks=0 ipc_cleared=0
+22385:[SCHED] process_reaped pid=89 name='sunlight-pulse' user_frames=79 page_tables=10 swap_blocks=0 ipc_cleared=0
+22394:[SCHED] process_reaped pid=88 name='sunlight-vortex-shell' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+22401:[SCHED] process_reaped pid=86 name='sunlight-vortex-shell' user_frames=7535 page_tables=25 swap_blocks=0 ipc_cleared=0
+22404:[VFS-ACCT] ipc=19 heap=192263->192223 names=239 sessions=0/96 files=0/0 mounts=2 budget=382
+22405:[SESSION-FOUNDATION] LOGOUT PASS
+22420:[TTY]  Login success: root (uid=0, gid=0)
+22430:[VFS-ACCT] ipc=18 heap=192223->192263 names=279 sessions=1/96 files=0/0 mounts=2 budget=382
+22553:[SESSION-FOUNDATION] SHELL_READY PASS
+22848:[SCHED] process_reaped pid=91 name='wayland' user_frames=2081 page_tables=13 swap_blocks=0 ipc_cleared=0
+22856:[SCHED] process_reaped pid=93 name='sunlight-pulse' user_frames=79 page_tables=10 swap_blocks=0 ipc_cleared=0
+22865:[SCHED] process_reaped pid=92 name='sunlight-vortex-shell' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+22872:[SCHED] process_reaped pid=90 name='sunlight-vortex-shell' user_frames=7535 page_tables=25 swap_blocks=0 ipc_cleared=0
+22875:[VFS-ACCT] ipc=19 heap=192263->192223 names=239 sessions=0/96 files=0/0 mounts=2 budget=382
+22876:[SESSION-FOUNDATION] LOGOUT PASS
+22891:[TTY]  Login success: root (uid=0, gid=0)
+22901:[VFS-ACCT] ipc=18 heap=192223->192263 names=279 sessions=1/96 files=0/0 mounts=2 budget=382
+23024:[SESSION-FOUNDATION] SHELL_READY PASS
+23319:[SCHED] process_reaped pid=95 name='wayland' user_frames=2081 page_tables=13 swap_blocks=0 ipc_cleared=0
+23327:[SCHED] process_reaped pid=97 name='sunlight-pulse' user_frames=79 page_tables=10 swap_blocks=0 ipc_cleared=0
+23336:[SCHED] process_reaped pid=96 name='sunlight-vortex-shell' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+23343:[SCHED] process_reaped pid=94 name='sunlight-vortex-shell' user_frames=7535 page_tables=25 swap_blocks=0 ipc_cleared=0
+23346:[VFS-ACCT] ipc=19 heap=192263->192223 names=239 sessions=0/96 files=0/0 mounts=2 budget=382
+23347:[SESSION-FOUNDATION] LOGOUT PASS
+23361:[TTY]  Login success: root (uid=0, gid=0)
+23372:[VFS-ACCT] ipc=18 heap=192223->192263 names=279 sessions=1/96 files=0/0 mounts=2 budget=382
+23495:[SESSION-FOUNDATION] SHELL_READY PASS
+23781:[SCHED] process_reaped pid=99 name='wayland' user_frames=2081 page_tables=13 swap_blocks=0 ipc_cleared=0
+23789:[SCHED] process_reaped pid=101 name='sunlight-pulse' user_frames=79 page_tables=10 swap_blocks=0 ipc_cleared=0
+23798:[SCHED] process_reaped pid=100 name='sunlight-vortex-shell' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+23805:[SCHED] process_reaped pid=98 name='sunlight-vortex-shell' user_frames=7535 page_tables=25 swap_blocks=0 ipc_cleared=0
+23808:[VFS-ACCT] ipc=19 heap=192263->192223 names=239 sessions=0/96 files=0/0 mounts=2 budget=382
+23809:[SESSION-FOUNDATION] LOGOUT PASS
+23824:[TTY]  Login success: root (uid=0, gid=0)
+23834:[VFS-ACCT] ipc=18 heap=192223->192263 names=279 sessions=1/96 files=0/0 mounts=2 budget=382
+23957:[SESSION-FOUNDATION] SHELL_READY PASS
+24239:[SCHED] process_reaped pid=103 name='wayland' user_frames=2081 page_tables=13 swap_blocks=0 ipc_cleared=0
+24247:[SCHED] process_reaped pid=105 name='sunlight-pulse' user_frames=79 page_tables=10 swap_blocks=0 ipc_cleared=0
+24256:[SCHED] process_reaped pid=104 name='sunlight-vortex-shell' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+24263:[SCHED] process_reaped pid=102 name='sunlight-vortex-shell' user_frames=7535 page_tables=25 swap_blocks=0 ipc_cleared=0
+24266:[VFS-ACCT] ipc=19 heap=192263->192223 names=239 sessions=0/96 files=0/0 mounts=2 budget=382
+24267:[SESSION-FOUNDATION] LOGOUT PASS
+24282:[TTY]  Login success: root (uid=0, gid=0)
+24292:[VFS-ACCT] ipc=18 heap=192223->192263 names=279 sessions=1/96 files=0/0 mounts=2 budget=382
+24415:[SESSION-FOUNDATION] SHELL_READY PASS
+24710:[SCHED] process_reaped pid=107 name='wayland' user_frames=2081 page_tables=13 swap_blocks=0 ipc_cleared=0
+24718:[SCHED] process_reaped pid=109 name='sunlight-pulse' user_frames=79 page_tables=10 swap_blocks=0 ipc_cleared=0
+24727:[SCHED] process_reaped pid=108 name='sunlight-vortex-shell' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+24734:[SCHED] process_reaped pid=106 name='sunlight-vortex-shell' user_frames=7535 page_tables=25 swap_blocks=0 ipc_cleared=0
+24737:[VFS-ACCT] ipc=19 heap=192263->192223 names=239 sessions=0/96 files=0/0 mounts=2 budget=382
+24738:[SESSION-FOUNDATION] LOGOUT PASS
+24753:[TTY]  Login success: root (uid=0, gid=0)
+24763:[VFS-ACCT] ipc=18 heap=192223->192263 names=279 sessions=1/96 files=0/0 mounts=2 budget=382
+24886:[SESSION-FOUNDATION] SHELL_READY PASS
+25181:[SCHED] process_reaped pid=111 name='wayland' user_frames=2081 page_tables=13 swap_blocks=0 ipc_cleared=0
+25189:[SCHED] process_reaped pid=113 name='sunlight-pulse' user_frames=79 page_tables=10 swap_blocks=0 ipc_cleared=0
+25198:[SCHED] process_reaped pid=112 name='sunlight-vortex-shell' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+25205:[SCHED] process_reaped pid=110 name='sunlight-vortex-shell' user_frames=7535 page_tables=25 swap_blocks=0 ipc_cleared=0
+25208:[VFS-ACCT] ipc=19 heap=192263->192223 names=239 sessions=0/96 files=0/0 mounts=2 budget=382
+25209:[SESSION-FOUNDATION] LOGOUT PASS
+25224:[TTY]  Login success: root (uid=0, gid=0)
+25234:[VFS-ACCT] ipc=18 heap=192223->192263 names=279 sessions=1/96 files=0/0 mounts=2 budget=382
+25357:[SESSION-FOUNDATION] SHELL_READY PASS
+25639:[SCHED] process_reaped pid=115 name='wayland' user_frames=2081 page_tables=13 swap_blocks=0 ipc_cleared=0
+25647:[SCHED] process_reaped pid=117 name='sunlight-pulse' user_frames=79 page_tables=10 swap_blocks=0 ipc_cleared=0
+25656:[SCHED] process_reaped pid=116 name='sunlight-vortex-shell' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+25663:[SCHED] process_reaped pid=114 name='sunlight-vortex-shell' user_frames=7535 page_tables=25 swap_blocks=0 ipc_cleared=0
+25666:[VFS-ACCT] ipc=19 heap=192263->192223 names=239 sessions=0/96 files=0/0 mounts=2 budget=382
+25667:[SESSION-FOUNDATION] LOGOUT PASS
+25681:[TTY]  Login success: root (uid=0, gid=0)
+25692:[VFS-ACCT] ipc=18 heap=192223->192263 names=279 sessions=1/96 files=0/0 mounts=2 budget=382
+25815:[SESSION-FOUNDATION] SHELL_READY PASS
+26130:[SCHED] process_reaped pid=119 name='wayland' user_frames=2081 page_tables=13 swap_blocks=0 ipc_cleared=0
+26138:[SCHED] process_reaped pid=121 name='sunlight-pulse' user_frames=79 page_tables=10 swap_blocks=0 ipc_cleared=0
+26147:[SCHED] process_reaped pid=120 name='sunlight-vortex-shell' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+26154:[SCHED] process_reaped pid=118 name='sunlight-vortex-shell' user_frames=7535 page_tables=25 swap_blocks=0 ipc_cleared=0
+26157:[VFS-ACCT] ipc=19 heap=192263->192223 names=239 sessions=0/96 files=0/0 mounts=2 budget=382
+26158:[SESSION-FOUNDATION] LOGOUT PASS
+26173:[TTY]  Login success: root (uid=0, gid=0)
+26183:[VFS-ACCT] ipc=18 heap=192223->192263 names=279 sessions=1/96 files=0/0 mounts=2 budget=382
+26306:[SESSION-FOUNDATION] SHELL_READY PASS
+26601:[SCHED] process_reaped pid=123 name='wayland' user_frames=2081 page_tables=13 swap_blocks=0 ipc_cleared=0
+26609:[SCHED] process_reaped pid=125 name='sunlight-pulse' user_frames=79 page_tables=10 swap_blocks=0 ipc_cleared=0
+26618:[SCHED] process_reaped pid=124 name='sunlight-vortex-shell' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+26625:[SCHED] process_reaped pid=122 name='sunlight-vortex-shell' user_frames=7535 page_tables=25 swap_blocks=0 ipc_cleared=0
+26628:[VFS-ACCT] ipc=19 heap=192263->192223 names=239 sessions=0/96 files=0/0 mounts=2 budget=382
+26629:[SESSION-FOUNDATION] LOGOUT PASS
+26644:[TTY]  Login success: root (uid=0, gid=0)
+26654:[VFS-ACCT] ipc=18 heap=192223->192263 names=279 sessions=1/96 files=0/0 mounts=2 budget=382
+26777:[SESSION-FOUNDATION] SHELL_READY PASS
+27063:[SCHED] process_reaped pid=127 name='wayland' user_frames=2081 page_tables=13 swap_blocks=0 ipc_cleared=0
+27071:[SCHED] process_reaped pid=129 name='sunlight-pulse' user_frames=79 page_tables=10 swap_blocks=0 ipc_cleared=0
+27080:[SCHED] process_reaped pid=128 name='sunlight-vortex-shell' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+27087:[SCHED] process_reaped pid=126 name='sunlight-vortex-shell' user_frames=7535 page_tables=25 swap_blocks=0 ipc_cleared=0
+27090:[VFS-ACCT] ipc=19 heap=192263->192223 names=239 sessions=0/96 files=0/0 mounts=2 budget=382
+27091:[SESSION-FOUNDATION] LOGOUT PASS
+27106:[TTY]  Login success: root (uid=0, gid=0)
+27116:[VFS-ACCT] ipc=18 heap=192223->192263 names=279 sessions=1/96 files=0/0 mounts=2 budget=382
+27239:[SESSION-FOUNDATION] SHELL_READY PASS
+27522:[SCHED] process_reaped pid=131 name='wayland' user_frames=2081 page_tables=13 swap_blocks=0 ipc_cleared=0
+27530:[SCHED] process_reaped pid=133 name='sunlight-pulse' user_frames=79 page_tables=10 swap_blocks=0 ipc_cleared=0
+27539:[SCHED] process_reaped pid=132 name='sunlight-vortex-shell' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+27547:[SCHED] process_reaped pid=130 name='sunlight-vortex-shell' user_frames=7535 page_tables=25 swap_blocks=0 ipc_cleared=0
+27550:[VFS-ACCT] ipc=19 heap=192263->192223 names=239 sessions=0/96 files=0/0 mounts=2 budget=382
+27551:[SESSION-FOUNDATION] LOGOUT PASS
+27577:[VFS-ACCT] storage=0 heap=192223->192223 names=239 sessions=0/96 files=0/0 mounts=2 budget=382
+27578:[MINIX-CENSUS] inventory=true owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=6 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+27665:[VFS-ACCT] storage=0 heap=192223->192223 names=239 sessions=0/96 files=0/0 mounts=2 budget=382
+27668:[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+27669:[VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+27676:[SHUTDOWN] acpi_s5 at_ms=416570
+14156:[VFS-ACCT] file=0 heap=188455->188633 names=137 sessions=0/0 files=1/1 mounts=2 budget=384
+14166:[VFS-ACCT] file=6 heap=188633->188481 names=137 sessions=0/0 files=0/0 mounts=2 budget=384
+14167:[VFS-ACCT] file=0 heap=188481->188666 names=170 sessions=0/0 files=1/1 mounts=2 budget=384

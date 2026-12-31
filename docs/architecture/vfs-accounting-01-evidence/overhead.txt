@@ -1,0 +1,34 @@
+   text	   data	    bss	    dec	    hex	filename
+ 753822	     56	    120	 753998	  b814e	target/accounting/ordinary.elf
+ 791042	     56	    184	 791282	  c12f2	target/accounting/diagnostic.elf
+ 791042	     56	    184	 791282	  c12f2	target/x86_64-unknown-none/release/build/sunlight-kernel-9d2aa451b7841457/out/sunlight-vfs-server
+4ac87337ebd3cede8828cdb1c84a4c47d3964dd38e9a02cd83221275f1d6729c  target/accounting/diagnostic.elf.text
+4ac87337ebd3cede8828cdb1c84a4c47d3964dd38e9a02cd83221275f1d6729c  target/accounting/sunlight-vfs-server.text
+000000000044ef70 0000000000000bbb t sunlight_vfs_server::accounting::sample
+00000000004c4000 0000000000000008 b sunlight_vfs_server::accounting::sample::LAST
+00000000004c4008 0000000000000008 b sunlight_vfs_server::accounting::sample::CHANGES
+
+target/accounting/diagnostic.elf:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000044ef70 <_RNvNtCs5rPDqRDtnmq_19sunlight_vfs_server10accounting6sample>:
+  44ef70:	41 57                	push   %r15
+  44ef72:	41 56                	push   %r14
+  44ef74:	41 55                	push   %r13
+  44ef76:	41 54                	push   %r12
+  44ef78:	53                   	push   %rbx
+  44ef79:	48 81 ec 20 02 00 00 	sub    $0x220,%rsp
+  44ef80:	48 89 74 24 58       	mov    %rsi,0x58(%rsp)
+  44ef85:	48 89 54 24 60       	mov    %rdx,0x60(%rsp)
+  44ef8a:	48 89 4c 24 08       	mov    %rcx,0x8(%rsp)
+  44ef8f:	b1 01                	mov    $0x1,%cl
+  44ef91:	66                   	data16
+  44ef92:	66                   	data16
+  44ef93:	66                   	data16
+  44ef94:	66                   	data16
+  44ef95:	66                   	data16
+  44ef96:	66                   	data16
+  44ef97:	2e                   	cs
+ordinary release service: accounting symbols and log marker absent

@@ -1,0 +1,11 @@
+52336dab89935e9ff3c21198a6e0946b9c7ae234
+    Finished `release` profile [optimized] target(s) in 0.11s
+Release features: --features boot_resources --features demand_main_stack --features alpha_display --features alpha_top --features alpha_font --features alpha_icons --features alpha_prompt
+Document features: --features native_document_viewer
+    Finished `release` profile [optimized] target(s) in 3m 01s
+6376a5828a5ba44a963002028f8222325e853839866a8339f342da3c642459ff  target/accounting/staging.elf
+4d70db5da3853b2d075b8bd22f72ef31b6cb559e426f4f307c838d1fca75ce98  target/accounting/staging.resources
+098a2642c4446d8d98e671bf75bd2bf57785ee8b8ef57acdabecea27a870444f  target/x86_64-unknown-none/release/build/sunlight-kernel-9d2aa451b7841457/out/sunlight-vfs-server
+SUNRES01 unique names 578 changed metadata or stored block bytes [('/etc/fstab', 372, 371)]
+fstab split fields equal True extra final newline in control True
+candidate last row PARTUUID=87F4AE80-8AA5-4F51-894F-8EA307C48902 /mnt/minix-test minix3 rw,noauto,user-data=0

@@ -1,0 +1,8 @@
+print-type-size type: `directory::attachment::native::Ready`: 3448 bytes, alignment: 8 bytes
+print-type-size type: `sunlight_fs::vfs::minix::MinixFs`: 864 bytes, alignment: 8 bytes
+print-type-size type: `sunlight_fs::tmpfs::DynamicEntry`: 112 bytes, alignment: 8 bytes
+print-type-size type: `directory::attachment::native::Device`: 104 bytes, alignment: 8 bytes
+print-type-size type: `alloc::collections::btree::node::LeafNode<u32, alloc::collections::btree::set_val::SetValZST>`: 56 bytes, alignment: 8 bytes
+print-type-size type: `directory::DirectoryPair<directory::attachment::native::Device>`: 40 bytes, alignment: 8 bytes
+print-type-size type: `alloc::sync::ArcInner<directory::attachment::native::Lease>`: 24 bytes, alignment: 8 bytes
+print-type-size type: `sunlight_ipc::vfs_rpc::lifecycle::Caller`: 24 bytes, alignment: 8 bytes

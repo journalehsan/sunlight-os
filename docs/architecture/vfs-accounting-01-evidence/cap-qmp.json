@@ -1,0 +1,1 @@
+[{"file":"disk.qcow2","cache":{"no-flush":false,"direct":true,"writeback":false},"ro":false,"drv":"qcow2"},{"file":"../media/guard.raw","cache":{"no-flush":false,"direct":true,"writeback":false},"ro":true,"drv":"raw"},{"file":"../media/cap.raw","cache":{"no-flush":false,"direct":true,"writeback":false},"ro":false,"drv":"raw"}]

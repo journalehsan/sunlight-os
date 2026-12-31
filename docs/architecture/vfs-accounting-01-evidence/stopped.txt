@@ -1,0 +1,51 @@
+3c8c9b467dadad443a91d31462b7abc17e5095480c7157938ae352f8c66014ba  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.accounting/media/cap.raw
+4d88b7ba8a030bb4d22f920ffb881238d9e9618c2c9b8045a2c23adee8102fbc  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.accounting/media/guard.raw
+306bfb75d4714d6e797efa080d404e810c1796662a3025515060331740f6ecc8  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.accounting/media/test.raw
+c3115ec434bcb4bc6d5fcb1316ebf1b2f5a03c600b6aba8238596229212f6eb8  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.accounting/dev/disk.qcow2
+{
+  "state": "stopped",
+  "config": {
+    "memory": 4096,
+    "cpu": 2,
+    "firmware": "bios",
+    "gpu": "std",
+    "network": "none",
+    "resolution": "auto",
+    "size": 4,
+    "profile": "alpha",
+    "accel": "tcg",
+    "uuid": "a42b197b-c114-4145-bff8-a9fdb7bfb884"
+  },
+  "virtual_bytes": 4294967296,
+  "boot": null,
+  "allocated_bytes": 743129088,
+  "freshness": null,
+  "installation": {
+    "schema": 1,
+    "layout": 1,
+    "installation_uuid": "1431a452-6a67-413b-bf3d-4af52f511d4c",
+    "installed_at": "2026-12-31T18:15:42.765949+00:00",
+    "profile": "alpha",
+    "build_iso_sha256": null,
+    "sha256": {
+      "boot/sunlight-kernel.elf": "6376a5828a5ba44a963002028f8222325e853839866a8339f342da3c642459ff",
+      "EFI/BOOT/BOOTX64.EFI": "f089fce8536f9a85fa1c2e5b4dff9a772c4137b8a1161b3515ee8f3299edddaf",
+      "boot/limine/limine-bios.sys": "2ffe34d4bf8e6f3baf91f37912ff8aa914d73ef10a407fc3093f5f37bfda1b1d",
+      "boot/sunlight-resources.bin": "4d70db5da3853b2d075b8bd22f72ef31b6cb559e426f4f307c838d1fca75ce98",
+      "boot/limine/limine.conf": "afef8585784e40dd6622ca0a8dab3892e02db4fc910d63b1f4b32201b652b834"
+    },
+    "bootloader": "Limine g5ed5674",
+    "build": {
+      "version": "0.3.12458-alpha.3",
+      "revision": "52336dab89935e9ff3c21198a6e0946b9c7ae234",
+      "dirty": true,
+      "profile": "alpha-minix",
+      "sha256": {
+        "boot/sunlight-kernel.elf": "6376a5828a5ba44a963002028f8222325e853839866a8339f342da3c642459ff",
+        "boot/sunlight-resources.bin": "4d70db5da3853b2d075b8bd22f72ef31b6cb559e426f4f307c838d1fca75ce98"
+      },
+      "id": "a1b1c75c8d1f49d07b2c224eb18f116da9b04f25133668ca96d16ac3c350171a"
+    },
+    "generation": 2
+  }
+}

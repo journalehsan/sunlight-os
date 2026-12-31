@@ -1,0 +1,228 @@
+{
+  "milestone": "VFS-ACCOUNTING-01",
+  "status": "BLOCKED",
+  "final_close_admission": "CLOSED",
+  "resource_accounting_admission": "BLOCKED",
+  "minix_04": "BLOCKED",
+  "experimental": true,
+  "installer_changed": false,
+  "start": "a05a02e55",
+  "candidate": {
+    "version": "0.3.12458-alpha.3",
+    "revision": "52336dab89935e9ff3c21198a6e0946b9c7ae234",
+    "dirty": true,
+    "profile": "alpha-minix",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "6376a5828a5ba44a963002028f8222325e853839866a8339f342da3c642459ff",
+      "boot/sunlight-resources.bin": "4d70db5da3853b2d075b8bd22f72ef31b6cb559e426f4f307c838d1fca75ce98"
+    },
+    "id": "a1b1c75c8d1f49d07b2c224eb18f116da9b04f25133668ca96d16ac3c350171a"
+  },
+  "vm": "a42b197b-c114-4145-bff8-a9fdb7bfb884",
+  "installation": "1431a452-6a67-413b-bf3d-4af52f511d4c",
+  "generation": 2,
+  "partition": "87F4AE80-8AA5-4F51-894F-8EA307C48902",
+  "cache": "directsync",
+  "network": "none",
+  "stopped": true,
+  "evidence": "vfs-accounting-01-evidence/SHA256SUMS",
+  "gates": {
+    "ownership_matrix": "PASS",
+    "descriptor_accounting": "PASS",
+    "open_descriptions": "PASS",
+    "service_references": "PASS",
+    "pending_requests": "PARTIAL",
+    "cleanup_obligations": "PASS",
+    "mount_inode": "PASS",
+    "controller_buffers": "PASS",
+    "desktop_delta": "PASS",
+    "current_growth": "PASS",
+    "retention": "PASS",
+    "mount_ceiling": "PASS",
+    "endurance": "PASS",
+    "integrity": "PASS",
+    "final_close": "PASS"
+  },
+  "hosted": {
+    "target": "x86_64-unknown-linux-gnu",
+    "offline": true,
+    "total": 706,
+    "fd": 25,
+    "registration": 165,
+    "fs": 163,
+    "ipc": 207,
+    "service": 116,
+    "explicit_service": 3,
+    "immutable": 4,
+    "writable": 22,
+    "heap": 1,
+    "additional_service_replays": [
+      3,
+      3
+    ]
+  },
+  "desktop": {
+    "cycles": 20,
+    "processes_reaped": 80,
+    "owner_fds": [
+      114,
+      128,
+      114
+    ],
+    "heap": [
+      192058,
+      192262,
+      192223
+    ],
+    "initial_delta": 204,
+    "session_tuple_capacity": 96,
+    "runtime_names_first": 39,
+    "runtime_names_later": 40,
+    "theme_names": [
+      12,
+      27,
+      30
+    ],
+    "retained_after_logout": 165
+  },
+  "retained": {
+    "controller_bytes": 20480,
+    "storage_preparation": 3488,
+    "mounted_cost": 1015,
+    "orphan_leaf_hosted": 56,
+    "paired_description_and_path": 156
+  },
+  "historical": {
+    "delta_2075": "UNRESOLVED, not reproduced in clean desktop comparison",
+    "prior_final_close": "1287ffdf3 generation 2 at original installation, preserved"
+  },
+  "mount_identity": {
+    "bits": 9,
+    "slots": 8,
+    "incarnations_per_slot": 64,
+    "protected": 2,
+    "available": 384,
+    "final_id": 512,
+    "refusal": 385,
+    "followup": "VFS-MOUNT-ID-01",
+    "classification": "scalability limitation"
+  },
+  "native": [
+    {
+      "phase": "desktop",
+      "releases": 2,
+      "ordinary_detaches": 2,
+      "remaining": 382,
+      "post_release": {
+        "192058": 1,
+        "192262": 1
+      },
+      "child_inventories": 0,
+      "other_ebadf": 2,
+      "diagnostic_records": 567,
+      "diagnostic_bytes": 52153
+    },
+    {
+      "phase": "cap",
+      "releases": 384,
+      "ordinary_detaches": 384,
+      "remaining": 0,
+      "post_release": {
+        "192058": 384
+      },
+      "child_inventories": 0,
+      "other_ebadf": 4,
+      "diagnostic_records": 1597,
+      "diagnostic_bytes": 149357
+    },
+    {
+      "phase": "det",
+      "releases": 103,
+      "ordinary_detaches": 102,
+      "remaining": 281,
+      "post_release": {
+        "192058": 103
+      },
+      "child_inventories": 100,
+      "other_ebadf": 5,
+      "diagnostic_records": 1033,
+      "diagnostic_bytes": 95579
+    },
+    {
+      "phase": "pre",
+      "releases": 1,
+      "ordinary_detaches": 1,
+      "remaining": 383,
+      "post_release": {
+        "192058": 1
+      },
+      "child_inventories": 0,
+      "other_ebadf": 3,
+      "diagnostic_records": 67,
+      "diagnostic_bytes": 6128
+    },
+    {
+      "phase": "end",
+      "releases": 115,
+      "ordinary_detaches": 114,
+      "remaining": 269,
+      "post_release": {
+        "192058": 115
+      },
+      "child_inventories": 700,
+      "other_ebadf": 15,
+      "diagnostic_records": 1717,
+      "diagnostic_bytes": 159875
+    },
+    {
+      "phase": "cold",
+      "releases": 1,
+      "ordinary_detaches": 1,
+      "remaining": 383,
+      "post_release": {
+        "192058": 1
+      },
+      "child_inventories": 0,
+      "other_ebadf": 2,
+      "diagnostic_records": 67,
+      "diagnostic_bytes": 6126
+    }
+  ],
+  "deterministic": {
+    "ordinary": 2000,
+    "pairs": 400,
+    "children": 100,
+    "injections": 1600,
+    "remounts": 101
+  },
+  "endurance": {
+    "seconds": 622.106,
+    "batches": 14,
+    "ordinary": 14000,
+    "pairs": 2800,
+    "injections": 11200,
+    "children": 700,
+    "remounts": 113,
+    "sampled_max_service_rows": 2,
+    "paired_tail_obligations": 2,
+    "ordinary_prefix": 64
+  },
+  "integrity": {
+    "repair": false,
+    "orderly": true,
+    "inodes": 14,
+    "data_zones": 14,
+    "indirect_zones": 0,
+    "zero_link_inodes": 0,
+    "verified_test_payloads": 9,
+    "esp_digests": 5,
+    "cold_readback": true,
+    "crash_qualification": false
+  },
+  "limitations": [
+    "No current installed detached completion join. Automatic approval review rejected the separate killed-child SYNC fixture. Require a bounded approved observation and correlated settlement before closing.",
+    "Bootstrap generation zero lacked live payload markers. First control boot failed fstab before service admission. Excluded both.",
+    "No global atomic resource peak or native cancellation timing qualification."
+  ],
+  "manifest_sha256": "466d471c9a63b90813a88d5768fa4f3bfce785f35defa9406bdf56f300a6a618"
+}

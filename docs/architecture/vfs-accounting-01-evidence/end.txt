@@ -1,0 +1,58 @@
+[BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+[DEV-BUILD] 0.3.12458-alpha.3 6376a5828a5ba44a963002028f8222325e853839866a8339f342da3c642459ff profile=alpha-minix
+[DEV-RESOURCES] 4d70db5da3853b2d075b8bd22f72ef31b6cb559e426f4f307c838d1fca75ce98
+[VFS-ACCT] ready=0 heap=0->188455 names=111 sessions=0/0 files=0/0 mounts=2 budget=384
+[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[SHUTDOWN] acpi_s5 at_ms=652490
+13545:[LC-A] ack id=4 token=1 errno=9 compensation=false ticks=1
+14535:[VFS-ACCT] storage=0 heap=188570->193073 names=170 sessions=0/0 files=0/0 mounts=2 budget=384
+14580:[LC-A] ack id=89 token=22 errno=9 compensation=false ticks=1
+14600:[MINIX-CENSUS] pre-release id=3 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+14605:[MINIX-CENSUS] post-release id=3 shutdown=false global_handles=4 heap=192058
+18934:[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50
+18945:[LC-A] ack id=16810 token=1673 errno=9 compensation=false ticks=1
+18948:[TTY]  exit: storagectl minix 4 release -> 0
+18970:[MINIX-CENSUS] pre-release id=11 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+18975:[MINIX-CENSUS] post-release id=11 shutdown=false global_handles=4 heap=192058
+21186:[LC-A] ack id=17215 token=1674 errno=9 compensation=false ticks=1
+21189:[TTY]  exit: storagectl minix 4 cycles -> 0
+25033:[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50
+25047:[TTY]  exit: storagectl minix 4 release -> 0
+28959:[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50
+28970:[LC-A] ack id=50657 token=4976 errno=9 compensation=false ticks=1
+28973:[TTY]  exit: storagectl minix 4 release -> 0
+32885:[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50
+32899:[TTY]  exit: storagectl minix 4 release -> 0
+36811:[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50
+36822:[LC-A] ack id=84103 token=8278 errno=9 compensation=false ticks=1
+36825:[TTY]  exit: storagectl minix 4 release -> 0
+40737:[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50
+40748:[LC-A] ack id=100826 token=9929 errno=9 compensation=false ticks=1
+40751:[TTY]  exit: storagectl minix 4 release -> 0
+44663:[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50
+44674:[LC-A] ack id=117549 token=11580 errno=9 compensation=false ticks=1
+44677:[TTY]  exit: storagectl minix 4 release -> 0
+48589:[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50
+48600:[LC-A] ack id=134272 token=13231 errno=9 compensation=false ticks=1
+48603:[TTY]  exit: storagectl minix 4 release -> 0
+52515:[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50
+52526:[LC-A] ack id=150995 token=14882 errno=9 compensation=false ticks=1
+52529:[TTY]  exit: storagectl minix 4 release -> 0
+56441:[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50
+56452:[LC-A] ack id=167718 token=16533 errno=9 compensation=false ticks=1
+56455:[TTY]  exit: storagectl minix 4 release -> 0
+60367:[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50
+60378:[LC-A] ack id=184441 token=18184 errno=9 compensation=false ticks=1
+60381:[TTY]  exit: storagectl minix 4 release -> 0
+64293:[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50
+64304:[LC-A] ack id=201164 token=19835 errno=9 compensation=false ticks=1
+64307:[TTY]  exit: storagectl minix 4 release -> 0
+68219:[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50
+68230:[LC-A] ack id=217887 token=21486 errno=9 compensation=false ticks=1
+68233:[TTY]  exit: storagectl minix 4 release -> 0
+72145:[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50
+72156:[LC-A] ack id=234610 token=23137 errno=9 compensation=false ticks=1
+72159:[TTY]  exit: storagectl minix 4 release -> 0
+72265:[MINIX-CENSUS] pre-release id=404 shutdown=true usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+72270:[MINIX-CENSUS] post-release id=404 shutdown=true global_handles=4 heap=192058

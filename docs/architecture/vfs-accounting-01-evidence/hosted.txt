@@ -1,0 +1,61 @@
+rustc 1.98.0-nightly (8954863c8 2026-06-05)
+binary: rustc
+commit-hash: 8954863c81df429ebf96ea38a16c76f209995833
+commit-date: 2026-06-05
+host: x86_64-unknown-linux-gnu
+release: 1.98.0-nightly
+LLVM version: 22.1.6
+QEMU emulator version 11.2.0
+Copyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers
+c77b9ab4e8ce05f12639131a4cf7590452a14aff7d16d31192e03d9481c2b0dc  empty.img
+ba02249910d1936e7586660aa18704df54788af9b5aeaf7d72fae12b17f86448  reference.img
+fd
+test shared_table_close_race_reuse_and_last_participant_cleanup ... ok
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+reg
+test ipc::vfs_registration::file::tests::cancelled_mapping_read_rejects_late_reply_and_preserves_exact_close ... ok
+test result: ok. 165 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.59s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+core
+test vfs::storage_tests::dynamic_name_charge_survives_unlink_until_last_handle ... ok
+test vfs::storage_tests::mount_budget_counts_incarnations_without_recycling_stale_ids ... ok
+test result: ok. 162 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 207 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test runtime::tests::file_channel::copied_open_read_write_seek_stat_dup_and_close_share_one_description ... ok
+test result: ok. 116 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 116 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 62.33s
+test orphan_set_retains_one_empty_node_until_unmount ... orphan cycles=1000 empty_set_node=56 pinned_delta=65 settled_delta=56 post_unmount_delta=0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+MINIX_INTEROP_OK
+    Finished `dev` profile [optimized + debuginfo] target(s) in 4m 36s
+Final FS library rerun supersedes the earlier 162
+test vfs::storage_tests::desktop_runtime_names_retire_independently_of_theme_directories ... ok
+test result: ok. 163 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test ipc::vfs_registration::file::tests::backing_cancel_before_and_after_dispatch ... ok
+test ipc::vfs_registration::file::tests::backing_late_completion_after_caller_retirement_or_timeout ... ok
+test ipc::vfs_registration::file::tests::caller_retirement_preserves_uninstalled_open_cleanup_until_epoch_withdrawal ... ok
+test ipc::vfs_registration::file::tests::final_exit_waits_for_accepted_sync_before_retiring_files ... ok
+test ipc::vfs_registration::file::tests::lifecycle_tests::retirement_during_io_and_reply ... ok
+test ipc::vfs_registration::file::tests::parked_write_and_sync_outlive_opener_retirement ... ok
+Registration rerun with exact pending, detached and tail assertions
+test ipc::vfs_registration::file::tests::final_exit_waits_for_accepted_sync_before_retiring_files ... ok
+test ipc::vfs_registration::file::tests::undelivered_close_survives_issuer_exit_once ... ok
+test result: ok. 165 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.19s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+storage
+test open::minix_tests::independent_callers_append_dup_and_retirement ... census before usage=(0, 1, 1) opens=MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 }
+census during opens=MinixOpenCensus { mount_handles: 2, inode_references: 2, distinct_inodes: 1, path_capacity_bytes: 14 }
+census after first retirement opens=MinixOpenCensus { mount_handles: 1, inode_references: 1, distinct_inodes: 1, path_capacity_bytes: 7 }
+census after final retirement usage=(0, 1, 1) opens=MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 } Diagnostics { fenced: false, barriers: [1002, 1014, 13, 5, 0, 12, 1, 0, 0, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 }
+census description Arc requested_bytes=136
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 117 filtered out; finished in 0.02s
+channel
+test open::minix_tests::independent_callers_append_dup_and_retirement ... census before usage=(0, 1, 1) opens=MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 }
+census during opens=MinixOpenCensus { mount_handles: 2, inode_references: 2, distinct_inodes: 1, path_capacity_bytes: 14 }
+census after first retirement opens=MinixOpenCensus { mount_handles: 1, inode_references: 1, distinct_inodes: 1, path_capacity_bytes: 7 }
+census after final retirement usage=(0, 1, 1) opens=MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 } Diagnostics { fenced: false, barriers: [1002, 1014, 13, 5, 0, 12, 1, 0, 0, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 }
+census description Arc requested_bytes=160
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 125 filtered out; finished in 0.02s

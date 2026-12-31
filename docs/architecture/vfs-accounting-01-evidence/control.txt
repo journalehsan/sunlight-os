@@ -1,0 +1,17 @@
+108:[BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109:[DEV-BUILD] 0.3.12458-alpha.3 6e87e7f37aa10fdbdca9bb4540103aac4cf7771de009c18cf5f7ee731b9de3ae profile=alpha-minix
+111:[DEV-RESOURCES] a3139d5f3e072abfec10e7fdf139d7fe9e20f21b563462d852500dceaa3a3007
+13529:[FSTAB] apply PASS
+13530:[FSTAB] apply PASS
+13542:[FSTAB] boot apply complete
+14518:[MINIX-CENSUS] inventory=true owner_fds=114 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+14546:[MINIX-CENSUS] inventory=true owner_fds=114 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+14549:[MINIX-CENSUS] pre-release id=3 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+14554:[MINIX-CENSUS] post-release id=3 shutdown=false global_handles=4 heap=192058
+14556:[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+15306:[MINIX-CENSUS] inventory=true owner_fds=128 worker_fds=0 ipc_calls=0 ipc_reply_waits=6 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+15401:[MINIX-CENSUS] inventory=true owner_fds=128 worker_fds=0 ipc_calls=0 ipc_reply_waits=6 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+15404:[MINIX-CENSUS] pre-release id=11 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193277
+15409:[MINIX-CENSUS] post-release id=11 shutdown=false global_handles=4 heap=192262
+15411:[MINIX-CENSUS] inventory=false owner_fds=128 worker_fds=0 ipc_calls=0 ipc_reply_waits=6 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+15648:[SHUTDOWN] acpi_s5 at_ms=51680
