@@ -1,0 +1,24 @@
+2026-12-31T03:22:11+03:30
+4c92e65beb47563eb6e0515a651aa417f15eeac492e5e8d0ec0af0c02a360c0e  serial.log
+be018592390bfc2ef165725c36abc3a5418546fc41287016656cea9e2d0164bc  ../media/guard.raw
+b4a5f0c2363598dad0afeb8dbc47ed925f12e5c08b54a1127c7d5cb2d6e790dd  ../media/test2.raw
+20df5c2c1d45e811a1dc1851a1f951aa163a78efe9f19713b8964e8330a9665b  ../media/orderly2.img
+Forcing filesystem check on ../media/orderly2.img.
+
+    14 inodes used (1%)
+    82 zones used (1%)
+
+     8 regular files
+     5 directories
+     0 character device files
+     0 block device files
+     1 links
+     1 symbolic links
+------
+    15 files
+No errors were found on the image.
+8195/65536 = 12.50% allocated, 0.06% fragmented, 0.00% compressed clusters
+Image end offset: 646905856
+fsck.fat 4.2 (2021-01-31)
+/home/ehsantor/Projects/sunlightos-kernel/.minix-03b-vm/tmp0daov5dt/esp.img: 11 files, 58116/130811 clusters
+verified GPT, installation record and ESP hashes {'boot/sunlight-kernel.elf': '7605bdcba109f32b3e870a1abff3be46839206af0e6171fbf898f7908e7b75d7', 'EFI/BOOT/BOOTX64.EFI': 'f089fce8536f9a85fa1c2e5b4dff9a772c4137b8a1161b3515ee8f3299edddaf', 'boot/limine/limine-bios.sys': '2ffe34d4bf8e6f3baf91f37912ff8aa914d73ef10a407fc3093f5f37bfda1b1d', 'boot/sunlight-resources.bin': '2b5f230c9f04a2d00bf6151731256f23db451393eec75e3c564fb71162d08fc1', 'boot/limine/limine.conf': 'dd23c089e70e5c026718f7c3cf40bc96cc6238bab36e0427a3bbe86115a21272'}

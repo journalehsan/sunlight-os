@@ -1,0 +1,185 @@
+[
+  {
+    "io-status": "ok",
+    "device": "os",
+    "locked": false,
+    "removable": false,
+    "inserted": {
+      "iops_rd": 0,
+      "detect_zeroes": "off",
+      "active": true,
+      "image": {
+        "limits": {
+          "write-zeroes-alignment": 65536,
+          "request-alignment": 1,
+          "min-mem-alignment": 4096,
+          "discard-alignment": 65536,
+          "opt-mem-alignment": 4096,
+          "max-iov": 1024
+        },
+        "snapshots": [
+          {
+            "icount": 0,
+            "vm-clock-nsec": 0,
+            "name": "dev-previous",
+            "date-sec": 1798668741,
+            "date-nsec": 1220000,
+            "vm-clock-sec": 0,
+            "id": "1",
+            "vm-state-size": 0
+          },
+          {
+            "icount": 0,
+            "vm-clock-nsec": 0,
+            "name": "dev-previous-g1",
+            "date-sec": 1798671814,
+            "date-nsec": 362470000,
+            "vm-clock-sec": 0,
+            "id": "2",
+            "vm-state-size": 0
+          }
+        ],
+        "virtual-size": 4294967296,
+        "filename": "disk.qcow2",
+        "cluster-size": 65536,
+        "format": "qcow2",
+        "actual-size": 646594560,
+        "format-specific": {
+          "type": "qcow2",
+          "data": {
+            "compat": "1.1",
+            "compression-type": "zlib",
+            "lazy-refcounts": false,
+            "refcount-bits": 16,
+            "corrupt": false,
+            "extended-l2": false
+          }
+        },
+        "dirty-flag": false
+      },
+      "iops_wr": 0,
+      "ro": false,
+      "children": [
+        {
+          "node-name": "#block034",
+          "child": "file"
+        }
+      ],
+      "node-name": "#block115",
+      "backing_file_depth": 0,
+      "drv": "qcow2",
+      "iops": 0,
+      "bps_wr": 0,
+      "write_threshold": 0,
+      "encrypted": false,
+      "bps": 0,
+      "bps_rd": 0,
+      "cache": {
+        "no-flush": false,
+        "direct": true,
+        "writeback": false
+      },
+      "file": "disk.qcow2"
+    },
+    "qdev": "/machine/peripheral-anon/device[0]",
+    "type": "unknown"
+  },
+  {
+    "io-status": "ok",
+    "device": "guard",
+    "locked": false,
+    "removable": false,
+    "inserted": {
+      "iops_rd": 0,
+      "detect_zeroes": "off",
+      "active": true,
+      "image": {
+        "limits": {
+          "request-alignment": 1,
+          "min-mem-alignment": 4096,
+          "opt-mem-alignment": 4096,
+          "max-iov": 1024
+        },
+        "virtual-size": 12582912,
+        "filename": "../media/guard.raw",
+        "format": "raw",
+        "actual-size": 4096,
+        "dirty-flag": false
+      },
+      "iops_wr": 0,
+      "ro": true,
+      "children": [
+        {
+          "node-name": "#block203",
+          "child": "file"
+        }
+      ],
+      "node-name": "#block312",
+      "backing_file_depth": 0,
+      "drv": "raw",
+      "iops": 0,
+      "bps_wr": 0,
+      "write_threshold": 0,
+      "encrypted": false,
+      "bps": 0,
+      "bps_rd": 0,
+      "cache": {
+        "no-flush": false,
+        "direct": true,
+        "writeback": false
+      },
+      "file": "../media/guard.raw"
+    },
+    "qdev": "/machine/peripheral-anon/device[1]/virtio-backend",
+    "type": "unknown"
+  },
+  {
+    "io-status": "ok",
+    "device": "minix",
+    "locked": false,
+    "removable": false,
+    "inserted": {
+      "iops_rd": 0,
+      "detect_zeroes": "off",
+      "active": true,
+      "image": {
+        "limits": {
+          "request-alignment": 1,
+          "min-mem-alignment": 4096,
+          "opt-mem-alignment": 4096,
+          "max-iov": 1024
+        },
+        "virtual-size": 12582912,
+        "filename": "../media/test2.raw",
+        "format": "raw",
+        "actual-size": 8429568,
+        "dirty-flag": false
+      },
+      "iops_wr": 0,
+      "ro": false,
+      "children": [
+        {
+          "node-name": "#block486",
+          "child": "file"
+        }
+      ],
+      "node-name": "#block551",
+      "backing_file_depth": 0,
+      "drv": "raw",
+      "iops": 0,
+      "bps_wr": 0,
+      "write_threshold": 0,
+      "encrypted": false,
+      "bps": 0,
+      "bps_rd": 0,
+      "cache": {
+        "no-flush": false,
+        "direct": true,
+        "writeback": false
+      },
+      "file": "../media/test2.raw"
+    },
+    "qdev": "/machine/peripheral-anon/device[2]/virtio-backend",
+    "type": "unknown"
+  }
+]

@@ -1,0 +1,115 @@
+{
+  "version": "0.3.12458-alpha.3",
+  "revision": "8a5310384540d38863259a61a9b68c0ac6848a7c",
+  "dirty": true,
+  "profile": "alpha-minix",
+  "sha256": {
+    "boot/sunlight-kernel.elf": "dda5da02bb85589bd37fb591736d5ac6206266e734171e370dfd2eeeaa326159",
+    "boot/sunlight-resources.bin": "2b5f230c9f04a2d00bf6151731256f23db451393eec75e3c564fb71162d08fc1"
+  },
+  "id": "31f83d0e5c28f207a6aa0d6c99f60a14d1866f4ae60fb1c4be4ec0fff92ba85d"
+}
+verified generation 1
+{
+  "expected": {
+    "version": "0.3.12458-alpha.3",
+    "revision": "8a5310384540d38863259a61a9b68c0ac6848a7c",
+    "dirty": true,
+    "profile": "alpha-minix",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "dda5da02bb85589bd37fb591736d5ac6206266e734171e370dfd2eeeaa326159",
+      "boot/sunlight-resources.bin": "2b5f230c9f04a2d00bf6151731256f23db451393eec75e3c564fb71162d08fc1"
+    },
+    "id": "31f83d0e5c28f207a6aa0d6c99f60a14d1866f4ae60fb1c4be4ec0fff92ba85d"
+  },
+  "installed": {
+    "version": "0.3.12458-alpha.3",
+    "revision": "8a5310384540d38863259a61a9b68c0ac6848a7c",
+    "dirty": true,
+    "profile": "alpha-minix",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "dda5da02bb85589bd37fb591736d5ac6206266e734171e370dfd2eeeaa326159",
+      "boot/sunlight-resources.bin": "2b5f230c9f04a2d00bf6151731256f23db451393eec75e3c564fb71162d08fc1"
+    },
+    "id": "31f83d0e5c28f207a6aa0d6c99f60a14d1866f4ae60fb1c4be4ec0fff92ba85d"
+  },
+  "generation": 1,
+  "running": null
+}
+No errors were found on the image.
+7362/65536 = 11.23% allocated, 0.04% fragmented, 0.00% compressed clusters
+Image end offset: 487194624
+{
+    "children": [
+        {
+            "name": "file",
+            "info": {
+                "children": [
+                ],
+                "virtual-size": 487194624,
+                "filename": "/home/ehsantor/Projects/sunlightos-kernel/.minix-03b-vm/dev/disk.qcow2",
+                "format": "file",
+                "actual-size": 487010304,
+                "format-specific": {
+                    "type": "file",
+                    "data": {
+                    }
+                },
+                "dirty-flag": false
+            }
+        }
+    ],
+    "snapshots": [
+        {
+            "icount": 0,
+            "vm-clock-nsec": 0,
+            "name": "dev-previous",
+            "date-sec": 1798668741,
+            "date-nsec": 1220000,
+            "vm-clock-sec": 0,
+            "id": "1",
+            "vm-state-size": 0
+        }
+    ],
+    "virtual-size": 4294967296,
+    "filename": "/home/ehsantor/Projects/sunlightos-kernel/.minix-03b-vm/dev/disk.qcow2",
+    "cluster-size": 65536,
+    "format": "qcow2",
+    "actual-size": 487010304,
+    "format-specific": {
+        "type": "qcow2",
+        "data": {
+            "compat": "1.1",
+            "compression-type": "zlib",
+            "lazy-refcounts": false,
+            "refcount-bits": 16,
+            "corrupt": false,
+            "extended-l2": false
+        }
+    },
+    "dirty-flag": false
+}
+/home/ehsantor/Projects/sunlightos-kernel/.minix-03b-vm/media/test.raw:
+No errors detected.
+Header version: 1.0
+Using 1 out of 128 partitions.
+A total of 6111 free sectors is available in 1 segment.
+guard.raw: OK
+test.raw: OK
+volume.img: OK
+Forcing filesystem check on volume.img.
+
+     1 inodes used (0%)
+    69 zones used (0%)
+
+     0 regular files
+     1 directories
+     0 character device files
+     0 block device files
+     0 links
+     0 symbolic links
+------
+     1 files
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  475G  273G  197G  59% /home/ehsantor/Projects/sunlightos-kernel
+btrfs

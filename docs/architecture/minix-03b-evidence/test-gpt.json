@@ -1,0 +1,20 @@
+{
+   "partitiontable": {
+      "label": "gpt",
+      "id": "658C179D-D511-48E7-A5BA-A07FBCF7B160",
+      "device": "/home/ehsantor/Projects/sunlightos-kernel/.minix-03b-vm/media/test.raw",
+      "unit": "sectors",
+      "firstlba": 2048,
+      "lastlba": 24542,
+      "sectorsize": 512,
+      "partitions": [
+         {
+            "node": "/home/ehsantor/Projects/sunlightos-kernel/.minix-03b-vm/media/test.raw1",
+            "start": 2048,
+            "size": 16384,
+            "type": "EBD0A0A2-B9E5-4433-87C0-68B6B72699C7",
+            "uuid": "BC1DECCD-A635-4ED5-9790-0B4A1D901143"
+         }
+      ]
+   }
+}

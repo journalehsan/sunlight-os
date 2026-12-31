@@ -1,0 +1,84 @@
+/home/ehsantor/Projects/sunlightos-kernel/target/qcow-probe.JLOMltz8
+qemu-img version 11.2.0
+Copyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers
+btrfs
+wrote 512/512 bytes at offset 0
+512 bytes, 1 ops; 00.00 sec (123.866 KiB/sec and 247.7328 ops/sec)
+wrote 512/512 bytes at offset 0
+512 bytes, 1 ops; 00.00 sec (106.717 KiB/sec and 213.4331 ops/sec)
+tools/minix/qcow-publication.sh: line 20:    19 Aborted                    (core dumped) stdbuf -oL qemu-io -f qcow2 -t "$cache" "${commands[@]}" -c abort "$image"
+writeback before-explicit-flush writer_status=134
+Leaked cluster 9 refcount=1 reference=0
+
+1 leaked clusters were found on the image.
+This means waste of disk space, but no harm to data.
+1/64 = 1.56% allocated, 0.00% fragmented, 0.00% compressed clusters
+Image end offset: 655360
+check_status=3
+[{ "start": 0, "length": 4096, "depth": 0, "present": true, "zero": false, "data": true, "compressed": false, "offset": 327680},
+{ "start": 4096, "length": 61440, "depth": 0, "present": true, "zero": true, "data": true, "compressed": false, "offset": 331776},
+{ "start": 65536, "length": 4128768, "depth": 0, "present": false, "zero": true, "data": false, "compressed": false}]
+read 512/512 bytes at offset 0
+512 bytes, 1 ops; 00.00 sec (5.220 MiB/sec and 10691.1851 ops/sec)
+read_pattern=42 status=0
+qemu-io: Pattern verification failed at offset 0, 512 bytes
+read 512/512 bytes at offset 0
+512 bytes, 1 ops; 00.00 sec (5.476 MiB/sec and 11215.5403 ops/sec)
+read_pattern=43 status=1
+wrote 512/512 bytes at offset 0
+512 bytes, 1 ops; 00.00 sec (100.934 KiB/sec and 201.8683 ops/sec)
+wrote 512/512 bytes at offset 0
+512 bytes, 1 ops; 00.00 sec (109.062 KiB/sec and 218.1237 ops/sec)
+tools/minix/qcow-publication.sh: line 20:    43 Aborted                    (core dumped) stdbuf -oL qemu-io -f qcow2 -t "$cache" "${commands[@]}" -c abort "$image"
+writeback after-explicit-flush writer_status=134
+No errors were found on the image.
+1/64 = 1.56% allocated, 0.00% fragmented, 0.00% compressed clusters
+Image end offset: 655360
+check_status=0
+[{ "start": 0, "length": 65536, "depth": 0, "present": true, "zero": false, "data": true, "compressed": false, "offset": 589824},
+{ "start": 65536, "length": 4128768, "depth": 0, "present": false, "zero": true, "data": false, "compressed": false}]
+qemu-io: Pattern verification failed at offset 0, 512 bytes
+read 512/512 bytes at offset 0
+512 bytes, 1 ops; 00.00 sec (10.578 MiB/sec and 21664.2475 ops/sec)
+read_pattern=42 status=1
+read 512/512 bytes at offset 0
+512 bytes, 1 ops; 00.00 sec (11.378 MiB/sec and 23302.4188 ops/sec)
+read_pattern=43 status=0
+wrote 512/512 bytes at offset 0
+512 bytes, 1 ops; 00.00 sec (104.696 KiB/sec and 209.3919 ops/sec)
+wrote 512/512 bytes at offset 0
+512 bytes, 1 ops; 00.01 sec (74.903 KiB/sec and 149.8069 ops/sec)
+tools/minix/qcow-publication.sh: line 20:    67 Aborted                    (core dumped) stdbuf -oL qemu-io -f qcow2 -t "$cache" "${commands[@]}" -c abort "$image"
+directsync before-explicit-flush writer_status=134
+No errors were found on the image.
+1/64 = 1.56% allocated, 0.00% fragmented, 0.00% compressed clusters
+Image end offset: 655360
+check_status=0
+[{ "start": 0, "length": 65536, "depth": 0, "present": true, "zero": false, "data": true, "compressed": false, "offset": 589824},
+{ "start": 65536, "length": 4128768, "depth": 0, "present": false, "zero": true, "data": false, "compressed": false}]
+qemu-io: Pattern verification failed at offset 0, 512 bytes
+read 512/512 bytes at offset 0
+512 bytes, 1 ops; 00.00 sec (3.038 MiB/sec and 6221.1881 ops/sec)
+read_pattern=42 status=1
+read 512/512 bytes at offset 0
+512 bytes, 1 ops; 00.00 sec (10.344 MiB/sec and 21184.1966 ops/sec)
+read_pattern=43 status=0
+wrote 512/512 bytes at offset 0
+512 bytes, 1 ops; 00.00 sec (105.764 KiB/sec and 211.5284 ops/sec)
+wrote 512/512 bytes at offset 0
+512 bytes, 1 ops; 00.01 sec (71.949 KiB/sec and 143.8987 ops/sec)
+tools/minix/qcow-publication.sh: line 20:    92 Aborted                    (core dumped) stdbuf -oL qemu-io -f qcow2 -t "$cache" "${commands[@]}" -c abort "$image"
+directsync after-explicit-flush writer_status=134
+No errors were found on the image.
+1/64 = 1.56% allocated, 0.00% fragmented, 0.00% compressed clusters
+Image end offset: 655360
+check_status=0
+[{ "start": 0, "length": 65536, "depth": 0, "present": true, "zero": false, "data": true, "compressed": false, "offset": 589824},
+{ "start": 65536, "length": 4128768, "depth": 0, "present": false, "zero": true, "data": false, "compressed": false}]
+qemu-io: Pattern verification failed at offset 0, 512 bytes
+read 512/512 bytes at offset 0
+512 bytes, 1 ops; 00.00 sec (3.193 MiB/sec and 6539.8374 ops/sec)
+read_pattern=42 status=1
+read 512/512 bytes at offset 0
+512 bytes, 1 ops; 00.00 sec (9.035 MiB/sec and 18504.4688 ops/sec)
+read_pattern=43 status=0

@@ -1,0 +1,106 @@
+{
+  "image": "orderly2.img",
+  "sha256": "20df5c2c1d45e811a1dc1851a1f951aa163a78efe9f19713b8964e8330a9665b",
+  "entries": [
+    {
+      "path": "/keep.txt",
+      "utf8": "2f6b6565702e747874",
+      "inode": 2,
+      "mode": "0o100644",
+      "links": 1,
+      "size": 18,
+      "actual_sha256": "3f60d63706fce5f82c424f9f8b173cd31c8cd2b8a6c8d65e105e2b024cabcc80",
+      "expected_sha256": "3f60d63706fce5f82c424f9f8b173cd31c8cd2b8a6c8d65e105e2b024cabcc80"
+    },
+    {
+      "path": "/b/dst/file",
+      "utf8": "2f622f6473742f66696c65",
+      "inode": 6,
+      "mode": "0o100640",
+      "links": 2,
+      "size": 6,
+      "actual_sha256": "bef32d2c315a289576f2a6828d27edb16bb316a4d85c271f2d794045f3ea668d",
+      "expected_sha256": "bef32d2c315a289576f2a6828d27edb16bb316a4d85c271f2d794045f3ea668d"
+    },
+    {
+      "path": "/alias",
+      "utf8": "2f616c696173",
+      "inode": 6,
+      "mode": "0o100640",
+      "links": 2,
+      "size": 6,
+      "actual_sha256": "bef32d2c315a289576f2a6828d27edb16bb316a4d85c271f2d794045f3ea668d",
+      "expected_sha256": "bef32d2c315a289576f2a6828d27edb16bb316a4d85c271f2d794045f3ea668d"
+    },
+    {
+      "path": "/ref",
+      "utf8": "2f726566",
+      "inode": 7,
+      "mode": "0o120777",
+      "links": 1,
+      "size": 10,
+      "actual_sha256": "77013b89298fbe09bbf9a46acb952e4530588d16e5646650bb1ce3350a7537b8",
+      "expected_sha256": "77013b89298fbe09bbf9a46acb952e4530588d16e5646650bb1ce3350a7537b8"
+    },
+    {
+      "path": "/خورشید.txt",
+      "utf8": "2fd8aed988d8b1d8b4db8cd8af2e747874",
+      "inode": 8,
+      "mode": "0o100644",
+      "links": 1,
+      "size": 8,
+      "actual_sha256": "70d66fda10513f8ea20a8996fe325170f90e6795f4cea9f3b023108f9423c10b",
+      "expected_sha256": "70d66fda10513f8ea20a8996fe325170f90e6795f4cea9f3b023108f9423c10b"
+    },
+    {
+      "path": "/names03a/سلام.txt",
+      "utf8": "2f6e616d65733033612fd8b3d984d8a7d9852e747874",
+      "inode": 10,
+      "mode": "0o100600",
+      "links": 1,
+      "size": 12,
+      "actual_sha256": "c52d9d91b23e03f3dff6c2bd4b8c8dc68406d6e57900caddb3123ddff1e3d6e1",
+      "expected_sha256": "c52d9d91b23e03f3dff6c2bd4b8c8dc68406d6e57900caddb3123ddff1e3d6e1"
+    },
+    {
+      "path": "/names03a/العربية.txt",
+      "utf8": "2f6e616d65733033612fd8a7d984d8b9d8b1d8a8d98ad8a92e747874",
+      "inode": 11,
+      "mode": "0o100600",
+      "links": 1,
+      "size": 18,
+      "actual_sha256": "c0178c29e10f7e9b0455da4784d457cd1632d7ede635d24cc5deb6b26bf618e2",
+      "expected_sha256": "c0178c29e10f7e9b0455da4784d457cd1632d7ede635d24cc5deb6b26bf618e2"
+    },
+    {
+      "path": "/names03a/متن English ۱۲۳.txt",
+      "utf8": "2f6e616d65733033612fd985d8aad98620456e676c69736820dbb1dbb2dbb32e747874",
+      "inode": 12,
+      "mode": "0o100600",
+      "links": 1,
+      "size": 25,
+      "actual_sha256": "293b55981d8323f394de4aae0452c1d807e3f1028003c06f44b982b1d1b1b2a7",
+      "expected_sha256": "293b55981d8323f394de4aae0452c1d807e3f1028003c06f44b982b1d1b1b2a7"
+    },
+    {
+      "path": "/names03a/سَلام.txt",
+      "utf8": "2f6e616d65733033612fd8b3d98ed984d8a7d9852e747874",
+      "inode": 13,
+      "mode": "0o100600",
+      "links": 1,
+      "size": 14,
+      "actual_sha256": "fe6edf4f24ea7739fc67aad885363482d87d9801fa1b3787141e3d99c01ee1e0",
+      "expected_sha256": "fe6edf4f24ea7739fc67aad885363482d87d9801fa1b3787141e3d99c01ee1e0"
+    },
+    {
+      "path": "/names03a/می‌روم (۱).txt",
+      "utf8": "2f6e616d65733033612fd985db8ce2808cd8b1d988d9852028dbb1292e747874",
+      "inode": 14,
+      "mode": "0o100600",
+      "links": 1,
+      "size": 22,
+      "actual_sha256": "be83a9c04ae8b0b1fd4470519a59bf4803daeb0c579aa83551bf0c4343bb2d14",
+      "expected_sha256": "be83a9c04ae8b0b1fd4470519a59bf4803daeb0c579aa83551bf0c4343bb2d14"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+    Finished `dev` profile [optimized + debuginfo] target(s) in 4m 00s
+    Finished `release` profile [optimized] target(s) in 5m 25s
+7605bdcba109f32b3e870a1abff3be46839206af0e6171fbf898f7908e7b75d7  /home/ehsantor/Projects/sunlightos-kernel/target/minix03b/staging.elf
+2b5f230c9f04a2d00bf6151731256f23db451393eec75e3c564fb71162d08fc1  /home/ehsantor/Projects/sunlightos-kernel/target/minix03b/staging.resources

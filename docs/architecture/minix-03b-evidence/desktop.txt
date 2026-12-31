@@ -1,0 +1,371 @@
+108:[BOOT-SOURCE] media=0 installation=570e0cfa-d79e-42e4-a956-3d07fe9e7b1c
+109:[DEV-BUILD] 0.3.12458-alpha.3 7605bdcba109f32b3e870a1abff3be46839206af0e6171fbf898f7908e7b75d7 profile=alpha-minix
+111:[DEV-RESOURCES] 2b5f230c9f04a2d00bf6151731256f23db451393eec75e3c564fb71162d08fc1
+1241:[TTY]  Login success: root (uid=0, gid=0)
+1779:[TTY]  Login success: root (uid=0, gid=0)
+1941:[MINIX-FD] pid=1 parent=0 fds=3
+1942:[MINIX-FD] pid=3 parent=0 fds=3
+1943:[MINIX-FD] pid=4 parent=0 fds=3
+1944:[MINIX-FD] pid=6 parent=1 fds=3
+1945:[MINIX-FD] pid=7 parent=1 fds=3
+1946:[MINIX-FD] pid=8 parent=1 fds=3
+1947:[MINIX-FD] pid=11 parent=1 fds=3
+1948:[MINIX-FD] pid=12 parent=1 fds=3
+1949:[MINIX-FD] pid=13 parent=1 fds=3
+1950:[MINIX-FD] pid=15 parent=12 fds=3
+1951:[MINIX-FD] pid=14 parent=1 fds=3
+1952:[MINIX-FD] pid=16 parent=12 fds=3
+1953:[MINIX-FD] pid=17 parent=1 fds=3
+1954:[MINIX-FD] pid=19 parent=1 fds=3
+1955:[MINIX-FD] pid=18 parent=12 fds=3
+1956:[MINIX-FD] pid=20 parent=12 fds=3
+1957:[MINIX-FD] pid=21 parent=1 fds=3
+1958:[MINIX-FD] pid=22 parent=12 fds=3
+1959:[MINIX-FD] pid=23 parent=1 fds=3
+1960:[MINIX-FD] pid=24 parent=12 fds=3
+1961:[MINIX-FD] pid=25 parent=1 fds=3
+1962:[MINIX-FD] pid=26 parent=12 fds=3
+1963:[MINIX-FD] pid=27 parent=1 fds=3
+1964:[MINIX-FD] pid=28 parent=12 fds=3
+1965:[MINIX-FD] pid=29 parent=1 fds=3
+1966:[MINIX-FD] pid=30 parent=12 fds=3
+1967:[MINIX-FD] pid=31 parent=12 fds=3
+1968:[MINIX-FD] pid=32 parent=12 fds=3
+1969:[MINIX-FD] pid=34 parent=12 fds=3
+1970:[MINIX-FD] pid=35 parent=12 fds=3
+1971:[MINIX-FD] pid=36 parent=12 fds=3
+1972:[MINIX-FD] pid=37 parent=12 fds=3
+1973:[MINIX-FD] pid=38 parent=12 fds=3
+1974:[MINIX-FD] pid=39 parent=12 fds=3
+1975:[MINIX-FD] pid=40 parent=12 fds=3
+1976:[MINIX-FD] pid=41 parent=38 fds=3
+1977:[MINIX-FD] pid=42 parent=38 fds=4
+1978:[MINIX-FD] pid=43 parent=41 fds=3
+1979:[MINIX-FD] pid=44 parent=38 fds=4
+1980:[MINIX-FD] pid=45 parent=38 fds=3
+1981:[MINIX-FD] pid=46 parent=45 fds=3
+1996:[TTY]  exit: storagectl devices -> 0
+2181:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+2272:[MINIX-CENSUS] inventory=true owner_fds=125 worker_fds=0 ipc_calls=0 ipc_reply_waits=6 service_rows=0 refs=0 stat_slots=0 file_slots=0
+2284:[TTY]  exit: storagectl mounts -> 0
+2349:[MINIX-CENSUS] inventory=true owner_fds=125 worker_fds=0 ipc_calls=0 ipc_reply_waits=6 service_rows=0 refs=0 stat_slots=0 file_slots=0
+2363:[TTY]  exit: storagectl minix 4 check -> 0
+2435:[MINIX-CENSUS] inventory=true owner_fds=125 worker_fds=0 ipc_calls=0 ipc_reply_waits=6 service_rows=0 refs=0 stat_slots=0 file_slots=0
+2437:[MINIX-CENSUS] rows=0 descriptions=0
+2438:[MINIX-CENSUS] pre-release id=3 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193277
+2439:[MINIX-CENSUS] opens id=3 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+2440:[MINIX-CENSUS] before barrier id=3 Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0, 0, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+2441:[VFS-N1O] settled lease=1 pending=0 mapping_users=0 queue=0x10c2000 bounce=0x10c6000 retained_bytes=20480
+2443:[MINIX-CENSUS] post-release id=3 shutdown=false global_handles=4 heap=192262
+2444:[MINIX-CENSUS] after barrier id=3 Some(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0, 1, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+2445:[MINIX-CENSUS] inventory=false owner_fds=125 worker_fds=0 ipc_calls=0 ipc_reply_waits=6 service_rows=0 refs=0 stat_slots=0 file_slots=0
+2457:[TTY]  exit: storagectl minix 4 detach -> 0
+2512:[MINIX-FD] pid=1 parent=0 fds=3
+2513:[MINIX-FD] pid=3 parent=0 fds=3
+2514:[MINIX-FD] pid=4 parent=0 fds=3
+2515:[MINIX-FD] pid=6 parent=1 fds=3
+2516:[MINIX-FD] pid=7 parent=1 fds=3
+2517:[MINIX-FD] pid=8 parent=1 fds=3
+2518:[MINIX-FD] pid=11 parent=1 fds=3
+2519:[MINIX-FD] pid=12 parent=1 fds=3
+2520:[MINIX-FD] pid=13 parent=1 fds=3
+2521:[MINIX-FD] pid=15 parent=12 fds=3
+2522:[MINIX-FD] pid=14 parent=1 fds=3
+2523:[MINIX-FD] pid=16 parent=12 fds=3
+2524:[MINIX-FD] pid=17 parent=1 fds=3
+2525:[MINIX-FD] pid=19 parent=1 fds=3
+2526:[MINIX-FD] pid=18 parent=12 fds=3
+2527:[MINIX-FD] pid=20 parent=12 fds=3
+2528:[MINIX-FD] pid=21 parent=1 fds=3
+2529:[MINIX-FD] pid=22 parent=12 fds=3
+2530:[MINIX-FD] pid=23 parent=1 fds=3
+2531:[MINIX-FD] pid=24 parent=12 fds=3
+2532:[MINIX-FD] pid=25 parent=1 fds=3
+2533:[MINIX-FD] pid=26 parent=12 fds=3
+2534:[MINIX-FD] pid=27 parent=1 fds=3
+2535:[MINIX-FD] pid=28 parent=12 fds=3
+2536:[MINIX-FD] pid=29 parent=1 fds=3
+2537:[MINIX-FD] pid=30 parent=12 fds=3
+2538:[MINIX-FD] pid=31 parent=12 fds=3
+2539:[MINIX-FD] pid=32 parent=12 fds=3
+2540:[MINIX-FD] pid=34 parent=12 fds=3
+2541:[MINIX-FD] pid=35 parent=12 fds=3
+2542:[MINIX-FD] pid=36 parent=12 fds=3
+2543:[MINIX-FD] pid=37 parent=12 fds=3
+2544:[MINIX-FD] pid=38 parent=12 fds=3
+2545:[MINIX-FD] pid=39 parent=12 fds=3
+2546:[MINIX-FD] pid=40 parent=12 fds=3
+2547:[MINIX-FD] pid=41 parent=38 fds=3
+2548:[MINIX-FD] pid=42 parent=38 fds=4
+2549:[MINIX-FD] pid=43 parent=41 fds=3
+2550:[MINIX-FD] pid=44 parent=38 fds=4
+2551:[MINIX-FD] pid=45 parent=38 fds=3
+2552:[MINIX-FD] pid=51 parent=45 fds=3
+2563:[TTY]  exit: storagectl devices -> 0
+2619:[MINIX-CENSUS] inventory=true owner_fds=125 worker_fds=0 ipc_calls=0 ipc_reply_waits=6 service_rows=0 refs=0 stat_slots=0 file_slots=0
+2630:[TTY]  exit: storagectl mounts -> 0
+2945:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+3009:[MINIX-CENSUS] inventory=true owner_fds=125 worker_fds=0 ipc_calls=0 ipc_reply_waits=6 service_rows=0 refs=0 stat_slots=0 file_slots=0
+3023:[TTY]  exit: storagectl minix 4 check -> 0
+3088:[MINIX-CENSUS] inventory=true owner_fds=125 worker_fds=0 ipc_calls=1 ipc_reply_waits=6 service_rows=0 refs=0 stat_slots=0 file_slots=1
+3090:[MINIX-CENSUS] rows=1 descriptions=1
+3091:[MINIX-CENSUS] pre-release id=11 shutdown=false usage=Ok((0, 14, 14)) global_handles=5 heap=193429
+3092:[MINIX-CENSUS] opens id=11 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+3093:[MINIX-CENSUS] before barrier id=11 Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0, 0, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+3094:[VFS-N1O] settled lease=2 pending=0 mapping_users=0 queue=0x10c2000 bounce=0x10c6000 retained_bytes=20480
+3096:[MINIX-CENSUS] post-release id=11 shutdown=false global_handles=5 heap=192414
+3097:[MINIX-CENSUS] after barrier id=11 Some(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0, 1, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+3099:[MINIX-CENSUS] inventory=false owner_fds=125 worker_fds=0 ipc_calls=0 ipc_reply_waits=6 service_rows=0 refs=0 stat_slots=1 file_slots=1
+3115:[TTY]  exit: storagectl minix 4 detach -> 0
+3198:[MINIX-FD] pid=1 parent=0 fds=3
+3199:[MINIX-FD] pid=3 parent=0 fds=3
+3200:[MINIX-FD] pid=4 parent=0 fds=3
+3201:[MINIX-FD] pid=6 parent=1 fds=3
+3202:[MINIX-FD] pid=7 parent=1 fds=3
+3203:[MINIX-FD] pid=8 parent=1 fds=3
+3204:[MINIX-FD] pid=11 parent=1 fds=3
+3205:[MINIX-FD] pid=12 parent=1 fds=3
+3206:[MINIX-FD] pid=13 parent=1 fds=3
+3207:[MINIX-FD] pid=15 parent=12 fds=3
+3208:[MINIX-FD] pid=14 parent=1 fds=3
+3209:[MINIX-FD] pid=16 parent=12 fds=3
+3210:[MINIX-FD] pid=17 parent=1 fds=3
+3211:[MINIX-FD] pid=19 parent=1 fds=3
+3212:[MINIX-FD] pid=18 parent=12 fds=3
+3213:[MINIX-FD] pid=20 parent=12 fds=3
+3214:[MINIX-FD] pid=21 parent=1 fds=3
+3215:[MINIX-FD] pid=22 parent=12 fds=3
+3216:[MINIX-FD] pid=23 parent=1 fds=3
+3217:[MINIX-FD] pid=24 parent=12 fds=3
+3218:[MINIX-FD] pid=25 parent=1 fds=3
+3219:[MINIX-FD] pid=26 parent=12 fds=3
+3220:[MINIX-FD] pid=27 parent=1 fds=3
+3221:[MINIX-FD] pid=28 parent=12 fds=3
+3222:[MINIX-FD] pid=29 parent=1 fds=3
+3223:[MINIX-FD] pid=30 parent=12 fds=3
+3224:[MINIX-FD] pid=31 parent=12 fds=3
+3225:[MINIX-FD] pid=32 parent=12 fds=3
+3226:[MINIX-FD] pid=34 parent=12 fds=3
+3227:[MINIX-FD] pid=35 parent=12 fds=3
+3228:[MINIX-FD] pid=36 parent=12 fds=3
+3229:[MINIX-FD] pid=37 parent=12 fds=3
+3230:[MINIX-FD] pid=38 parent=12 fds=3
+3231:[MINIX-FD] pid=39 parent=12 fds=3
+3232:[MINIX-FD] pid=40 parent=12 fds=3
+3233:[MINIX-FD] pid=41 parent=38 fds=3
+3234:[MINIX-FD] pid=42 parent=38 fds=4
+3235:[MINIX-FD] pid=43 parent=41 fds=3
+3236:[MINIX-FD] pid=44 parent=38 fds=4
+3237:[MINIX-FD] pid=45 parent=38 fds=3
+3238:[MINIX-FD] pid=56 parent=45 fds=3
+3249:[TTY]  exit: storagectl devices -> 0
+3305:[MINIX-CENSUS] inventory=true owner_fds=125 worker_fds=0 ipc_calls=0 ipc_reply_waits=6 service_rows=0 refs=0 stat_slots=0 file_slots=0
+3316:[TTY]  exit: storagectl mounts -> 0
+5118:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+5272:[MINIX-CENSUS] inventory=true owner_fds=125 worker_fds=0 ipc_calls=0 ipc_reply_waits=6 service_rows=0 refs=0 stat_slots=0 file_slots=0
+5286:[TTY]  exit: storagectl minix 4 check -> 0
+5376:[MINIX-CENSUS] inventory=true owner_fds=125 worker_fds=0 ipc_calls=0 ipc_reply_waits=6 service_rows=0 refs=0 stat_slots=0 file_slots=0
+5378:[MINIX-CENSUS] rows=0 descriptions=0
+5379:[MINIX-CENSUS] pre-release id=19 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193277
+5380:[MINIX-CENSUS] opens id=19 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+5381:[MINIX-CENSUS] before barrier id=19 Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0, 0, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+5382:[VFS-N1O] settled lease=3 pending=0 mapping_users=0 queue=0x10c2000 bounce=0x10c6000 retained_bytes=20480
+5384:[MINIX-CENSUS] post-release id=19 shutdown=false global_handles=4 heap=192262
+5385:[MINIX-CENSUS] after barrier id=19 Some(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0, 1, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+5386:[MINIX-CENSUS] inventory=false owner_fds=125 worker_fds=0 ipc_calls=0 ipc_reply_waits=6 service_rows=0 refs=0 stat_slots=0 file_slots=0
+5398:[TTY]  exit: storagectl minix 4 detach -> 0
+5479:[MINIX-FD] pid=1 parent=0 fds=3
+5480:[MINIX-FD] pid=3 parent=0 fds=3
+5481:[MINIX-FD] pid=4 parent=0 fds=3
+5482:[MINIX-FD] pid=6 parent=1 fds=3
+5483:[MINIX-FD] pid=7 parent=1 fds=3
+5484:[MINIX-FD] pid=8 parent=1 fds=3
+5485:[MINIX-FD] pid=11 parent=1 fds=3
+5486:[MINIX-FD] pid=12 parent=1 fds=3
+5487:[MINIX-FD] pid=13 parent=1 fds=3
+5488:[MINIX-FD] pid=15 parent=12 fds=3
+5489:[MINIX-FD] pid=14 parent=1 fds=3
+5490:[MINIX-FD] pid=16 parent=12 fds=3
+5491:[MINIX-FD] pid=17 parent=1 fds=3
+5492:[MINIX-FD] pid=19 parent=1 fds=3
+5493:[MINIX-FD] pid=18 parent=12 fds=3
+5494:[MINIX-FD] pid=20 parent=12 fds=3
+5495:[MINIX-FD] pid=21 parent=1 fds=3
+5496:[MINIX-FD] pid=22 parent=12 fds=3
+5497:[MINIX-FD] pid=23 parent=1 fds=3
+5498:[MINIX-FD] pid=24 parent=12 fds=3
+5499:[MINIX-FD] pid=25 parent=1 fds=3
+5500:[MINIX-FD] pid=26 parent=12 fds=3
+5501:[MINIX-FD] pid=27 parent=1 fds=3
+5502:[MINIX-FD] pid=28 parent=12 fds=3
+5503:[MINIX-FD] pid=29 parent=1 fds=3
+5504:[MINIX-FD] pid=30 parent=12 fds=3
+5505:[MINIX-FD] pid=31 parent=12 fds=3
+5506:[MINIX-FD] pid=32 parent=12 fds=3
+5507:[MINIX-FD] pid=34 parent=12 fds=3
+5508:[MINIX-FD] pid=35 parent=12 fds=3
+5509:[MINIX-FD] pid=36 parent=12 fds=3
+5510:[MINIX-FD] pid=37 parent=12 fds=3
+5511:[MINIX-FD] pid=38 parent=12 fds=3
+5512:[MINIX-FD] pid=39 parent=12 fds=3
+5513:[MINIX-FD] pid=40 parent=12 fds=3
+5514:[MINIX-FD] pid=41 parent=38 fds=3
+5515:[MINIX-FD] pid=42 parent=38 fds=4
+5516:[MINIX-FD] pid=43 parent=41 fds=3
+5517:[MINIX-FD] pid=44 parent=38 fds=4
+5518:[MINIX-FD] pid=45 parent=38 fds=3
+5519:[MINIX-FD] pid=61 parent=45 fds=3
+5530:[TTY]  exit: storagectl devices -> 0
+5627:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+5692:[MINIX-CENSUS] inventory=true owner_fds=125 worker_fds=0 ipc_calls=1 ipc_reply_waits=6 service_rows=0 refs=0 stat_slots=0 file_slots=0
+5707:[TTY]  exit: storagectl minix 4 check -> 0
+5778:[MINIX-CENSUS] inventory=true owner_fds=125 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0
+5780:[MINIX-CENSUS] rows=0 descriptions=0
+5781:[MINIX-CENSUS] pre-release id=27 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193277
+5782:[MINIX-CENSUS] opens id=27 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+5783:[MINIX-CENSUS] before barrier id=27 Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0, 0, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+5784:[VFS-N1O] settled lease=4 pending=0 mapping_users=0 queue=0x10c2000 bounce=0x10c6000 retained_bytes=20480
+5786:[MINIX-CENSUS] post-release id=27 shutdown=false global_handles=4 heap=192262
+5787:[MINIX-CENSUS] after barrier id=27 Some(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0, 1, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+5788:[MINIX-CENSUS] inventory=false owner_fds=125 worker_fds=0 ipc_calls=0 ipc_reply_waits=6 service_rows=0 refs=0 stat_slots=0 file_slots=0
+5800:[TTY]  exit: storagectl minix 4 detach -> 0
+5945:[MINIX-FD] pid=1 parent=0 fds=3
+5946:[MINIX-FD] pid=3 parent=0 fds=3
+5947:[MINIX-FD] pid=4 parent=0 fds=3
+5948:[MINIX-FD] pid=6 parent=1 fds=3
+5949:[MINIX-FD] pid=7 parent=1 fds=3
+5950:[MINIX-FD] pid=8 parent=1 fds=3
+5951:[MINIX-FD] pid=11 parent=1 fds=3
+5952:[MINIX-FD] pid=12 parent=1 fds=3
+5953:[MINIX-FD] pid=13 parent=1 fds=3
+5954:[MINIX-FD] pid=15 parent=12 fds=3
+5955:[MINIX-FD] pid=14 parent=1 fds=3
+5956:[MINIX-FD] pid=16 parent=12 fds=3
+5957:[MINIX-FD] pid=17 parent=1 fds=3
+5958:[MINIX-FD] pid=19 parent=1 fds=3
+5959:[MINIX-FD] pid=18 parent=12 fds=3
+5960:[MINIX-FD] pid=20 parent=12 fds=3
+5961:[MINIX-FD] pid=21 parent=1 fds=3
+5962:[MINIX-FD] pid=22 parent=12 fds=3
+5963:[MINIX-FD] pid=23 parent=1 fds=3
+5964:[MINIX-FD] pid=24 parent=12 fds=3
+5965:[MINIX-FD] pid=25 parent=1 fds=3
+5966:[MINIX-FD] pid=26 parent=12 fds=3
+5967:[MINIX-FD] pid=27 parent=1 fds=3
+5968:[MINIX-FD] pid=28 parent=12 fds=3
+5969:[MINIX-FD] pid=29 parent=1 fds=3
+5970:[MINIX-FD] pid=30 parent=12 fds=3
+5971:[MINIX-FD] pid=31 parent=12 fds=3
+5972:[MINIX-FD] pid=32 parent=12 fds=3
+5973:[MINIX-FD] pid=34 parent=12 fds=3
+5974:[MINIX-FD] pid=35 parent=12 fds=3
+5975:[MINIX-FD] pid=36 parent=12 fds=3
+5976:[MINIX-FD] pid=37 parent=12 fds=3
+5977:[MINIX-FD] pid=38 parent=12 fds=3
+5978:[MINIX-FD] pid=39 parent=12 fds=3
+5979:[MINIX-FD] pid=40 parent=12 fds=3
+5980:[MINIX-FD] pid=41 parent=38 fds=3
+5981:[MINIX-FD] pid=42 parent=38 fds=4
+5982:[MINIX-FD] pid=43 parent=41 fds=3
+5983:[MINIX-FD] pid=44 parent=38 fds=4
+5984:[MINIX-FD] pid=45 parent=38 fds=3
+5985:[MINIX-FD] pid=65 parent=45 fds=3
+5996:[TTY]  exit: storagectl devices -> 0
+6093:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+6157:[MINIX-CENSUS] inventory=true owner_fds=125 worker_fds=0 ipc_calls=0 ipc_reply_waits=6 service_rows=0 refs=0 stat_slots=0 file_slots=0
+6171:[TTY]  exit: storagectl minix 4 check -> 0
+6244:[MINIX-CENSUS] inventory=true owner_fds=125 worker_fds=0 ipc_calls=0 ipc_reply_waits=6 service_rows=0 refs=0 stat_slots=0 file_slots=0
+6246:[MINIX-CENSUS] rows=0 descriptions=0
+6247:[MINIX-CENSUS] pre-release id=35 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193277
+6248:[MINIX-CENSUS] opens id=35 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+6249:[MINIX-CENSUS] before barrier id=35 Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0, 0, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+6250:[VFS-N1O] settled lease=5 pending=0 mapping_users=0 queue=0x10c2000 bounce=0x10c6000 retained_bytes=20480
+6252:[MINIX-CENSUS] post-release id=35 shutdown=false global_handles=4 heap=192262
+6253:[MINIX-CENSUS] after barrier id=35 Some(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0, 1, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+6254:[MINIX-CENSUS] inventory=false owner_fds=125 worker_fds=0 ipc_calls=0 ipc_reply_waits=6 service_rows=0 refs=0 stat_slots=0 file_slots=0
+6266:[TTY]  exit: storagectl minix 4 detach -> 0
+6321:[MINIX-FD] pid=1 parent=0 fds=3
+6322:[MINIX-FD] pid=3 parent=0 fds=3
+6323:[MINIX-FD] pid=4 parent=0 fds=3
+6324:[MINIX-FD] pid=6 parent=1 fds=3
+6325:[MINIX-FD] pid=7 parent=1 fds=3
+6326:[MINIX-FD] pid=8 parent=1 fds=3
+6327:[MINIX-FD] pid=11 parent=1 fds=3
+6328:[MINIX-FD] pid=12 parent=1 fds=3
+6329:[MINIX-FD] pid=13 parent=1 fds=3
+6330:[MINIX-FD] pid=15 parent=12 fds=3
+6331:[MINIX-FD] pid=14 parent=1 fds=3
+6332:[MINIX-FD] pid=16 parent=12 fds=3
+6333:[MINIX-FD] pid=17 parent=1 fds=3
+6334:[MINIX-FD] pid=19 parent=1 fds=3
+6335:[MINIX-FD] pid=18 parent=12 fds=3
+6336:[MINIX-FD] pid=20 parent=12 fds=3
+6337:[MINIX-FD] pid=21 parent=1 fds=3
+6338:[MINIX-FD] pid=22 parent=12 fds=3
+6339:[MINIX-FD] pid=23 parent=1 fds=3
+6340:[MINIX-FD] pid=24 parent=12 fds=3
+6341:[MINIX-FD] pid=25 parent=1 fds=3
+6342:[MINIX-FD] pid=26 parent=12 fds=3
+6343:[MINIX-FD] pid=27 parent=1 fds=3
+6344:[MINIX-FD] pid=28 parent=12 fds=3
+6345:[MINIX-FD] pid=29 parent=1 fds=3
+6346:[MINIX-FD] pid=30 parent=12 fds=3
+6347:[MINIX-FD] pid=31 parent=12 fds=3
+6348:[MINIX-FD] pid=32 parent=12 fds=3
+6349:[MINIX-FD] pid=34 parent=12 fds=3
+6350:[MINIX-FD] pid=35 parent=12 fds=3
+6351:[MINIX-FD] pid=36 parent=12 fds=3
+6352:[MINIX-FD] pid=37 parent=12 fds=3
+6353:[MINIX-FD] pid=38 parent=12 fds=3
+6354:[MINIX-FD] pid=39 parent=12 fds=3
+6355:[MINIX-FD] pid=40 parent=12 fds=3
+6356:[MINIX-FD] pid=41 parent=38 fds=3
+6357:[MINIX-FD] pid=42 parent=38 fds=4
+6358:[MINIX-FD] pid=43 parent=41 fds=3
+6359:[MINIX-FD] pid=44 parent=38 fds=4
+6360:[MINIX-FD] pid=45 parent=38 fds=3
+6361:[MINIX-FD] pid=69 parent=45 fds=3
+6372:[TTY]  exit: storagectl devices -> 0
+6485:[SHUTDOWN] acpi_button at_ms=258650
+6486:[SHUTDOWN] host_received at_ms=258650
+6488:[SHUTDOWN] session_drain_begin at_ms=258650
+6490:[SHUTDOWN] application_close at_ms=258650 owners=[]
+6492:[SHUTDOWN] applications_settled at_ms=258650
+6495:[SCHED] FINISHED process pid=42 name='wayland'
+6503:[SCHED] FINISHED process pid=44 name='sunlight-pulse'
+6514:[SCHED] FINISHED process pid=43 name='sunlight-vortex-shell'
+6519:[SCHED] FINISHED process pid=41 name='sunlight-vortex-shell'
+6526:[SHUTDOWN] session_logout_requested at_ms=258700
+6530:[SHUTDOWN] session_settled at_ms=258800
+6533:[SHUTDOWN] kernel_entry at_ms=258800
+6536:[SHUTDOWN] storage_dispatch at_ms=258830
+6538:[SHUTDOWN] kernel_entry at_ms=258830
+6539:[SHUTDOWN] storage_reply at_ms=258830 errno=0
+6548:[SHUTDOWN] acpi_s5 at_ms=258830
+2026-12-31T03:29:46+03:30
+f1826087ac0d52a0a2c32cda6aa2a60a97a18ec65bc416a3f3fccfbe885c2074  serial.log
+be018592390bfc2ef165725c36abc3a5418546fc41287016656cea9e2d0164bc  ../media/guard.raw
+b4a5f0c2363598dad0afeb8dbc47ed925f12e5c08b54a1127c7d5cb2d6e790dd  ../media/test2.raw
+20df5c2c1d45e811a1dc1851a1f951aa163a78efe9f19713b8964e8330a9665b  ../media/desktop2.img
+Forcing filesystem check on ../media/desktop2.img.
+
+    14 inodes used (1%)
+    82 zones used (1%)
+
+     8 regular files
+     5 directories
+     0 character device files
+     0 block device files
+     1 links
+     1 symbolic links
+------
+    15 files
+No errors were found on the image.
+8195/65536 = 12.50% allocated, 0.06% fragmented, 0.00% compressed clusters
+Image end offset: 646905856
+fsck.fat 4.2 (2021-01-31)
+/home/ehsantor/Projects/sunlightos-kernel/.minix-03b-vm/tmpl7pdtkoy/esp.img: 11 files, 58116/130811 clusters
+verified GPT, installation record and ESP hashes {'boot/sunlight-kernel.elf': '7605bdcba109f32b3e870a1abff3be46839206af0e6171fbf898f7908e7b75d7', 'EFI/BOOT/BOOTX64.EFI': 'f089fce8536f9a85fa1c2e5b4dff9a772c4137b8a1161b3515ee8f3299edddaf', 'boot/limine/limine-bios.sys': '2ffe34d4bf8e6f3baf91f37912ff8aa914d73ef10a407fc3093f5f37bfda1b1d', 'boot/sunlight-resources.bin': '2b5f230c9f04a2d00bf6151731256f23db451393eec75e3c564fb71162d08fc1', 'boot/limine/limine.conf': 'dd23c089e70e5c026718f7c3cf40bc96cc6238bab36e0427a3bbe86115a21272'}
+20df5c2c1d45e811a1dc1851a1f951aa163a78efe9f19713b8964e8330a9665b  .minix-03b-vm/media/orderly2.img
+20df5c2c1d45e811a1dc1851a1f951aa163a78efe9f19713b8964e8330a9665b  .minix-03b-vm/media/denied2.img
+20df5c2c1d45e811a1dc1851a1f951aa163a78efe9f19713b8964e8330a9665b  .minix-03b-vm/media/desktop2.img

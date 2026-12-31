@@ -1,0 +1,91 @@
+{
+  "source": "8a5310384540d38863259a61a9b68c0ac6848a7c",
+  "environment": {
+    "vm_uuid": "b8204fb9-2541-4d37-9ab7-185882ac3cee",
+    "installation_uuid": "570e0cfa-d79e-42e4-a956-3d07fe9e7b1c",
+    "installed_generation": 1,
+    "test_partuuid": "BC1DECCD-A635-4ED5-9790-0B4A1D901143",
+    "test_sector_start": 2048,
+    "test_sector_count": 16384,
+    "qemu": "11.2.0",
+    "host_filesystem": "btrfs",
+    "system_format": "qcow2",
+    "test_format": "raw",
+    "system_and_test_cache": "directsync",
+    "network": "none",
+    "staged_installed_running_hashes_match": true,
+    "prior_vm_disks_missing": 2,
+    "build_id": "31f83d0e5c28f207a6aa0d6c99f60a14d1866f4ae60fb1c4be4ec0fff92ba85d",
+    "staging_dirty_flag": true,
+    "sha256": {
+      "boot/sunlight-kernel.elf": "dda5da02bb85589bd37fb591736d5ac6206266e734171e370dfd2eeeaa326159",
+      "boot/sunlight-resources.bin": "2b5f230c9f04a2d00bf6151731256f23db451393eec75e3c564fb71162d08fc1"
+    }
+  },
+  "mixed": {
+    "verified_guest_ms": 1819600,
+    "descriptor_cycles": 3600,
+    "process_overlaps": 36,
+    "two_process_append_runs": 3,
+    "verified_appended_records": 3000,
+    "metadata_mutations": 3000,
+    "metadata_seed": 58,
+    "symlink_stats": 3000,
+    "guarded_sha256_copies_each_direction": 1500,
+    "prepublication_cancel_each_direction": 150,
+    "exit": 0,
+    "pending_io_cancellations": 0
+  },
+  "monitor": {
+    "samples": 45,
+    "host_clk_tck": 100,
+    "host_sample_span_seconds": 1761.894,
+    "qemu_cpu_seconds": 2542.78,
+    "qemu_cpu_mean_percent_one_host_core": 144.32,
+    "cumulative_test_disk_at_mixed_exit": {
+      "wr_operations": 271064,
+      "rd_operations": 4710775,
+      "wr_bytes": 138784768,
+      "rd_bytes": 2412229120,
+      "flush_operations": 274307,
+      "flush_total_time_ns": 275497785765,
+      "wr_total_time_ns": 89884292352,
+      "rd_total_time_ns": 581072657186,
+      "failed_rd_operations": 0,
+      "failed_wr_operations": 0,
+      "failed_flush_operations": 0,
+      "invalid_rd_operations": 0,
+      "invalid_wr_operations": 0,
+      "invalid_flush_operations": 0
+    },
+    "original_log_sha256": "04102becb1ab3e242473a5571488e4cd28bae4e316b0e706dbd7da57392d5197"
+  },
+  "pre-release": {
+    "usage=Ok((1, 15, 15)) global_handles=5 heap=195460": 947,
+    "usage=Ok((1, 15, 15)) global_handles=6 heap=195612": 88,
+    "usage=Ok((1, 15, 15)) global_handles=7 heap=195764": 1,
+    "usage=Ok((0, 14, 14)) global_handles=4 heap=195299": 1,
+    "usage=Ok((0, 14, 14)) global_handles=4 heap=195243": 169,
+    "usage=Ok((0, 14, 14)) global_handles=5 heap=195395": 30,
+    "usage=Ok((0, 15, 15)) global_handles=4 heap=195262": 1
+  },
+  "post-release": {
+    "global_handles=4 heap=194228": 170,
+    "global_handles=5 heap=194380": 30,
+    "global_handles=4 heap=194247": 1
+  },
+  "exit_successes": {
+    "quick": 1,
+    "namespace": 1,
+    "unicode": 1,
+    "names": 1,
+    "mixed": 1,
+    "links": 1,
+    "processes": 1,
+    "cycles": 2,
+    "check": 2,
+    "detach": 1
+  },
+  "shell_conflict": "FAIL",
+  "offline_minix_sha256": "ecd5dd7067686c0d3c704b64a34b3f2182ef42416212db09e7661b7ce3ad8231"
+}

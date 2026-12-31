@@ -1,0 +1,193 @@
+108 [BOOT-SOURCE] media=0 installation=570e0cfa-d79e-42e4-a956-3d07fe9e7b1c
+109 [DEV-BUILD] 0.3.12458-alpha.3 7605bdcba109f32b3e870a1abff3be46839206af0e6171fbf898f7908e7b75d7 profile=alpha-minix
+111 [DEV-RESOURCES] 2b5f230c9f04a2d00bf6151731256f23db451393eec75e3c564fb71162d08fc1
+1241 [TTY]  Login success: root (uid=0, gid=0)
+1337 [TTY]  exit: storagectl devices -> 0
+1367 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+1380 [MINIX-CENSUS] inventory=true owner_fds=111 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0
+1392 [TTY]  exit: storagectl mounts -> 0
+1407 [MINIX] sparse direct through triple and file sync passed
+1409 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+1421 [TTY]  exit: storagectl minix 4 quick -> 0
+1455 [TTY]  exit: storagectl minix 4 namespace -> 0
+1481 [TTY]  exit: storagectl minix 4 unicode -> 0
+1510 [TTY]  exit: storagectl minix 4 names -> 0
+1523 [MINIX-CENSUS] inventory=true owner_fds=111 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0
+1526 [MINIX] enumerated and reopened 5 UTF-8 names in /tmp/names03a
+1527 [MINIX] enumerated and reopened 5 UTF-8 names in /mnt/minix-test/copy03b
+1528 [MINIX] enumerated and reopened 5 UTF-8 names in /tmp/names03a
+1529 [MINIX] enumerated and reopened 5 UTF-8 names in /mnt/minix-test/names03a
+1530 [MINIX] enumerated and reopened 5 UTF-8 names in /tmp/copy03b
+1531 [MINIX] enumerated and reopened 5 UTF-8 names in /mnt/minix-test/names03a
+1543 [TTY]  exit: storagectl minix 4 namecopy -> 0
+1567 [MINIX-CENSUS] inventory=true owner_fds=115 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1
+1590 [TTY]  exit: storagectl minix 4 killone -> 0
+1605 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+1617 [TTY]  exit: storagectl minix 4 check -> 0
+2051 [MINIX-CENSUS] rows=1 descriptions=1
+2052 [MINIX-CENSUS] pre-release id=3 shutdown=false usage=Ok((1, 15, 15)) global_handles=5 heap=193464
+2053 [MINIX-CENSUS] opens id=3 Ok(MinixOpenCensus { mount_handles: 1, inode_references: 1, distinct_inodes: 1, path_capacity_bytes: 9 })
+2055 [MINIX-CENSUS] inventory=false owner_fds=115 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=1 file_slots=0
+2070 [MINIX] mixed=100 ms=23010
+2492 [MINIX-CENSUS] inventory=false owner_fds=115 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1
+2508 [MINIX] mixed=200 ms=57340
+2946 [MINIX] mixed=300 ms=108710
+3384 [MINIX] mixed=400 ms=173670
+3800 [MINIX-CENSUS] inventory=true owner_fds=115 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0
+3807 [MINIX-CENSUS] inventory=false owner_fds=115 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=1 file_slots=0
+3822 [MINIX] mixed=500 ms=227570
+4260 [MINIX] mixed=600 ms=263580
+4698 [MINIX] mixed=700 ms=296030
+5114 [MINIX-CENSUS] inventory=true owner_fds=115 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1
+5136 [MINIX] mixed=800 ms=330100
+5574 [MINIX] mixed=900 ms=367590
+6021 [MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=2 refs=3 stat_slots=0 file_slots=1
+6033 [MINIX] parent=53 child=64 verified=1000 ms=5710
+8056 [MINIX] metadata=1000 symlink_stats=1000 seed=58 ms=58680
+10457 [MINIX] copied=1000 cancelled=100 ms=107760
+10458 [MINIX] mixed=1000 ms=572540
+10896 [MINIX] mixed=1100 ms=601700
+11334 [MINIX] mixed=1200 ms=628590
+11772 [MINIX] mixed=1300 ms=655680
+12196 [MINIX-CENSUS] inventory=false owner_fds=115 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0
+12212 [MINIX] mixed=1400 ms=681580
+12650 [MINIX] mixed=1500 ms=708500
+13088 [MINIX] mixed=1600 ms=735910
+13526 [MINIX] mixed=1700 ms=763190
+13964 [MINIX] mixed=1800 ms=789610
+14402 [MINIX] mixed=1900 ms=818780
+14861 [MINIX] parent=53 child=76 verified=1000 ms=5160
+16885 [MINIX] metadata=1000 symlink_stats=1000 seed=58 ms=47670
+19286 [MINIX] copied=1000 cancelled=100 ms=110030
+19287 [MINIX] mixed=2000 ms=1011270
+19725 [MINIX] mixed=2100 ms=1041920
+20163 [MINIX] mixed=2200 ms=1075360
+20601 [MINIX] mixed=2300 ms=1107540
+21039 [MINIX] mixed=2400 ms=1139920
+21477 [MINIX] mixed=2500 ms=1170670
+21915 [MINIX] mixed=2600 ms=1199760
+22353 [MINIX] mixed=2700 ms=1232080
+22791 [MINIX] mixed=2800 ms=1262530
+23229 [MINIX] mixed=2900 ms=1293920
+23688 [MINIX] parent=53 child=88 verified=1000 ms=5950
+25711 [MINIX] metadata=1000 symlink_stats=1000 seed=58 ms=50350
+28112 [MINIX] copied=1000 cancelled=100 ms=113910
+28113 [MINIX] mixed=3000 ms=1496270
+28551 [MINIX] mixed=3100 ms=1539990
+28989 [MINIX] mixed=3200 ms=1579480
+29427 [MINIX] mixed=3300 ms=1619230
+29865 [MINIX] mixed=3400 ms=1661720
+30303 [MINIX] mixed=3500 ms=1701530
+30741 [MINIX] mixed=3600 ms=1739580
+31179 [MINIX] mixed=3700 ms=1783320
+31617 [MINIX] mixed=3800 ms=1822860
+31629 [TTY]  exit: storagectl minix 4 mixed -> 0
+31689 [TTY]  exit: storagectl devices -> 0
+31714 [TTY]  exit: storagectl mounts -> 0
+31731 [MINIX] no-replace live=Err(Exists)
+31732 [MINIX] no-replace dangling=Err(Exists)
+31753 [TTY]  exit: storagectl minix 4 links -> 0
+34883 [MINIX] process_lifecycles=100 ms=37430
+36329 [MINIX-CENSUS] inventory=false owner_fds=115 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0
+37288 [MINIX-CENSUS] inventory=true owner_fds=115 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0
+37350 [MINIX-CENSUS] inventory=true owner_fds=115 worker_fds=0 ipc_calls=2 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1
+37994 [MINIX] process_lifecycles=200 ms=80840
+38011 [MINIX-CENSUS] inventory=false owner_fds=115 worker_fds=0 ipc_calls=3 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=1 file_slots=0
+38383 [MINIX-CENSUS] inventory=false owner_fds=115 worker_fds=0 ipc_calls=2 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=1 file_slots=0
+39624 [MINIX-CENSUS] inventory=true owner_fds=115 worker_fds=0 ipc_calls=0 ipc_reply_waits=4 service_rows=1 refs=1 stat_slots=0 file_slots=1
+41113 [MINIX] process_lifecycles=300 ms=119130
+44224 [MINIX] process_lifecycles=400 ms=156440
+46056 [MINIX-CENSUS] inventory=false owner_fds=115 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1
+47347 [MINIX] process_lifecycles=500 ms=191590
+50470 [MINIX] process_lifecycles=600 ms=232110
+53599 [MINIX] process_lifecycles=700 ms=272520
+56718 [MINIX] process_lifecycles=800 ms=306430
+59839 [MINIX] process_lifecycles=900 ms=349330
+62952 [MINIX] process_lifecycles=1000 ms=388700
+62964 [TTY]  exit: storagectl minix 4 processes -> 0
+63024 [TTY]  exit: storagectl devices -> 0
+73618 [MINIX] killed_children=500 ms=83120
+73630 [TTY]  exit: storagectl minix 4 kills -> 0
+84244 [MINIX] killed_children=500 ms=60740
+84256 [TTY]  exit: storagectl minix 4 kills -> 0
+94878 [MINIX] killed_children=500 ms=69350
+94890 [TTY]  exit: storagectl minix 4 kills -> 0
+105503 [MINIX] killed_children=500 ms=67830
+105515 [TTY]  exit: storagectl minix 4 kills -> 0
+105540 [TTY]  exit: storagectl mounts -> 0
+105555 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+105567 [TTY]  exit: storagectl minix 4 check -> 0
+105627 [TTY]  exit: storagectl devices -> 0
+105644 [MINIX-CENSUS] rows=0 descriptions=0
+105645 [MINIX-CENSUS] pre-release id=3 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193303
+105646 [MINIX-CENSUS] opens id=3 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+105648 [VFS-N1O] settled lease=1 pending=0 mapping_users=0 queue=0x10c2000 bounce=0x10c6000 retained_bytes=20480
+105650 [MINIX-CENSUS] post-release id=3 shutdown=false global_handles=4 heap=192232
+105651 [MINIX-CENSUS] after barrier id=3 Some(Diagnostics { barriers: [36346, 152056, 74121, 53690, 9, 37576, 1, 21038, 1, 0], orphan_reclaim_barriers: 23324, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+105652 [MINIX-CENSUS] inventory=false owner_fds=111 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0
+105663 [MINIX-CENSUS] pre-release id=11 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193247
+105669 [MINIX-CENSUS] after barrier id=11 Some(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0, 1, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+107451 [MINIX] remounts=100 ms=3070
+107452 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+107464 [TTY]  exit: storagectl minix 4 cycles -> 0
+107597 [MINIX-CENSUS] inventory=false owner_fds=111 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0
+107887 [MINIX-CENSUS] inventory=false owner_fds=111 worker_fds=0 ipc_calls=1 ipc_reply_waits=4 service_rows=0 refs=0 stat_slots=0 file_slots=0
+107986 [MINIX-CENSUS] inventory=true owner_fds=111 worker_fds=0 ipc_calls=0 ipc_reply_waits=4 service_rows=0 refs=0 stat_slots=0 file_slots=0
+109288 [MINIX] remounts=100 ms=3120
+109289 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+109301 [TTY]  exit: storagectl minix 4 cycles -> 0
+109316 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+109328 [TTY]  exit: storagectl minix 4 check -> 0
+109388 [TTY]  exit: storagectl devices -> 0
+120003 [MINIX] killed_children=500 ms=63130
+120015 [TTY]  exit: storagectl minix 4 kills -> 0
+120075 [TTY]  exit: storagectl devices -> 0
+120100 [TTY]  exit: storagectl mounts -> 0
+120122 [TTY]  cmd: cp /mnt/minix-test/keep.txt /tmp/minix03b-shell -> \r[########################################] 100%\n
+120123 [TTY]  exit: cp /mnt/minix-test/keep.txt /tmp/minix03b-shell -> 0
+120144 [TTY]  cmd: cat /tmp/minix03b-shell -> Sunlight MINIX 02\n
+120145 [TTY]  exit: cat /tmp/minix03b-shell -> 0
+120167 [TTY]  cmd: cp /tmp/minix03b-shell /mnt/minix-test/minix03b-shell -> \r[########################################] 100%\n
+120168 [TTY]  exit: cp /tmp/minix03b-shell /mnt/minix-test/minix03b-shell -> 0
+120189 [TTY]  cmd: cat /mnt/minix-test/minix03b-shell -> Sunlight MINIX 02\n
+120190 [TTY]  exit: cat /mnt/minix-test/minix03b-shell -> 0
+120212 [TTY]  cmd: cp /mnt/minix-test/ref /tmp/minix03b-move -> \r[########################################] 100%\n
+120213 [TTY]  exit: cp /mnt/minix-test/ref /tmp/minix03b-move -> 0
+120234 [TTY]  cmd: cat /tmp/minix03b-move -> native
+120235 [TTY]  exit: cat /tmp/minix03b-move -> 0
+120257 [TTY]  cmd: mv /tmp/minix03b-move /mnt/minix-test/minix03b-shell -> mv: cannot rename /tmp/minix03b-move: Filesystem operation failed\n
+120258 [TTY]  exit: mv /tmp/minix03b-move /mnt/minix-test/minix03b-shell -> 1
+120279 [TTY]  cmd: cat /mnt/minix-test/minix03b-shell -> Sunlight MINIX 02\n
+120280 [TTY]  exit: cat /mnt/minix-test/minix03b-shell -> 0
+120301 [TTY]  cmd: cat /tmp/minix03b-move -> native
+120302 [TTY]  exit: cat /tmp/minix03b-move -> 0
+120324 [TTY]  cmd: cp /tmp/minix03b-move /mnt/minix-test/minix03b-shell -> cp: cannot create /mnt/minix-test/minix03b-shell: File exists\n
+120325 [TTY]  exit: cp /tmp/minix03b-move /mnt/minix-test/minix03b-shell -> 1
+120346 [TTY]  cmd: cat /mnt/minix-test/minix03b-shell -> Sunlight MINIX 02\n
+120347 [TTY]  exit: cat /mnt/minix-test/minix03b-shell -> 0
+120368 [TTY]  cmd: cat /tmp/minix03b-move -> native
+120369 [TTY]  exit: cat /tmp/minix03b-move -> 0
+120391 [TTY]  cmd: mv /tmp/minix03b-move /mnt/minix-test/no-target03b -> mv: cannot rename /tmp/minix03b-move: Filesystem operation failed\n
+120392 [TTY]  exit: mv /tmp/minix03b-move /mnt/minix-test/no-target03b -> 1
+120413 [TTY]  cmd: cat /tmp/minix03b-move -> native
+120414 [TTY]  exit: cat /tmp/minix03b-move -> 0
+120435 [TTY]  cmd: cat /mnt/minix-test/no-target03b -> cat: cannot open /mnt/minix-test/no-target03b\n
+120436 [TTY]  exit: cat /mnt/minix-test/no-target03b -> 1
+120458 [TTY]  cmd: mv /mnt/minix-test/minix03b-shell /mnt/minix-test/renamed03b -> <empty>
+120459 [TTY]  exit: mv /mnt/minix-test/minix03b-shell /mnt/minix-test/renamed03b -> 0
+120480 [TTY]  cmd: cat /mnt/minix-test/renamed03b -> Sunlight MINIX 02\n
+120481 [TTY]  exit: cat /mnt/minix-test/renamed03b -> 0
+120506 [TTY]  exit: rm /tmp/minix03b-shell -> 0
+120531 [TTY]  exit: rm /tmp/minix03b-move -> 0
+120556 [TTY]  exit: rm /mnt/minix-test/renamed03b -> 0
+120571 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+120583 [TTY]  exit: storagectl minix 4 check -> 0
+120599 [MINIX] enumerated and reopened 5 UTF-8 names in /mnt/minix-test/names03a
+120611 [TTY]  exit: storagectl minix 4 namecheck -> 0
+120671 [TTY]  exit: storagectl devices -> 0
+120693 [MINIX-CENSUS] after barrier id=70 Some(Diagnostics { barriers: [501, 2507, 2004, 1003, 0, 1002, 1, 4596, 1, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+120706 [TTY]  exit: storagectl minix 4 detach -> 0
+120766 [TTY]  exit: storagectl devices -> 0
+120790 [TTY]  exit: storagectl mounts -> 0
+120792 [SHUTDOWN] acpi_button at_ms=2906450
+120811 [SHUTDOWN] acpi_s5 at_ms=2906460

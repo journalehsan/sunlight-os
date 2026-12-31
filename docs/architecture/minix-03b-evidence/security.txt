@@ -1,0 +1,85 @@
+[BOOT-SOURCE] media=0 installation=570e0cfa-d79e-42e4-a956-3d07fe9e7b1c
+[DEV-BUILD] 0.3.12458-alpha.3 7605bdcba109f32b3e870a1abff3be46839206af0e6171fbf898f7908e7b75d7 profile=alpha-minix
+[DEV-RESOURCES] 2b5f230c9f04a2d00bf6151731256f23db451393eec75e3c564fb71162d08fc1
+[TTY]  Login success: root (uid=0, gid=0)
+[TTY]  cmd: storagectl devices -> id=1 parent=0 start=0 blocks=24576 ops=5 partition=0 layout=2 sector=512 usb=0\nid=2 parent=1 start=2048 blocks=16384 ops=5 partition=1 layout=2 sector=512 usb=0\nid=3 parent=0 start=0 blocks=24576 ops=7 partition=0 layout
+[TTY]  exit: storagectl devices -> 0
+[MINIX] verified disposable VirtIO extent and barrier
+[TTY]  cmd: storagectl mount 4 /mnt/minix-test -> <empty>
+[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+[MINIX-CENSUS] inventory=true owner_fds=111 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[TTY]  cmd: storagectl mounts -> mount=9223372041149743107 device=4 protected=0 /mnt/minix-test\n
+[TTY]  exit: storagectl mounts -> 0
+[MINIX-CENSUS] inventory=true owner_fds=111 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+[MINIX] result=Ok(())
+[TTY]  cmd: storagectl minix 4 check -> [MINIX] begin mount=9223372041149743107 source=4\n[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644\n[MINIX] result=Ok(())\n
+[TTY]  exit: storagectl minix 4 check -> 0
+[MINIX-CENSUS] inventory=true owner_fds=111 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0
+[MINIX] begin mount=9223372041149743107 source=4
+[MINIX] enumerated and reopened 5 UTF-8 names in /mnt/minix-test/names03a
+[MINIX] result=Ok(())
+[TTY]  cmd: storagectl minix 4 namecheck -> [MINIX] begin mount=9223372041149743107 source=4\n[MINIX] enumerated and reopened 5 UTF-8 names in /mnt/minix-test/names03a\n[MINIX] result=Ok(())\n
+[TTY]  exit: storagectl minix 4 namecheck -> 0
+[TTY]  cmd: cat /mnt/minix-test/ref -> native
+[TTY]  exit: cat /mnt/minix-test/ref -> 0
+[TTY]  cmd: exit -> exit
+[TTY]  Login success: user (uid=1000, gid=1000)
+[TTY]  cmd: mkdir /tmp/positive03b -> <empty>
+[TTY]  exit: mkdir /tmp/positive03b -> 0
+[TTY]  cmd: rmdir /tmp/positive03b -> <empty>
+[TTY]  exit: rmdir /tmp/positive03b -> 0
+[MINIX] uid=1000 read write follow lstat readlink chmod mkdir=[Err(Access), Err(Access), Err(Access), Err(Access), Err(Access), Err(Access), Err(Access)] chown=Err(Unsupported) mount=Err(-1) unmount=Err(-1)
+[MINIX] uid=1000 verified_denial_rounds=32
+[TTY]  cmd: storagectl minix 4 denied -> [MINIX] uid=1000 read write follow lstat readlink chmod mkdir=[Err(Access), Err(Access), Err(Access), Err(Access), Err(Access), Err(Access), Err(Access)] chown=Err(Unsupported) mount=Err(-1) unmount=Err(-1)\n[MINIX]
+[TTY]  exit: storagectl minix 4 denied -> 0
+[TTY]  cmd: cp /mnt/minix-test/keep.txt /tmp/denied03b -> cp: cannot open '/mnt/minix-test/keep.txt'\n
+[TTY]  exit: cp /mnt/minix-test/keep.txt /tmp/denied03b -> 1
+[TTY]  cmd: cat /tmp/denied03b -> cat: cannot open /tmp/denied03b\n
+[TTY]  exit: cat /tmp/denied03b -> 1
+[TTY]  cmd: storagectl unmount 9223372041149743107 -> storagectl: error -1\n
+[TTY]  exit: storagectl unmount 9223372041149743107 -> 1
+[TTY]  cmd: storagectl mount 4 /mnt/minix-test -> storagectl: error -1\n
+[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 1
+[TTY]  cmd: cat /mnt/minix-test/ref -> cat: cannot open /mnt/minix-test/ref\n
+[TTY]  exit: cat /mnt/minix-test/ref -> 1
+[SHUTDOWN] acpi_button at_ms=125280
+[SHUTDOWN] host_received at_ms=125280
+[SHUTDOWN] kernel_entry at_ms=125280
+[SHUTDOWN] storage_dispatch at_ms=125300
+[MINIX-CENSUS] pre-release id=3 shutdown=true usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+[MINIX-CENSUS] opens id=3 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+[MINIX-CENSUS] before barrier id=3 Ok(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0, 0, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[VFS-N1O] settled lease=1 pending=0 mapping_users=0 queue=0x10c2000 bounce=0x10c6000 retained_bytes=20480
+[MINIX-CENSUS] post-release id=3 shutdown=true global_handles=4 heap=192058
+[MINIX-CENSUS] after barrier id=3 Some(Diagnostics { barriers: [0, 0, 0, 0, 0, 0, 1, 0, 0, 1], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[SHUTDOWN] kernel_entry at_ms=125300
+[SHUTDOWN] storage_reply at_ms=125300 errno=0
+[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+[SHUTDOWN] acpi_s5 at_ms=125300
+cmp orderly2.img denied2.img exit 0
+2026-12-31T03:24:49+03:30
+da2c3fa552e8344f12c1b596d82f9ab1710794bcd0566a7019ac29ca7b89dfcb  serial.log
+be018592390bfc2ef165725c36abc3a5418546fc41287016656cea9e2d0164bc  ../media/guard.raw
+b4a5f0c2363598dad0afeb8dbc47ed925f12e5c08b54a1127c7d5cb2d6e790dd  ../media/test2.raw
+20df5c2c1d45e811a1dc1851a1f951aa163a78efe9f19713b8964e8330a9665b  ../media/denied2.img
+Forcing filesystem check on ../media/denied2.img.
+
+    14 inodes used (1%)
+    82 zones used (1%)
+
+     8 regular files
+     5 directories
+     0 character device files
+     0 block device files
+     1 links
+     1 symbolic links
+------
+    15 files
+No errors were found on the image.
+8195/65536 = 12.50% allocated, 0.06% fragmented, 0.00% compressed clusters
+Image end offset: 646905856
+fsck.fat 4.2 (2021-01-31)
+/home/ehsantor/Projects/sunlightos-kernel/.minix-03b-vm/tmp35_8bbud/esp.img: 11 files, 58116/130811 clusters
+verified GPT, installation record and ESP hashes {'boot/sunlight-kernel.elf': '7605bdcba109f32b3e870a1abff3be46839206af0e6171fbf898f7908e7b75d7', 'EFI/BOOT/BOOTX64.EFI': 'f089fce8536f9a85fa1c2e5b4dff9a772c4137b8a1161b3515ee8f3299edddaf', 'boot/limine/limine-bios.sys': '2ffe34d4bf8e6f3baf91f37912ff8aa914d73ef10a407fc3093f5f37bfda1b1d', 'boot/sunlight-resources.bin': '2b5f230c9f04a2d00bf6151731256f23db451393eec75e3c564fb71162d08fc1', 'boot/limine/limine.conf': 'dd23c089e70e5c026718f7c3cf40bc96cc6238bab36e0427a3bbe86115a21272'}

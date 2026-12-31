@@ -1,0 +1,72 @@
+20df5c2c1d45e811a1dc1851a1f951aa163a78efe9f19713b8964e8330a9665b  .minix-03b-vm/media/orderly2.img
+2027 blocks
+qemu-system-x86_64 -machine accel=tcg -cpu max -m 256 -display none -nic none -no-reboot -kernel /boot/vmlinuz-6.18-x86_64 -initrd initrd -append console=ttyS0\ quiet\ panic=1\ --\ native3b -drive file=/home/ehsantor/Projects/sunlightos-kernel/.minix-03b-vm/media/orderly2.img\,format=raw\,if=virtio\,readonly=on -serial file:linux.log
+allocation inodes=14 data_zones=14 indirect_zones=0 zero_link_inodes=0
+native keep.txt size=18 mode=100644 uid=0 gid=0
+native3 alias, ref, 0640 root, moved directory, Persian bytes and cleanup OK
+native3a سلام.txt inode=10 bytes=12
+native3a العربية.txt inode=11 bytes=18
+native3a متن English ۱۲۳.txt inode=12 bytes=25
+native3a سَلام.txt inode=13 bytes=14
+native3a می‌روم (۱).txt inode=14 bytes=22
+MINIX_INTEROP_OK
+[    2.213625] reboot: Power down
+Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/.minix-03b-vm/media/orderly2.img.
+/home/ehsantor/Projects/sunlightos-kernel/.minix-03b-vm/media/orderly2.img: OK
+2027 blocks
+Disposable Linux writer: /home/ehsantor/Projects/sunlightos-kernel/target/minix-linux.jum4Aqqj/linux-copy.img
+qemu-system-x86_64 -machine accel=tcg -cpu max -m 256 -display none -nic none -no-reboot -kernel /boot/vmlinuz-6.18-x86_64 -initrd initrd -append console=ttyS0\ quiet\ panic=1\ --\ writecopy03b -drive file=/home/ehsantor/Projects/sunlightos-kernel/target/minix-linux.jum4Aqqj/linux-copy.img\,format=raw\,if=virtio\,readonly=off -serial file:linux.log
+allocation inodes=14 data_zones=14 indirect_zones=0 zero_link_inodes=0
+native keep.txt size=18 mode=100644 uid=0 gid=0
+native3 alias, ref, 0640 root, moved directory, Persian bytes and cleanup OK
+allocation inodes=15 data_zones=15 indirect_zones=0 zero_link_inodes=0
+Linux disposable write, fsync, rename, link and ro remount OK
+MINIX_INTEROP_OK
+[    2.204168] reboot: Power down
+Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-linux.jum4Aqqj/linux-copy.img.
+/home/ehsantor/Projects/sunlightos-kernel/.minix-03b-vm/media/orderly2.img: OK
+2027 blocks
+No errors were found on the image.
+2/128 = 1.56% allocated, 0.00% fragmented, 0.00% compressed clusters
+Image end offset: 458752
+host filesystem btrfs
+QEMU emulator version 11.2.0
+Copyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers
+Disposable Linux writer: /home/ehsantor/Projects/sunlightos-kernel/target/minix-linux.OxYcQcow/linux-copy.qcow2
+qemu-system-x86_64 -machine accel=tcg -cpu max -m 256 -display none -nic none -no-reboot -kernel /boot/vmlinuz-6.18-x86_64 -initrd initrd -append console=ttyS0\ quiet\ panic=1\ --\ writecopy03b -drive file=/home/ehsantor/Projects/sunlightos-kernel/target/minix-linux.OxYcQcow/linux-copy.qcow2\,format=qcow2\,if=virtio\,readonly=off\,cache=writeback -serial file:linux.log
+allocation inodes=14 data_zones=14 indirect_zones=0 zero_link_inodes=0
+native keep.txt size=18 mode=100644 uid=0 gid=0
+native3 alias, ref, 0640 root, moved directory, Persian bytes and cleanup OK
+allocation inodes=15 data_zones=15 indirect_zones=0 zero_link_inodes=0
+Linux disposable write, fsync, rename, link and ro remount OK
+MINIX_INTEROP_OK
+[    2.184496] reboot: Power down
+No errors were found on the image.
+2/128 = 1.56% allocated, 0.00% fragmented, 0.00% compressed clusters
+Image end offset: 458752
+81af850c53dc823508aead4017c4b4807cf2ff7cddaaff0c13f6c15de24e6b2b  /home/ehsantor/Projects/sunlightos-kernel/target/minix-linux.OxYcQcow/readback.img
+Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-linux.OxYcQcow/readback.img.
+/home/ehsantor/Projects/sunlightos-kernel/.minix-03b-vm/media/orderly2.img: OK
+2027 blocks
+No errors were found on the image.
+2/128 = 1.56% allocated, 0.00% fragmented, 0.00% compressed clusters
+Image end offset: 458752
+host filesystem btrfs
+QEMU emulator version 11.2.0
+Copyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers
+Disposable Linux writer: /home/ehsantor/Projects/sunlightos-kernel/target/minix-linux.rp0f3vzP/linux-copy.qcow2
+qemu-system-x86_64 -machine accel=tcg -cpu max -m 256 -display none -nic none -no-reboot -kernel /boot/vmlinuz-6.18-x86_64 -initrd initrd -append console=ttyS0\ quiet\ panic=1\ --\ writecopy03b -drive file=/home/ehsantor/Projects/sunlightos-kernel/target/minix-linux.rp0f3vzP/linux-copy.qcow2\,format=qcow2\,if=virtio\,readonly=off\,cache=directsync -serial file:linux.log
+allocation inodes=14 data_zones=14 indirect_zones=0 zero_link_inodes=0
+native keep.txt size=18 mode=100644 uid=0 gid=0
+native3 alias, ref, 0640 root, moved directory, Persian bytes and cleanup OK
+allocation inodes=15 data_zones=15 indirect_zones=0 zero_link_inodes=0
+Linux disposable write, fsync, rename, link and ro remount OK
+MINIX_INTEROP_OK
+[    2.202341] reboot: Power down
+No errors were found on the image.
+2/128 = 1.56% allocated, 0.00% fragmented, 0.00% compressed clusters
+Image end offset: 458752
+04c0a1ba8c30b8ea30e2ebe0ef0dacde87129373b30a48d4cd5d316c56deed61  /home/ehsantor/Projects/sunlightos-kernel/target/minix-linux.rp0f3vzP/readback.img
+Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-linux.rp0f3vzP/readback.img.
+/home/ehsantor/Projects/sunlightos-kernel/.minix-03b-vm/media/orderly2.img: OK
+20df5c2c1d45e811a1dc1851a1f951aa163a78efe9f19713b8964e8330a9665b  .minix-03b-vm/media/orderly2.img

@@ -1,0 +1,77 @@
+/home/ehsantor/Projects/sunlightos-kernel/target/qcow-probe.1QTOamwR
+qemu-img version 11.2.0
+Copyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers
+btrfs
+wrote 512/512 bytes at offset 0
+512 bytes, 1 ops; 00.00 sec (114.571 KiB/sec and 229.1416 ops/sec)
+Temporary breakpoint 1 at 0x11f55d
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/libthread_db.so.1".
+[New Thread 0x7f9560fc06c0 (LWP 256743) (id 2)]
+[New Thread 0x7f955bfff6c0 (LWP 256744) (id 3)]
+
+Thread 1 "qemu-io" hit Temporary breakpoint 1, 0x0000564cb8a9955d in blk_flush ()
+#0  0x0000564cb8a9955d in blk_flush ()
+#1  0x0000564cb89ff734 in qemuio_command ()
+#2  0x0000564cb89e140c in main ()
+Temporary breakpoint 2 at 0x564cb8a23b5c
+
+Thread 1 "qemu-io" hit Temporary breakpoint 2, 0x0000564cb8a23b5c in bdrv_co_flush ()
+#0  0x0000564cb8a23b5c in bdrv_co_flush ()
+#1  0x0000564cb8a11d09 in ?? ()
+#2  0x0000564cb8a969d8 in ?? ()
+#3  0x0000564cb8b24d9a in ?? ()
+#4  0x00007f956185a810 in ?? () from /usr/lib/libc.so.6
+#5  0x00007ffd5b335a50 in ?? ()
+#6  0x0000000000000000 in ?? ()
+Backtrace stopped: Cannot access memory at address 0x7f95607c0000
+[Inferior 1 (process 256672) killed]
+Leaked cluster 9 refcount=1 reference=0
+
+1 leaked clusters were found on the image.
+This means waste of disk space, but no harm to data.
+1/64 = 1.56% allocated, 0.00% fragmented, 0.00% compressed clusters
+Image end offset: 655360
+writeback inflight check_status=3
+read 512/512 bytes at offset 0
+512 bytes, 1 ops; 00.00 sec (6.617 MiB/sec and 13552.5228 ops/sec)
+read_pattern=42 status=0
+qemu-io: Pattern verification failed at offset 0, 512 bytes
+read 512/512 bytes at offset 0
+512 bytes, 1 ops; 00.00 sec (6.593 MiB/sec and 13503.4771 ops/sec)
+read_pattern=43 status=1
+wrote 512/512 bytes at offset 0
+512 bytes, 1 ops; 00.00 sec (154.697 KiB/sec and 309.3948 ops/sec)
+Temporary breakpoint 1 at 0x11f55d
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/libthread_db.so.1".
+[New Thread 0x7fb686bc06c0 (LWP 256848) (id 2)]
+[New Thread 0x7fb6862be6c0 (LWP 256849) (id 3)]
+
+Thread 1 "qemu-io" hit Temporary breakpoint 1, 0x000055ba4912555d in blk_flush ()
+#0  0x000055ba4912555d in blk_flush ()
+#1  0x000055ba4908b734 in qemuio_command ()
+#2  0x000055ba4906d40c in main ()
+Temporary breakpoint 2 at 0x55ba490afb5c
+
+Thread 1 "qemu-io" hit Temporary breakpoint 2, 0x000055ba490afb5c in bdrv_co_flush ()
+#0  0x000055ba490afb5c in bdrv_co_flush ()
+#1  0x000055ba4909dd09 in ?? ()
+#2  0x000055ba491229d8 in ?? ()
+#3  0x000055ba491b0d9a in ?? ()
+#4  0x00007fb68745a810 in ?? () from /usr/lib/libc.so.6
+#5  0x00007ffde85f8380 in ?? ()
+#6  0x0000000000000000 in ?? ()
+Backtrace stopped: Cannot access memory at address 0x7fb6863c0000
+[Inferior 1 (process 256781) killed]
+No errors were found on the image.
+1/64 = 1.56% allocated, 0.00% fragmented, 0.00% compressed clusters
+Image end offset: 655360
+directsync inflight check_status=0
+qemu-io: Pattern verification failed at offset 0, 512 bytes
+read 512/512 bytes at offset 0
+512 bytes, 1 ops; 00.00 sec (2.403 MiB/sec and 4922.1076 ops/sec)
+read_pattern=42 status=1
+read 512/512 bytes at offset 0
+512 bytes, 1 ops; 00.00 sec (5.886 MiB/sec and 12053.5660 ops/sec)
+read_pattern=43 status=0

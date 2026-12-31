@@ -1,0 +1,14 @@
+{
+  "verified_child_exits": 2504,
+  "phases": {
+    "cancelled_before_dispatch": 1037,
+    "detached_then_completed": 422,
+    "already_terminal": 812,
+    "no_sync_at_exit": 233
+  },
+  "unverified_retirements": 0,
+  "unverified_signal_exits": 0,
+  "generation": 2,
+  "build": "f9855cd0de6039f6c0440c860d72e2e56e2d3f7b923d04ca58f97e4d96572ab6",
+  "serial_sha256": "4c92e65beb47563eb6e0515a651aa417f15eeac492e5e8d0ec0af0c02a360c0e"
+}

@@ -1,0 +1,44 @@
+Separate utilities library run, terminated after nine tests exceeded 60 s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_utils-7c63933c2c63fe20)
+running 237 tests
+test compare::tests::skip_fields_leading_delim ... FAILED
+test compare::tests::dict_cmp_test ... FAILED
+test compare::tests::numeric_cmp_basic ... FAILED
+test expand::tests::tab_beyond_last_explicit ... FAILED
+test regex::tests::backref_ ... FAILED
+test regex::tests::alt ... FAILED
+test regex::tests::empty_pat ... FAILED
+test regex::tests::grouping ... FAILED
+test sort::tests::empty_lines ... FAILED
+test sort::tests::fold_case_sort ... FAILED
+test sort::tests::single_line ... FAILED
+test sort::tests::numeric_sort ... FAILED
+test sort::tests::no_final_newline ... FAILED
+test sort::tests::basic_sort ... FAILED
+test sort::tests::reverse_sort ... FAILED
+test sort::tests::unique_sort ... FAILED
+test sunpkg::repository::tests::hosted_registry_release ... ignored, requires an externally downloaded, TLS-verified release and independently provisioned key
+test uniq::tests::count_option ... FAILED
+test uniq::tests::no_final_newline ... FAILED
+test wc::tests::consecutive_newlines ... FAILED
+test wc::tests::dash_as_stdin ... FAILED
+test wc::tests::empty_file ... FAILED
+test wc::tests::combined_options ... FAILED
+test wc::tests::multiple_lines ... FAILED
+test wc::tests::no_final_newline ... FAILED
+test wc::tests::one_buffer_plus_one ... FAILED
+test wc::tests::whitespace_only ... FAILED
+test wc::tests::nul_bytes ... FAILED
+test wc::tests::one_buffer_boundary ... FAILED
+test wc::tests::one_line ... FAILED
+test comm::tests::disjoint_files has been running for over 60 seconds
+test comm::tests::identical_files has been running for over 60 seconds
+test comm::tests::no_final_newline has been running for over 60 seconds
+test comm::tests::one_empty_file has been running for over 60 seconds
+test comm::tests::suppress_col1 has been running for over 60 seconds
+test comm::tests::suppress_col2 has been running for over 60 seconds
+test comm::tests::suppress_col3 has been running for over 60 seconds
+test comm::tests::suppress_combined has been running for over 60 seconds
+test regex::tests::whole has been running for over 60 seconds
+Passed cases
+198

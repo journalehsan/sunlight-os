@@ -1,0 +1,59 @@
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  475G  274G  196G  59% /home/ehsantor/Projects/sunlightos-kernel
+{
+  "version": "0.3.12458-alpha.3",
+  "revision": "bea87de2fe99a56872182c921ca44923a2a82dd4",
+  "dirty": true,
+  "profile": "alpha-minix",
+  "sha256": {
+    "boot/sunlight-kernel.elf": "7605bdcba109f32b3e870a1abff3be46839206af0e6171fbf898f7908e7b75d7",
+    "boot/sunlight-resources.bin": "2b5f230c9f04a2d00bf6151731256f23db451393eec75e3c564fb71162d08fc1"
+  },
+  "id": "f9855cd0de6039f6c0440c860d72e2e56e2d3f7b923d04ca58f97e4d96572ab6"
+}
+verified generation 2
+{
+  "expected": {
+    "version": "0.3.12458-alpha.3",
+    "revision": "bea87de2fe99a56872182c921ca44923a2a82dd4",
+    "dirty": true,
+    "profile": "alpha-minix",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "7605bdcba109f32b3e870a1abff3be46839206af0e6171fbf898f7908e7b75d7",
+      "boot/sunlight-resources.bin": "2b5f230c9f04a2d00bf6151731256f23db451393eec75e3c564fb71162d08fc1"
+    },
+    "id": "f9855cd0de6039f6c0440c860d72e2e56e2d3f7b923d04ca58f97e4d96572ab6"
+  },
+  "installed": {
+    "version": "0.3.12458-alpha.3",
+    "revision": "bea87de2fe99a56872182c921ca44923a2a82dd4",
+    "dirty": true,
+    "profile": "alpha-minix",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "7605bdcba109f32b3e870a1abff3be46839206af0e6171fbf898f7908e7b75d7",
+      "boot/sunlight-resources.bin": "2b5f230c9f04a2d00bf6151731256f23db451393eec75e3c564fb71162d08fc1"
+    },
+    "id": "f9855cd0de6039f6c0440c860d72e2e56e2d3f7b923d04ca58f97e4d96572ab6"
+  },
+  "generation": 2,
+  "running": null
+}
+No errors were found on the image.
+8195/65536 = 12.50% allocated, 0.06% fragmented, 0.00% compressed clusters
+Image end offset: 646840320
+guard.raw: OK
+test2.raw: OK
+volume.img: OK
+Forcing filesystem check on volume.img.
+
+     1 inodes used (0%)
+    69 zones used (0%)
+
+     0 regular files
+     1 directories
+     0 character device files
+     0 block device files
+     0 links
+     0 symbolic links
+------
+     1 files

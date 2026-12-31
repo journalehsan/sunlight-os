@@ -1,0 +1,69 @@
+historical revision 59c12cbd761ad925b2527d45db6aa16552e6ac76 docs(minix): record partial POSIX closure and block recovery qualification
+starting revision   2c811dce6f67cfd08142589f0d86a45c5a7aa4c9 docs(prism): record broker qualification and generation 63 settlement failure
+ ipc/src/account_session.rs        | 19 +++++++++++++++++++
+ ipc/src/lib.rs                    |  2 ++
+ kernel/src/arch/x86_64/syscall.rs | 32 ++++++++++++++++++++++++++++++++
+ 3 files changed, 53 insertions(+)
+Tracked MINIX-03A receipt hashes verified
+/home/ehsantor/Projects/sunlightos-kernel/target/minix03a/test.raw: OK
+/home/ehsantor/Projects/sunlightos-kernel/target/minix03a/aborted.img: OK
+/home/ehsantor/Projects/sunlightos-kernel/target/minix03a/orderly.img: OK
+/home/ehsantor/Projects/sunlightos-kernel/target/minix03a/cold-check.img: OK
+/home/ehsantor/Projects/sunlightos-kernel/target/minix03a/third.img: OK
+/home/ehsantor/Projects/sunlightos-kernel/target/minix03a/before-user.img: OK
+/home/ehsantor/Projects/sunlightos-kernel/target/minix03a/after-user.img: OK
+Historical installation container paths absent from the session
+/tmp/sunlight-minix03.J1xqrOYB/dev/disk.qcow2
+/tmp/sunlight-minix03.O19hxygG/dev/disk.qcow2
+Forcing filesystem check on aborted.img.
+
+    19 inodes used (1%)
+    86 zones used (1%)
+
+    12 regular files
+     6 directories
+     0 character device files
+     0 block device files
+     1 links
+     1 symbolic links
+------
+    20 files
+Forcing filesystem check on after-user.img.
+
+   119 inodes used (11%)
+   193 zones used (2%)
+
+    12 regular files
+   106 directories
+     0 character device files
+     0 block device files
+     1 links
+     1 symbolic links
+------
+   120 files
+Forcing filesystem check on target/minix03a/orderly.img.
+
+   119 inodes used (11%)
+   193 zones used (2%)
+
+    12 regular files
+   106 directories
+     0 character device files
+     0 block device files
+     1 links
+     1 symbolic links
+------
+   120 files
+fsck.fat 4.2 (2021-01-31)
+target/minix03a/orderly.fat: 11 files, 57970/130811 clusters
+2027 blocks
+Disposable Linux writer: /home/ehsantor/Projects/sunlightos-kernel/target/minix-linux.t8i80dJf/linux-copy.img
+native keep.txt size=18 mode=100644 uid=0 gid=0
+copy0=abc
+copy1=abc
+native3 alias, ref, 0640 root, moved directory, Persian bytes and cleanup OK
+Linux disposable write, fsync, rename, link and ro remount OK
+MINIX_INTEROP_OK
+[    2.582926] reboot: Power down
+Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-linux.t8i80dJf/linux-copy.img.
+/home/ehsantor/Projects/sunlightos-kernel/target/minix03a/orderly.img: OK

@@ -1,0 +1,10 @@
+cargo rustc --offline --release --target-dir target/embedded-build/vfs-c2e --target x86_64-unknown-none -p sunlight-vfs-server --bin sunlight-vfs-server --features vfs-c2e-candidate,vfs-c2i1-candidate,vfs-persistent-kv,boot-resources -- -Zprint-type-sizes
+print-type-size type: `sunlight_fs::vfs::minix::MinixFs`: 864 bytes, alignment: 8 bytes
+print-type-size type: `sunlight_fs::minix::Volume`: 192 bytes, alignment: 8 bytes
+print-type-size type: `alloc::sync::ArcInner<spin::mutex::Mutex<sunlight_vfs_server::open::Description<sunlight_vfs_server::directory::attachment::StorageDevice>>>`: 152 bytes, alignment: 8 bytes
+print-type-size type: `sunlight_fs::minix::writer::Writer`: 152 bytes, alignment: 8 bytes
+print-type-size type: `sunlight_vfs_server::directory::attachment::StorageDevice`: 104 bytes, alignment: 8 bytes
+print-type-size type: `alloc::collections::btree::node::LeafNode<u32, alloc::collections::btree::set_val::SetValZST>`: 56 bytes, alignment: 8 bytes
+print-type-size type: `alloc::sync::ArcInner<sunlight_vfs_server::directory::attachment::native::Lease>`: 24 bytes, alignment: 8 bytes
+print-type-size type: `sunlight_vfs_server::open::snapshot::Snapshot`: 24 bytes, alignment: 8 bytes
+print-type-size type: `sunlight_vfs_server::open::snapshot::Mapping`: 16 bytes, alignment: 8 bytes

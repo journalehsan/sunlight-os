@@ -1,0 +1,64 @@
+[BOOT-SOURCE] media=0 installation=570e0cfa-d79e-42e4-a956-3d07fe9e7b1c
+[DEV-BUILD] 0.3.12458-alpha.3 dda5da02bb85589bd37fb591736d5ac6206266e734171e370dfd2eeeaa326159 profile=alpha-minix
+[DEV-RESOURCES] 2b5f230c9f04a2d00bf6151731256f23db451393eec75e3c564fb71162d08fc1
+[MINIX] mixed=3600 ms=1819600
+[MINIX] process_lifecycles=1000 ms=288400
+[MINIX] remounts=100 ms=5450
+[MINIX] remounts=100 ms=6190
+[TTY]  cmd: cp /mnt/minix-test/keep.txt /tmp/minix03b-shell -> \r[########################################] 100%\n
+[TTY]  exit: cp /mnt/minix-test/keep.txt /tmp/minix03b-shell -> 0
+[TTY]  cmd: cat /tmp/minix03b-shell -> Sunlight MINIX 02\n
+[TTY]  exit: cat /tmp/minix03b-shell -> 0
+[TTY]  cmd: cp /tmp/minix03b-shell /mnt/minix-test/minix03b-shell -> \r[########################################] 100%\n
+[TTY]  exit: cp /tmp/minix03b-shell /mnt/minix-test/minix03b-shell -> 0
+[TTY]  cmd: cat /mnt/minix-test/minix03b-shell -> Sunlight MINIX 02\n
+[TTY]  exit: cat /mnt/minix-test/minix03b-shell -> 0
+[TTY]  cmd: cp /mnt/minix-test/ref /tmp/minix03b-move -> \r[########################################] 100%\n
+[TTY]  exit: cp /mnt/minix-test/ref /tmp/minix03b-move -> 0
+[TTY]  cmd: cat /tmp/minix03b-move -> native
+[TTY]  exit: cat /tmp/minix03b-move -> 0
+[TTY]  cmd: mv /tmp/minix03b-move /mnt/minix-test/minix03b-shell -> \r[########################################] 100%\n
+[TTY]  exit: mv /tmp/minix03b-move /mnt/minix-test/minix03b-shell -> 0
+[TTY]  cmd: cat /mnt/minix-test/minix03b-shell -> nativeht MINIX 02\n
+[TTY]  exit: cat /mnt/minix-test/minix03b-shell -> 0
+[TTY]  cmd: cat /tmp/minix03b-move -> cat: cannot open /tmp/minix03b-move\n
+[TTY]  exit: cat /tmp/minix03b-move -> 1
+[SHUTDOWN] acpi_s5 at_ms=2489000
+2026-12-31T02:24:37+03:30
+01fdc16da0bec849d32abb036809cb8113b07814b4887a2f33794ff420f9d8ef  serial.log
+be018592390bfc2ef165725c36abc3a5418546fc41287016656cea9e2d0164bc  ../media/guard.raw
+ae11e687b95080069136500e4f28524d386ceb3a0c4a7a4bc49be08fb733b552  ../media/test.raw
+ecd5dd7067686c0d3c704b64a34b3f2182ef42416212db09e7661b7ce3ad8231  ../media/orderly1.img
+Forcing filesystem check on ../media/orderly1.img.
+
+    15 inodes used (1%)
+    83 zones used (1%)
+
+     9 regular files
+     5 directories
+     0 character device files
+     0 block device files
+     1 links
+     1 symbolic links
+------
+    16 files
+No errors were found on the image.
+7362/65536 = 11.23% allocated, 0.05% fragmented, 0.00% compressed clusters
+Image end offset: 487260160
+fsck.fat 4.2 (2021-01-31)
+/home/ehsantor/Projects/sunlightos-kernel/.minix-03b-vm/tmpu25xj5w7/esp.img: 11 files, 58112/130811 clusters
+verified GPT, installation record and ESP hashes {'boot/sunlight-kernel.elf': 'dda5da02bb85589bd37fb591736d5ac6206266e734171e370dfd2eeeaa326159', 'EFI/BOOT/BOOTX64.EFI': 'f089fce8536f9a85fa1c2e5b4dff9a772c4137b8a1161b3515ee8f3299edddaf', 'boot/limine/limine-bios.sys': '2ffe34d4bf8e6f3baf91f37912ff8aa914d73ef10a407fc3093f5f37bfda1b1d', 'boot/sunlight-resources.bin': '2b5f230c9f04a2d00bf6151731256f23db451393eec75e3c564fb71162d08fc1', 'boot/limine/limine.conf': 'dd23c089e70e5c026718f7c3cf40bc96cc6238bab36e0427a3bbe86115a21272'}
+2027 blocks
+qemu-system-x86_64 -machine accel=tcg -cpu max -m 256 -display none -nic none -no-reboot -kernel /boot/vmlinuz-6.18-x86_64 -initrd initrd -append console=ttyS0\ quiet\ panic=1\ --\ native3b -drive file=/home/ehsantor/Projects/sunlightos-kernel/.minix-03b-vm/media/orderly1.img\,format=raw\,if=virtio\,readonly=on -serial file:linux.log
+allocation inodes=15 data_zones=15 indirect_zones=0 zero_link_inodes=0
+native keep.txt size=18 mode=100644 uid=0 gid=0
+native3 alias, ref, 0640 root, moved directory, Persian bytes and cleanup OK
+native3a سلام.txt inode=10 bytes=12
+native3a العربية.txt inode=11 bytes=18
+native3a متن English ۱۲۳.txt inode=12 bytes=25
+native3a سَلام.txt inode=13 bytes=14
+native3a می‌روم (۱).txt inode=14 bytes=22
+MINIX_INTEROP_OK
+[    3.331173] reboot: Power down
+Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/.minix-03b-vm/media/orderly1.img.
+/home/ehsantor/Projects/sunlightos-kernel/.minix-03b-vm/media/orderly1.img: OK

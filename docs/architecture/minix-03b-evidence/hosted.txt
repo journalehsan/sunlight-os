@@ -1,0 +1,88 @@
+9dc9285dc32e7a58a81cd20683db85783ebdf200
+rustc 1.98.0-nightly (8954863c8 2026-06-05)
+binary: rustc
+commit-hash: 8954863c81df429ebf96ea38a16c76f209995833
+commit-date: 2026-06-05
+host: x86_64-unknown-linux-gnu
+release: 1.98.0-nightly
+test result: ok. 160 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 204 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 113 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 113 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+barrier mount writes=0 flushes=1 wait_ns=361741 io_ns=10498 total_ns=385104
+distribution mount bytes=0 buckets=[0, 0, 1, 0, 0, 0]
+barrier create writes=4 flushes=4 wait_ns=1518011 io_ns=17606 total_ns=1545057
+distribution create bytes=2048 buckets=[0, 0, 4, 0, 0, 0]
+barrier write3 writes=5 flushes=5 wait_ns=1897211 io_ns=23731 total_ns=1928464
+distribution write3 bytes=2560 buckets=[0, 0, 5, 0, 0, 0]
+barrier rename writes=3 flushes=3 wait_ns=1224917 io_ns=25903 total_ns=1268984
+distribution rename bytes=1536 buckets=[0, 0, 3, 0, 0, 0]
+barrier truncate1 writes=1 flushes=1 wait_ns=398876 io_ns=10134 total_ns=412723
+distribution truncate1 bytes=512 buckets=[0, 0, 1, 0, 0, 0]
+barrier sync writes=0 flushes=1 wait_ns=412954 io_ns=0 total_ns=414342
+distribution sync bytes=0 buckets=[0, 0, 1, 0, 0, 0]
+barrier unlink writes=5 flushes=5 wait_ns=2038331 io_ns=34154 total_ns=2081646
+distribution unlink bytes=2560 buckets=[0, 0, 5, 0, 0, 0]
+attribution Diagnostics { barriers: [1, 8, 4, 3, 0, 2, 1, 1, 0, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 }
+barrier unmount writes=0 flushes=1 wait_ns=343719 io_ns=5703 total_ns=361072
+distribution unmount bytes=0 buckets=[0, 0, 1, 0, 0, 0]
+barrier mount writes=0 flushes=1 wait_ns=869 io_ns=12838 total_ns=38943
+distribution mount bytes=0 buckets=[1, 0, 0, 0, 0, 0]
+barrier shutdown writes=0 flushes=1 wait_ns=327 io_ns=1408 total_ns=3497
+distribution shutdown bytes=0 buckets=[1, 0, 0, 0, 0, 0]
+injected=659
+seed=42 rename/link/open-unlink cycles=1000 baseline=final (0, 4, 4) elapsed=24.666658376s
+mounts=100 lifecycle=1000 elapsed=7.727395327s create/write/sync/open-read-close/delete mean_ns=[2124181, 2619918, 76338, 19093, 2639436]
+random mutations=1000 writes=857 mean_ns=6722638 reads=1000 mean_ns=11866
+sequential 1MiB write=4.190085143s read=7.358132ms
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 58.70s
+census before usage=(0, 1, 1) opens=MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 }
+census during opens=MinixOpenCensus { mount_handles: 2, inode_references: 2, distinct_inodes: 1, path_capacity_bytes: 14 }
+census after first retirement opens=MinixOpenCensus { mount_handles: 1, inode_references: 1, distinct_inodes: 1, path_capacity_bytes: 7 }
+census after final retirement usage=(0, 1, 1) opens=MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 } Diagnostics { barriers: [1002, 1014, 13, 5, 0, 12, 1, 0, 0, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 }
+test result: ok. 120 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 118 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 161 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+Files binary suite and MINIX opt-out / opt-in configuration
+test result: ok. 40 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.15s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+Kernel hosted library
+test result: ok. 255 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_block-f902ce7218ed8a02)
+test result: ok. 78 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_compat_linux-cfc8197114f4cbf4)
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_fat-9ba690f8a717a106)
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+840061785ea08f27062ef728ab7ab19ee1b84ea91db3e6fbfe86054ffa5a1de2  target/minix-rw.WWpjP6WE/posix.img
+876ff6efe179d501906b284560e680ff25a97e67df23406323a0ff7e9a1bbde4  target/minix-rw.WWpjP6WE/interop.img
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  target/minix-rw.WWpjP6WE/transfer-minix-0
+94e1c77d23e949c5fe5b5309709054b595ae0ddd29b86b0b4f89ba8a7de870fe  target/minix-rw.WWpjP6WE/transfer-minix-3
+a3467616b46f10050fc4dbe9345546fa8be8a8038ce7bacca572c2f3997c31c0  target/minix-rw.WWpjP6WE/transfer-minix-8193
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  target/minix-rw.WWpjP6WE/transfer-tmpfs-0
+94e1c77d23e949c5fe5b5309709054b595ae0ddd29b86b0b4f89ba8a7de870fe  target/minix-rw.WWpjP6WE/transfer-tmpfs-3
+a3467616b46f10050fc4dbe9345546fa8be8a8038ce7bacca572c2f3997c31c0  target/minix-rw.WWpjP6WE/transfer-tmpfs-8193
+16e90b6929ecf602acb8d466f1b348eaf88d5670ad80f4a14c4c5c0cef829899  target/minix-rw.WWpjP6WE/faults.tsv
+All 659 replayed fault rows byte-identical to MINIX-03A
+2027 blocks
+hard link, ownership, permissions, symlink chain and moved directory OK
+MINIX_INTEROP_OK
+[    4.186259] reboot: Power down
+Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.WWpjP6WE/posix.img.
+/home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.WWpjP6WE/posix.img: OK
+2027 blocks
+native keep.txt size=18 mode=100644 uid=0 gid=0
+copy0=abc
+copy1=abc
+native3 alias, ref, 0640 root, moved directory, Persian bytes and cleanup OK
+native3a سلام.txt inode=12 bytes=12
+native3a العربية.txt inode=13 bytes=18
+native3a متن English ۱۲۳.txt inode=14 bytes=25
+native3a سَلام.txt inode=15 bytes=14
+native3a می‌روم (۱).txt inode=16 bytes=22
+MINIX_INTEROP_OK
+[    2.805987] reboot: Power down
+Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix03a/orderly.img.
+/home/ehsantor/Projects/sunlightos-kernel/target/minix03a/orderly.img: OK

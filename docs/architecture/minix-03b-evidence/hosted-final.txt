@@ -1,0 +1,141 @@
+bea87de2fe99a56872182c921ca44923a2a82dd4
+rustc 1.98.0-nightly (8954863c8 2026-06-05)
+binary: rustc
+commit-hash: 8954863c81df429ebf96ea38a16c76f209995833
+commit-date: 2026-06-05
+host: x86_64-unknown-linux-gnu
+release: 1.98.0-nightly
+LLVM version: 22.1.6
+/home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.emTLppPi
+empty.img: OK
+reference.img: OK
+mkfs.minix from util-linux 2.42.4
+fsck.minix from util-linux 2.42.4
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_fs-208005a131d14e25)
+test result: ok. 160 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_ipc-aac010c0de2f5f5d)
+test vfs_rpc::pending_table::tests::cancelled_stat_cannot_complete_a_reused_slot_or_change_a_terminal_result ... ok
+test result: ok. 205 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_vfs_server-ea4488857fa9fd05)
+test result: ok. 113 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_vfs_server-ea4488857fa9fd05)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 113 filtered out; finished in 0.01s
+     Running tests/minix.rs (target/x86_64-unknown-linux-gnu/debug/deps/minix-31cbb34a77567eb2)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+     Running tests/minix_rw.rs (target/x86_64-unknown-linux-gnu/debug/deps/minix_rw-5136162bf8675261)
+barrier mount writes=0 flushes=1 wait_ns=597595 io_ns=44588 total_ns=692635
+distribution mount bytes=0 buckets=[0, 0, 1, 0, 0, 0]
+barrier create writes=4 flushes=4 wait_ns=2396422 io_ns=129128 total_ns=2582146
+distribution create bytes=2048 buckets=[0, 0, 4, 0, 0, 0]
+barrier write3 writes=5 flushes=5 wait_ns=5701026 io_ns=114735 total_ns=5847191
+distribution write3 bytes=2560 buckets=[0, 0, 4, 1, 0, 0]
+barrier rename writes=3 flushes=3 wait_ns=2016273 io_ns=92755 total_ns=2148013
+distribution rename bytes=1536 buckets=[0, 0, 3, 0, 0, 0]
+barrier truncate1 writes=1 flushes=1 wait_ns=623554 io_ns=30810 total_ns=670127
+distribution truncate1 bytes=512 buckets=[0, 0, 1, 0, 0, 0]
+barrier sync writes=0 flushes=1 wait_ns=3552 io_ns=0 total_ns=5345
+distribution sync bytes=0 buckets=[1, 0, 0, 0, 0, 0]
+barrier unlink writes=5 flushes=5 wait_ns=3293475 io_ns=134521 total_ns=3468532
+distribution unlink bytes=2560 buckets=[0, 0, 5, 0, 0, 0]
+attribution Diagnostics { barriers: [1, 8, 4, 3, 0, 2, 1, 1, 0, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 }
+barrier unmount writes=0 flushes=1 wait_ns=564115 io_ns=19442 total_ns=631694
+distribution unmount bytes=0 buckets=[0, 0, 1, 0, 0, 0]
+barrier mount writes=0 flushes=1 wait_ns=5374 io_ns=36988 total_ns=126228
+distribution mount bytes=0 buckets=[1, 0, 0, 0, 0, 0]
+barrier shutdown writes=0 flushes=1 wait_ns=1839 io_ns=8407 total_ns=21261
+distribution shutdown bytes=0 buckets=[1, 0, 0, 0, 0, 0]
+injected=659
+test guarded_fat_refusal_preserves_both_volumes ... 16 inodes
+fsck "fat-guard.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.emTLppPi/fat-guard.img.
+test guarded_full_destination_releases_staging_and_keeps_source ... 16 inodes
+fsck "transfer-full.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.emTLppPi/transfer-full.img.
+test guarded_nested_utf8_roundtrip_and_move ... 16 inodes
+fsck "transfer-names.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.emTLppPi/transfer-names.img.
+fsck "transfer.img" exit status: 0 Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.emTLppPi/transfer.img.
+seed=42 rename/link/open-unlink cycles=1000 baseline=final (0, 4, 4) elapsed=31.200861073s
+mounts=100 lifecycle=1000 elapsed=13.026626565s create/write/sync/open-read-close/delete mean_ns=[3390263, 4231012, 58407, 49339, 4272049]
+random mutations=1000 writes=857 mean_ns=11639485 reads=1000 mean_ns=22531
+sequential 1MiB write=7.219472438s read=16.201551ms
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 88.72s
+     Running tests/minix_heap.rs (target/x86_64-unknown-linux-gnu/debug/deps/minix_heap-4953e5d717f02ea6)
+test orphan_set_retains_one_empty_node_until_unmount ... orphan cycles=1000 empty_set_node=56 pinned_delta=65 settled_delta=56 post_unmount_delta=0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+new/سلام size=67378180 mode=100640 uid=123 gid=456 times=1700000100
+MINIX_INTEROP_OK
+All 659 rows match the historical fault matrix
+16e90b6929ecf602acb8d466f1b348eaf88d5670ad80f4a14c4c5c0cef829899  target/minix-rw.emTLppPi/faults.tsv
+1d5f3d1b4e60e759d96b7c7bc439f2b475fda84391af7c5a0e8a06aa95549f74  target/minix-rw.emTLppPi/source-after-enospc
+9ac82b8bbdb6304e13dcc194579a9da3a1ead2398aea1ef0324ab15c65f98ef7  target/minix-rw.emTLppPi/transfer-full.img
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  target/minix-rw.emTLppPi/transfer-minix-0
+94e1c77d23e949c5fe5b5309709054b595ae0ddd29b86b0b4f89ba8a7de870fe  target/minix-rw.emTLppPi/transfer-minix-3
+a3467616b46f10050fc4dbe9345546fa8be8a8038ce7bacca572c2f3997c31c0  target/minix-rw.emTLppPi/transfer-minix-8193
+6386f8b720c72cccfafc49d040a17fe9278e1d369bb246b1fb4f940e8605f6f1  target/minix-rw.emTLppPi/transfer-names.img
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  target/minix-rw.emTLppPi/transfer-tmpfs-0
+94e1c77d23e949c5fe5b5309709054b595ae0ddd29b86b0b4f89ba8a7de870fe  target/minix-rw.emTLppPi/transfer-tmpfs-3
+a3467616b46f10050fc4dbe9345546fa8be8a8038ce7bacca572c2f3997c31c0  target/minix-rw.emTLppPi/transfer-tmpfs-8193
+083c0413634d7a937f5626dbfab7f863cd964c2b98480f90b726e4ec0617ecc0  target/minix-rw.emTLppPi/transfer.img
+876ff6efe179d501906b284560e680ff25a97e67df23406323a0ff7e9a1bbde4  target/minix-rw.emTLppPi/interop.img
+     Running unittests src/lib.rs (tools/tests/fd-description/target/x86_64-unknown-linux-gnu/debug/deps/fd_description_tests-c8a9ab4076931a78)
+test fd_table::tests::cloexec_and_reaping_release_service_only_once ... ok
+test fd_table::tests::cloexec_handles_are_removed_without_touching_standard_streams ... ok
+test fd_table::tests::cloexec_on_standard_streams_is_honoured ... ok
+test fd_table::tests::closed_descriptor_is_reused_indefinitely ... ok
+test fd_table::tests::closed_standard_stream_is_reused ... ok
+test fd_table::tests::closing_each_service_duplicate_releases_its_reference ... ok
+test fd_table::tests::dup2_displacing_the_final_service_reference_returns_its_close_token ... ok
+test fd_table::tests::dup2_returns_displaced_handle_and_clears_cloexec ... ok
+test fd_table::tests::dup3_rejects_same_fd_and_honours_cloexec ... ok
+test fd_table::tests::dup_clears_cloexec_on_the_new_descriptor ... ok
+test fd_table::tests::exit_cleanup_consumes_stale_descriptor_alias_without_double_release ... ok
+test fd_table::tests::exit_cleanup_leaves_replacement_description_owned_by_its_table ... ok
+test fd_table::tests::full_table_rejects_service_install_without_leaking_a_description ... ok
+test fd_table::tests::open_and_dup_fill_the_lowest_hole ... ok
+test fd_table::tests::spawn_and_dup_share_description_and_final_close_ownership ... ok
+test fd_table::tests::status_is_shared_by_dup_but_not_independent_open ... ok
+test fd_table::tests::take_all_handles_empties_the_table ... ok
+test fd_table::tests::take_makes_close_consuming_and_prevents_a_second_release ... ok
+test fd_table::thread_snapshot_tests::failed_and_uncommitted_snapshots_never_adopt_references ... ok
+test fd_table::thread_snapshot_tests::shared_descriptor_placeholder_allocates_no_descriptions ... ok
+test open_unlink::vfs_open_unlink_seek_dup_and_exit_cleanup ... ok
+test shared_table_close_race_reuse_and_last_participant_cleanup ... ok
+test thread_admission::tests::quota_boundaries_and_overflow ... ok
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2027 blocks
+allocation inodes=335 data_zones=663 indirect_zones=18 zero_link_inodes=0
+new/سلام size=67378180 mode=100640 uid=123 gid=456 times=1700000100
+MINIX_INTEROP_OK
+[    5.231422] reboot: Power down
+Forcing filesystem check on /home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.WWpjP6WE/interop.img.
+/home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.WWpjP6WE/interop.img: OK
+Service tests including explicit MINIX case after hosted allocation probe 4ab6ac4e6
+features=
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_vfs_server-ea4488857fa9fd05)
+test open::minix_tests::independent_callers_append_dup_and_retirement ... census before usage=(0, 1, 1) opens=MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 }
+census during opens=MinixOpenCensus { mount_handles: 2, inode_references: 2, distinct_inodes: 1, path_capacity_bytes: 14 }
+census after first retirement opens=MinixOpenCensus { mount_handles: 1, inode_references: 1, distinct_inodes: 1, path_capacity_bytes: 7 }
+census after final retirement usage=(0, 1, 1) opens=MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 } Diagnostics { barriers: [1002, 1014, 13, 5, 0, 12, 1, 0, 0, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 }
+census description Arc requested_bytes=136
+test result: ok. 114 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+features=vfs-c1e2-test,vfs-c2e-candidate
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_vfs_server-e983a4bc194ab24f)
+test open::minix_tests::independent_callers_append_dup_and_retirement ... census before usage=(0, 1, 1) opens=MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 }
+census during opens=MinixOpenCensus { mount_handles: 2, inode_references: 2, distinct_inodes: 1, path_capacity_bytes: 14 }
+census after first retirement opens=MinixOpenCensus { mount_handles: 1, inode_references: 1, distinct_inodes: 1, path_capacity_bytes: 7 }
+census after final retirement usage=(0, 1, 1) opens=MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 } Diagnostics { barriers: [1002, 1014, 13, 5, 0, 12, 1, 0, 0, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 }
+census description Arc requested_bytes=160
+test result: ok. 120 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+features=vfs-c2e-candidate
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_vfs_server-014f8ec6802569f1)
+test open::minix_tests::independent_callers_append_dup_and_retirement ... census before usage=(0, 1, 1) opens=MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 }
+census during opens=MinixOpenCensus { mount_handles: 2, inode_references: 2, distinct_inodes: 1, path_capacity_bytes: 14 }
+census after first retirement opens=MinixOpenCensus { mount_handles: 1, inode_references: 1, distinct_inodes: 1, path_capacity_bytes: 7 }
+census after final retirement usage=(0, 1, 1) opens=MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 } Diagnostics { barriers: [1002, 1014, 13, 5, 0, 12, 1, 0, 0, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 }
+census description Arc requested_bytes=160
+test result: ok. 119 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+SUNLIGHT_MINIX_RW=0
+test private_mount_configuration ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.00s
+SUNLIGHT_MINIX_RW=1
+test private_mount_configuration ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.00s
