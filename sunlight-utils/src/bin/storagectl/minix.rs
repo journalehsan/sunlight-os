@@ -128,6 +128,8 @@ pub(super) fn run(source: u64, mode: &[u8]) -> Result<(), i64> {
     diagnostic(format_args!("[MINIX] begin mount={id} source={source}"));
     let result = match mode {
         b"check" => verify(),
+        b"contract" if option_env!("SUNLIGHT_STORAGE_TRACE") == Some("1") => contract(source),
+        b"contractpeer" if option_env!("SUNLIGHT_STORAGE_TRACE") == Some("1") => contract_file(1),
         b"teardown" if option_env!("SUNLIGHT_VFS_LIFECYCLE_TEST") == Some("1") => teardown(source),
         b"retire" if option_env!("SUNLIGHT_VFS_LIFECYCLE_TEST") == Some("1") => {
             open(TEAR).map(|_| ())
@@ -1088,4 +1090,62 @@ fn terminal() -> Result<(), Errno> {
         return Err(Errno::Failed);
     }
     Ok(())
+}
+
+// Two independent open descriptions and names. No cancellation, sleeps or
+// privileged operations. Each child has its own sequence and readback.
+fn contract_file(writer: u8) -> Result<(), Errno> {
+    let path: &[u8] = if writer == 0 {
+        b"/mnt/minix-test/storage-a"
+    } else {
+        b"/mnt/minix-test/storage-b"
+    };
+    let fd = open_with_flags_mode(path, O_CREAT | O_EXCL | O_RDWR, 0o600)?;
+    dir_sync(ROOT)?;
+    for i in 0..500u16 {
+        let [lo, hi] = i.to_le_bytes();
+        let data = [writer, lo, hi, 0xa5];
+        lseek(fd, 0, 0)?;
+        if write(fd, &data)? != data.len() {
+            return Err(Errno::Failed);
+        }
+        file_sync(fd)?;
+        lseek(fd, 0, 0)?;
+        let mut readback = [0; 4];
+        if read(fd, &mut readback)? != data.len() || readback != data {
+            return Err(Errno::Failed);
+        }
+        if i % 5 == 0 {
+            chmod(path, 0o600 | (i & 1) * 0o040)?;
+            dir_sync(ROOT)?;
+        }
+    }
+    close(fd)?;
+    unlink(path)?;
+    dir_sync(ROOT)?;
+    diagnostic(format_args!(
+        "[MINIX] writer={writer} writes=500 verified=500 sync=500 chmod=100 dirsync=102"
+    ));
+    Ok(())
+}
+
+fn contract(source: u64) -> Result<(), Errno> {
+    let id = ::alloc::format!("{source}");
+    let start = now();
+    let child = spawn(
+        b"/bin/storagectl",
+        &[b"storagectl", b"minix", id.as_bytes(), b"contractpeer"],
+        None,
+    )?;
+    let result = contract_file(0);
+    let status = waitpid(child)?;
+    result?;
+    if status != 0 {
+        return Err(Errno::Failed);
+    }
+    diagnostic(format_args!(
+        "[MINIX] paired child={child} ms={}",
+        now() - start
+    ));
+    verify()
 }
