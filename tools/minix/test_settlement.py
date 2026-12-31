@@ -1,7 +1,7 @@
 """Offline regression tests for the installed killone receipt join."""
 import unittest
 
-from settlement import lifecycle, storage, summarize
+from settlement import lifecycle, storage, storage_endurance, summarize
 
 
 TRACE = """[VFS-N1J] authenticated Registration { owner: EndpointOwner { endpoint: 1, pid: 3, incarnation: 50, address_space_generation: 25 }, epoch: 1 }
@@ -134,3 +134,36 @@ class StorageTests(unittest.TestCase):
                          ("259 2 61", "258 2 61"), ("device 3", "device 129")):
             with self.subTest(old=old), self.assertRaises(ValueError):
                 self.check(self.PREFIX.replace(old, new))
+
+
+class EnduranceTests(unittest.TestCase):
+    def setUp(self):
+        self.lines = [
+            "[TTY]  exit: storagectl minix 4 contract -> 0",
+            "[MINIX] paired child=50 ms=9000",
+            "[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102",
+            "[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102",
+            "[MINIX-CENSUS] after barrier id=3 barriers: [1000, 1208, 8, 4, 0, 4, 1, 1204, 0, 1]",
+        ]
+        self.samples = [
+            dict(batch=i, time=600 * i, reads=100 + i, writes=1 + 2224 * i, flushes=1 + 3428 * i,
+                 cache={"direct": True, "writeback": True, "no-flush": False}, failed=0)
+            for i in range(2)
+        ]
+
+    def test_writeback_with_direct_io_and_flush(self):
+        self.assertEqual(storage_endurance(self.lines, self.samples)["file_sync"], 1000)
+
+    def test_changed_cache_is_not_equivalent(self):
+        for key in self.samples[1]["cache"]:
+            cache = self.samples[1]["cache"].copy()
+            cache[key] = not cache[key]
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                storage_endurance(self.lines, [self.samples[0], dict(self.samples[1], cache=cache)])
+
+    def test_missing_barrier_or_short_interval(self):
+        for key, value in (("flushes", 3428), ("failed", 1), ("time", 599)):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                storage_endurance(self.lines, [self.samples[0], dict(self.samples[1], **{key: value})])
+        with self.assertRaises(ValueError):
+            storage_endurance(self.lines[:-1], self.samples)

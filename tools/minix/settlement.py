@@ -572,10 +572,67 @@ def storage(lines):
                 resources=resources(lines))
 
 
+def storage_endurance(lines, samples):
+    """Match the paired storagectl workload to its raw QMP interval.
+
+    Scope is one test device, starting just after mount and ending before S5.
+    Each group of four completed batches includes one detach and remount.
+    QMP totals are cohort checks only, never individual completion evidence.
+    """
+    batches = lines.count("[TTY]  exit: storagectl minix 4 contract -> 0")
+    remounts = lines.count("[TTY]  exit: storagectl minix 4 detach -> 0")
+    if not batches or remounts != batches // 4 or len(samples) != batches + remounts + 1:
+        raise ValueError("incomplete workload")
+    for writer in (0, 1):
+        marker = f"[MINIX] writer={writer} writes=500 verified=500 sync=500 chmod=100 dirsync=102"
+        if lines.count(marker) != batches:
+            raise ValueError("missing writer")
+    if sum(s.startswith("[MINIX] paired child=") for s in lines) != batches:
+        raise ValueError("missing peer exit")
+    first = samples[0]
+    batch = mounts = 0
+    for i, sample in enumerate(samples):
+        if (sample["cache"] != {"direct": True, "writeback": True, "no-flush": False}
+                or sample["failed"] != 0):
+            raise ValueError("unexpected backend policy or error")
+        if i:
+            if i % 5 == 0:
+                mounts += 1
+            else:
+                batch += 1
+            if (sample["time"] <= samples[i - 1]["time"]
+                    or sample["reads"] <= samples[i - 1]["reads"]):
+                raise ValueError("unordered samples")
+        # Each batch has 2,224 sector writes, each followed by a flush,
+        # plus 1,000 strict file and 204 directory syncs. Remount has
+        # teardown, release and new mount barriers.
+        if (sample["batch"] != batch or sample["writes"] - first["writes"] != 2224 * batch
+                or sample["flushes"] - first["flushes"] != 3428 * batch + 3 * mounts):
+            raise ValueError("unexpected command delta")
+    elapsed = samples[-1]["time"] - first["time"]
+    if not 600 <= elapsed < float("inf"):
+        raise ValueError("short or invalid host interval")
+    after = [s for s in lines if s.startswith("[MINIX-CENSUS] after barrier ")]
+    if len(after) != mounts + 1:
+        raise ValueError("incomplete teardown")
+    for index, row in enumerate(after):
+        count = min(4, batches - 4 * index)
+        actual = list(map(int, row.split("barriers: [")[1].split("]")[0].split(", ")))
+        expected = [n * count for n in (1000, 1208, 8, 4, 0, 4)]
+        expected.extend([1, 1204 * count, int(index < mounts), int(index == mounts)])
+        if actual != expected:
+            raise ValueError("inconsistent purpose counters")
+    return dict(host_seconds=round(elapsed, 2), batches=batch, remounts=mounts,
+                samples=len(samples), writes=2224 * batch, flushes=3428 * batch + 3 * mounts,
+                reads=samples[-1]["reads"] - first["reads"], file_sync=1000 * batch,
+                directory_sync=204 * batch, verified_reads=1000 * batch, chmod=200 * batch)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("serial", type=Path)
     parser.add_argument("version", type=Path, help="installed dev.sh version JSON")
+    parser.add_argument("--samples", type=Path, help="paired --storage endurance QMP JSONL")
     mode = parser.add_mutually_exclusive_group()
     for flag, handler in (
         ("--releases", releases), ("--terminal", terminal), ("--series", series),
@@ -603,6 +660,11 @@ def main():
     ):
         raise ValueError("mixed or mismatched serial boot")
     result = args.handler(lines)
+    if args.samples:
+        if args.handler is not storage or args.samples.stat().st_size > 128 * 1024:
+            parser.error("--samples requires --storage and at most 128 KiB")
+        samples = [json.loads(row) for row in args.samples.read_text().splitlines()]
+        result["endurance"] = storage_endurance(lines, samples)
     result.update(generation=version["generation"], build=payload["id"],
                   serial_sha256=hashlib.sha256(data).hexdigest())
     print(json.dumps(result))
