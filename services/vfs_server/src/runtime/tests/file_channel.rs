@@ -1341,3 +1341,50 @@ fn removable_policy_copied_errors_and_directory_tokens() {
     ));
     namespace.withdraw_device_attachment(&mut mounted).unwrap();
 }
+
+#[test]
+fn rejected_descriptor_replies_release_only_the_provisional_row() {
+    struct Reject {
+        token: u64,
+    }
+    impl Control for Reject {
+        fn snapshot(&mut self) -> Option<Registration> {
+            None
+        }
+        fn status(&mut self, _: u64) -> Result<(Registration, bool), ()> {
+            Err(())
+        }
+        fn next(&mut self, _: u64) -> Result<Option<[u8; wire::FRAME_BYTES]>, ()> {
+            Ok(None)
+        }
+        fn reply(&mut self, _: u64, _: &[u8; wire::FRAME_BYTES]) -> bool {
+            false
+        }
+        fn validate_open(&mut self, _: u64, _: &[u8; api::FRAME_BYTES]) -> bool {
+            true
+        }
+        fn file_reply(&mut self, _: u64, bytes: &[u8; api::FRAME_BYTES]) -> bool {
+            let reply = api::Reply::decode(bytes).unwrap();
+            assert_eq!(reply.errno, 0);
+            self.token = reply.result0;
+            false
+        }
+    }
+
+    let (mut runtime, mut channel, _) = fixture::<2>();
+    let open = || request(api::OPEN, 0, api::ACCESS_READ, 0, b"data");
+    let original = drive(&mut runtime, &mut channel, open()).result0;
+    let mut reject = Reject { token: original };
+    for _ in 0..200 {
+        for operation in [open(), io(api::DUP, original, 0, 0, &[])] {
+            let previous = reject.token;
+            assert!(!runtime.dispatch_file(&mut reject, registration(), &operation.encode().unwrap()));
+            assert!(reject.token > previous);
+            let late = io(api::CLOSE, reject.token, 0, 0, &[]);
+            assert_eq!(drive(&mut runtime, &mut channel, late).errno, 9);
+        }
+    }
+    let read = drive(&mut runtime, &mut channel, io(api::READ, original, 0, 6, &[]));
+    assert_eq!(read.payload, b"abcdef");
+    assert_eq!(drive(&mut runtime, &mut channel, io(api::CLOSE, original, 0, 0, &[])).errno, 0);
+}
