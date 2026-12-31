@@ -53,12 +53,12 @@ fn shared_table_close_race_reuse_and_last_participant_cleanup() {
 
     let rights = CapRights::new(CapRights::READ);
     let mut table = FdTable::new_boxed();
-    let number = table.open_service(119, 7, rights, 0).unwrap();
+    let number = table.open_service(119, 0x10002, rights, 0).unwrap();
     let original = table.get(number).unwrap().handle.service_index();
     let table = Arc::new(Mutex::new(table));
     let survivor = table.clone();
     drop(table);
-    assert_eq!(service_description(original), Some((119, 7)));
+    assert_eq!(service_description(original), Some((119, 0x10002)));
     let barrier = Barrier::new(2);
     let close = || {
         barrier.wait();
@@ -70,14 +70,15 @@ fn shared_table_close_race_reuse_and_last_participant_cleanup() {
         assert_eq!(results.iter().filter(|result| matches!(result, Ok(true))).count(), 1);
         assert_eq!(results.iter().filter(|result| result.is_err()).count(), 1);
     });
-    assert_eq!(service_description(original), None);
+    // A different test may immediately reuse the slot. Check the whole epoch.
+    assert_eq!(FdTable::service_rows_in_epoch(0x10002), 0);
     let mut table = survivor.lock().unwrap();
-    assert_eq!(table.open_service(120, 7, rights, 0).unwrap(), number);
+    assert_eq!(table.open_service(120, 0x10002, rights, 0).unwrap(), number);
     let replacement = table.get(number).unwrap().handle.service_index();
     table.dup(number).unwrap();
-    assert_eq!(service_description(replacement), Some((120, 7)));
+    assert_eq!(service_description(replacement), Some((120, 0x10002)));
     table.take_all_handles();
-    assert_eq!(service_description(replacement), None);
+    assert_eq!(FdTable::service_rows_in_epoch(0x10002), 0);
     table.take_all_handles();
 }
 
@@ -121,4 +122,41 @@ mod open_unlink {
         assert_eq!(vfs.read(handle, 0, &mut out), Err(FsError::BadHandle));
         assert_eq!(sunlight_mm::testutil::live_frames(), baseline);
     }
+}
+
+#[test]
+fn concurrent_table_retirement_preserves_the_surviving_owner() {
+    use fd_table::{service_description, CapRights, FdTable};
+    use std::sync::Barrier;
+
+    const EPOCH: u64 = 0x10001;
+    let rights = CapRights::new(CapRights::READ);
+    let mut survivor = FdTable::new_boxed();
+    for token in 1..=200 {
+        let fd = survivor.open_service(token, EPOCH, rights, 0).unwrap();
+        let alias = survivor.dup(fd).unwrap();
+        let index = survivor.get(fd).unwrap().handle.service_index();
+        let start = Barrier::new(3);
+        std::thread::scope(|scope| {
+            let retire = |mut table: Box<FdTable>| {
+                start.wait();
+                let handles = table.take_all_handles();
+                assert!(handles[fd as usize].is_none());
+                assert!(handles[alias as usize].is_none());
+                assert!(table.take_all_handles().iter().all(Option::is_none));
+            };
+            let first = survivor.clone_boxed();
+            let second = survivor.clone_boxed();
+            scope.spawn(move || retire(first));
+            scope.spawn(move || retire(second));
+            start.wait();
+            assert!(!survivor.take(alias).unwrap().release_backend);
+        });
+        assert_eq!(FdTable::service_rows_in_epoch(EPOCH), 1);
+        assert_eq!(service_description(index), Some((token, EPOCH)));
+        assert!(survivor.take(fd).unwrap().release_backend);
+        assert!(survivor.take(fd).is_err());
+        assert_eq!(FdTable::service_rows_in_epoch(EPOCH), 0);
+    }
+    survivor.take_all_handles();
 }
