@@ -1,7 +1,8 @@
 """Offline regression tests for the installed killone receipt join."""
 import unittest
+from pathlib import Path
 
-from settlement import storage_error, copy_resources, lifecycle, resources, storage, storage_endurance, summarize
+from settlement import storage_control, storage_error, copy_resources, lifecycle, resources, storage, storage_endurance, summarize
 
 
 TRACE = """[VFS-N1J] authenticated Registration { owner: EndpointOwner { endpoint: 1, pid: 3, incarnation: 50, address_space_generation: 25 }, epoch: 1 }
@@ -258,3 +259,29 @@ class StorageErrorTests(unittest.TestCase):
                          ("1 5 0 512", "1 5 0 513")):
             with self.subTest(old=old), self.assertRaises(ValueError):
                 storage_error("\n".join(lines).replace(old, new).splitlines())
+
+
+class StorageControlTests(unittest.TestCase):
+    @staticmethod
+    def control():
+        evidence = Path(__file__).resolve().parents[2] / "docs/architecture/storage-error-01-evidence"
+        rows = (evidence / "cold5-serial.txt").read_text().splitlines()
+        return [row.split(":", 1)[1] for row in rows if row.partition(":")[0].isdigit()]
+
+    def test_clean_explicit_pair(self):
+        lines = self.control()
+        result = storage_control(lines)
+        self.assertEqual([(c["op"], c["raw"]) for c in result["joined"]], [(26, 0), (38, 0)])
+        self.assertEqual(result["resources"]["remaining"], 383)
+        with self.assertRaises(ValueError):
+            storage(lines)
+
+    def test_no_credit_for_missing_or_failed_completion(self):
+        lines = self.control()
+        for prefix in ("[SE] begin 1 92 ", "[SC] device 2 ", "[SC] return 3 ", "[SC] device 4 ",
+                       "[VFS-N1O] released", "[SE] raw=", "[TTY]  exit: storagectl unmount"):
+            i = next(i for i, line in enumerate(lines) if line.startswith(prefix))
+            with self.subTest(prefix=prefix), self.assertRaises(ValueError):
+                storage_control(lines[:i] + lines[i + 1:])
+        with self.assertRaises(ValueError):
+            storage_control(lines + ["[VFS-BLOCK] failure op=Flush"])

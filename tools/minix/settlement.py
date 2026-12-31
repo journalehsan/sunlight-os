@@ -485,7 +485,7 @@ def lifecycle(lines):
     return events
 
 
-def storage(lines):
+def storage(lines, *, copied=False):
     """Single registration, serialized non-USB VFS. Never infer from QMP totals."""
     registration, = [line for line in lines if line.startswith("[VFS-N1J] authenticated ")]
     epoch = int(registration.split("epoch: ")[1].split()[0])
@@ -577,7 +577,48 @@ def storage(lines):
         raise ValueError("no correlated completions")
     return dict(epoch=epoch, queue=queue, device=events, joined=joined,
                 operations=Counter(r["op"] for r in joined), serial_bytes=size,
-                resources=resources(lines))
+                resources=resources(lines, copied=copied))
+
+
+def storage_control(lines):
+    """Cold KEEP fixture with two expected-error clients observing success."""
+    result = storage(lines, copied=True)
+    events = result["device"]
+    calls = result["joined"]
+    if ([event["op"] for event in events] != [259] * 4
+            or [(call["op"], call["final"]) for call in calls] != [(26, 2), (38, 3)]
+            or result["resources"]["ordinary_detaches"] != 1
+            or any(line.startswith("[VFS-BLOCK] failure") for line in lines)):
+        raise ValueError("unexpected clean barrier sequence")
+
+    def unique(prefix):
+        index, = [i for i, line in enumerate(lines, 1) if line.startswith(prefix)]
+        if prefix.startswith("[TTY]") and lines[index - 1] != prefix:
+            raise ValueError("unexpected client exit")
+        return index
+
+    raw = [i for i, line in enumerate(lines, 1) if line.startswith("[SE] raw=")]
+    if len(raw) != 2 or any(lines[i - 1] != "[SE] raw=0 unchanged=true" for i in raw):
+        raise ValueError("missing successful application result")
+    previous = unique("[TTY]  exit: storagectl minix 4 check -> 0")
+    if not events[0]["returned"] < unique("[MINIX] verified keep bytes=18 ") < previous:
+        raise ValueError("missing cold readback")
+    for call, mode, index in zip(calls, ("errsync", "errdir"), raw):
+        exit_line = unique(f"[TTY]  exit: storagectl minix 4 {mode} -> 1")
+        admit, fs, _, take = call["lines"]
+        event = events[call["final"] - 1]
+        begin = unique(f"[SE] begin {result['epoch']} {call['id']} {call['op']} ")
+        if not (previous < admit < begin < event["line"] < event["returned"] < fs
+                < take < index < exit_line):
+            raise ValueError("misordered application result")
+        call.update(raw=0, raw_line=index)
+        previous = exit_line
+    if not (previous < unique("[MINIX-CENSUS] before barrier ") < events[-1]["line"]
+            < events[-1]["returned"] < unique("[VFS-N1O] settled lease=1 ")
+            < unique("[VFS-N1O] released lease=1") < unique("[MINIX-CENSUS] post-release ")
+            < unique("[TTY]  exit: storagectl unmount 9223372041149743107 -> 0")):
+        raise ValueError("unverified clean withdrawal")
+    return result
 
 
 def storage_error(lines):
@@ -767,6 +808,7 @@ def main():
     parser.add_argument("--samples", type=Path, help="paired --storage endurance QMP JSONL")
     mode = parser.add_mutually_exclusive_group()
     for flag, handler in (
+        ("--storage-control", storage_control),
         ("--releases", releases), ("--terminal", terminal), ("--series", series),
         ("--storage", storage), ("--storage-error", storage_error), ("--desktop", desktop), ("--resources", resources),
         ("--copy-resources", copy_resources), ("--lifecycle", lifecycle),
@@ -778,7 +820,7 @@ def main():
     payload = version["installed"]
     if not payload or version["running"] != payload or version["expected"] != payload:
         raise ValueError("unverified installed build")
-    if args.handler in (lifecycle, storage, storage_error, copy_resources):
+    if args.handler in (lifecycle, storage, storage_control, storage_error, copy_resources):
         limit = 8 * 1024 * 1024
         with args.serial.open("rb") as stream:
             data = stream.read(limit + 1)
