@@ -419,6 +419,64 @@ def resources(lines):
                 records=len(samples), serial_bytes=sum(len(line) + 1 for line in samples))
 
 
+def lifecycle(lines):
+    """Audit the bounded killone series on the first lease of a clean boot."""
+    events = summarize(lines)
+    if (events["unverified_retirements"] or events["unverified_signal_exits"]
+            or not 1 <= events["verified_child_exits"] <= 12
+            or events["phases"].get("unsettled")):
+        raise ValueError("incomplete or oversized child series")
+
+    def unique(prefix):
+        number, = [i for i, line in enumerate(lines, 1) if line.startswith(prefix)]
+        return number
+
+    registration = unique("[VFS-N1J] authenticated ")
+    match = re.fullmatch(
+        r"\[VFS-N1J\] authenticated Registration \{ owner: EndpointOwner \{ endpoint: (\d+), "
+        r"pid: (\d+), incarnation: (\d+), address_space_generation: (\d+) \}, epoch: (\d+) \}",
+        lines[registration - 1])
+    if not match:
+        raise ValueError("malformed registration")
+    owner = dict(zip(("endpoint", "pid", "incarnation", "address_space_generation", "epoch"),
+                     map(int, match.groups())))
+    accounting = resources(lines)
+    receipts = [(i, line) for i, line in enumerate(lines, 1) if line.startswith((
+        "[VFS-C2J1A-NATIVE] acquired ", "[VFS-N1O] settled lease=", "[VFS-N1O] released lease="))]
+    if len(receipts) != 3 * accounting["releases"]:
+        raise ValueError("incomplete lease series")
+    for offset in range(0, len(receipts), 3):
+        lease = offset // 3 + 1
+        (_, acquire), (_, drain), (_, release) = receipts[offset:offset + 3]
+        if (acquire != f"[VFS-C2J1A-NATIVE] acquired parent=3 source=4 start=2048 blocks=16384 "
+                       f"lease={lease} epoch={owner['epoch']}"
+                or not drain.startswith(f"[VFS-N1O] settled lease={lease} ")
+                or release != f"[VFS-N1O] released lease={lease}"):
+            raise ValueError("out-of-order lease or registration mismatch")
+    acquired, drained, released = (number for number, _ in receipts[:3])
+    census = next((i for i, line in enumerate(lines, 1)
+                   if line.startswith("[MINIX-CENSUS] inventory=false ")), 0)
+    shutdown = unique("[VFS-SHUTDOWN] settlement confirmed before ACPI S5")
+    if not registration < acquired < drained < released < census < shutdown:
+        raise ValueError("out-of-order lease settlement")
+
+    previous = acquired
+    reaps = []
+    for pid, _, _, _, _, retire, terminal, reply, verified in events["rows"]:
+        # Reaping and parent verification have only PID. Reject ambiguous reuse.
+        reap = unique(f"[SCHED] process_reaped pid={pid} ")
+        if not (previous < (retire or terminal) <= terminal < reap < verified < drained):
+            raise ValueError("ambiguous child interval")
+        if reply is not None and not retire < reply < drained:
+            raise ValueError("reply outside lease")
+        reaps.append(dict(pid=pid, line=reap, reply_after_reap=reply > reap if reply else None))
+        previous = verified
+    events.update(registration_context=owner, reaps=reaps, lease_lines=dict(
+        acquired=acquired, drained=drained, released=released, census=census, shutdown=shutdown),
+        resources=accounting)
+    return events
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("serial", type=Path)
@@ -426,7 +484,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     for flag, handler in (
         ("--releases", releases), ("--terminal", terminal), ("--series", series),
-        ("--desktop", desktop), ("--resources", resources),
+        ("--desktop", desktop), ("--resources", resources), ("--lifecycle", lifecycle),
     ):
         mode.add_argument(flag, dest="handler", action="store_const", const=handler)
     parser.set_defaults(handler=summarize)
@@ -435,7 +493,14 @@ def main():
     payload = version["installed"]
     if not payload or version["running"] != payload or version["expected"] != payload:
         raise ValueError("unverified installed build")
-    data = args.serial.read_bytes()
+    if args.handler is lifecycle:
+        limit = 8 * 1024 * 1024
+        with args.serial.open("rb") as stream:
+            data = stream.read(limit + 1)
+        if len(data) > limit or data.count(b"\n") > 100_000:
+            raise ValueError("oversized lifecycle trace")
+    else:
+        data = args.serial.read_bytes()
     lines = data.decode(errors="replace").splitlines()
     markers = [line for line in lines if line.startswith(("[DEV-BUILD]", "[DEV-RESOURCES]"))]
     if len(markers) != 2 or not all(

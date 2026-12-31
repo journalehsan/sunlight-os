@@ -1,0 +1,95 @@
+"""Offline regression tests for the installed killone receipt join."""
+import unittest
+
+from settlement import lifecycle, summarize
+
+
+TRACE = """[VFS-N1J] authenticated Registration { owner: EndpointOwner { endpoint: 1, pid: 3, incarnation: 50, address_space_generation: 25 }, epoch: 1 }
+[VFS-ACCT] ready=0 files=0/0 mounts=2 budget=384
+[VFS-C2J1A-NATIVE] acquired parent=3 source=4 start=2048 blocks=16384 lease=1 epoch=1
+[MINIX-SYNC] retire pid=60 incarnation=109 id=243 dispatched=true replied=false
+[NATIVE-GROUP] terminal pid=60 incarnation=109 vm=136 code=137 reason=signal(SIGKILL)
+[SCHED] process_reaped pid=60 name='storagectl'
+[MINIX-SYNC] settled pid=60 incarnation=109 id=243 errno=0
+[MINIX] interrupted child=60 status=137 data_verified
+[MINIX-CENSUS] rows=0 descriptions=0
+[MINIX-CENSUS] pre-release id=3 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=2015
+[MINIX-CENSUS] opens id=3 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+[VFS-N1O] settled lease=1 pending=0 mapping_users=0 retained_bytes=20480
+[VFS-N1O] released lease=1
+[MINIX-CENSUS] post-release id=3 shutdown=false global_handles=4 heap=1000
+[MINIX-CENSUS] after barrier id=3 Some(Diagnostics { fenced: false, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[VFS-ACCT] storage=0 heap=2015->1000 files=0/0 mounts=2 budget=383
+[MINIX-CENSUS] inventory=false owner_fds=114 worker_fds=0 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before ACPI S5"""
+
+
+class LifecycleTests(unittest.TestCase):
+    def test_detached(self):
+        result = lifecycle(TRACE.splitlines())
+        self.assertEqual(result["phases"], {"detached_then_completed": 1})
+        self.assertTrue(result["reaps"][0]["reply_after_reap"])
+        self.assertEqual(result["resources"]["remaining"], 383)
+
+    def test_error(self):
+        result = lifecycle(TRACE.replace("errno=0", "errno=5").splitlines())
+        self.assertEqual(result["phases"], {"detached_error": 1})
+
+    def test_retirement_classification(self):
+        for bits, phase in [("false replied=false", "cancelled_before_dispatch"),
+                            ("true replied=true", "already_terminal")]:
+            lines = TRACE.replace("true replied=false", bits).splitlines()
+            del lines[6]
+            self.assertEqual(lifecycle(lines)["phases"], {phase: 1})
+
+    def test_generation_and_identity(self):
+        for change in ("pid=60 incarnation=109 id=244", "pid=60 incarnation=110 id=243", "pid=61 incarnation=109 id=243"):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                lifecycle(TRACE.replace("settled pid=60 incarnation=109 id=243",
+                                        "settled " + change).splitlines())
+        with self.assertRaises(ValueError):
+            lifecycle(TRACE.replace("lease=1 epoch=1", "lease=1 epoch=2").splitlines())
+
+    def test_duplicate_or_missing(self):
+        lines = TRACE.splitlines()
+        for index in (0, 3, 4, 5, 6, 7, 11, 12, 16, 19):
+            with self.subTest(index=index), self.assertRaises(ValueError):
+                lifecycle(lines + [lines[index]])
+            with self.subTest(index=index), self.assertRaises(ValueError):
+                lifecycle(lines[:index] + lines[index + 1:])
+
+    def test_unsettled(self):
+        for field in ("refs", "closes", "detached", "file_slots", "pending"):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                lifecycle(TRACE.replace(field + "=0", field + "=1").splitlines())
+
+    def test_disabled(self):
+        self.assertFalse(summarize([])["rows"])
+        with self.assertRaises(ValueError):
+            lifecycle([])
+
+    def test_series_limit(self):
+        events = "\n".join(TRACE.splitlines()[3:8])
+        series = "\n".join(events.replace("pid=60", f"pid={pid}")
+                           .replace("child=60", f"child={pid}").replace("id=243", f"id={pid+200}")
+                           for pid in range(60, 73))
+        with self.assertRaisesRegex(ValueError, "oversized"):
+            lifecycle(TRACE.replace(events, series).splitlines())
+
+    def test_interleaved_replies_match_exact_request(self):
+        a = TRACE.splitlines()[3:8]
+        b = [line.replace("pid=60", "pid=61").replace("child=60", "child=61")
+             .replace("id=243", "id=244").replace("errno=0", "errno=5") for line in a]
+        lines = a[:3] + b[:3] + [b[3], a[3], a[4], b[4]]
+        self.assertEqual([row[4] for row in summarize(lines)["rows"]], [0, 5])
+        with self.assertRaises(ValueError):
+            summarize([line.replace("id=244", "id=243") for line in lines])
+
+    def test_receipt_order(self):
+        for left, right in ((5, 7), (11, 12), (12, 16)):
+            lines = TRACE.splitlines()
+            lines[left], lines[right] = lines[right], lines[left]
+            with self.subTest(left=left), self.assertRaises(ValueError):
+                lifecycle(lines)
