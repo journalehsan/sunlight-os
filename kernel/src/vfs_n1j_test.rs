@@ -614,6 +614,23 @@ pub(crate) fn storage_reply(
     else { return errno != 0 };
     let retained = cfg!(feature = "vfs_c1e2_test") && errno == 0;
     let snapshot = test.probe.authority.snapshot();
+    // A terminal mount barrier failure retires the command, not the lease.
+    // Accept only the exact error receipt. Consumption below drops the
+    // preparation reservation while active and the authority fence continue
+    // to exclude new acquisitions. Never grant a publication cookie here.
+    #[cfg(feature = "vfs_c2j3a_candidate")]
+    let failed_barrier = errno == 5 && generation == 0
+        && !reservation.ready && !reservation.received
+        && binding.committed_generation.is_none()
+        && matches_generation(binding, reservation.generation)
+        && snapshot.lease.as_ref() == binding.active.as_ref()
+        && snapshot.status == Status::Fenced(Fence::AmbiguousFlush)
+        && snapshot.outstanding == 0 && snapshot.retained_data == 0 && !snapshot.flush_pending
+        && transport_idle && test.probe.device.is_some()
+        && reservation.media == test.media
+        && crate::storage::DEVICES.lock().resolve_extent(source) == Some((test.physical, test.source));
+    #[cfg(not(feature = "vfs_c2j3a_candidate"))]
+    let failed_barrier = false;
     let ownership_valid = if retained {
         #[cfg(feature = "vfs_c1e2_test")]
         if !reservation.ready || !transport_idle
@@ -624,7 +641,7 @@ pub(crate) fn storage_reply(
             && snapshot.status == Status::Active
             && snapshot.outstanding == 0 && snapshot.retained_data == 0 && !snapshot.flush_pending
     } else {
-        binding.active.is_none() && snapshot.status == Status::Vacant
+        failed_barrier || (binding.active.is_none() && snapshot.status == Status::Vacant)
     };
     if reservation.cancelled || reservation.caller != caller || reservation.source != source
         || !ownership_valid || binding.settled.is_some()
