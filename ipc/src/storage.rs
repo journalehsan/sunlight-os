@@ -255,6 +255,13 @@ mod tests {
         assert_eq!(local_mount_id(7, 2), None);
         assert_ne!(service_mount_id(7, 10), Some(old));
         assert_eq!(service_mount_id(1 << 31, 2), None);
+        let last = u64::from(u32::MAX);
+        for id in [512, 513, last] {
+            let token = service_mount_id(7, id).unwrap();
+            assert_eq!(local_mount_id(7, token), Some(id));
+            assert_eq!(local_mount_id(8, token), None);
+        }
+        assert_eq!(service_mount_id(7, last + 1), None);
     }
     #[test]
     fn only_explicit_inventory_operations_are_public() {

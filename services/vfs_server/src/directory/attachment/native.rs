@@ -1290,7 +1290,8 @@ impl RetainedStorage {
                                 log("[BOOT-FAILURE] rejected before committed insertion");
                                 return Err(Error::Stale);
                             }
-                            service_mount_id(registration.epoch, 256).ok_or(Error::Stale)?;
+                            service_mount_id(registration.epoch, u64::from(u32::MAX))
+                                .ok_or(Error::Stale)?;
                             if call(0x10b, 0, 0, lease.0) != 0 {
                                 return Err(Error::Stale);
                             }

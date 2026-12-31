@@ -92,7 +92,7 @@ struct State {
 
 #[derive(Clone, Copy)]
 struct OpenMeta {
-    handle: u32,
+    handle: u64,
     len: usize,
     path: [u8; MAX_PATH_BYTES],
 }
@@ -1214,7 +1214,7 @@ fn handle_request(state: &mut State, msg: IpcMsg) -> IpcMsg {
             if requested > 4096 || offset.checked_add(requested).is_none() {
                 return error_reply(FsError::Io);
             }
-            read_handle(state, FileHandle(raw_handle), offset, requested)
+            read_handle(state, FileHandle(raw_handle.into()), offset, requested)
         }
         VfsMsg::WRITE => {
             let Ok(raw_handle) = u32::try_from(msg.words[0]) else {
@@ -1227,10 +1227,10 @@ fn handle_request(state: &mut State, msg: IpcMsg) -> IpcMsg {
             if offset.checked_add(data.len()).is_none() {
                 return error_reply(FsError::Io);
             }
-            write_handle(state, FileHandle(raw_handle), offset, &data)
+            write_handle(state, FileHandle(raw_handle.into()), offset, &data)
         }
         VfsMsg::CLOSE => match u32::try_from(msg.words[0]) {
-            Ok(handle) => close_handle(state, FileHandle(handle)),
+            Ok(handle) => close_handle(state, FileHandle(handle.into())),
             Err(_) => error_reply(FsError::BadHandle),
         },
         VfsMsg::STAT => match decoded_path(&msg.words) {
@@ -1238,7 +1238,7 @@ fn handle_request(state: &mut State, msg: IpcMsg) -> IpcMsg {
             None => error_reply(FsError::InvalidPath),
         },
         VfsMsg::FSTAT => match u32::try_from(msg.words[0]) {
-            Ok(handle) => fstat_handle(state, FileHandle(handle)),
+            Ok(handle) => fstat_handle(state, FileHandle(handle.into())),
             Err(_) => error_reply(FsError::BadHandle),
         },
         VfsMsg::MKDIR => match decoded_path(&msg.words) {
@@ -2064,7 +2064,7 @@ fn run_phase30_tests(state: &mut State, ep: sunlight_ipc::EndpointId) {
     debug_log("[VFS]  Test open /etc/motd");
     let open_reply = handle_request(state, path_msg(VfsMsg::OPEN, "/etc/motd"));
     let motd = if open_reply.label == VfsMsg::REPLY && open_reply.words[0] == STATUS_OK {
-        FileHandle(open_reply.words[1] as u32)
+        FileHandle(open_reply.words[1])
     } else {
         return;
     };
@@ -2121,7 +2121,7 @@ fn run_phase30_tests(state: &mut State, ep: sunlight_ipc::EndpointId) {
     if localtime.label != VfsMsg::REPLY || localtime.words[0] != STATUS_OK {
         return;
     }
-    let localtime_handle = FileHandle(localtime.words[1] as u32);
+    let localtime_handle = FileHandle(localtime.words[1]);
     let localtime_write = handle_request(
         state,
         write_msg(localtime_handle, 0, b"{\"id\":\"UTC\",\"di"),
@@ -2138,7 +2138,7 @@ fn run_phase30_tests(state: &mut State, ep: sunlight_ipc::EndpointId) {
     if motd_write_open.label != VfsMsg::REPLY || motd_write_open.words[0] != STATUS_OK {
         return;
     }
-    let motd_write_handle = FileHandle(motd_write_open.words[1] as u32);
+    let motd_write_handle = FileHandle(motd_write_open.words[1]);
     let denied_write = handle_request(state, write_msg(motd_write_handle, 0, b"X"));
     let _ = handle_request(
         state,
@@ -2258,7 +2258,7 @@ fn run_shm_tests(state: &mut State) {
     if open_reply.label != VfsMsg::REPLY || open_reply.words[0] != STATUS_OK {
         return;
     }
-    let h = FileHandle(open_reply.words[1] as u32);
+    let h = FileHandle(open_reply.words[1]);
 
     let read_req = IpcMsg::with_label(VfsMsg::READ)
         .word(0, h.0 as u64)
@@ -2335,11 +2335,11 @@ fn open_path_for_handle(state: &State, handle: FileHandle) -> Option<&str> {
 }
 
 fn pack_handle(mount: u32, local: FileHandle) -> FileHandle {
-    FileHandle((mount << 28) | (local.0 & 0x0FFF_FFFF))
+    FileHandle(u64::from(mount << 28) | (local.0 & 0x0FFF_FFFF))
 }
 
 fn unpack_handle(handle: FileHandle) -> (u32, FileHandle) {
-    let mount = handle.0 >> 28;
+    let mount = (handle.0 >> 28) as u32;
     let local = handle.0 & 0x0FFF_FFFF;
     (mount, FileHandle(local))
 }

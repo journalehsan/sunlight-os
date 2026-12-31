@@ -23,30 +23,34 @@ pub const FAT_MAX_HANDLES: usize = 16;
 
 // Open handles are private backend capabilities, not indexes that callers may
 // safely retain after close.  Keep the slot in the low bits and tag each new
-// incarnation with a generation. The kernel fd table reserves two high bits
-// for handle kind. VFS uses 9 mount-incarnation bits, 16 generation
-// bits and 5 zero-based slot bits. Generation zero already excludes handle 0.
+// incarnation with a generation. Preserve the original low word, including
+// its two reserved kind bits. The upper word extends the private mount tag.
+// Copied IPC exports service tokens, never this packed handle. Generation zero already excludes handle 0.
 pub const HANDLE_SLOT_BITS: u32 = 5;
 const LOCAL_BITS: u32 = HANDLE_SLOT_BITS + 16;
-const LOCAL_MASK: u32 = (1 << LOCAL_BITS) - 1;
-const MAX_MOUNT_TAG: u16 = (1 << (30 - LOCAL_BITS)) - 1;
+const LOCAL_MASK: u64 = (1 << LOCAL_BITS) - 1;
+const LOW_TAG_BITS: u32 = 30 - LOCAL_BITS;
+const LOW_TAG_MASK: u64 = (1 << LOW_TAG_BITS) - 1;
+// StorageCtl reserves zero and carries tag + 1 in the low 32 bits.
+const MAX_MOUNT_TAG: u64 = u32::MAX as u64 - 1;
 const _: () = assert!(crate::ramfs::RAMFS_MAX_HANDLES <= 1 << HANDLE_SLOT_BITS);
 const _: () = assert!(FAT_MAX_HANDLES <= 1 << HANDLE_SLOT_BITS);
 const HANDLE_SLOT_MASK: u32 = (1 << HANDLE_SLOT_BITS) - 1;
 pub(crate) const HANDLE_GENERATION_MAX: u32 = u16::MAX as u32;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct FileHandle(pub u32);
+pub struct FileHandle(pub u64);
 
 pub(crate) fn make_local_handle(slot: usize, generation: u32) -> FileHandle {
     debug_assert!(slot <= HANDLE_SLOT_MASK as usize);
     debug_assert!((1..=HANDLE_GENERATION_MAX).contains(&generation));
-    FileHandle((generation << HANDLE_SLOT_BITS) | slot as u32)
+    FileHandle(u64::from((generation << HANDLE_SLOT_BITS) | slot as u32))
 }
 
 pub(crate) fn split_local_handle(handle: FileHandle) -> Result<(usize, u32), FsError> {
-    let slot = handle.0 & HANDLE_SLOT_MASK;
-    let generation = handle.0 >> HANDLE_SLOT_BITS;
+    let raw = u32::try_from(handle.0).map_err(|_| FsError::BadHandle)?;
+    let slot = raw & HANDLE_SLOT_MASK;
+    let generation = raw >> HANDLE_SLOT_BITS;
     if generation == 0 || generation > HANDLE_GENERATION_MAX {
         return Err(FsError::BadHandle);
     }
@@ -1338,7 +1342,7 @@ impl<D: BlockDevice> FileSystem for FsNode<D> {
 pub struct Mount<D: BlockDevice = NullDevice> {
     path: String,
     fs: FsNode<D>,
-    tag: u16,
+    tag: u32,
     source: u64,
     protected: bool,
     open_handles: usize,
@@ -1366,9 +1370,8 @@ pub struct Vfs<D: BlockDevice = NullDevice> {
     downloads_authority: DownloadsAuthority,
     #[cfg(any(not(target_os = "none"), feature = "attachment-transactions"))]
     topology_revision: u64,
-    // Nine mount bits: 3 slot bits and 6 incarnation bits. Retire a slot
-    // instead of wrapping; closed handles must never alias a remounted volume.
-    next_tags: [u16; MAX_MOUNTS],
+    // One stride beyond the last valid tag is an exhausted slot.
+    next_tags: [u64; MAX_MOUNTS],
 }
 
 impl<D: BlockDevice> Vfs<D> {
@@ -1394,7 +1397,7 @@ impl<D: BlockDevice> Vfs<D> {
                     names += fs.name_capacity();
                 }
             } else if next <= MAX_MOUNT_TAG {
-                available += 1 + usize::from(MAX_MOUNT_TAG - next) / MAX_MOUNTS;
+                available += 1 + (MAX_MOUNT_TAG - next) as usize / MAX_MOUNTS;
             }
         }
         (self.count, available, names)
@@ -1534,7 +1537,7 @@ impl<D: BlockDevice> Vfs<D> {
             .enumerate()
             .position(|(i, m)| m.is_none() && self.next_tags[i] <= MAX_MOUNT_TAG)
             .ok_or(FsError::TooManyOpenFiles)?;
-        let tag = self.next_tags[slot];
+        let tag = self.next_tags[slot] as u32;
         let mut mount_path = String::new();
         mount_path
             .try_reserve_exact(path.len())
@@ -1542,7 +1545,7 @@ impl<D: BlockDevice> Vfs<D> {
         mount_path.push_str(path);
         #[cfg(any(not(target_os = "none"), feature = "attachment-transactions"))]
         self.advance_topology()?;
-        self.next_tags[slot] += MAX_MOUNTS as u16;
+        self.next_tags[slot] += MAX_MOUNTS as u64;
         self.mounts[slot] = Some(Mount {
             path: mount_path,
             fs: backend(),
@@ -1832,7 +1835,7 @@ impl<D: BlockDevice> Vfs<D> {
             .open(local_path)?;
         let mount = self.mounts[mount_idx].as_mut().ok_or(FsError::BadHandle)?;
         mount.open_handles += 1;
-        Ok(pack_handle(mount.tag as usize, handle))
+        Ok(pack_handle(mount.tag, handle))
     }
 
     pub fn create_file(
@@ -1850,7 +1853,7 @@ impl<D: BlockDevice> Vfs<D> {
             .create_file(local_path, uid, gid, mode)?;
         let mount = self.mounts[mount_idx].as_mut().ok_or(FsError::BadHandle)?;
         mount.open_handles += 1;
-        Ok(pack_handle(mount.tag as usize, handle))
+        Ok(pack_handle(mount.tag, handle))
     }
 
     /// Exclusively create a file on the destination mount.
@@ -1869,7 +1872,7 @@ impl<D: BlockDevice> Vfs<D> {
             .create_file_exclusive(local_path, uid, gid, mode)?;
         let mount = self.mounts[mount_idx].as_mut().ok_or(FsError::BadHandle)?;
         mount.open_handles += 1;
-        Ok(pack_handle(mount.tag as usize, handle))
+        Ok(pack_handle(mount.tag, handle))
     }
 
     /// Exclusively create a private regular file after validating the parent
@@ -2213,7 +2216,7 @@ impl<D: BlockDevice> Vfs<D> {
             FsNode::Ram(fs) => {
                 let retained = fs.retain_sealed_file_range(local_handle, offset, length)?;
                 mount.open_handles += 1;
-                Ok(pack_handle(mount.tag as usize, retained))
+                Ok(pack_handle(mount.tag, retained))
             }
             FsNode::Fat(_) | FsNode::Minix(_) => Err(FsError::Unsupported),
         }
@@ -2359,11 +2362,14 @@ impl<D: BlockDevice> Vfs<D> {
     }
 
     fn unpack_handle(&self, handle: FileHandle) -> Result<(usize, FileHandle), FsError> {
-        let tag = (handle.0 >> LOCAL_BITS) as u16;
+        if handle.0 & (3 << 30) != 0 {
+            return Err(FsError::BadHandle);
+        }
+        let tag = ((handle.0 >> 32) << LOW_TAG_BITS) | ((handle.0 >> LOCAL_BITS) & LOW_TAG_MASK);
         let index = (tag as usize) % MAX_MOUNTS;
         let local = handle.0 & LOCAL_MASK;
         let mount = self.mounts[index].as_ref().ok_or(FsError::BadHandle)?;
-        if local == 0 || mount.tag != tag {
+        if local == 0 || u64::from(mount.tag) != tag {
             return Err(FsError::BadHandle);
         }
         Ok((index, FileHandle(local)))
@@ -2451,8 +2457,10 @@ impl<D: BlockDevice> Default for Vfs<D> {
     }
 }
 
-fn pack_handle(mount_idx: usize, local: FileHandle) -> FileHandle {
-    FileHandle(((mount_idx as u32) << LOCAL_BITS) | (local.0 & LOCAL_MASK))
+fn pack_handle(tag: u32, local: FileHandle) -> FileHandle {
+    let tag = u64::from(tag);
+    let extension = (tag >> LOW_TAG_BITS) << 32;
+    FileHandle(extension | ((tag & LOW_TAG_MASK) << LOCAL_BITS) | (local.0 & LOCAL_MASK))
 }
 
 #[cfg(test)]
