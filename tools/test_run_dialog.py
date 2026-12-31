@@ -54,11 +54,13 @@ class Guest:
         opaque = [(dx, dy, sprite.getpixel((dx, dy))[:3])
                   for dy in range(sprite.height) for dx in range(sprite.width)
                   if sprite.getpixel((dx, dy))[3] == 255]
-        anchor_x, anchor_y, color = next(pixel for pixel in opaque if pixel[2] == (36, 41, 52))
+        anchor_x, anchor_y, color = next(pixel for pixel in opaque if pixel[2] != (0, 0, 0))
 
         def pointer():
-            self.shot("pointer-sample")
-            with Image.open(self.directory / "pointer-sample.png") as image:
+            # Raw QMP frames avoid PNG compression on each steering step.
+            sample = self.directory / "pointer-sample.ppm"
+            self.qmp("screendump", filename=str(sample))
+            with Image.open(sample) as image:
                 frame = image.convert("RGB")
             pixels = frame.tobytes()
             position = pixels.find(bytes(color))
@@ -66,22 +68,31 @@ class Guest:
                 index = position // 3
                 left = index % screen[0] - anchor_x
                 top = index // screen[0] - anchor_y
-                if (position % 3 == 0 and 0 <= left < screen[0] - sprite.width
-                        and 0 <= top < screen[1] - sprite.height
+                if (position % 3 == 0 and 0 <= left <= screen[0] - sprite.width
+                        and 0 <= top <= screen[1] - sprite.height
                         and all(frame.getpixel((left + dx, top + dy)) == rgb for dx, dy, rgb in opaque)):
                     return left + 3, top + 2
                 position = pixels.find(bytes(color), position + 1)
             raise RuntimeError("The native pointer sprite was not found")
 
-        for _ in range(24):
+        for _ in range(80):
             old_x, old_y = pointer()
             delta_x, delta_y = x - old_x, y - old_y
             if max(abs(delta_x), abs(delta_y)) <= 4:
                 break
             dx = max(-12, min(12, round(delta_x / 3)))
             dy = max(-12, min(12, round(delta_y / 3)))
-            monitor(f"mouse_move {dx} {dy}")
-            time.sleep(0.1)
+            steps = min(12, max(1, max(abs(delta_x), abs(delta_y)) // 32))
+            # Avoid overshooting the short axis on long diagonal moves.
+            if steps > 1:
+                if abs(delta_x) < 24 * steps:
+                    dx = 0
+                if abs(delta_y) < 24 * steps:
+                    dy = 0
+            for _ in range(steps):
+                monitor(f"mouse_move {dx} {dy}")
+                time.sleep(0.035)
+            time.sleep(0.08)
         else:
             raise RuntimeError(f"Pointer did not reach ({x}, {y})")
         monitor("mouse_button 1")
