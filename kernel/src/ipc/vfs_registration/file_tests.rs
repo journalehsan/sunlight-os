@@ -72,7 +72,13 @@ fn final_exit_waits_for_accepted_sync_before_retiring_files() {
     runtime.publish_file(identity, FileOperation::Sync { token: 119, allow_volatile: false }, None, &mut sched).unwrap();
     let mut frame = [0; api::FRAME_BYTES];
     let id = runtime.next_file(reg, &mut frame).unwrap().unwrap();
+    let pending = runtime.file_publications.iter().flatten().next().unwrap();
+    assert!(pending.dispatched && !pending.detached && !pending.close_obligation());
     runtime.retire_process(identity.caller);
+    let mut pending = runtime.file_publications.iter().flatten();
+    let sync = pending.next().unwrap();
+    assert!(sync.detached && !sync.replied && !sync.close_obligation());
+    assert!(pending.next().is_none());
     assert_eq!(runtime.next_control(reg), Ok(None));
     let reply = reply_frame(identity, id, api::SYNC, 0, 0, &[]);
     runtime.reply_file(reg, &reply, &mut sched).unwrap();
@@ -89,6 +95,10 @@ fn undelivered_close_survives_issuer_exit_once() {
     sched.processes[0].exiting = true;
     runtime.retire_process(identity.caller);
     runtime.retire_process(identity.caller);
+    let mut obligations = runtime.file_publications.iter().flatten()
+        .filter(|p| p.close_obligation() && !p.replied);
+    assert_eq!(obligations.next().unwrap().token, 119);
+    assert!(obligations.next().is_none());
     let mut frame = [0; api::FRAME_BYTES];
     let id = runtime.next_file(registration, &mut frame).unwrap().unwrap();
     let close = api::Request::decode(&frame).unwrap();

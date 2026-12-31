@@ -332,12 +332,102 @@ def desktop(lines):
     return dict(baseline=baseline, theme_names=mkdir, cycles=sessions)
 
 
+def resources(lines):
+    """Summarize clean accounting fixture receipts, including mounted shutdown."""
+    ready, = [line for line in lines if line.startswith("[VFS-ACCT] ready=")]
+    if not ready.endswith(" mounts=2 budget=384"):
+        raise ValueError("unexpected initial mount topology")
+    controller = "[VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false " \
+                 "pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false " \
+                 "retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0"
+    for marker in (controller, "[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0",
+                   "[VFS-SHUTDOWN] settlement confirmed before ACPI S5"):
+        if lines.count(marker) != 1:
+            raise ValueError(f"unsettled shutdown: {marker}")
+    samples = [line for line in lines if line.startswith("[VFS-ACCT] ")]
+    snapshots = Counter(line.split(" ", 1)[1] for line in lines
+                        if line.startswith("[MINIX-CENSUS] inventory="))
+    releases = []
+    opened = []
+    mounted = []
+    barriers = []
+    shutdown = []
+    leases = []
+    heap = Counter()
+    budget = []
+    for line in lines:
+        if line.startswith("[MINIX-CENSUS] pre-release "):
+            match = re.fullmatch(
+                r"\[MINIX-CENSUS\] pre-release id=(\d+) shutdown=(true|false) "
+                r"usage=Ok\(\(0, 14, 14\)\) global_handles=4 heap=(\d+)", line)
+            if not match:
+                raise ValueError(line)
+            mounted.append((int(match[1]), int(match[3])))
+            shutdown.append(match[2] == "true")
+        if line.startswith("[MINIX-CENSUS] after barrier "):
+            if ("fenced: false" not in line
+                    or "orphans: 0, staged: 0, staged_payload_bytes: 0" not in line):
+                raise ValueError(line)
+            barriers.append(int(line.split("id=")[1].split()[0]))
+        if line.startswith("[MINIX-CENSUS] opens id="):
+            if not line.endswith("mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })"):
+                raise ValueError(line)
+            opened.append(int(line.split("id=")[1].split()[0]))
+        if line.startswith("[MINIX-CENSUS] post-release "):
+            match = re.fullmatch(r".* id=(\d+) shutdown=(?:true|false) global_handles=4 heap=(\d+)", line)
+            if not match:
+                raise ValueError(line)
+            if (len(mounted) != len(releases) + 1
+                    or mounted[-1] != (int(match[1]), int(match[2]) + 1015)
+                    or shutdown[-1] != ("shutdown=true" in line)):
+                raise ValueError(f"unmatched release: {line}")
+            releases.append(int(match[1]))
+            heap[match[2]] += 1
+        if line.startswith("[VFS-N1O] settled lease="):
+            if "pending=0 mapping_users=0 " not in line or not line.endswith(" retained_bytes=20480"):
+                raise ValueError(line)
+            leases.append(int(line.split("lease=")[1].split()[0]))
+        if line.startswith("[VFS-ACCT] storage="):
+            before, after = map(int, line.split("heap=")[1].split()[0].split("->"))
+            if after < before:
+                if before - after != 1015 or "files=0/0 mounts=2 " not in line:
+                    raise ValueError(line)
+                budget.append(int(line.split("budget=")[1]))
+    expected = [slot + 1 + 8 * turn for slot in range(2, 8) for turn in range(64)]
+    ordinary = len(releases) - sum(shutdown)
+    detaches = [line for line in lines if line.startswith("[MINIX-CENSUS] inventory=false ")]
+    if (len(detaches) != ordinary
+            or lines.count("[MINIX-CENSUS] rows=0 descriptions=0") != ordinary
+            or any("worker_fds=0 " not in row or not row.endswith(
+                "service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0")
+                for row in detaches)):
+        raise ValueError("unsettled detach")
+    if (not releases or releases != expected[:len(releases)] or releases != opened
+            or releases != barriers or len(mounted) != len(releases) or any(shutdown[:-1])
+            or leases != list(range(1, len(releases) + 1))
+            or budget != list(range(383, 383 - len(releases), -1))):
+        raise ValueError("inconsistent release, inode, lease or identity receipts")
+    if len(releases) == 384:
+        refusal, = [i for i, line in enumerate(lines) if line ==
+                    "[KV-PERSIST] reservation failed: Filesystem(TooManyOpenFiles)"]
+        if not any("post-release id=512 " in line for line in lines[:refusal]) or (
+                "[TTY]  exit: storagectl minix 4 cycles -> 1" not in lines[refusal:]):
+            raise ValueError("missing refusal after last identity")
+    return dict(releases=len(releases), ordinary_detaches=ordinary, last_id=releases[-1], remaining=384 - len(releases),
+                post_release_bytes=heap, inventory=snapshots, controller_bytes=20480,
+                sampled_files=Counter(line.split("files=")[1].split()[0] for line in samples),
+                records=len(samples), serial_bytes=sum(len(line) + 1 for line in samples))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("serial", type=Path)
     parser.add_argument("version", type=Path, help="installed dev.sh version JSON")
     mode = parser.add_mutually_exclusive_group()
-    for flag, handler in (("--releases", releases), ("--terminal", terminal), ("--series", series), ("--desktop", desktop)):
+    for flag, handler in (
+        ("--releases", releases), ("--terminal", terminal), ("--series", series),
+        ("--desktop", desktop), ("--resources", resources),
+    ):
         mode.add_argument(flag, dest="handler", action="store_const", const=handler)
     parser.set_defaults(handler=summarize)
     args = parser.parse_args()
