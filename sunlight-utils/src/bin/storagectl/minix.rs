@@ -6,6 +6,10 @@ const ROOT: &[u8] = b"/mnt/minix-test";
 const TEMP: &[u8] = b"/mnt/minix-test/scratch";
 const KEEP: &[u8] = b"/mnt/minix-test/keep.txt";
 fn mounted(source: u64) -> Result<u64, i64> {
+    mounted_at(source, ROOT)
+}
+
+fn mounted_at(source: u64, root: &[u8]) -> Result<u64, i64> {
     let mut record = [0; api::MOUNT_RECORD_SIZE];
     for index in 0..8 {
         if control(api::LIST_MOUNTS, index, record.as_mut_ptr() as u64)? == 0 {
@@ -13,8 +17,8 @@ fn mounted(source: u64) -> Result<u64, i64> {
         }
         if word(&record, 1) == source
             && word(&record, 2) == 0
-            && word(&record, 3) == ROOT.len() as u64
-            && record[32..32 + ROOT.len()] == *ROOT
+            && word(&record, 3) == root.len() as u64
+            && record[32..32 + root.len()] == *root
         {
             return Ok(word(&record, 0));
         }
@@ -121,6 +125,9 @@ fn exercise(count: usize) -> Result<(), Errno> {
     verify()
 }
 pub(super) fn run(source: u64, mode: &[u8]) -> Result<(), i64> {
+    if mode == b"fatcycles" && option_env!("SUNLIGHT_VFS_MOUNT_ID_TEST") == Some("1") {
+        return fat_cycles(source);
+    }
     if mode == b"denied" {
         return denied(source);
     }
@@ -1246,4 +1253,46 @@ fn mount_workload(source: u64, endurance: bool) -> Result<(), i64> {
             return Ok(());
         }
     }
+}
+
+fn fat_cycles(source: u64) -> Result<(), i64> {
+    let path = b"/mnt/fat";
+    let mut id = mounted_at(source, path)?;
+    let start = now();
+    for count in 1..=200 {
+        let mut entries = [DirEntry::zeroed(); 8];
+        let n = read_dir(path, &mut entries).map_err(|_| -5i64)?;
+        if !entries[..n]
+            .iter()
+            .any(|e| e.name_bytes().eq_ignore_ascii_case(b"KEEP.TXT"))
+        {
+            return Err(-2);
+        }
+        let fd = open(b"/mnt/fat/KEEP.TXT").map_err(|_| -5i64)?;
+        let mut data = [0; 32];
+        let expected = b"mount-id-fixture\n";
+        let valid = read(fd, &mut data) == Ok(expected.len())
+            && &data[..expected.len()] == expected
+            && fstat(fd).is_ok_and(|s| s.size == expected.len() as u64)
+            && control(api::UNMOUNT, id, 0) == Err(-16);
+        close(fd).map_err(|_| -5i64)?;
+        if !valid {
+            return Err(-5);
+        }
+        control(api::UNMOUNT, id, 0)?;
+        mount(source, path)?;
+        let next = mounted_at(source, path)?;
+        if id == next {
+            return Err(-5);
+        }
+        id = next;
+        if count % 25 == 0 {
+            diagnostic(format_args!(
+                "[MOUNT-ID] fat={count} mount={id} ms={}",
+                now() - start
+            ));
+        }
+    }
+    control(api::UNMOUNT, id, 0)?;
+    Ok(())
 }

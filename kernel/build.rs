@@ -751,6 +751,7 @@ fn main() {
             println!("cargo:rerun-if-env-changed=SUNLIGHT_MINIX_RW");
             println!("cargo:rerun-if-env-changed=SUNLIGHT_STORAGE_TRACE");
             println!("cargo:rerun-if-env-changed=SUNLIGHT_VFS_LIFECYCLE_TEST");
+            println!("cargo:rerun-if-env-changed=SUNLIGHT_VFS_MOUNT_ID_TEST");
             println!("cargo:rerun-if-env-changed=SUNLIGHT_MINIX_TEST_IMAGE");
             if let Some(image) = env::var_os("SUNLIGHT_MINIX_TEST_IMAGE") {
                 println!("cargo:rerun-if-changed={}", Path::new(&image).display());

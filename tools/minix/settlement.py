@@ -339,13 +339,27 @@ def copy_resources(lines):
     return resources(lines, copied=True)
 
 
+def registry_start(lines):
+    budget = 6 * (1 << 29) - 1
+    samples = [s for s in lines if s.startswith("[MOUNT-ID] tmpfs=")]
+    if not samples:
+        return budget, 3
+    sample, = samples
+    match = re.fullmatch(r"\[MOUNT-ID\] tmpfs=10000 ms=(\d+) busy=10000 peak=8 full=refused "
+                         r"reclaimed=1 retired=10007 heap=(\d+)/(\d+)/(\d+) handles=\d+", sample)
+    if not match or match[2] != match[4] or int(match[3]) <= int(match[2]):
+        raise ValueError("invalid tmpfs lifecycle")
+    # 10,000 single mounts, then each vacant slot once and slot two again.
+    return budget - 10007, 3 + 8 * 10002
+
+
 def resources(lines, *, copied=False):
     """Summarize clean accounting fixture receipts, including mounted shutdown."""
     allocation = 15 if copied else 14
     ready, = [line for line in lines if line.startswith("[VFS-ACCT] ready=")]
     # Historical 9-bit runs and the extended 32-bit StorageCtl local ID.
-    initial = 6 * (1 << 29) - 1
-    if ready.endswith(" mounts=2 budget=384"):
+    initial, first = registry_start(lines)
+    if first == 3 and ready.endswith(" mounts=2 budget=384"):
         initial = 384
     elif not ready.endswith(f" mounts=2 budget={initial}"):
         raise ValueError("unexpected initial mount topology")
@@ -406,7 +420,7 @@ def resources(lines, *, copied=False):
                     raise ValueError(line)
                 budget.append(int(line.split("budget=")[1]))
     turns = 64 if initial == 384 else 1 << 29
-    expected = [3 + i // turns + 8 * (i % turns) for i in range(len(releases))]
+    expected = [first + i // turns + 8 * (i % turns) for i in range(len(releases))]
     ordinary = len(releases) - sum(shutdown)
     detaches = [line for line in lines if line.startswith("[MINIX-CENSUS] inventory=false ")]
     if (len(detaches) != ordinary
@@ -430,6 +444,107 @@ def resources(lines, *, copied=False):
                 post_release_bytes=heap, inventory=snapshots, controller_bytes=20480,
                 sampled_files=Counter(line.split("files=")[1].split()[0] for line in samples),
                 records=len(samples), serial_bytes=sum(len(line) + 1 for line in samples))
+
+
+def mount_ids(lines):
+    """Check mountids, optional mountlong, explicit detach and orderly S5.
+
+    A busy attempt also emits pre-release and inventory receipts. Match its
+    positive references separately so it can never count as a retirement.
+    """
+    budget, first = registry_start(lines)
+    ready, = [line for line in lines if line.startswith("[VFS-ACCT] ready=")]
+    if not ready.endswith(f" mounts=2 budget={budget}"):
+        raise ValueError("unexpected registry")
+    progress = [tuple(map(int, m.groups())) for line in lines if (m := re.fullmatch(
+        r"\[MINIX\] mountids=(\d+) mount=(\d+) ms=(\d+)", line))]
+    if len(progress) < 20:
+        raise ValueError("missing workload progress")
+    long_run = len(progress) > 20
+    if long_run != any(line.startswith("[TTY]  exit: storagectl minix 4 mountlong") for line in lines):
+        raise ValueError("missing endurance checkpoint or exit")
+    extra = progress[-1][0] if long_run else 0
+    if long_run and progress[-1][2] < 1_800_000:
+        raise ValueError("short endurance")
+    for start, count, samples, mode in (
+            (0, 500, progress[:20], "mountids"),
+            (500, extra, progress[20:], "mountlong")):
+        if not count:
+            continue
+        if lines.count(f"[TTY]  exit: storagectl minix 4 {mode} -> 0") != 1:
+            raise ValueError(f"incomplete {mode}")
+        if [n for n, _, _ in samples] != [*range(25, count, 25), count]:
+            raise ValueError("missing checkpoint")
+        previous = 0
+        for n, token, elapsed in samples:
+            if token != (1 << 63) + (1 << 32) + first + 8 * (start + n) or elapsed <= previous:
+                raise ValueError("wrong checkpoint token or clock")
+            previous = elapsed
+
+    # Only the two busy probes in a paired iteration may have live pins.
+    releases = 501 + extra
+    paired = 100 + extra
+    if sum(bool(re.fullmatch(r"\[MINIX\] child=\d+ rename unlink truncate busy replacement passed ms=\d+", s))
+           for s in lines) != paired:
+        raise ValueError("missing child completion")
+    heap = Counter()
+    deltas = Counter()
+    records = iter(line for line in lines if line.startswith((
+        "[MINIX-CENSUS] rows=", "[MINIX-CENSUS] pre-release ", "[MINIX-CENSUS] opens ",
+        "[MINIX-CENSUS] post-release ", "[MINIX-CENSUS] after barrier ",
+        "[MINIX-CENSUS] inventory=false ", "[VFS-N1O] settled lease=",
+        "[VFS-N1O] released lease=", "[VFS-C2J1A-NATIVE] acquired parent=3 ")))
+
+    def expect(pattern):
+        line = next(records, "")
+        match = re.fullmatch(pattern, line)
+        if not match:
+            raise ValueError(f"release {i + 1}, expected {pattern}, got {line}")
+        return match
+
+    for i in range(releases):
+        local = first + 8 * i
+        expect(rf"\[VFS-C2J1A-NATIVE\] acquired parent=3 source=4 start=2048 blocks=16384 lease={i+1} epoch=1")
+        work = i < 100 or 500 <= i < releases - 1
+        for pins, allocated in ([(1, 15), (1, 14), (0, 14)] if work else [(0, 14)]):
+            expect(rf"\[MINIX-CENSUS\] rows={pins} descriptions={pins}")
+            before = expect(rf"\[MINIX-CENSUS\] pre-release id={local} shutdown=false "
+                            rf"usage=Ok\(\({pins}, {allocated}, {allocated}\)\) global_handles={4+pins} heap=(\d+)")
+            expect(rf"\[MINIX-CENSUS\] opens id={local} Ok\(MinixOpenCensus {{ mount_handles: {pins}, "
+                   rf"inode_references: {pins}, distinct_inodes: {pins}, path_capacity_bytes: {9*pins} }}\)")
+            if not pins:
+                expect(rf"\[VFS-N1O\] settled lease={i+1} pending=0 mapping_users=0 .*retained_bytes=20480")
+                expect(rf"\[VFS-N1O\] released lease={i+1}")
+                after = expect(rf"\[MINIX-CENSUS\] post-release id={local} shutdown=false global_handles=4 heap=(\d+)")
+                delta = int(before[1]) - int(after[1])
+                if delta != 1015 + 56 * work:
+                    raise ValueError(f"unexpected backend charge at {local}")
+                heap[int(after[1])] += 1
+                deltas[delta] += 1
+                expect(rf"\[MINIX-CENSUS\] after barrier id={local} Some\(Diagnostics {{ fenced: false, "
+                       r".*orphans: 0, staged: 0, staged_payload_bytes: 0 }\)")
+            slots = r"\d+" if pins else "0"
+            expect(r"\[MINIX-CENSUS\] inventory=false owner_fds=\d+ worker_fds=0 .*"
+                   rf"service_rows={pins} refs={pins} stat_slots={slots} file_slots={slots} detached=0 closes=0")
+    if next(records, None) is not None or len(heap) != 1:
+        raise ValueError("extra receipts or unstable released heap")
+    remaining = [int(m[1]) for line in lines if (m := re.fullmatch(
+        r"\[VFS-ACCT\] storage=0 .*files=0/0 mounts=2 budget=(\d+)", line))]
+    if (not remaining or remaining[0] != budget or remaining[-1] != budget - releases
+            or any(a - b not in (0, 1) for a, b in zip(remaining, remaining[1:]))):
+        raise ValueError("missing budget")
+    for marker in ("[TTY]  exit: storagectl minix 4 detach -> 0",
+                   "[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0",
+                   "[VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false "
+                   "pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false "
+                   "retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0",
+                   "[VFS-SHUTDOWN] settlement confirmed before ACPI S5"):
+        if lines.count(marker) != 1:
+            raise ValueError(marker)
+    return dict(releases=releases, last_id=local, remaining=budget-releases, pairs=paired,
+                busy=2*paired, descriptor_checks=10*paired, released_heap=heap, backend_bytes=deltas,
+                focused_ms=progress[19][2], endurance_ms=progress[-1][2] if long_run else 0,
+                endurance_remounts=extra)
 
 
 def lifecycle(lines):
@@ -815,7 +930,7 @@ def main():
     for flag, handler in (
         ("--storage-control", storage_control),
         ("--releases", releases), ("--terminal", terminal), ("--series", series),
-        ("--storage", storage), ("--storage-error", storage_error), ("--desktop", desktop), ("--resources", resources),
+        ("--storage", storage), ("--storage-error", storage_error), ("--desktop", desktop), ("--resources", resources), ("--mount-ids", mount_ids),
         ("--copy-resources", copy_resources), ("--lifecycle", lifecycle),
     ):
         mode.add_argument(flag, dest="handler", action="store_const", const=handler)

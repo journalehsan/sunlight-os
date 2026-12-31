@@ -282,6 +282,11 @@ pub extern "C" fn _start() -> ! {
     // Bite 4: Shared memory grant self-test (exercises shm_alloc + large VFS read via DATA_SHARED + map/free)
     run_shm_tests(&mut state);
 
+    #[cfg(feature = "vfs-c1e2-test")]
+    if accounting::enabled() && option_env!("SUNLIGHT_VFS_MOUNT_ID_TEST") == Some("1") {
+        accounting::mount_lifecycle(&state);
+    }
+
     // This registration comes from a successful kernel copy, never an IPC
     // badge or retention payload. Binding grants no namespace policy.
     if let Some(registration) = sunlight_ipc::vfs_rpc::retention::transport::snapshot() {

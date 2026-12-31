@@ -2,7 +2,7 @@
 import unittest
 from pathlib import Path
 
-from settlement import storage_control, storage_error, copy_resources, lifecycle, resources, storage, storage_endurance, summarize
+from settlement import mount_ids, storage_control, storage_error, copy_resources, lifecycle, resources, storage, storage_endurance, summarize
 
 
 TRACE = """[VFS-N1J] authenticated Registration { owner: EndpointOwner { endpoint: 1, pid: 3, incarnation: 50, address_space_generation: 25 }, epoch: 1 }
@@ -28,6 +28,20 @@ TRACE = """[VFS-N1J] authenticated Registration { owner: EndpointOwner { endpoin
 
 
 class LifecycleTests(unittest.TestCase):
+    def test_mount_workload_requires_all_checkpoints(self):
+        lines = TRACE.replace("budget=384", "budget=3221225471").splitlines()
+        with self.assertRaisesRegex(ValueError, "missing workload progress"):
+            mount_ids(lines)
+        lines.append("[TTY]  exit: storagectl minix 4 mountids -> 0")
+        for i in range(25, 501, 25):
+            token = (1 << 63) + (1 << 32) + 3 + 8 * i
+            lines.append(f"[MINIX] mountids={i} mount={token} ms={i}")
+        with self.assertRaisesRegex(ValueError, "missing child completion"):
+            mount_ids(lines)
+        lines[-1] = "[MINIX] mountids=500 mount=3 ms=500"
+        with self.assertRaisesRegex(ValueError, "wrong checkpoint"):
+            mount_ids(lines)
+
     def test_extended_mount_budget(self):
         trace = TRACE.replace("budget=384", "budget=3221225471")
         with self.assertRaises(ValueError):
