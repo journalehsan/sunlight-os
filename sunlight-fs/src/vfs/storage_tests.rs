@@ -1344,3 +1344,37 @@ fn dynamic_name_charge_survives_unlink_until_last_handle() {
     vfs.close(second).unwrap();
     assert_eq!(vfs.resource_census(), initial);
 }
+
+#[test]
+fn desktop_runtime_names_retire_independently_of_theme_directories() {
+    static ROOT: &[crate::RamEntry] = &[
+        crate::RamEntry::dir("/run", 0, 0, mode::DIR_755),
+        crate::RamEntry::dir("/run/user", 0, 0, mode::DIR_755),
+        crate::RamEntry::dir("/root", 0, 0, mode::DIR_755),
+    ];
+    let (mut vfs, _) = fixture_with_root(ROOT);
+    for epoch in [1, 10, 100, u64::MAX] {
+        vfs.mkdir("/run/user/0", 0, 0, 0o700).unwrap();
+        let cookie = alloc::format!("/run/user/0/pulse-1-{epoch}.cookie");
+        let handle = vfs.create_file_exclusive(&cookie, 0, 0, 0o600).unwrap();
+        vfs.close(handle).unwrap();
+        for path in [
+            "/root/.theme",
+            "/root/.theme/sunlight-theme",
+            "/root/.theme/sunlight-theme/qt",
+        ] {
+            let result = vfs.mkdir(path, 0, 0, 0o700);
+            if epoch == 1 {
+                result.unwrap();
+            } else {
+                assert_eq!(result, Err(FsError::AlreadyExists));
+            }
+        }
+        assert_eq!(vfs.resource_census().2, 69 + 11 + cookie.len());
+        assert_eq!(vfs.retire_session_directory(0), Err(FsError::Busy));
+        vfs.unlink(&cookie).unwrap();
+        vfs.retire_session_directory(0).unwrap();
+        assert_eq!(vfs.resource_census().2, 69);
+        assert_eq!(vfs.open_handle_count(), 0);
+    }
+}

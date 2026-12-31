@@ -1,4 +1,4 @@
-"""Join opt-in SYNC retirements or paired CLOSE delivery and settlement receipts.
+"""Join opt-in desktop, SYNC retirement or paired CLOSE settlement receipts.
 
 Read one installed boot's serial log. Missing, duplicate or uncorrelated events
 never earn a cancellation. A dispatched SYNC can complete after the caller
@@ -267,12 +267,77 @@ def series(lines):
     return dict(batches=batches, remounts=sum(b["remounts"] for b in batches))
 
 
+def desktop(lines):
+    """Check clean root desktop cycles with the original TTY retained."""
+    receipt = re.compile(
+        r"\[VFS-ACCT\] (ipc|file)=(\d+) heap=(\d+)->(\d+) names=(\d+) "
+        r"sessions=(\d+)/(\d+) files=0/0 mounts=2 budget=\d+")
+    baseline = names = None
+    sessions = []
+    active = None
+    mkdir = []
+    reaped = {}
+    seen = set()
+    for number, line in enumerate(lines, 1):
+        if line.startswith("[VFS-ACCT] storage=") and not sessions and active is None:
+            base = re.fullmatch(
+                r"\[VFS-ACCT\] storage=0 heap=\d+->(\d+) names=(\d+) "
+                r"sessions=0/0 files=0/0 mounts=2 budget=\d+", line)
+            if base:
+                baseline, names = map(int, base.groups())
+        if active is not None:
+            event = re.match(
+                r"\[SCHED\] process_reaped pid=(\d+) name='(sunlight-vortex-shell|wayland|sunlight-pulse)' ", line)
+            if event:
+                pid, name = event.groups()
+                if pid in seen:
+                    raise ValueError(f"duplicate desktop reap at {number}")
+                seen.add(pid)
+                reaped[pid] = name
+        if not line.startswith(("[VFS-ACCT] ipc=18 ", "[VFS-ACCT] ipc=19 ", "[VFS-ACCT] file=19 ")):
+            continue
+        match = receipt.fullmatch(line)
+        if not match:
+            raise ValueError(f"non-quiescent desktop boundary at {number}")
+        route, *values = match.groups()
+        op, before, after, capacity, count, reserve = map(int, values)
+        if route == "file":
+            if active is None or sessions or after - before != capacity - names:
+                raise ValueError(f"unmatched directory growth at {number}")
+            mkdir.append(after - before)
+        elif op == 18:
+            if baseline is None or active is not None or count != 1 or reserve != 96:
+                raise ValueError(f"unexpected session at {number}")
+            runtime = capacity - names
+            expected = baseline + (165 if sessions else 0)
+            if (not 39 <= runtime <= 77 or before != expected
+                    or after != before + runtime + (0 if sessions else reserve)):
+                raise ValueError(f"unattributed session creation at {number}")
+            active = dict(create_line=number, runtime_names=runtime, created_heap=after)
+        else:
+            if active is None or count or reserve != 96 or mkdir != [12, 27, 30]:
+                raise ValueError(f"unexpected retirement at {number}")
+            if (after != baseline + 165 or before - after != active["runtime_names"]
+                    or names - capacity != active["runtime_names"]
+                    or Counter(reaped.values()) != Counter({"sunlight-vortex-shell": 2, "wayland": 1, "sunlight-pulse": 1})):
+                raise ValueError(f"incomplete desktop settlement at {number}")
+            sessions.append(dict(active, retire_line=number, retired_heap=after, reaped=reaped))
+            reaped = {}
+            active = None
+        names = capacity
+    if (active is not None or not sessions
+            or lines.count("[SESSION-FOUNDATION] LOGOUT PASS") != len(sessions)
+            or lines.count("[SESSION-FOUNDATION] SHELL_READY PASS") != len(sessions)):
+        raise ValueError("unmatched desktop lifecycle")
+    return dict(baseline=baseline, theme_names=mkdir, cycles=sessions)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("serial", type=Path)
     parser.add_argument("version", type=Path, help="installed dev.sh version JSON")
     mode = parser.add_mutually_exclusive_group()
-    for flag, handler in (("--releases", releases), ("--terminal", terminal), ("--series", series)):
+    for flag, handler in (("--releases", releases), ("--terminal", terminal), ("--series", series), ("--desktop", desktop)):
         mode.add_argument(flag, dest="handler", action="store_const", const=handler)
     parser.set_defaults(handler=summarize)
     args = parser.parse_args()
