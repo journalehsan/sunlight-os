@@ -286,7 +286,8 @@ impl Volume {
         if p.len() >= 64 {
             return Err(NoMemory);
         }
-        p.push((z * 2 + h, Box::new(b), purpose));
+        p.try_reserve(1).map_err(|_| NoMemory)?;
+        p.push((z * 2 + h, Box::try_new(b).map_err(|_| NoMemory)?, purpose));
         Ok(())
     }
     fn allocate(&mut self, map: u32) -> Result<u32> {
@@ -479,6 +480,7 @@ impl Volume {
         } else if base < keep {
             return Ok(false);
         }
+        free.try_reserve(1).map_err(|_| NoMemory)?;
         free.push(z - self.first + 1);
         Ok(true)
     }
