@@ -895,7 +895,7 @@ impl Runtime {
         #[cfg(feature = "vfs_wake_trace")]
         record(Stage::Queued, request_id, identity.caller.pid, identity.registration.epoch);
         if trace_storage(op, request_id) {
-            crate::serial_println!("[SC] admit {} {request_id} {op} {} {}",
+            crate::serial_println!("[{}] admit {} {request_id} {op} {} {}", storage_tag(op),
                 identity.registration.epoch, identity.caller.pid, identity.caller.incarnation);
         }
         Ok(())
@@ -1571,7 +1571,7 @@ impl Runtime {
         #[cfg(feature = "cpu_accounting_diag")]
         crate::telemetry::vfs_activity::completed(reply.caller.pid, reply.op);
         if trace_storage(reply.op, reply.request_id) {
-            crate::serial_println!("[SC] publish {} {} {} {}",
+            crate::serial_println!("[{}] publish {} {} {} {}", storage_tag(reply.op),
                 registration.epoch, reply.request_id, reply.op, reply.errno);
         }
         if self.file_publications[slot].as_ref().unwrap().detached {
@@ -1748,7 +1748,7 @@ impl Runtime {
             });
         }
         if trace_storage(op, publication.id) {
-            crate::serial_println!("[SC] take {} {} {op}",
+            crate::serial_println!("[{}] take {} {} {op}", storage_tag(op),
                 publication.identity.registration.epoch, publication.id);
         }
         let reply = api::Reply::decode(&publication.buffer).ok()?;
@@ -1974,6 +1974,10 @@ impl Runtime {
             publication.woken = true;
         }
     }
+}
+
+fn storage_tag(op: u64) -> &'static str {
+    if matches!(op, api::READ | api::OPEN) { "SE" } else { "SC" }
 }
 
 fn trace_storage(op: u64, id: u64) -> bool {

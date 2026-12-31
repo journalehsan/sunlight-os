@@ -956,6 +956,14 @@ impl<const P: usize, const L: usize, const R: usize, Device: BlockDevice> Runtim
         }
         use sunlight_ipc::vfs_rpc::storage_trace;
         let before = storage_trace::position();
+        if storage_trace::enabled() && request.request_id <= 1024
+            && matches!(request.op, api::READ | api::OPEN | api::WRITE | api::SYNC | api::DIR_SYNC)
+        {
+            storage_trace::emit(format_args!(
+                "[SE] begin {} {} {} {before}",
+                authenticated.epoch, request.request_id, request.op
+            ));
+        }
         let reply = |errno: u64, result0: u64, result1: u64, payload: &[u8]| {
             let after = storage_trace::position();
             // The final sample may straddle saturation. Never claim its tail.
