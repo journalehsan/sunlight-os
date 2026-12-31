@@ -477,6 +477,101 @@ def lifecycle(lines):
     return events
 
 
+def storage(lines):
+    """Single registration, serialized non-USB VFS. Never infer from QMP totals."""
+    registration, = [line for line in lines if line.startswith("[VFS-N1J] authenticated ")]
+    epoch = int(registration.split("epoch: ")[1].split()[0])
+    events = []
+    calls = {}
+    ranges = {}
+    previous_end = 0
+    expected = set()
+    pending = active = None
+    last = 0
+    queue = None
+    size = 0
+    for i, line in enumerate(lines, 1):
+        if line.startswith("[VFS-C2J1A-NATIVE] acquired "):
+            if active is not None or not re.fullmatch(
+                    rf"\[VFS-C2J1A-NATIVE\] acquired parent=3 source=4 start=2048 "
+                    rf"blocks=16384 lease=\d+ epoch={epoch}", line):
+                raise ValueError("unexpected lease")
+            active = int(line.split("lease=")[1].split()[0])
+        if line.startswith("[VFS-N1O] settled lease="):
+            if active != int(line.split("lease=")[1].split()[0]) or pending:
+                raise ValueError("unexpected drain")
+            active = None
+        if not line.startswith("[SC] "):
+            continue
+        size += len(line) + 1
+        _, kind, *fields = line.split()
+        values = list(map(int, fields))
+        if kind == "device":
+            n, owner, parent, lease, op, incarnation, generation = values
+            if (pending or owner != epoch or parent != 3 or lease != active
+                    or n != len(events) + 1 or n > 128 or op not in (258, 259)
+                    or generation <= last or queue not in (None, incarnation)):
+                raise ValueError("ambiguous device completion")
+            queue, last = incarnation, generation
+            pending = dict(n=n, lease=lease, op=op, generation=generation, line=i)
+            if op == 259:
+                pending["through"] = generation - 1
+        elif kind == "return":
+            if not pending or values != [pending[k] for k in ("n", "lease", "op")]:
+                raise ValueError("unmatched lease return")
+            pending["returned"] = i
+            events.append(pending)
+            pending = None
+        else:
+            owner, key, op, *rest = values
+            if owner != epoch:
+                raise ValueError("changed owner")
+            if kind == "fs":
+                before, after, errno, result = rest
+                if (key in ranges or pending or not 0 <= before < after == len(events) < 128
+                        or before < previous_end or events[before]["lease"] != active):
+                    raise ValueError("ambiguous request range")
+                ranges[key] = (before, after, op, errno, result, i)
+                previous_end = after
+            elif kind in ("admit", "publish", "take"):
+                if kind == "publish" and active and len(events) < 128 and rest == [0]:
+                    expected.add(key)
+                row = calls.setdefault(key, {})
+                if kind in row or op not in (2, 26, 38):
+                    raise ValueError("duplicate or unknown channel event")
+                row[kind] = (i, op, rest)
+            else:
+                raise ValueError("unknown observation")
+    if expected - ranges.keys():
+        raise ValueError("unattributed success during sampled lease")
+    if pending or active is not None or not events:
+        raise ValueError("incomplete storage prefix")
+    joined = []
+    for key, (start, end, op, errno, result, line) in ranges.items():
+        if op not in (2, 26, 38) or key > 1024:
+            continue
+        row = calls.get(key, {})
+        if set(row) != {"admit", "publish", "take"}:
+            raise ValueError("missing channel event")
+        admit, publish, take = (row[k][0] for k in ("admit", "publish", "take"))
+        blocks = events[start:end]
+        operations = [block["op"] for block in blocks]
+        if (not admit < blocks[0]["line"] < line < publish < take
+                or any(value[1] != op for value in row.values())
+                or errno or row["publish"][2] != [0] or row["take"][2]
+                or len(row["admit"][2]) != 2 or len({b["lease"] for b in blocks}) != 1
+                or (op == 2 and (result <= 0 or operations != [258, 259] * (len(blocks) // 2)))
+                or (op != 2 and (result or operations != [259]))):
+            raise ValueError("unverified final barrier")
+        joined.append(dict(id=key, caller=row["admit"][2], op=op, result=result,
+                           first=start + 1, final=end, lines=[admit, line, publish, take]))
+    if not joined:
+        raise ValueError("no correlated completions")
+    return dict(epoch=epoch, queue=queue, device=events, joined=joined,
+                operations=Counter(r["op"] for r in joined), serial_bytes=size,
+                resources=resources(lines))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("serial", type=Path)
@@ -484,7 +579,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     for flag, handler in (
         ("--releases", releases), ("--terminal", terminal), ("--series", series),
-        ("--desktop", desktop), ("--resources", resources), ("--lifecycle", lifecycle),
+        ("--storage", storage), ("--desktop", desktop), ("--resources", resources), ("--lifecycle", lifecycle),
     ):
         mode.add_argument(flag, dest="handler", action="store_const", const=handler)
     parser.set_defaults(handler=summarize)
@@ -493,7 +588,7 @@ def main():
     payload = version["installed"]
     if not payload or version["running"] != payload or version["expected"] != payload:
         raise ValueError("unverified installed build")
-    if args.handler is lifecycle:
+    if args.handler in (lifecycle, storage):
         limit = 8 * 1024 * 1024
         with args.serial.open("rb") as stream:
             data = stream.read(limit + 1)

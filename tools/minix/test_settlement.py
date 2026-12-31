@@ -1,7 +1,7 @@
 """Offline regression tests for the installed killone receipt join."""
 import unittest
 
-from settlement import lifecycle, summarize
+from settlement import lifecycle, storage, summarize
 
 
 TRACE = """[VFS-N1J] authenticated Registration { owner: EndpointOwner { endpoint: 1, pid: 3, incarnation: 50, address_space_generation: 25 }, epoch: 1 }
@@ -93,3 +93,44 @@ class LifecycleTests(unittest.TestCase):
             lines[left], lines[right] = lines[right], lines[left]
             with self.subTest(left=left), self.assertRaises(ValueError):
                 lifecycle(lines)
+
+
+class StorageTests(unittest.TestCase):
+    PREFIX = """[SC] admit 1 11 2 7 19
+[SC] device 1 1 3 1 258 2 44
+[SC] return 1 1 258
+[SC] device 2 1 3 1 259 2 45
+[SC] return 2 1 259
+[SC] fs 1 11 2 0 2 0 4
+[SC] publish 1 11 2 0
+[SC] take 1 11 2
+[SC] admit 1 12 26 7 19
+[SC] device 3 1 3 1 259 2 61
+[SC] return 3 1 259
+[SC] fs 1 12 26 2 3 0 0
+[SC] publish 1 12 26 0
+[SC] take 1 12 26"""
+
+    def check(self, prefix):
+        lines = TRACE.splitlines()
+        return storage(lines[:3] + prefix.splitlines() + lines[8:])
+
+    def test_write_and_explicit_flush(self):
+        result = self.check(self.PREFIX)
+        self.assertEqual(result["device"][-1]["through"], 60)
+        self.assertEqual(result["operations"], {2: 1, 26: 1})
+        self.assertEqual(result["joined"][0]["final"], 2)
+
+    def test_missing_or_duplicate(self):
+        for line in self.PREFIX.splitlines():
+            for replacement in ("", line + "\n" + line):
+                with self.subTest(line=line), self.assertRaises(ValueError):
+                    self.check(self.PREFIX.replace(line, replacement))
+
+    def test_unrelated_or_ambiguous(self):
+        for old, new in (("2 61", "3 61"), ("2 61", "2 45"), ("return 3 1", "return 3 2"),
+                         ("26 2 3", "26 1 3"), ("publish 1 12", "publish 1 13"),
+                         ("take 1 12", "take 2 12"), ("26 2 3 0", "26 2 3 5"),
+                         ("259 2 61", "258 2 61"), ("device 3", "device 129")):
+            with self.subTest(old=old), self.assertRaises(ValueError):
+                self.check(self.PREFIX.replace(old, new))
