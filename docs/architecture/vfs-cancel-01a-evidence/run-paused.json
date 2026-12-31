@@ -1,0 +1,37 @@
+{
+  "uuid": {
+    "UUID": "a42b197b-c114-4145-bff8-a9fdb7bfb884"
+  },
+  "blocks": [
+    {
+      "file": "disk.qcow2",
+      "cache": {
+        "no-flush": false,
+        "direct": true,
+        "writeback": false
+      },
+      "ro": false,
+      "drv": "qcow2"
+    },
+    {
+      "file": "../media/guard.raw",
+      "cache": {
+        "no-flush": false,
+        "direct": true,
+        "writeback": false
+      },
+      "ro": true,
+      "drv": "raw"
+    },
+    {
+      "file": "../media/test.raw",
+      "cache": {
+        "no-flush": false,
+        "direct": true,
+        "writeback": false
+      },
+      "ro": false,
+      "drv": "raw"
+    }
+  ]
+}

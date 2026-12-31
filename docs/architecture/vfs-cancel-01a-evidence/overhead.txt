@@ -1,0 +1,18 @@
+run
+  21767 1467432 /home/ehsantor/Projects/sunlightos-kernel/target/cancel-a/run.serial
+6
+458
+cold
+ 14766 966049 /home/ehsantor/Projects/sunlightos-kernel/target/cancel-a/cold.serial
+0
+0
+default
+
+real	0m0.064s
+user	0m0.053s
+sys	0m0.010s
+lifecycle
+
+real	0m0.066s
+user	0m0.056s
+sys	0m0.009s

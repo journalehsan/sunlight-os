@@ -1,0 +1,91 @@
+rustc 1.98.0-nightly (8954863c8 2026-06-05)
+binary: rustc
+commit-hash: 8954863c81df429ebf96ea38a16c76f209995833
+commit-date: 2026-06-05
+host: x86_64-unknown-linux-gnu
+release: 1.98.0-nightly
+LLVM version: 22.1.6
+Python 3.14.10
+QEMU emulator version 11.2.0
+Copyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers
+c77b9ab4e8ce05f12639131a4cf7590452a14aff7d16d31192e03d9481c2b0dc  empty.img
+ba02249910d1936e7586660aa18704df54788af9b5aeaf7d72fae12b17f86448  reference.img
+fd
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+reg
+test ipc::vfs_registration::file::tests::detached_sync_error_after_deadline_settles_only_the_exact_request ... ok
+test ipc::vfs_registration::file::tests::expired_queued_sync_cannot_complete_a_later_sync_on_the_same_token ... ok
+test ipc::vfs_registration::file::tests::expiry_is_terminal_and_wakes_without_retransmission ... ok
+test ipc::vfs_registration::file::tests::final_exit_waits_for_accepted_sync_before_retiring_files ... ok
+test ipc::vfs_registration::file::tests::lifecycle_tests::full_release_and_request_ranges_leave_open_compensation_reachable ... ok
+test ipc::vfs_registration::file::tests::lifecycle_tests::missing_close_receipt_holds_credit_until_exact_reply_or_withdrawal ... ok
+test ipc::vfs_registration::file::tests::lifecycle_tests::old_incarnation_cannot_complete_a_reused_pid_and_token ... ok
+test ipc::vfs_registration::file::tests::lifecycle_tests::refused_orphan_receipt_withdraws_without_reexecuting_close ... ok
+test ipc::vfs_registration::file::tests::lifecycle_tests::retirement_during_io_and_reply ... ok
+test ipc::vfs_registration::file::tests::lifecycle_tests::withdrawal_wakes_the_exact_waiter_and_invalidates_the_old_epoch ... ok
+test ipc::vfs_registration::file::tests::parked_write_and_sync_outlive_opener_retirement ... ok
+test ipc::vfs_registration::file::tests::undelivered_close_survives_issuer_exit_once ... ok
+test ipc::vfs_registration::stat::tests::malformed_bound_reply_and_service_loss_are_terminal_and_wake_callers ... ok
+test ipc::vfs_registration::stat::tests::timeout_wraps_the_clock_and_preserves_the_first_terminal_event ... ok
+test ipc::vfs_registration::tests::terminal_capacity_completion_and_ids_survive_registration_replacement ... ok
+test ipc::vfs_registration::transport::tests::spawn_tests::spawn_terminal_failures_do_not_drain_uncertain_remote_ownership ... ok
+test result: ok. 167 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.82s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+core
+empty.img: OK
+reference.img: OK
+test vfs::storage_tests::busy_close_sync_failure_retry_and_exact_remount ... ok
+test vfs::storage_tests::disconnected_writable_retirement_waits_for_descriptions_and_never_syncs ... ok
+test vfs::storage_tests::protected_shutdown_requires_close_and_successful_sync_before_withdrawal ... ok
+test vfs::storage_tests::uncertain_attachment_latches_quarantine_and_blocks_readmission ... ok
+test result: ok. 163 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test fastlane_operation::tests::failure_is_terminal_and_responses_cannot_be_requests ... ok
+test supervision::tests::bootstrap_budget_exhaustion_is_terminal ... ok
+test supervision::tests::registration_timeout_is_terminal_and_never_kills_or_retries_live_owner ... ok
+test supervision::tests::unreaped_manager_timeout_is_terminal_without_replacement ... ok
+test terminal_winsize_tests::invalid_and_truncating_geometry_is_rejected ... ok
+test terminal_winsize_tests::native_geometry_probe_round_trips_exact_values ... ok
+test vfs_rpc::desktop_contract_tests::withdrawal_fences_even_if_the_same_binding_returns ... ok
+test vfs_rpc::lifecycle::terminal_ids_survive_ordinary_exhaustion ... ok
+test vfs_rpc::lifecycle::tests::first_terminal_transition_wins_in_either_order ... ok
+test vfs_rpc::pending_table::tests::capacity_includes_terminal_entries_until_resources_are_reaped ... ok
+test vfs_rpc::pending_table::tests::cancelled_stat_cannot_complete_a_reused_slot_or_change_a_terminal_result ... ok
+test vfs_rpc::pending_table::tests::teardown_matches_full_identity_and_preserves_first_terminal_state ... ok
+test vfs_rpc::pending_table::tests::successful_stat_and_teardown_obey_both_terminal_orders ... ok
+test vfs_rpc::pending_table::tests::teardown_drain_skips_waiters_and_releases_each_terminal_bundle_once ... ok
+test result: ok. 207 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test device_lease::admission::tests::whole_device_flush_drains_and_ambiguity_fences ... ok
+test device_lease::settlement_tests::settlement_tests_loss_keeps_fence_after_late_ack ... ok
+test device_lease::tests::ambiguous_write_fences_transfer_and_preserves_other_credits ... ok
+test device_lease::tests::failed_synchronization_resumes_same_owner_and_allows_retry ... ok
+test device_lease::settlement_tests::settlement_tests_removed_media_keeps_flush_until_terminal_reset ... ok
+test directory::attachment::device::tests::authenticated_fat_attachment_fences_unsettled_withdrawal ... ok
+test device_lease::tests::terminal_errors_return_only_their_own_buffer_and_fence_mutations ... ok
+test directory::attachment::tests::publication_fences_old_views_and_snapshot_installation ... ok
+test directory::attachment::device::tests::authenticated_fat_attachment_survives_reopen_and_fences_closing_views ... ok
+test directory::attachment::tests::install_holds_publication_fence_across_consumer_commit ... ok
+test result: ok. 116 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 116 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 68.24s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+MINIX_INTEROP_OK
+/home/ehsantor/Projects/sunlightos-kernel/target/minix-rw.1rRlAheQ/interop.img: OK
+empty.img: OK
+reference.img: OK
+test_detached (test_settlement.LifecycleTests.test_detached) ... ok
+test_disabled (test_settlement.LifecycleTests.test_disabled) ... ok
+test_duplicate_or_missing (test_settlement.LifecycleTests.test_duplicate_or_missing) ... ok
+test_error (test_settlement.LifecycleTests.test_error) ... ok
+test_generation_and_identity (test_settlement.LifecycleTests.test_generation_and_identity) ... ok
+test_interleaved_replies_match_exact_request (test_settlement.LifecycleTests.test_interleaved_replies_match_exact_request) ... ok
+test_receipt_order (test_settlement.LifecycleTests.test_receipt_order) ... ok
+test_retirement_classification (test_settlement.LifecycleTests.test_retirement_classification) ... ok
+test_series_limit (test_settlement.LifecycleTests.test_series_limit) ... ok
+test_unsettled (test_settlement.LifecycleTests.test_unsettled) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.002s
+
+OK

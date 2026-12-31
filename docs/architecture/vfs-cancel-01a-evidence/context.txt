@@ -1,0 +1,17 @@
+13625:[USB-MOUSE] ring-3 xHCI HID driver starting
+13627:[USB-MOUSE] no usable xHCI boot mouse
+13634:[SCHED] process_reaped pid=9 name='sunlight-usb-mouse' user_frames=24 page_tables=8 swap_blocks=0 ipc_cleared=0
+13631:[USB-MOUSE] ring-3 xHCI HID driver starting
+13633:[USB-MOUSE] tty input router ready
+13643:[USB-MOUSE] boot mouse ready
+13548:[FSTAB] REQUIRED FAILURE: inspect storagectl diagnostics
+13549:[init] required storage failed; ordinary service admission stopped
+14484:[SHUTDOWN] acpi_s5 at_ms=43310
+ae606a5e66cf8d98dba736e6a8751e557ca1544e32c5b11fcd24aa00bddee42f  /home/ehsantor/Projects/sunlightos-kernel/target/cancel-a/cold.serial
+bf36f110bf9917ca6226f3e1971c29d4924def5696b5217af7e698e02531560f  /home/ehsantor/Projects/sunlightos-kernel/target/cancel-a/no-wce.serial
+47dafd9fbadb40d58edd329a7deaf0f22f5e332816bb83f64ae1d46b7bf5be6f  /home/ehsantor/Projects/sunlightos-kernel/target/cancel-a/preflight.serial
+0b1a60a156f4f895c16c4ab181186d52c2d183611d449b5695d8341b6511fbfc  /home/ehsantor/Projects/sunlightos-kernel/target/cancel-a/run.serial
+004426c24863b7805634acf4f9c0fc561d47f3ca93875792a68441d1ec593ced  /home/ehsantor/Projects/sunlightos-kernel/target/cancel-a/before.img
+47fc776b955791062cd2b7930162302aeebe42a8e9484ccc95433f590a7683ee  /home/ehsantor/Projects/sunlightos-kernel/target/cancel-a/cold.img
+47fc776b955791062cd2b7930162302aeebe42a8e9484ccc95433f590a7683ee  /home/ehsantor/Projects/sunlightos-kernel/target/cancel-a/post.img
+004426c24863b7805634acf4f9c0fc561d47f3ca93875792a68441d1ec593ced  /home/ehsantor/Projects/sunlightos-kernel/target/cancel-a/recheck.img

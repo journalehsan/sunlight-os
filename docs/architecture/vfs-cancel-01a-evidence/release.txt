@@ -1,0 +1,24 @@
+15223:[LC-A] ack id=268 token=38 errno=0 compensation=true ticks=2
+15227:[LC-A] full=64 pair=2 tokens=39,40 epoch=1
+15228:[LC-A] ack id=272 token=39 errno=0 compensation=false ticks=0
+15230:[LC-A] undelivered id=337 token=40
+15231:[LC-A] withheld id=337 token=40
+15232:[LC-A] ack id=337 token=40 errno=0 compensation=false ticks=0
+15235:[LC-A] ack id=339 token=41 errno=0 compensation=false ticks=0
+15238:[LC-A] ack id=341 token=42 errno=0 compensation=false ticks=0
+15241:[LC-A] ack id=343 token=43 errno=0 compensation=false ticks=0
+15244:[LC-A] ack id=345 token=44 errno=0 compensation=false ticks=1
+15253:[LC-A] ack id=347 token=45 errno=0 compensation=false ticks=0
+15278:[LC-A] ack id=353 token=47 errno=0 compensation=true ticks=1
+15282:[LC-A] full=64 pair=2 tokens=48,49 epoch=1
+15283:[LC-A] ack id=357 token=48 errno=0 compensation=false ticks=0
+15285:[LC-A] undelivered id=422 token=49
+15286:[LC-A] withheld id=422 token=49
+15287:[LC-A] ack id=422 token=49 errno=0 compensation=false ticks=1
+15290:[LC-A] ack id=424 token=50 errno=0 compensation=false ticks=0
+15293:[LC-A] ack id=426 token=51 errno=0 compensation=false ticks=0
+15296:[LC-A] ack id=428 token=52 errno=0 compensation=false ticks=0
+21642:[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+21664:[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+21686:[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+21696:[MINIX] remounts=100 ms=2200

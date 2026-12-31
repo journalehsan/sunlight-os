@@ -1,0 +1,6 @@
+docs/architecture/minix-03b-evidence 33 OK
+docs/architecture/vfs-lifecycle-01-evidence 81 OK
+docs/architecture/vfs-lifecycle-01a-evidence 30 OK
+docs/architecture/vfs-lifecycle-01b-evidence 47 OK
+docs/architecture/vfs-accounting-01-evidence 50 OK
+docs/architecture/vfs-cancel-01-evidence 18 OK

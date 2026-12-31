@@ -1,0 +1,50 @@
+108:[BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109:[DEV-BUILD] 0.3.12458-alpha.3 6376a5828a5ba44a963002028f8222325e853839866a8339f342da3c642459ff profile=alpha-minix
+111:[DEV-RESOURCES] 4d70db5da3853b2d075b8bd22f72ef31b6cb559e426f4f307c838d1fca75ce98
+356:[VFS-N1J] authenticated Registration { owner: EndpointOwner { endpoint: 1, pid: 3, incarnation: 50, address_space_generation: 25 }, epoch: 1 }
+421:[VFS-ACCT] ready=0 heap=0->188455 names=111 sessions=0/0 files=0/0 mounts=2 budget=384
+13535:[VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13551:[LC-A] ack id=4 token=1 errno=9 compensation=false ticks=2
+13631:[USB-MOUSE] ring-3 xHCI HID driver starting
+13633:[USB-MOUSE] tty input router ready
+13636:[USB-MOUSE] boot mouse ready
+14521:[TTY]  exit: storagectl devices -> 0
+14534:[VFS-C2J1A-NATIVE] acquired parent=3 source=4 start=2048 blocks=16384 lease=1 epoch=1
+14535:[MINIX] verified disposable VirtIO extent and barrier
+14553:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14570:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14581:[LC-A] ack id=89 token=22 errno=9 compensation=false ticks=1
+14584:[TTY]  exit: storagectl minix 4 check -> 0
+14611:[TTY]  exit: storagectl mounts -> 0
+14641:[MINIX] enumerated and reopened 5 UTF-8 names in /mnt/minix-test/names03a
+14652:[LC-A] ack id=109 token=27 errno=9 compensation=false ticks=1
+14655:[TTY]  exit: storagectl minix 4 namecheck -> 0
+14673:[SCHED] process_reaped pid=48 name='cat' user_frames=8 page_tables=8 swap_blocks=0 ipc_cleared=0
+14677:[LC-A] ack id=113 token=28 errno=9 compensation=false ticks=1
+14679:[TTY]  cmd: cat /mnt/minix-test/ref -> native
+14680:[TTY]  exit: cat /mnt/minix-test/ref -> 0
+14697:[MINIX-CENSUS] pre-release id=3 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+14698:[MINIX-CENSUS] opens id=3 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+14699:[MINIX-CENSUS] before barrier id=3 Ok(Diagnostics { fenced: false, barriers: [0, 0, 0, 0, 0, 0, 1, 0, 0, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+14700:[VFS-N1O] settled lease=1 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+14701:[VFS-N1O] released lease=1
+14702:[MINIX-CENSUS] post-release id=3 shutdown=false global_handles=4 heap=192058
+14703:[MINIX-CENSUS] after barrier id=3 Some(Diagnostics { fenced: false, barriers: [0, 0, 0, 0, 0, 0, 1, 0, 1, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+14704:[VFS-ACCT] storage=0 heap=193073->192058 names=170 sessions=0/0 files=0/0 mounts=2 budget=383
+14717:[TTY]  exit: storagectl minix 4 detach -> 0
+14730:[VFS-ACCT] storage=0 heap=192058->192058 names=170 sessions=0/0 files=0/0 mounts=2 budget=383
+14742:[TTY]  exit: storagectl mounts -> 0
+14744:[SHUTDOWN] guest_requested at_ms=49340
+14746:[SHUTDOWN] guest_received at_ms=49830
+14749:[SHUTDOWN] kernel_entry at_ms=49830
+14750:[VFS-SHUTDOWN] before descriptions=0 refs=0
+14751:[VFS-SHUTDOWN] before parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+14752:[SHUTDOWN] storage_dispatch at_ms=49830
+14753:[VFS-SHUTDOWN] service settlement complete
+14754:[SHUTDOWN] kernel_entry at_ms=49840
+14755:[VFS-ACCT] storage=0 heap=192058->192058 names=170 sessions=0/0 files=0/0 mounts=2 budget=383
+14756:[SHUTDOWN] storage_reply at_ms=49840 errno=0
+14757:[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+14758:[VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+14759:[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+14765:[SHUTDOWN] acpi_s5 at_ms=49840

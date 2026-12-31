@@ -1,0 +1,195 @@
+108:[BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109:[DEV-BUILD] 0.3.12458-alpha.3 6376a5828a5ba44a963002028f8222325e853839866a8339f342da3c642459ff profile=alpha-minix
+111:[DEV-RESOURCES] 4d70db5da3853b2d075b8bd22f72ef31b6cb559e426f4f307c838d1fca75ce98
+356:[VFS-N1J] authenticated Registration { owner: EndpointOwner { endpoint: 1, pid: 3, incarnation: 50, address_space_generation: 25 }, epoch: 1 }
+421:[VFS-ACCT] ready=0 heap=0->188455 names=111 sessions=0/0 files=0/0 mounts=2 budget=384
+13535:[VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13551:[LC-A] ack id=4 token=1 errno=9 compensation=false ticks=1
+13631:[USB-MOUSE] ring-3 xHCI HID driver starting
+13633:[USB-MOUSE] tty input router ready
+13643:[USB-MOUSE] boot mouse ready
+14521:[TTY]  exit: storagectl devices -> 0
+14534:[VFS-C2J1A-NATIVE] acquired parent=3 source=4 start=2048 blocks=16384 lease=1 epoch=1
+14535:[MINIX] verified disposable VirtIO extent and barrier
+14553:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14570:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14581:[LC-A] ack id=89 token=22 errno=9 compensation=false ticks=1
+14584:[TTY]  exit: storagectl minix 4 check -> 0
+14611:[TTY]  exit: storagectl mounts -> 0
+14642:[MINIX-SYNC] retire pid=48 incarnation=97 id=102 dispatched=false replied=false
+14645:[NATIVE-GROUP] terminal pid=48 incarnation=97 vm=112 code=137 reason=signal(SIGKILL)
+14649:[SCHED] process_reaped pid=48 name='storagectl' user_frames=44 page_tables=8 swap_blocks=0 ipc_cleared=0
+14658:[MINIX] interrupted child=48 status=137 data_verified
+14670:[TTY]  exit: storagectl minix 4 killone -> 0
+14697:[TTY]  exit: storagectl mounts -> 0
+14729:[MINIX-SYNC] retire pid=51 incarnation=100 id=131 dispatched=false replied=false
+14732:[NATIVE-GROUP] terminal pid=51 incarnation=100 vm=118 code=137 reason=signal(SIGKILL)
+14736:[SCHED] process_reaped pid=51 name='storagectl' user_frames=44 page_tables=8 swap_blocks=0 ipc_cleared=0
+14745:[MINIX] interrupted child=51 status=137 data_verified
+14757:[TTY]  exit: storagectl minix 4 killone -> 0
+14784:[TTY]  exit: storagectl mounts -> 0
+14818:[MINIX-SYNC] retire pid=54 incarnation=103 id=162 dispatched=true replied=true
+14821:[NATIVE-GROUP] terminal pid=54 incarnation=103 vm=124 code=137 reason=signal(SIGKILL)
+14825:[SCHED] process_reaped pid=54 name='storagectl' user_frames=44 page_tables=8 swap_blocks=0 ipc_cleared=0
+14834:[MINIX] interrupted child=54 status=137 data_verified
+14846:[TTY]  exit: storagectl minix 4 killone -> 0
+14873:[TTY]  exit: storagectl mounts -> 0
+14905:[MINIX-SYNC] retire pid=57 incarnation=106 id=206 dispatched=true replied=true
+14908:[NATIVE-GROUP] terminal pid=57 incarnation=106 vm=130 code=137 reason=signal(SIGKILL)
+14912:[SCHED] process_reaped pid=57 name='storagectl' user_frames=44 page_tables=8 swap_blocks=0 ipc_cleared=0
+14921:[MINIX] interrupted child=57 status=137 data_verified
+14933:[TTY]  exit: storagectl minix 4 killone -> 0
+14960:[TTY]  exit: storagectl mounts -> 0
+14992:[MINIX-SYNC] retire pid=60 incarnation=109 id=243 dispatched=true replied=false
+14995:[NATIVE-GROUP] terminal pid=60 incarnation=109 vm=136 code=137 reason=signal(SIGKILL)
+14999:[SCHED] process_reaped pid=60 name='storagectl' user_frames=44 page_tables=8 swap_blocks=0 ipc_cleared=0
+15002:[MINIX-SYNC] settled pid=60 incarnation=109 id=243 errno=0
+15009:[MINIX] interrupted child=60 status=137 data_verified
+15021:[TTY]  exit: storagectl minix 4 killone -> 0
+15048:[TTY]  exit: storagectl mounts -> 0
+15110:[TTY]  exit: storagectl devices -> 0
+15127:[MINIX-CENSUS] pre-release id=3 shutdown=false usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+15128:[MINIX-CENSUS] opens id=3 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+15129:[MINIX-CENSUS] before barrier id=3 Ok(Diagnostics { fenced: false, barriers: [5, 25, 20, 10, 0, 10, 1, 72, 0, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+15130:[VFS-N1O] settled lease=1 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+15131:[VFS-N1O] released lease=1
+15132:[MINIX-CENSUS] post-release id=3 shutdown=false global_handles=4 heap=192058
+15133:[MINIX-CENSUS] after barrier id=3 Some(Diagnostics { fenced: false, barriers: [5, 25, 20, 10, 0, 10, 1, 72, 1, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+15134:[VFS-ACCT] storage=0 heap=193073->192058 names=170 sessions=0/0 files=0/0 mounts=2 budget=383
+15147:[TTY]  exit: storagectl minix 4 detach -> 0
+15160:[VFS-ACCT] storage=0 heap=192058->192058 names=170 sessions=0/0 files=0/0 mounts=2 budget=383
+15172:[TTY]  exit: storagectl mounts -> 0
+15185:[MINIX] verified disposable VirtIO extent and barrier
+15187:[VFS-ACCT] storage=0 heap=192058->193073 names=170 sessions=0/0 files=0/0 mounts=2 budget=383
+15203:[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+19457:[LC-A] rounds=200 faults=800 pairs=200 ordinary=1000 exits=50
+19458:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+19468:[LC-A] ack id=16974 token=1688 errno=9 compensation=false ticks=1
+19471:[TTY]  exit: storagectl minix 4 release -> 0
+19501:[MINIX] verified disposable VirtIO extent and barrier
+19523:[MINIX] verified disposable VirtIO extent and barrier
+19545:[MINIX] verified disposable VirtIO extent and barrier
+19567:[MINIX] verified disposable VirtIO extent and barrier
+19589:[MINIX] verified disposable VirtIO extent and barrier
+19611:[MINIX] verified disposable VirtIO extent and barrier
+19633:[MINIX] verified disposable VirtIO extent and barrier
+19655:[MINIX] verified disposable VirtIO extent and barrier
+19677:[MINIX] verified disposable VirtIO extent and barrier
+19699:[MINIX] verified disposable VirtIO extent and barrier
+19722:[MINIX] verified disposable VirtIO extent and barrier
+19744:[MINIX] verified disposable VirtIO extent and barrier
+19766:[MINIX] verified disposable VirtIO extent and barrier
+19788:[MINIX] verified disposable VirtIO extent and barrier
+19810:[MINIX] verified disposable VirtIO extent and barrier
+19832:[MINIX] verified disposable VirtIO extent and barrier
+19854:[MINIX] verified disposable VirtIO extent and barrier
+19876:[MINIX] verified disposable VirtIO extent and barrier
+19898:[MINIX] verified disposable VirtIO extent and barrier
+19920:[MINIX] verified disposable VirtIO extent and barrier
+19943:[MINIX] verified disposable VirtIO extent and barrier
+19965:[MINIX] verified disposable VirtIO extent and barrier
+19987:[MINIX] verified disposable VirtIO extent and barrier
+20009:[MINIX] verified disposable VirtIO extent and barrier
+20031:[MINIX] verified disposable VirtIO extent and barrier
+20053:[MINIX] verified disposable VirtIO extent and barrier
+20075:[MINIX] verified disposable VirtIO extent and barrier
+20097:[MINIX] verified disposable VirtIO extent and barrier
+20119:[MINIX] verified disposable VirtIO extent and barrier
+20141:[MINIX] verified disposable VirtIO extent and barrier
+20164:[MINIX] verified disposable VirtIO extent and barrier
+20186:[MINIX] verified disposable VirtIO extent and barrier
+20208:[MINIX] verified disposable VirtIO extent and barrier
+20230:[MINIX] verified disposable VirtIO extent and barrier
+20252:[MINIX] verified disposable VirtIO extent and barrier
+20274:[MINIX] verified disposable VirtIO extent and barrier
+20296:[MINIX] verified disposable VirtIO extent and barrier
+20318:[MINIX] verified disposable VirtIO extent and barrier
+20340:[MINIX] verified disposable VirtIO extent and barrier
+20362:[MINIX] verified disposable VirtIO extent and barrier
+20385:[MINIX] verified disposable VirtIO extent and barrier
+20407:[MINIX] verified disposable VirtIO extent and barrier
+20429:[MINIX] verified disposable VirtIO extent and barrier
+20451:[MINIX] verified disposable VirtIO extent and barrier
+20473:[MINIX] verified disposable VirtIO extent and barrier
+20495:[MINIX] verified disposable VirtIO extent and barrier
+20517:[MINIX] verified disposable VirtIO extent and barrier
+20539:[MINIX] verified disposable VirtIO extent and barrier
+20561:[MINIX] verified disposable VirtIO extent and barrier
+20583:[MINIX] verified disposable VirtIO extent and barrier
+20606:[MINIX] verified disposable VirtIO extent and barrier
+20628:[MINIX] verified disposable VirtIO extent and barrier
+20650:[MINIX] verified disposable VirtIO extent and barrier
+20672:[MINIX] verified disposable VirtIO extent and barrier
+20694:[MINIX] verified disposable VirtIO extent and barrier
+20716:[MINIX] verified disposable VirtIO extent and barrier
+20738:[MINIX] verified disposable VirtIO extent and barrier
+20760:[MINIX] verified disposable VirtIO extent and barrier
+20782:[MINIX] verified disposable VirtIO extent and barrier
+20804:[MINIX] verified disposable VirtIO extent and barrier
+20827:[MINIX] verified disposable VirtIO extent and barrier
+20849:[MINIX] verified disposable VirtIO extent and barrier
+20871:[MINIX] verified disposable VirtIO extent and barrier
+20893:[MINIX] verified disposable VirtIO extent and barrier
+20915:[MINIX] verified disposable VirtIO extent and barrier
+20937:[MINIX] verified disposable VirtIO extent and barrier
+20959:[MINIX] verified disposable VirtIO extent and barrier
+20981:[MINIX] verified disposable VirtIO extent and barrier
+21003:[MINIX] verified disposable VirtIO extent and barrier
+21025:[MINIX] verified disposable VirtIO extent and barrier
+21048:[MINIX] verified disposable VirtIO extent and barrier
+21070:[MINIX] verified disposable VirtIO extent and barrier
+21092:[MINIX] verified disposable VirtIO extent and barrier
+21114:[MINIX] verified disposable VirtIO extent and barrier
+21136:[MINIX] verified disposable VirtIO extent and barrier
+21158:[MINIX] verified disposable VirtIO extent and barrier
+21180:[MINIX] verified disposable VirtIO extent and barrier
+21202:[MINIX] verified disposable VirtIO extent and barrier
+21224:[MINIX] verified disposable VirtIO extent and barrier
+21246:[MINIX] verified disposable VirtIO extent and barrier
+21269:[MINIX] verified disposable VirtIO extent and barrier
+21291:[MINIX] verified disposable VirtIO extent and barrier
+21313:[MINIX] verified disposable VirtIO extent and barrier
+21335:[MINIX] verified disposable VirtIO extent and barrier
+21357:[MINIX] verified disposable VirtIO extent and barrier
+21379:[MINIX] verified disposable VirtIO extent and barrier
+21401:[MINIX] verified disposable VirtIO extent and barrier
+21423:[MINIX] verified disposable VirtIO extent and barrier
+21445:[MINIX] verified disposable VirtIO extent and barrier
+21467:[MINIX] verified disposable VirtIO extent and barrier
+21490:[MINIX] verified disposable VirtIO extent and barrier
+21512:[MINIX] verified disposable VirtIO extent and barrier
+21534:[MINIX] verified disposable VirtIO extent and barrier
+21556:[MINIX] verified disposable VirtIO extent and barrier
+21578:[MINIX] verified disposable VirtIO extent and barrier
+21600:[MINIX] verified disposable VirtIO extent and barrier
+21622:[MINIX] verified disposable VirtIO extent and barrier
+21644:[MINIX] verified disposable VirtIO extent and barrier
+21666:[MINIX] verified disposable VirtIO extent and barrier
+21687:[VFS-C2J1A-NATIVE] acquired parent=3 source=4 start=2048 blocks=16384 lease=102 epoch=1
+21688:[MINIX] verified disposable VirtIO extent and barrier
+21696:[MINIX] remounts=100 ms=2200
+21697:[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+21707:[LC-A] ack id=17379 token=1689 errno=9 compensation=false ticks=1
+21710:[TTY]  exit: storagectl minix 4 cycles -> 0
+21737:[TTY]  exit: storagectl mounts -> 0
+21739:[SHUTDOWN] guest_requested at_ms=147370
+21741:[SHUTDOWN] guest_received at_ms=147700
+21744:[SHUTDOWN] kernel_entry at_ms=147700
+21745:[VFS-SHUTDOWN] before descriptions=0 refs=0
+21746:[VFS-SHUTDOWN] before parent=3 status=Active committed=Some(102) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0
+21747:[SHUTDOWN] storage_dispatch at_ms=147700
+21748:[MINIX-CENSUS] pre-release id=300 shutdown=true usage=Ok((0, 14, 14)) global_handles=4 heap=193073
+21749:[MINIX-CENSUS] opens id=300 Ok(MinixOpenCensus { mount_handles: 0, inode_references: 0, distinct_inodes: 0, path_capacity_bytes: 0 })
+21750:[MINIX-CENSUS] before barrier id=300 Ok(Diagnostics { fenced: false, barriers: [0, 0, 0, 0, 0, 0, 1, 0, 0, 0], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+21751:[VFS-N1O] settled lease=102 pending=0 mapping_users=0 queue=0x10cd000 bounce=0x10d1000 retained_bytes=20480
+21752:[VFS-N1O] released lease=102
+21753:[MINIX-CENSUS] post-release id=300 shutdown=true global_handles=4 heap=192058
+21754:[MINIX-CENSUS] after barrier id=300 Some(Diagnostics { fenced: false, barriers: [0, 0, 0, 0, 0, 0, 1, 0, 0, 1], orphan_reclaim_barriers: 0, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+21755:[VFS-SHUTDOWN] service settlement complete
+21756:[VFS-ACCT] storage=0 heap=193073->192058 names=170 sessions=0/0 files=0/0 mounts=2 budget=282
+21757:[SHUTDOWN] kernel_entry at_ms=147710
+21758:[SHUTDOWN] storage_reply at_ms=147710 errno=0
+21759:[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+21760:[VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+21761:[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+21767:[SHUTDOWN] acpi_s5 at_ms=147710

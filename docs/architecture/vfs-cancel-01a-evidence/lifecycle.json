@@ -1,0 +1,147 @@
+{
+    "verified_child_exits": 5,
+    "phases": {
+        "cancelled_before_dispatch": 2,
+        "already_terminal": 2,
+        "detached_then_completed": 1
+    },
+    "unverified_retirements": 0,
+    "unverified_signal_exits": 0,
+    "columns": [
+        "pid",
+        "incarnation",
+        "request",
+        "phase",
+        "detached_errno",
+        "retire_line",
+        "terminal_line",
+        "reply_line",
+        "verification_line"
+    ],
+    "rows": [
+        [
+            48,
+            97,
+            102,
+            "cancelled_before_dispatch",
+            null,
+            14642,
+            14645,
+            null,
+            14658
+        ],
+        [
+            51,
+            100,
+            131,
+            "cancelled_before_dispatch",
+            null,
+            14729,
+            14732,
+            null,
+            14745
+        ],
+        [
+            54,
+            103,
+            162,
+            "already_terminal",
+            null,
+            14818,
+            14821,
+            null,
+            14834
+        ],
+        [
+            57,
+            106,
+            206,
+            "already_terminal",
+            null,
+            14905,
+            14908,
+            null,
+            14921
+        ],
+        [
+            60,
+            109,
+            243,
+            "detached_then_completed",
+            0,
+            14992,
+            14995,
+            15002,
+            15009
+        ]
+    ],
+    "registration_context": {
+        "endpoint": 1,
+        "pid": 3,
+        "incarnation": 50,
+        "address_space_generation": 25,
+        "epoch": 1
+    },
+    "reaps": [
+        {
+            "pid": 48,
+            "line": 14649,
+            "reply_after_reap": null
+        },
+        {
+            "pid": 51,
+            "line": 14736,
+            "reply_after_reap": null
+        },
+        {
+            "pid": 54,
+            "line": 14825,
+            "reply_after_reap": null
+        },
+        {
+            "pid": 57,
+            "line": 14912,
+            "reply_after_reap": null
+        },
+        {
+            "pid": 60,
+            "line": 14999,
+            "reply_after_reap": true
+        }
+    ],
+    "lease_lines": {
+        "acquired": 14534,
+        "drained": 15130,
+        "released": 15131,
+        "census": 15135,
+        "shutdown": 21761
+    },
+    "resources": {
+        "releases": 102,
+        "ordinary_detaches": 101,
+        "last_id": 300,
+        "remaining": 282,
+        "post_release_bytes": {
+            "192058": 102
+        },
+        "inventory": {
+            "inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 108,
+            "inventory=true owner_fds=121 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0": 5,
+            "inventory=true owner_fds=117 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 9,
+            "inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 96,
+            "inventory=true owner_fds=120 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 50,
+            "inventory=false owner_fds=117 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 5
+        },
+        "controller_bytes": 20480,
+        "sampled_files": {
+            "0/0": 706,
+            "1/1": 261,
+            "2/2": 32
+        },
+        "records": 999,
+        "serial_bytes": 92393
+    },
+    "generation": 2,
+    "build": "a1b1c75c8d1f49d07b2c224eb18f116da9b04f25133668ca96d16ac3c350171a",
+    "serial_sha256": "0b1a60a156f4f895c16c4ab181186d52c2d183611d449b5695d8341b6511fbfc"
+}

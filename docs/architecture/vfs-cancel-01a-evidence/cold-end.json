@@ -1,0 +1,54 @@
+{
+  "uuid": {
+    "UUID": "a42b197b-c114-4145-bff8-a9fdb7bfb884"
+  },
+  "blocks": [
+    {
+      "file": "disk.qcow2",
+      "cache": {
+        "no-flush": false,
+        "direct": true,
+        "writeback": false
+      },
+      "ro": false,
+      "drv": "qcow2"
+    },
+    {
+      "file": "../media/guard.raw",
+      "cache": {
+        "no-flush": false,
+        "direct": true,
+        "writeback": true
+      },
+      "ro": true,
+      "drv": "raw"
+    },
+    {
+      "file": "../media/test.raw",
+      "cache": {
+        "no-flush": false,
+        "direct": true,
+        "writeback": true
+      },
+      "ro": false,
+      "drv": "raw"
+    }
+  ],
+  "stats": {
+    "os": {
+      "rd_operations": 7752,
+      "wr_operations": 1,
+      "flush_operations": 0
+    },
+    "guard": {
+      "rd_operations": 140,
+      "wr_operations": 0,
+      "flush_operations": 0
+    },
+    "test": {
+      "rd_operations": 2897,
+      "wr_operations": 1,
+      "flush_operations": 3
+    }
+  }
+}
