@@ -1388,3 +1388,7 @@ fn rejected_descriptor_replies_release_only_the_provisional_row() {
     assert_eq!(read.payload, b"abcdef");
     assert_eq!(drive(&mut runtime, &mut channel, io(api::CLOSE, original, 0, 0, &[])).errno, 0);
 }
+
+#[cfg(target_os = "linux")]
+#[path = "file_channel/minix_tests.rs"]
+mod minix_tests;
