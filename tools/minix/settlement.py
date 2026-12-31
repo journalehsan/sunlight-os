@@ -343,7 +343,11 @@ def resources(lines, *, copied=False):
     """Summarize clean accounting fixture receipts, including mounted shutdown."""
     allocation = 15 if copied else 14
     ready, = [line for line in lines if line.startswith("[VFS-ACCT] ready=")]
-    if not ready.endswith(" mounts=2 budget=384"):
+    # Historical 9-bit runs and the extended 32-bit StorageCtl local ID.
+    initial = 6 * (1 << 29) - 1
+    if ready.endswith(" mounts=2 budget=384"):
+        initial = 384
+    elif not ready.endswith(f" mounts=2 budget={initial}"):
         raise ValueError("unexpected initial mount topology")
     controller = "[VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false " \
                  "pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false " \
@@ -401,7 +405,8 @@ def resources(lines, *, copied=False):
                 if before - after != 1015 or "files=0/0 mounts=2 " not in line:
                     raise ValueError(line)
                 budget.append(int(line.split("budget=")[1]))
-    expected = [slot + 1 + 8 * turn for slot in range(2, 8) for turn in range(64)]
+    turns = 64 if initial == 384 else 1 << 29
+    expected = [3 + i // turns + 8 * (i % turns) for i in range(len(releases))]
     ordinary = len(releases) - sum(shutdown)
     detaches = [line for line in lines if line.startswith("[MINIX-CENSUS] inventory=false ")]
     if (len(detaches) != ordinary
@@ -410,18 +415,18 @@ def resources(lines, *, copied=False):
                 "service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0")
                 for row in detaches)):
         raise ValueError("unsettled detach")
-    if (not releases or releases != expected[:len(releases)] or releases != opened
+    if (not releases or len(releases) > initial or releases != expected or releases != opened
             or releases != barriers or len(mounted) != len(releases) or any(shutdown[:-1])
             or leases != list(range(1, len(releases) + 1))
-            or budget != list(range(383, 383 - len(releases), -1))):
+            or budget != list(range(initial - 1, initial - 1 - len(releases), -1))):
         raise ValueError("inconsistent release, inode, lease or identity receipts")
-    if len(releases) == 384:
+    if initial == len(releases) == 384:
         refusal, = [i for i, line in enumerate(lines) if line ==
                     "[KV-PERSIST] reservation failed: Filesystem(TooManyOpenFiles)"]
         if not any("post-release id=512 " in line for line in lines[:refusal]) or (
                 "[TTY]  exit: storagectl minix 4 cycles -> 1" not in lines[refusal:]):
             raise ValueError("missing refusal after last identity")
-    return dict(releases=len(releases), ordinary_detaches=ordinary, last_id=releases[-1], remaining=384 - len(releases),
+    return dict(releases=len(releases), ordinary_detaches=ordinary, last_id=releases[-1], remaining=initial - len(releases),
                 post_release_bytes=heap, inventory=snapshots, controller_bytes=20480,
                 sampled_files=Counter(line.split("files=")[1].split()[0] for line in samples),
                 records=len(samples), serial_bytes=sum(len(line) + 1 for line in samples))

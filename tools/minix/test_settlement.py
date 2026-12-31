@@ -28,6 +28,13 @@ TRACE = """[VFS-N1J] authenticated Registration { owner: EndpointOwner { endpoin
 
 
 class LifecycleTests(unittest.TestCase):
+    def test_extended_mount_budget(self):
+        trace = TRACE.replace("budget=384", "budget=3221225471")
+        with self.assertRaises(ValueError):
+            resources(trace.splitlines())
+        trace = trace.replace("budget=383", "budget=3221225470")
+        self.assertEqual(resources(trace.splitlines())["remaining"], 3221225470)
+
     def test_detached(self):
         result = lifecycle(TRACE.splitlines())
         self.assertEqual(result["phases"], {"detached_then_completed": 1})

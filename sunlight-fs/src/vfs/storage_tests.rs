@@ -885,12 +885,13 @@ fn busy_close_sync_failure_retry_and_exact_remount() {
 fn exhausted_mount_incarnations_retire_without_aliasing() {
     let (mut vfs, disk) = fixture();
     let mut oldest = None;
-    // Seven runtime slots, each with 64 nonwrapping incarnations.
+    // Exercise the final 64 legal incarnations in each of seven slots.
+    seed_final_generations(&mut vfs, 1);
     for _ in 0..448 {
         mount(&mut vfs, &disk);
         let handle = vfs.open("/mnt/HELLO.TXT").unwrap();
         assert_eq!(
-            handle.0 & !0x3fff_ffff,
+            handle.0 & 0xc000_0000,
             0,
             "kernel fd kind bits must stay clear"
         );
@@ -1305,6 +1306,7 @@ fn mount_budget_counts_incarnations_without_recycling_stale_ids() {
     let (mut vfs, disk) = fixture();
     vfs.mount_ramfs("/boot", RamFs::new(&[])).unwrap();
     let mut ids = alloc::collections::BTreeSet::new();
+    seed_final_generations(&mut vfs, 2);
     for remaining in (1..=384).rev() {
         assert_eq!(vfs.resource_census(), (2, remaining, 0));
         mount(&mut vfs, &disk);
@@ -1322,7 +1324,7 @@ fn mount_budget_counts_incarnations_without_recycling_stale_ids() {
         assert_eq!(vfs.open_handle_count(), 0);
         assert_eq!(vfs.unmount(id), Err(FsError::NotFound));
     }
-    assert_eq!(ids.last(), Some(&512));
+    assert_eq!(ids.last(), Some(&(u32::MAX as u64)));
     assert_eq!(vfs.resource_census(), (2, 0, 0));
     assert_eq!(
         vfs.mount_runtime_fat("/mnt", 42, Fat32::mount(Cache::new(disk)).unwrap()),
@@ -1400,4 +1402,115 @@ fn fat_first_lookup_io_is_not_namespace_absence() {
         assert_eq!(disk.mutations.get(), 0);
         assert!(!disk.quarantine.get());
     }
+}
+
+#[test]
+fn mount_registry_cost_sample() {
+    use core::{hint::black_box, mem::size_of};
+    use std::time::Instant;
+    let mut fs = Vfs::<NullDevice>::new();
+    fs.mount_tmpfs("/", RamFs::new(&[])).unwrap();
+    fs.mkdir("/mnt", 0, 0, 0o755).unwrap();
+    fs.mkdir("/mnt/a", 0, 0, 0o755).unwrap();
+    let mut samples = [[0; 400]; 4];
+    for i in 0..400 {
+        let start = Instant::now();
+        let slot = black_box(&fs)
+            .mounts
+            .iter()
+            .enumerate()
+            .position(|(i, m)| m.is_none() && fs.next_tags[i] <= MAX_MOUNT_TAG)
+            .unwrap();
+        black_box(fs.next_tags[slot]);
+        samples[0][i] = start.elapsed().as_nanos();
+        let start = Instant::now();
+        let id = fs.attach_tmpfs("/mnt/a", RamFs::new(&[])).unwrap();
+        samples[1][i] = start.elapsed().as_nanos();
+        let handle = fs.open("/mnt/a").unwrap();
+        let start = Instant::now();
+        black_box(black_box(&fs).unpack_handle(black_box(handle)).unwrap());
+        samples[2][i] = start.elapsed().as_nanos();
+        fs.close(handle).unwrap();
+        let start = Instant::now();
+        fs.unmount(id).unwrap();
+        samples[3][i] = start.elapsed().as_nanos();
+    }
+    std::println!(
+        "registry={} row={} handle={} tags={}",
+        size_of::<Vfs>(),
+        size_of::<Option<Mount>>(),
+        size_of::<FileHandle>(),
+        core::mem::size_of_val(&fs.next_tags)
+    );
+    for (name, mut values) in ["selection", "publication", "lookup", "retirement"]
+        .into_iter()
+        .zip(samples)
+    {
+        values.sort_unstable();
+        std::println!(
+            "{name} ns p50={} p95={} p99={}",
+            values[199],
+            values[379],
+            values[395]
+        );
+    }
+}
+
+fn seed_final_generations(fs: &mut Vfs<Cache>, protected: usize) {
+    for tag in &mut fs.next_tags[protected..] {
+        let stride = MAX_MOUNTS as u64;
+        *tag += ((MAX_MOUNT_TAG - *tag) / stride - 63) * stride;
+    }
+}
+
+#[test]
+fn mount_registry_reclaims_capacity_and_rejects_stale_handles() {
+    let mut fs = Vfs::<NullDevice>::new();
+    fs.mount_tmpfs("/", RamFs::new(&[])).unwrap();
+    fs.mount_tmpfs("/boot", RamFs::new(&[])).unwrap();
+    fs.mkdir("/mnt", 0, 0, 0o755).unwrap();
+    let paths = [
+        "/mnt/a", "/mnt/b", "/mnt/c", "/mnt/d", "/mnt/e", "/mnt/f", "/mnt/g",
+    ];
+    for path in paths {
+        fs.mkdir(path, 0, 0, 0o755).unwrap();
+    }
+    let initial = fs.resource_census();
+    let mut oldest = None;
+    for i in 0..100_000 {
+        let id = fs.attach_tmpfs(paths[0], RamFs::new(&[])).unwrap();
+        assert_eq!(id, 3 + i * MAX_MOUNTS as u64);
+        let h = fs.open(paths[0]).unwrap();
+        if let Some(old) = oldest {
+            assert_eq!(fs.close(old), Err(FsError::BadHandle));
+        } else {
+            oldest = Some(h);
+        }
+        assert_eq!(
+            fs.close(FileHandle(h.0 | (1 << 63))),
+            Err(FsError::BadHandle)
+        );
+        assert_eq!(fs.unmount(id), Err(FsError::Busy));
+        fs.close(h).unwrap();
+        fs.unmount(id).unwrap();
+        assert_eq!(fs.unmount(id), Err(FsError::NotFound));
+    }
+    let mut ids = [0; MAX_MOUNTS - 2];
+    for (id, path) in ids.iter_mut().zip(paths) {
+        *id = fs.attach_tmpfs(path, RamFs::new(&[])).unwrap();
+    }
+    assert_eq!(fs.resource_census().0, MAX_MOUNTS);
+    assert_eq!(
+        fs.attach_tmpfs(paths[6], RamFs::new(&[])),
+        Err(FsError::TooManyOpenFiles)
+    );
+    fs.unmount(ids[0]).unwrap();
+    ids[0] = fs.attach_tmpfs(paths[6], RamFs::new(&[])).unwrap();
+    for id in ids {
+        fs.unmount(id).unwrap();
+    }
+    assert_eq!(fs.unmount(1), Err(FsError::OperationNotPermitted));
+    assert_eq!(fs.unmount(2), Err(FsError::OperationNotPermitted));
+    assert_eq!(fs.open_handle_count(), 0);
+    assert_eq!(fs.resource_census(), (2, initial.1 - 100_007, initial.2));
 }

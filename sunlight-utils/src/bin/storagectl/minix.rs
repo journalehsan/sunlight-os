@@ -218,6 +218,10 @@ pub(super) fn run(source: u64, mode: &[u8]) -> Result<(), i64> {
             }
             verify()
         }
+        b"mountids" | b"mountlong" if option_env!("SUNLIGHT_VFS_LIFECYCLE_TEST") == Some("1") => {
+            mount_workload(source, mode == b"mountlong")?;
+            verify()
+        }
         b"cycles" => {
             let start = now();
             for i in 0..100 {
@@ -1197,4 +1201,49 @@ fn contract(source: u64) -> Result<(), Errno> {
         now() - start
     ));
     verify()
+}
+
+// Disposable lifecycle build only. Exercise the same public operations as
+// cycles and overlap, without adding any service or kernel test controls.
+fn mount_workload(source: u64, endurance: bool) -> Result<(), i64> {
+    let start = now();
+    let mut count = 0u64;
+    let mut id = mounted(source)?;
+    loop {
+        if endurance || count < 100 {
+            overlap(source, id).map_err(|_| -5i64)?;
+            for i in 0..10 {
+                let fd = open(KEEP).map_err(|_| -5i64)?;
+                let valid = fstat(fd).is_ok_and(|s| s.size == 18)
+                    && (i != 0 || control(api::UNMOUNT, id, 0) == Err(-16));
+                close(fd).map_err(|_| -5i64)?;
+                if !valid {
+                    return Err(-5);
+                }
+            }
+        }
+        control(api::UNMOUNT, id, 0)?;
+        mount(source, ROOT)?;
+        let next = mounted(source)?;
+        if next == id {
+            return Err(-5);
+        }
+        id = next;
+        count += 1;
+        let elapsed = now() - start;
+        let done = if endurance {
+            elapsed >= 1_800_000
+        } else {
+            count == 500
+        };
+        if done || count % 25 == 0 {
+            verify().map_err(|_| -5i64)?;
+            diagnostic(format_args!(
+                "[MINIX] mountids={count} mount={id} ms={elapsed}"
+            ));
+        }
+        if done {
+            return Ok(());
+        }
+    }
 }
