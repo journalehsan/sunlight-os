@@ -1,5 +1,10 @@
 # VFS-C2K4A production VirtIO storage readiness
 
+For current negotiation see [STORAGE-CONTRACT-01](../architecture/STORAGE-CONTRACT-01.md).
+On legacy PCI, accepting FLUSH without CONFIG_WCE requires assuming
+writeback even when a directsync launch starts with writeback off.
+Preserve the explicit barrier and check the effective backend policy.
+
 The coordinated candidate discovers ordinary legacy-I/O VirtIO block devices
 and uses the existing authenticated Ring 3 ownership path on 1, 2, and 4
 vCPUs. The native matrix uses two guest runs per CPU count. The startup run

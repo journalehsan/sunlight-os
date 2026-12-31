@@ -1,5 +1,10 @@
 # Runtime storage registration and privileged mounts
 
+For the current Ring 3 storage path, see the [completion and cache
+contract](../architecture/STORAGE-CONTRACT-01.md). It distinguishes
+filesystem success, device synchronization, caller consumption and final
+release. The original implementation notes follow.
+
 This milestone extends the partitioned-storage implementation and reuses
 `BlockDevice`, `PartitionBlockDevice`, the FAT32 driver and authoritative
 `KERNEL_VFS`. The original [storage audit](storage-audit-fat32-block-vfs.md)

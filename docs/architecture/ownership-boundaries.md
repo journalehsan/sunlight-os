@@ -1,5 +1,10 @@
 # Kernel and user-space ownership
 
+[Storage completion and cache ownership](STORAGE-CONTRACT-01.md) traces
+the active copied VFS path. Ring 3 owns filesystem ordering and health.
+The kernel authenticates lease operations, retains DMA and checks typed
+completion. QEMU owns the effective virtual write cache.
+
 [VFS-CANCEL-01](VFS-CANCEL-01.md) follows a detached SYNC through
 kernel receipt, Ring 3 owner drain, lease release and controller idle.
 The [accounting addendum](VFS-ACCOUNTING-01-addendum.md) closes accounting.

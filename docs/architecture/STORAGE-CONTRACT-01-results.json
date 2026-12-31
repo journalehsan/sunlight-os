@@ -1,0 +1,296 @@
+{
+  "milestone": "STORAGE-CONTRACT-01",
+  "baseline": "831ca131d",
+  "qualification": "PASS",
+  "scope": "Successful ordered operations on an isolated Alpha MINIX v3 VirtIO extent. FAT32 and tmpfs regressions hosted.",
+  "gates": {
+    "end_to_end_architecture": "PASS",
+    "synchronization_contract": "PASS",
+    "virtio_feature_negotiation": "PASS",
+    "guest_writeback_root_cause": "PASS",
+    "qemu_backend_configuration": "PASS",
+    "cache_ownership_matrix": "PASS",
+    "device_completion_observations": "PASS",
+    "synchronization_completion_observations": "PASS",
+    "request_correlation": "PASS",
+    "diagnostic_overhead": "PASS",
+    "resource_accounting_regression": "PASS",
+    "final_close_regression": "PASS",
+    "focused_native_endurance": "PASS",
+    "independent_offline_integrity": "PASS"
+  },
+  "candidate": {
+    "version": "0.3.12458-alpha.3",
+    "revision": "80fbe5371e9d3362edc9874276f0b7dda4a0494d",
+    "dirty": true,
+    "profile": "alpha-minix",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "282a0e242a8aa65292531d019d8fd0018e819e3e85f62c83087c20aecc32596a",
+      "boot/sunlight-resources.bin": "be4dab4f54bc521c26497a53daabe66134cd2f2d21a9fa0da19f5340b30f2243"
+    },
+    "id": "7496a6155154ae7bb68ede046c05811b4cbf6db86b261a494aba7b69375c7168"
+  },
+  "installation": {
+    "uuid": "1431a452-6a67-413b-bf3d-4af52f511d4c",
+    "generation": 3,
+    "vm": "a42b197b-c114-4145-bff8-a9fdb7bfb884",
+    "network": "none",
+    "qemu": "11.2.0",
+    "firmware": "BIOS",
+    "cpu": "max TCG x2",
+    "ram_mib": 4096,
+    "layout": "IDE qcow2 delta over stopped accounting installation, read-only raw guard and private raw test copy",
+    "test_partuuid": "87F4AE80-8AA5-4F51-894F-8EA307C48902",
+    "parent": 3,
+    "source": 4,
+    "start": 2048,
+    "sectors": 16384
+  },
+  "cache": {
+    "launch": "directsync",
+    "initial_writeback": false,
+    "driver_mask": "0x262",
+    "selected": "0x240",
+    "host_model": {
+      "dev-features": [
+        "VHOST_USER_F_PROTOCOL_FEATURES: Vhost-user protocol features negotiation supported",
+        "VIRTIO_BLK_F_CONFIG_WCE: Cache writeback and writethrough modes supported",
+        "VIRTIO_BLK_F_FLUSH: Flush command supported",
+        "VIRTIO_BLK_F_SCSI: SCSI packet commands supported",
+        "VIRTIO_BLK_F_REQ_FLAGS_OUT_FUA: FUA flag for OUT requests",
+        "VIRTIO_BLK_F_REQ_FLAGS: Request flags supported",
+        "VIRTIO_BLK_F_WRITE_ZEROES: Write zeroes command supported",
+        "VIRTIO_BLK_F_DISCARD: Discard command supported",
+        "VIRTIO_BLK_F_MQ: Multiqueue supported",
+        "VIRTIO_BLK_F_TOPOLOGY: Topology information available",
+        "VIRTIO_BLK_F_BLK_SIZE: Block size of disk available",
+        "VIRTIO_BLK_F_GEOMETRY: Legacy geometry available",
+        "VIRTIO_BLK_F_SEG_MAX: Max segments in a request is seg_max"
+      ],
+      "transports": [
+        "VIRTIO_RING_F_EVENT_IDX: Used & avail. event fields enabled",
+        "VIRTIO_RING_F_INDIRECT_DESC: Indirect descriptors supported",
+        "VIRTIO_F_RING_RESET: Driver can reset a queue individually",
+        "VIRTIO_F_NOTIFY_ON_EMPTY: Notify when device runs out of avail. descs. on VQ"
+      ]
+    },
+    "guest": {
+      "dev-features": [
+        "VIRTIO_BLK_F_FLUSH: Flush command supported",
+        "VIRTIO_BLK_F_BLK_SIZE: Block size of disk available"
+      ],
+      "transports": []
+    },
+    "live": [
+      {
+        "device": "os",
+        "file": "disk.qcow2",
+        "ro": false,
+        "format": "qcow2",
+        "cache": {
+          "no-flush": false,
+          "direct": true,
+          "writeback": false
+        }
+      },
+      {
+        "device": "guard",
+        "file": "../media/guard.raw",
+        "ro": true,
+        "format": "raw",
+        "cache": {
+          "no-flush": false,
+          "direct": true,
+          "writeback": true
+        }
+      },
+      {
+        "device": "test",
+        "file": "../media/test.raw",
+        "ro": false,
+        "format": "raw",
+        "cache": {
+          "no-flush": false,
+          "direct": true,
+          "writeback": true
+        }
+      }
+    ],
+    "cause": "QEMU virtio_blk_set_status selects negotiated FLUSH/WCE at DRIVER_OK when CONFIG_WCE was not accepted.",
+    "between_feature_write_and_driver_ok": "NOT_RUN",
+    "physical_power_loss": "NOT_RUN"
+  },
+  "hosted": {
+    "target": "x86_64-unknown-linux-gnu",
+    "rustc": "8954863c8",
+    "baseline_rust": 708,
+    "baseline_python": 10,
+    "rust": {
+      "fd": 25,
+      "registration": 167,
+      "fs": 163,
+      "ipc": 209,
+      "server": 116,
+      "server_ignored_separately": 3,
+      "immutable": 4,
+      "writable": 22,
+      "heap": 1,
+      "block": 78,
+      "fat": 31,
+      "virtio": 37,
+      "compat_linux": 34,
+      "trace_off": 1,
+      "trace_on": 1
+    },
+    "rust_passes_across_configurations": 892,
+    "python_passes": 17
+  },
+  "diagnostics": {
+    "command_limit": 128,
+    "channel_last_id": 1024,
+    "main_serial_bytes": 33671,
+    "overhead": "overhead.txt",
+    "host_million_iterations_ms": {
+      "off": 0.887202,
+      "on": 2.520588
+    }
+  },
+  "main": {
+    "writes": 1000,
+    "verified_reads": 1000,
+    "file_sync": 1000,
+    "dir_sync": 204,
+    "chmod": 200,
+    "independent_writers": 2,
+    "remounts": 100,
+    "channel_joins": {
+      "38": 6,
+      "2": 17,
+      "26": 16
+    },
+    "matched_commands": 128,
+    "mounted": {
+      "rd_operations": 370,
+      "wr_operations": 1,
+      "flush_operations": 1,
+      "failed_flush_operations": 0,
+      "failed_wr_operations": 0,
+      "failed_rd_operations": 0
+    },
+    "after_sync": {
+      "rd_operations": 33310,
+      "wr_operations": 2225,
+      "flush_operations": 3429,
+      "failed_flush_operations": 0,
+      "failed_wr_operations": 0,
+      "failed_rd_operations": 0
+    },
+    "before_s5": {
+      "rd_operations": 358744,
+      "wr_operations": 2261,
+      "flush_operations": 3765,
+      "failed_flush_operations": 0,
+      "failed_wr_operations": 0,
+      "failed_rd_operations": 0
+    },
+    "closes": 1000,
+    "overlap_pairs": 200,
+    "allocation_denials": 800,
+    "compensations": 200,
+    "child_exits": 50
+  },
+  "endurance": {
+    "host_seconds": 608.99,
+    "batches": 43,
+    "remounts": 10,
+    "samples": 54,
+    "writes": 95632,
+    "flushes": 147434,
+    "reads": 1414253,
+    "file_sync": 43000,
+    "directory_sync": 8772,
+    "verified_reads": 43000,
+    "chmod": 8600,
+    "channel_joins": {
+      "38": 6,
+      "2": 17,
+      "26": 16
+    },
+    "before_s5": {
+      "rd_operations": 1414742,
+      "wr_operations": 95633,
+      "flush_operations": 147435,
+      "failed_flush_operations": 0,
+      "failed_wr_operations": 0,
+      "failed_rd_operations": 0
+    }
+  },
+  "resources": {
+    "main": {
+      "releases": 101,
+      "remaining": 283,
+      "post_release_bytes": {
+        "192058": 101
+      },
+      "controller_bytes": 20480
+    },
+    "cold": {
+      "releases": 1,
+      "remaining": 383,
+      "post_release_bytes": {
+        "192058": 1
+      },
+      "controller_bytes": 20480
+    },
+    "endurance": {
+      "releases": 11,
+      "remaining": 373,
+      "post_release_bytes": {
+        "192058": 11
+      },
+      "controller_bytes": 20480
+    },
+    "copy": {
+      "releases": 1,
+      "remaining": 383,
+      "post_release_bytes": {
+        "192058": 1
+      },
+      "controller_bytes": 20480
+    },
+    "final": {
+      "releases": 1,
+      "remaining": 383,
+      "post_release_bytes": {
+        "192058": 1
+      },
+      "controller_bytes": 20480
+    }
+  },
+  "integrity": {
+    "mode": "non-repairing after guest S5",
+    "baseline_payload_hashes": 9,
+    "additional_verified_copy": 1,
+    "cold_boot": true,
+    "abrupt_loss": "NOT_RUN"
+  },
+  "confirmed_storage_defects": [],
+  "production_semantics_changed": false,
+  "decisions": {
+    "final_close": "CLOSED",
+    "resource_accounting": "CLOSED",
+    "accounting_gates": 15,
+    "STORAGE-ERROR-01": "READY",
+    "native_cancellation": "BLOCKED",
+    "MINIX-04": "BLOCKED",
+    "minix": "experimental",
+    "installer_changed": false
+  },
+  "limitations": [
+    "Bounded serialized success prefix only",
+    "No isolated submission or cancellation timing",
+    "No native failure injection",
+    "No physical durability or crash consistency credit"
+  ],
+  "evidence": "storage-contract-01-evidence/SHA256SUMS"
+}

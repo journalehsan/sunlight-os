@@ -1,5 +1,13 @@
 # Copied VFS file channel
 
+## Storage completion
+
+[STORAGE-CONTRACT-01](../architecture/STORAGE-CONTRACT-01.md) follows
+ordinary accepted writes and sync through the serialized lease call. A
+request ID can cover several block commands. A validated reply precedes
+live consumption, and a detached receipt owes no wake. The opt-in observer
+changes no frame or capability and cannot identify cancellation cuts.
+
 ## Cancellation and completion
 
 The [native observation matrix](../architecture/VFS-CANCEL-01A.md) defines
