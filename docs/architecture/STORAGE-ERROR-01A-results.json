@@ -1,0 +1,378 @@
+{
+  "milestone": "STORAGE-ERROR-01A",
+  "baseline": "47c824ebe",
+  "candidate": {
+    "version": "0.3.12458-alpha.3",
+    "revision": "1f6bd528c93ccff7b5882c312894ef4a823793e4",
+    "dirty": true,
+    "profile": "alpha-minix",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "bafaf88259820388594c555eb7e6a2c679f161f0955b786b408f5ce3c931a43c",
+      "boot/sunlight-resources.bin": "be4dab4f54bc521c26497a53daabe66134cd2f2d21a9fa0da19f5340b30f2243"
+    },
+    "id": "270e6446f78eb878a0a0b1449ee425eb6df02a0a4f9e49c7ad527407f75afa62"
+  },
+  "generation": 5,
+  "installation_uuid": "1431a452-6a67-413b-bf3d-4af52f511d4c",
+  "vm_uuid": "80b9afec-d8ec-40e2-acd2-e2f656213e04",
+  "qemu": "11.2.0",
+  "production_changes": [],
+  "experimental_minix": true,
+  "installer_changed": false,
+  "native": {
+    "new_installed_boots": 0,
+    "archived_boots_rechecked": 8,
+    "current_vm": "stopped",
+    "historical_running_hashes_verified": true,
+    "control": "cold5",
+    "control_serial_sha256": "53cec3b5680de9220f5ee6a04137427e5bfdc78e4f715fcdf76a76f29101095d",
+    "backend": {
+      "order": [
+        "live",
+        "mounted",
+        "errsync",
+        "errdir",
+        "end"
+      ],
+      "samples": [
+        {
+          "rd_operations": 205,
+          "wr_operations": 1,
+          "flush_operations": 0,
+          "failed_flush_operations": 0,
+          "failed_wr_operations": 0,
+          "failed_rd_operations": 0
+        },
+        {
+          "rd_operations": 382,
+          "wr_operations": 1,
+          "flush_operations": 1,
+          "failed_flush_operations": 0,
+          "failed_wr_operations": 0,
+          "failed_rd_operations": 0
+        },
+        {
+          "rd_operations": 631,
+          "wr_operations": 1,
+          "flush_operations": 2,
+          "failed_flush_operations": 0,
+          "failed_wr_operations": 0,
+          "failed_rd_operations": 0
+        },
+        {
+          "rd_operations": 755,
+          "wr_operations": 1,
+          "flush_operations": 3,
+          "failed_flush_operations": 0,
+          "failed_wr_operations": 0,
+          "failed_rd_operations": 0
+        },
+        {
+          "rd_operations": 761,
+          "wr_operations": 1,
+          "flush_operations": 5,
+          "failed_flush_operations": 0,
+          "failed_wr_operations": 0,
+          "failed_rd_operations": 0
+        }
+      ],
+      "end_disks": [
+        {
+          "device": "os",
+          "file": "disk.qcow2",
+          "cache": {
+            "no-flush": false,
+            "direct": true,
+            "writeback": false
+          },
+          "ro": false
+        },
+        {
+          "device": "guard",
+          "file": "../media/guard.raw",
+          "cache": {
+            "no-flush": false,
+            "direct": true,
+            "writeback": true
+          },
+          "ro": true
+        },
+        {
+          "device": "test",
+          "file": "blkdebug:/home/ehsantor/Projects/sunlightos-kernel/docs/architecture/storage-error-01-evidence/second-flush.conf:../media/cold5.raw",
+          "cache": {
+            "no-flush": false,
+            "direct": true,
+            "writeback": true
+          },
+          "ro": false
+        }
+      ],
+      "end_features": {
+        "dev-features": [
+          "VIRTIO_BLK_F_FLUSH: Flush command supported",
+          "VIRTIO_BLK_F_BLK_SIZE: Block size of disk available"
+        ],
+        "transports": []
+      }
+    },
+    "clean_file": {
+      "id": 92,
+      "caller": [
+        46,
+        95
+      ],
+      "op": 26,
+      "result": 0,
+      "first": 2,
+      "final": 2,
+      "lines": [
+        14821,
+        14825,
+        14826,
+        14827
+      ],
+      "raw": 0,
+      "raw_line": 14828,
+      "status": "PASS",
+      "flush_generation": 496
+    },
+    "clean_directory": {
+      "id": 96,
+      "caller": [
+        47,
+        96
+      ],
+      "op": 38,
+      "result": 0,
+      "first": 3,
+      "final": 3,
+      "lines": [
+        14863,
+        14867,
+        14868,
+        14869
+      ],
+      "raw": 0,
+      "raw_line": 14870,
+      "status": "PASS",
+      "flush_generation": 621
+    },
+    "clean_unmount": {
+      "status": "PASS",
+      "teardown_generation": 628,
+      "release_generation": null,
+      "lease_released": true,
+      "storagectl_exit": 0
+    },
+    "clean_outcome": "healthy, base bytes unchanged, no recovery required",
+    "required_failure": {
+      "file": "BLOCKED",
+      "directory": "BLOCKED",
+      "unmount_teardown": "BLOCKED",
+      "unmount_release": "BLOCKED",
+      "fresh_observations": 0,
+      "settlement": null
+    },
+    "historical_joins_reproduced": [
+      {
+        "boot": "mount5",
+        "command": "Flush",
+        "request": 83,
+        "raw": -5,
+        "state": "Fenced(AmbiguousFlush)",
+        "recovery_review": true,
+        "serial_sha256": "41941bb4a123e86908aa779e48320aecb534ace73cf673d864ea71aa608c7b93",
+        "raw_sha256": "777172b8a5f6380736f51cfd5fafdb933d0c7d7f1bff7c3f62c99578e3e5b1ce"
+      },
+      {
+        "boot": "read5",
+        "command": "Read",
+        "request": 87,
+        "raw": -9,
+        "state": "Active",
+        "recovery_review": false,
+        "serial_sha256": "3ce4fd7160a2e3d059d7a938e15b20cff0a07331199aa9de066605943b0981bb",
+        "raw_sha256": "777172b8a5f6380736f51cfd5fafdb933d0c7d7f1bff7c3f62c99578e3e5b1ce"
+      },
+      {
+        "boot": "data5",
+        "command": "Write",
+        "request": 87,
+        "raw": -9,
+        "state": "Fenced(AmbiguousIo)",
+        "recovery_review": true,
+        "serial_sha256": "ba7dd60e09334e47dc318be9d225e836a50792f173357adcfb56566d4731ece2",
+        "raw_sha256": "777172b8a5f6380736f51cfd5fafdb933d0c7d7f1bff7c3f62c99578e3e5b1ce"
+      },
+      {
+        "boot": "partial5",
+        "command": "Write",
+        "request": 87,
+        "raw": 512,
+        "state": "Fenced(AmbiguousIo)",
+        "recovery_review": true,
+        "serial_sha256": "68df3ca8e549785f7eef36ecef2fd0ccb7ae84bab19dade9711a70ba3f346ea5",
+        "raw_sha256": "21e6a9728c2043df717f923b032e1fa7402279361d1bb1b119998455a70d53e0"
+      },
+      {
+        "boot": "inode5",
+        "command": "Write",
+        "request": 87,
+        "raw": -9,
+        "state": "Fenced(AmbiguousIo)",
+        "recovery_review": true,
+        "serial_sha256": "8fb78bd6933fde9c74f672d06052722f1e686db69595f05f67037dbef456b4e0",
+        "raw_sha256": "5b101bb782f0b0b9e9b7ea2cc408fb9042ad6db516ba2848eba2bf5438372cad"
+      },
+      {
+        "boot": "create5",
+        "command": "Write",
+        "request": 87,
+        "raw": -9,
+        "state": "Fenced(AmbiguousIo)",
+        "recovery_review": true,
+        "serial_sha256": "03a506e80f0a4740565f5c2cb2035d893a97e24c58a9ba2678a4da2bf788e0b4",
+        "raw_sha256": "777172b8a5f6380736f51cfd5fafdb933d0c7d7f1bff7c3f62c99578e3e5b1ce"
+      },
+      {
+        "boot": "flush5",
+        "command": "Flush",
+        "request": 87,
+        "raw": -9,
+        "state": "Fenced(AmbiguousFlush)",
+        "recovery_review": true,
+        "serial_sha256": "9852bf0a0e7e2a1252fee4787e593957b90e611f7aa145005d7827ed11bb0d5b",
+        "raw_sha256": "5b101bb782f0b0b9e9b7ea2cc408fb9042ad6db516ba2848eba2bf5438372cad"
+      }
+    ]
+  },
+  "root_cause": "On unchanged write generation QEMU can skip flush_to_disk while guest FLUSH succeeds. MINIX already checks each sector barrier.",
+  "hosted": {
+    "target": "x86_64-unknown-linux-gnu",
+    "rustc": "8954863c8",
+    "rust_passed": 895,
+    "distinct_reported_names": 894,
+    "diagnostic_passed": 24,
+    "linux_interop": "PASS",
+    "executions": {
+      "fd": 25,
+      "registration": 167,
+      "fs": 164,
+      "ipc": 209,
+      "server": 116,
+      "server_ignored_rerun": 3,
+      "immutable": 4,
+      "writable": 24,
+      "heap": 1,
+      "block": 78,
+      "compat_linux": 34,
+      "fat": 31,
+      "virtio": 37,
+      "trace_off": 1,
+      "trace_on": 1
+    }
+  },
+  "resources": {
+    "owner_fds_during_client": 117,
+    "worker_fds": 0,
+    "service_rows": 0,
+    "refs": 0,
+    "stat_slots": 0,
+    "file_slots": 0,
+    "detached": 0,
+    "closes": 0,
+    "descriptions": 0,
+    "mount_handles": 0,
+    "inode_references": 0,
+    "staged": 0,
+    "orphan_count": 0,
+    "block_pending": 0,
+    "retained_data": 0,
+    "mapping_users": 0,
+    "flush_pending": false,
+    "controller_reserve_bytes": 20480,
+    "heap_bytes": {
+      "mounted": 193073,
+      "one_open": 193234,
+      "released": 192058,
+      "failed_mount": 188570
+    },
+    "retained_fenced_parents": 6,
+    "scope": "Per boot snapshots. One deliberately unresolved parent per fenced guest. No per-token proof of the earlier sweep."
+  },
+  "mount_budget": {
+    "slots": 8,
+    "incarnations": 64,
+    "protected": 2,
+    "initial_per_boot": 384,
+    "installations_across_final_boots": 7,
+    "after_healthy_release": 383,
+    "while_mounted": 320,
+    "failed_prepare_remaining": 384,
+    "new_installations": 0
+  },
+  "integrity": {
+    "historical_receipts_verified": 194,
+    "stopped_minix_rechecked": 8,
+    "inodes_used": 15,
+    "zones_used": 83,
+    "fenced_review_required": 6,
+    "qcow2": "PASS",
+    "gpt": "PASS",
+    "fat_read_only": "PASS",
+    "esp_payloads_verified": 5,
+    "cold_readback": "historical cold5",
+    "power_loss_credit": false
+  },
+  "endurance": {
+    "seconds_required": 600,
+    "seconds_run": 0,
+    "status": "NOT_RUN",
+    "reason": "focused gates incomplete"
+  },
+  "gates": {
+    "end_to_end_contract": "PASS",
+    "native_read": "PASS",
+    "native_write": "PASS",
+    "partial_operations": "PASS",
+    "metadata_failure": "PASS",
+    "native_sync": "BLOCKED",
+    "native_flush": "PASS",
+    "health_policy": "PARTIAL",
+    "containment": "PASS",
+    "resource_settlement": "PARTIAL",
+    "final_close_regression": "PASS",
+    "accounting_regression": "PASS",
+    "focused_endurance": "NOT_RUN",
+    "independent_integrity": "PASS"
+  },
+  "gate_counts": {
+    "PASS": 10,
+    "PARTIAL": 2,
+    "BLOCKED": 1,
+    "NOT_RUN": 1,
+    "FAIL": 0
+  },
+  "admissions": {
+    "final_close": "CLOSED",
+    "resource_accounting": "CLOSED",
+    "storage_contract": "PASS",
+    "storage_error": "BLOCKED",
+    "native_cancellation": "BLOCKED",
+    "vfs_cancel_02": "BLOCKED",
+    "minix_04": "BLOCKED"
+  },
+  "prerequisites": [
+    "Approved deterministic guest FLUSH failure independent of backend write generation",
+    "Separate file, directory, teardown and release cuts with client, health, settlement and integrity evidence",
+    "Healthy ten-minute matched-candidate endurance after focused gates",
+    "Independent cancellation timing, owner loss and endurance",
+    "VFS-AUTH-01 and MINIX-ADMISSION-01"
+  ],
+  "evidence": {
+    "manifest": "storage-error-01a-evidence/SHA256SUMS",
+    "manifest_sha256": "9c4c379a16ec807fab622fff34f4535fab6c877a71611ad9cb3caab670fec49b",
+    "prior": "storage-error-01-evidence/SHA256SUMS"
+  }
+}

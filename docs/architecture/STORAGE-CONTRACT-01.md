@@ -1,5 +1,8 @@
 # STORAGE-CONTRACT-01 · Storage completion and cache semantics
 
+[Explicit synchronization follow-up](STORAGE-ERROR-01A.md) distinguishes
+guest FLUSH completion from the conditional QEMU disk-stage event.
+
 **PASS for successful ordinary operations on the installed MINIX v3 VirtIO fixture.**
 QEMU selects writeback at DRIVER_OK because the legacy guest accepts
 FLUSH without CONFIG_WCE. The explicit virtual barrier is required.

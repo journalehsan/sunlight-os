@@ -1,5 +1,9 @@
 # Runtime storage registration and privileged mounts
 
+[Explicit synchronization](../architecture/STORAGE-ERROR-01A.md) follows
+the separate MINIX teardown and lease release barriers. Failed settlement
+retains exclusion even after controller work drains.
+
 [Storage errors and containment](../architecture/STORAGE-ERROR-01.md)
 A positive short count can coexist with a fenced writer. Check synchronization
 separately and isolate uncertain media for inspection.

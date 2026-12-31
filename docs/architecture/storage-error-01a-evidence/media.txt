@@ -1,0 +1,152 @@
+cold5
+/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-error/media/cold5.raw: OK
+/home/ehsantor/Projects/sunlightos-kernel/target/se/cold5.img: OK
+Forcing filesystem check on target/se/cold5.img.
+
+    15 inodes used (1%)
+    83 zones used (1%)
+
+     9 regular files
+     5 directories
+     0 character device files
+     0 block device files
+     1 links
+     1 symbolic links
+------
+    16 files
+inode 2 size=         18 zone=         69
+3f60d63706fce5f82c424f9f8b173cd31c8cd2b8a6c8d65e105e2b024cabcc80  -
+e0637bc01da72460d401b6aaa8b9e0d79d06167ad14eac4405e1a1f4b0bb9de0  -
+read5
+/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-error/media/read5.raw: OK
+/home/ehsantor/Projects/sunlightos-kernel/target/se/read5.img: OK
+Forcing filesystem check on target/se/read5.img.
+
+    15 inodes used (1%)
+    83 zones used (1%)
+
+     9 regular files
+     5 directories
+     0 character device files
+     0 block device files
+     1 links
+     1 symbolic links
+------
+    16 files
+inode 2 size=         18 zone=         69
+3f60d63706fce5f82c424f9f8b173cd31c8cd2b8a6c8d65e105e2b024cabcc80  -
+e0637bc01da72460d401b6aaa8b9e0d79d06167ad14eac4405e1a1f4b0bb9de0  -
+data5
+/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-error/media/data5.raw: OK
+/home/ehsantor/Projects/sunlightos-kernel/target/se/data5.img: OK
+Forcing filesystem check on target/se/data5.img.
+
+    15 inodes used (1%)
+    83 zones used (1%)
+
+     9 regular files
+     5 directories
+     0 character device files
+     0 block device files
+     1 links
+     1 symbolic links
+------
+    16 files
+inode 2 size=         18 zone=         69
+3f60d63706fce5f82c424f9f8b173cd31c8cd2b8a6c8d65e105e2b024cabcc80  -
+e0637bc01da72460d401b6aaa8b9e0d79d06167ad14eac4405e1a1f4b0bb9de0  -
+partial5
+/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-error/media/partial5.raw: OK
+/home/ehsantor/Projects/sunlightos-kernel/target/se/partial5.img: OK
+Forcing filesystem check on target/se/partial5.img.
+
+    15 inodes used (1%)
+    83 zones used (1%)
+
+     9 regular files
+     5 directories
+     0 character device files
+     0 block device files
+     1 links
+     1 symbolic links
+------
+    16 files
+inode 2 size=        512 zone=         69
+2ea16988ca9a3b973ff11693e6de4bd078775655cd6715c5a06a120f71b3e827  -
+e0637bc01da72460d401b6aaa8b9e0d79d06167ad14eac4405e1a1f4b0bb9de0  -
+inode5
+/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-error/media/inode5.raw: OK
+/home/ehsantor/Projects/sunlightos-kernel/target/se/inode5.img: OK
+Forcing filesystem check on target/se/inode5.img.
+
+    15 inodes used (1%)
+    83 zones used (1%)
+
+     9 regular files
+     5 directories
+     0 character device files
+     0 block device files
+     1 links
+     1 symbolic links
+------
+    16 files
+inode 2 size=         18 zone=         69
+af70daa13480df5c5bfbb96ed01c8eab527c51deeba0518299f28eacb7b3dfd7  -
+e0637bc01da72460d401b6aaa8b9e0d79d06167ad14eac4405e1a1f4b0bb9de0  -
+create5
+/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-error/media/create5.raw: OK
+/home/ehsantor/Projects/sunlightos-kernel/target/se/create5.img: OK
+Forcing filesystem check on target/se/create5.img.
+
+    15 inodes used (1%)
+    83 zones used (1%)
+
+     9 regular files
+     5 directories
+     0 character device files
+     0 block device files
+     1 links
+     1 symbolic links
+------
+    16 files
+inode 2 size=         18 zone=         69
+3f60d63706fce5f82c424f9f8b173cd31c8cd2b8a6c8d65e105e2b024cabcc80  -
+e0637bc01da72460d401b6aaa8b9e0d79d06167ad14eac4405e1a1f4b0bb9de0  -
+flush5
+/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-error/media/flush5.raw: OK
+/home/ehsantor/Projects/sunlightos-kernel/target/se/flush5.img: OK
+Forcing filesystem check on target/se/flush5.img.
+
+    15 inodes used (1%)
+    83 zones used (1%)
+
+     9 regular files
+     5 directories
+     0 character device files
+     0 block device files
+     1 links
+     1 symbolic links
+------
+    16 files
+inode 2 size=         18 zone=         69
+af70daa13480df5c5bfbb96ed01c8eab527c51deeba0518299f28eacb7b3dfd7  -
+e0637bc01da72460d401b6aaa8b9e0d79d06167ad14eac4405e1a1f4b0bb9de0  -
+mount5
+/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-error/media/mount5.raw: OK
+/home/ehsantor/Projects/sunlightos-kernel/target/se/mount5.img: OK
+Forcing filesystem check on target/se/mount5.img.
+
+    15 inodes used (1%)
+    83 zones used (1%)
+
+     9 regular files
+     5 directories
+     0 character device files
+     0 block device files
+     1 links
+     1 symbolic links
+------
+    16 files
+inode 2 size=         18 zone=         69
+3f60d63706fce5f82c424f9f8b173cd31c8cd2b8a6c8d65e105e2b024cabcc80  -
+e0637bc01da72460d401b6aaa8b9e0d79d06167ad14eac4405e1a1f4b0bb9de0  -

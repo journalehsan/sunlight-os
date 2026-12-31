@@ -1,0 +1,111 @@
+{
+  "epoch": 1,
+  "queue": 1,
+  "device": [
+    {
+      "n": 1,
+      "lease": 1,
+      "op": 259,
+      "generation": 246,
+      "line": 14739,
+      "through": 245,
+      "returned": 14740
+    },
+    {
+      "n": 2,
+      "lease": 1,
+      "op": 259,
+      "generation": 496,
+      "line": 14823,
+      "through": 495,
+      "returned": 14824
+    },
+    {
+      "n": 3,
+      "lease": 1,
+      "op": 259,
+      "generation": 621,
+      "line": 14865,
+      "through": 620,
+      "returned": 14866
+    },
+    {
+      "n": 4,
+      "lease": 1,
+      "op": 259,
+      "generation": 628,
+      "line": 14901,
+      "through": 627,
+      "returned": 14902
+    }
+  ],
+  "joined": [
+    {
+      "id": 92,
+      "caller": [
+        46,
+        95
+      ],
+      "op": 26,
+      "result": 0,
+      "first": 2,
+      "final": 2,
+      "lines": [
+        14821,
+        14825,
+        14826,
+        14827
+      ],
+      "raw": 0,
+      "raw_line": 14828
+    },
+    {
+      "id": 96,
+      "caller": [
+        47,
+        96
+      ],
+      "op": 38,
+      "result": 0,
+      "first": 3,
+      "final": 3,
+      "lines": [
+        14863,
+        14867,
+        14868,
+        14869
+      ],
+      "raw": 0,
+      "raw_line": 14870
+    }
+  ],
+  "operations": {
+    "26": 1,
+    "38": 1
+  },
+  "serial_bytes": 380,
+  "resources": {
+    "releases": 1,
+    "ordinary_detaches": 1,
+    "last_id": 3,
+    "remaining": 383,
+    "post_release_bytes": {
+      "192058": 1
+    },
+    "inventory": {
+      "inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 3,
+      "inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 1,
+      "inventory=true owner_fds=117 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 1
+    },
+    "controller_bytes": 20480,
+    "sampled_files": {
+      "0/0": 35,
+      "1/1": 24
+    },
+    "records": 59,
+    "serial_bytes": 5402
+  },
+  "generation": 5,
+  "build": "270e6446f78eb878a0a0b1449ee425eb6df02a0a4f9e49c7ad527407f75afa62",
+  "serial_sha256": "53cec3b5680de9220f5ee6a04137427e5bfdc78e4f715fcdf76a76f29101095d"
+}

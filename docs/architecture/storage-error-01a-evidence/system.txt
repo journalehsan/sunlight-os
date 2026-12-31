@@ -1,0 +1,20 @@
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  475G  282G  188G  61% /home/ehsantor/Projects/sunlightos-kernel
+QEMU emulator version 11.2.0
+Copyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers
+8cc3545d26692ed42549f6dec529d717d0af91c0dbbf7da78f720bf18ddc3f5f  /usr/bin/qemu-system-x86_64
+bafaf88259820388594c555eb7e6a2c679f161f0955b786b408f5ce3c931a43c  .vfs-lifecycle-01.storage-error/staging.elf
+be4dab4f54bc521c26497a53daabe66134cd2f2d21a9fa0da19f5340b30f2243  .vfs-lifecycle-01.storage-error/staging.resources
+ea3c306d4a348c45e6a038d5d94a22a147dc2d88d69c96584dcccdadc1367edc  .vfs-lifecycle-01.storage-error/dev/disk.qcow2
+c3115ec434bcb4bc6d5fcb1316ebf1b2f5a03c600b6aba8238596229212f6eb8  .vfs-lifecycle-01.accounting/dev/disk.qcow2
+2b21162d5ed9904642051f1b1856b25f8354c7d7b8e97794b19c9169c97131b5  .vfs-lifecycle-01.storage-contract/dev/disk.qcow2
+777172b8a5f6380736f51cfd5fafdb933d0c7d7f1bff7c3f62c99578e3e5b1ce  .vfs-lifecycle-01.storage-error/media/base.raw
+4d88b7ba8a030bb4d22f920ffb881238d9e9618c2c9b8045a2c23adee8102fbc  .vfs-lifecycle-01.storage-error/media/guard.raw
+{
+  "backing": "/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-contract/dev/disk.qcow2",
+  "capacity": 4294967296
+}
+No errors were found on the image.
+4929/65536 = 7.52% allocated, 0.08% fragmented, 0.00% compressed clusters
+Image end offset: 332136448
+GPT, FAT -n, installation manifest and five files verified

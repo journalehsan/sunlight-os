@@ -1,5 +1,10 @@
 # Copied VFS file channel
 
+[Explicit synchronization](../architecture/STORAGE-ERROR-01A.md) covers
+writable MINIX SYNC and DIR_SYNC. Each requires a fresh volume barrier
+even after completed writes. A later refusal on a fenced mount cannot
+establish failure of a newly submitted command.
+
 [Storage errors and containment](../architecture/STORAGE-ERROR-01.md)
 A failed read publishes no payload. A failed first write or barrier returns
 errno 5 on the copied path. A positive prefix advances the cursor only by that

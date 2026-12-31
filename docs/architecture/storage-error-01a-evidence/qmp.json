@@ -1,0 +1,90 @@
+{
+  "order": [
+    "live",
+    "mounted",
+    "errsync",
+    "errdir",
+    "end"
+  ],
+  "samples": [
+    {
+      "rd_operations": 205,
+      "wr_operations": 1,
+      "flush_operations": 0,
+      "failed_flush_operations": 0,
+      "failed_wr_operations": 0,
+      "failed_rd_operations": 0
+    },
+    {
+      "rd_operations": 382,
+      "wr_operations": 1,
+      "flush_operations": 1,
+      "failed_flush_operations": 0,
+      "failed_wr_operations": 0,
+      "failed_rd_operations": 0
+    },
+    {
+      "rd_operations": 631,
+      "wr_operations": 1,
+      "flush_operations": 2,
+      "failed_flush_operations": 0,
+      "failed_wr_operations": 0,
+      "failed_rd_operations": 0
+    },
+    {
+      "rd_operations": 755,
+      "wr_operations": 1,
+      "flush_operations": 3,
+      "failed_flush_operations": 0,
+      "failed_wr_operations": 0,
+      "failed_rd_operations": 0
+    },
+    {
+      "rd_operations": 761,
+      "wr_operations": 1,
+      "flush_operations": 5,
+      "failed_flush_operations": 0,
+      "failed_wr_operations": 0,
+      "failed_rd_operations": 0
+    }
+  ],
+  "end_disks": [
+    {
+      "device": "os",
+      "file": "disk.qcow2",
+      "cache": {
+        "no-flush": false,
+        "direct": true,
+        "writeback": false
+      },
+      "ro": false
+    },
+    {
+      "device": "guard",
+      "file": "../media/guard.raw",
+      "cache": {
+        "no-flush": false,
+        "direct": true,
+        "writeback": true
+      },
+      "ro": true
+    },
+    {
+      "device": "test",
+      "file": "blkdebug:/home/ehsantor/Projects/sunlightos-kernel/docs/architecture/storage-error-01-evidence/second-flush.conf:../media/cold5.raw",
+      "cache": {
+        "no-flush": false,
+        "direct": true,
+        "writeback": true
+      },
+      "ro": false
+    }
+  ],
+  "end_features": {
+    "dev-features": [
+      "VIRTIO_BLK_F_FLUSH: Flush command supported",
+      "VIRTIO_BLK_F_BLK_SIZE: Block size of disk available"
+    ],
+    "transports": []
+  }
+}
