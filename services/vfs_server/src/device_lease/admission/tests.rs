@@ -433,3 +433,28 @@ fn withdrawn_successor_cannot_commit_and_lifecycle_reclaims_resources() {
         media = device.register_media(GEOMETRY).unwrap();
     }
 }
+
+#[test]
+fn committed_loss_blocks_new_and_prebound_writers_after_transport_drain() {
+    let (device, media, owner) = setup();
+    let other = device.bind_registration(registration(1, 2)).unwrap();
+    let lease = device.acquire_authenticated(&media, &owner, WHOLE, ALL).unwrap();
+    let pending = device.read_authenticated(&owner, &lease, FIRST).unwrap();
+    let foreign = setup().2;
+    assert_eq!(device.withdraw_owner(&foreign, true), Err(Error::Unauthorized));
+    assert!(!device.recovery_required());
+    device.withdraw_owner(&owner, true).unwrap();
+    assert!(matches!(
+        device.read_authenticated(&owner, &lease, FIRST),
+        Err(Error::Unauthorized)
+    ));
+    let retirement = device.retire(&lease).unwrap();
+    assert_eq!(device.snapshot().outstanding, 1);
+    device.complete(&pending, Outcome::Success).unwrap();
+    sync(&device, &retirement);
+    assert_eq!(device.snapshot().status, Status::Vacant);
+    assert!(device.recovery_required());
+    assert_eq!(device.acquire_authenticated(&media, &other, WHOLE, ALL), Err(Error::Fenced));
+    device.withdraw_registration(&other).unwrap();
+    assert_eq!(device.bind_registration(registration(0, 3)), Err(Error::Fenced));
+}

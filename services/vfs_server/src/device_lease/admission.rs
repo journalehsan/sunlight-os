@@ -81,6 +81,7 @@ pub(super) struct Medium {
 
 #[derive(Default)]
 pub(super) struct Admission {
+    recovery_required: bool,
     sessions: BTreeMap<u64, Session>,
     pub(super) media: Option<Medium>,
 }
@@ -109,6 +110,9 @@ impl Admission {
         extent: Extent,
         rights: Rights,
     ) -> Result<Grant, Error> {
+        if self.recovery_required {
+            return Err(Error::Fenced);
+        }
         self.check_session(session)?;
         extent.validate(geometry)?;
         if rights.flush && (extent.offset != 0 || Some(extent.length) != geometry.capacity()) {
@@ -148,6 +152,9 @@ impl DeviceLease {
     /// registration authority, never from operation payloads.
     pub fn bind_registration(&self, registration: Registration) -> Result<Session, Error> {
         let mut state = self.state.lock();
+        if state.admission.recovery_required {
+            return Err(Error::Fenced);
+        }
         let owner = registration.owner;
         if [
             owner.pid,
@@ -179,13 +186,24 @@ impl DeviceLease {
     /// Close admission immediately. The coordinator still owns drain and
     /// retirement through the incumbent lease, even after its session dies.
     pub fn withdraw_registration(&self, session: &Session) -> Result<(), Error> {
+        self.withdraw_owner(session, false)
+    }
+
+    /// The coordinator knows whether this exact image held a committed
+    /// filesystem. Transport drain cannot clear that settlement obligation.
+    pub fn withdraw_owner(&self, session: &Session, committed: bool) -> Result<(), Error> {
         let mut state = self.state.lock();
         state.admission.check_session(session)?;
+        state.admission.recovery_required |= committed;
         state
             .admission
             .sessions
             .remove(&session.registration.owner.endpoint);
         Ok(())
+    }
+
+    pub fn recovery_required(&self) -> bool {
+        self.state.lock().admission.recovery_required
     }
 
     /// Register a fresh blank incarnation of the same fake device slot.

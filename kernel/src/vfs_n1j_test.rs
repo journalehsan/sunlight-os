@@ -49,10 +49,6 @@ struct StorageReservation {
 type UsbDisk = sunlight_block::usb_msc::Disk<crate::usb_xhci::Controller>;
 
 struct Qualification {
-    // Transport retirement cannot attest to filesystem teardown. Keep the
-    // parent reserved against legacy access as well as future service binds.
-    #[cfg(feature = "vfs_c2j3a_candidate")]
-    recovery_required: bool,
     direct_connection: Option<u64>,
     #[cfg(feature = "vfs_c2j3a_candidate")]
     protected_target: Option<&'static str>,
@@ -159,10 +155,10 @@ pub(crate) fn shutdown_inventory(boundary: &str, require_settled: bool) -> bool 
             test.physical.id, snapshot.status, snapshot.lease.is_some(), snapshot.outstanding,
             snapshot.flush_pending, snapshot.retained_data,
         );
-        if test.recovery_required {
+        if test.probe.authority.recovery_required() {
             crate::serial_println!("[VFS-SHUTDOWN] {boundary} parent={} recovery_required=true", test.physical.id);
         }
-        settled &= !test.recovery_required && committed.is_none() && !obligations && snapshot.status == Status::Vacant
+        settled &= !test.probe.authority.recovery_required() && committed.is_none() && !obligations && snapshot.status == Status::Vacant
             && snapshot.outstanding == 0 && snapshot.retained_data == 0
             && !snapshot.flush_pending && idle;
     }
@@ -379,8 +375,6 @@ fn install_inner(
     #[cfg(not(feature = "vfs_c2i1_candidate"))]
     assert!(slots.is_empty());
     slots.push(Qualification {
-        #[cfg(feature = "vfs_c2j3a_candidate")]
-        recovery_required: false,
         direct_connection: None,
         #[cfg(feature = "vfs_c2j3a_candidate")]
         protected_target: _protected_target,
@@ -417,8 +411,6 @@ pub(crate) fn install_usb(disk: UsbDisk, dma: PhysAddr, source: u64, #[cfg(featu
     let authority = DeviceLease::new();
     let media = authority.register_media(Geometry { blocks: physical.blocks, block_bytes: 512 }).unwrap();
     TEST.lock().push(Qualification {
-        #[cfg(feature = "vfs_c2j3a_candidate")]
-        recovery_required: false,
         direct_connection: None,
         #[cfg(feature = "vfs_c2j3a_candidate")]
         protected_target: None,
@@ -463,7 +455,7 @@ pub(crate) fn bind(registration: Registration) {
     let mut slot = TEST.lock();
     for test in slot.iter_mut().filter(|test| test.binding.is_none() && !test.done) {
         #[cfg(feature = "vfs_c2j3a_candidate")]
-        if test.recovery_required {
+        if test.probe.authority.recovery_required() {
             continue;
         }
         bind_parent(test, registration);
@@ -521,8 +513,6 @@ pub(crate) fn acquire_storage(
             let authority = DeviceLease::new();
             let media = authority.register_media(Geometry { blocks: physical.blocks, block_bytes: 512 })?;
             let mut entry = Qualification {
-                #[cfg(feature = "vfs_c2j3a_candidate")]
-                recovery_required: false,
                 direct_connection: Some(connection),
                 #[cfg(feature = "vfs_c2j3a_candidate")]
                 protected_target: None,
@@ -539,7 +529,7 @@ pub(crate) fn acquire_storage(
     #[cfg(feature = "vfs_c2j2b_candidate")]
     let test = slot.iter_mut().find(|test| !test.done && test.physical == physical).ok_or(Error::Stale)?;
     #[cfg(feature = "vfs_c2j3a_candidate")]
-    if test.recovery_required || test.protected_target != protected_path
+    if test.probe.authority.recovery_required() || test.protected_target != protected_path
         || (boot && (test.source != extent || !test.transport_idle()
             || test.probe.device.as_ref().is_none_or(VirtioBlk::has_uncertain_io)))
     {
@@ -1063,10 +1053,13 @@ fn withdraw_parent(test: &mut Qualification, registration: Registration) {
         return;
     };
     let authority = &test.probe.authority;
-    authority.withdraw_registration(&binding.session).unwrap();
     #[cfg(feature = "vfs_c2j3a_candidate")]
-    if binding.committed_generation.is_some() && test.probe.device.is_some() {
-        test.recovery_required = true;
+    let committed = binding.committed_generation.is_some() && test.probe.device.is_some();
+    #[cfg(not(feature = "vfs_c2j3a_candidate"))]
+    let committed = false;
+    authority.withdraw_owner(&binding.session, committed).unwrap();
+    #[cfg(feature = "vfs_c2j3a_candidate")]
+    if committed {
         crate::serial_println!(
             "[VFS-SHUTDOWN] parent={} lost epoch={} committed={:?} offline inspection required",
             test.physical.id, registration.epoch, binding.committed_generation,
@@ -1130,7 +1123,7 @@ pub(crate) fn settle_retired() {
     }
     #[cfg(feature = "vfs_c2j3a_candidate")]
     if option_env!("SUNLIGHT_VFS_LIFECYCLE_TEST") == Some("1")
-        && slot.iter().any(|test| test.recovery_required && test.binding.is_none())
+        && slot.iter().any(|test| test.probe.authority.recovery_required() && test.binding.is_none())
     {
         static REPORTED: core::sync::atomic::AtomicBool = core::sync::atomic::AtomicBool::new(false);
         if !REPORTED.swap(true, core::sync::atomic::Ordering::Relaxed) {
