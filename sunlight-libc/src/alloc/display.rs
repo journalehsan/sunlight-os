@@ -155,21 +155,7 @@ fn unmap(address: *mut u8, length: usize) -> bool {
 }
 
 #[cfg(all(test, target_os = "linux"))]
-mod host {
-    use core::ffi::c_void;
-    extern "C" {
-        pub(super) fn mmap(
-            address: *mut c_void,
-            length: usize,
-            protection: i32,
-            flags: i32,
-            fd: i32,
-            offset: isize,
-        ) -> *mut c_void;
-        pub(super) fn mprotect(address: *mut c_void, length: usize, protection: i32) -> i32;
-        pub(super) fn munmap(address: *mut c_void, length: usize) -> i32;
-    }
-}
+use super::host;
 
 #[cfg(all(test, target_os = "linux"))]
 mod tests {

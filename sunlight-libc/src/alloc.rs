@@ -150,12 +150,12 @@ impl Heap {
         let start = base as usize;
         let Some(end) = start.checked_add(heap_size) else {
             #[cfg(feature = "dynamic-heap")]
-            let _ = crate::mman::munmap(base, heap_size);
+            let _ = unmap_heap(base, heap_size);
             return false;
         };
         if start & (FREE_BLOCK_ALIGN - 1) != 0 {
             #[cfg(feature = "dynamic-heap")]
-            let _ = crate::mman::munmap(base, heap_size);
+            let _ = unmap_heap(base, heap_size);
             return false;
         }
 
@@ -726,6 +726,38 @@ unsafe fn allocate(user_size: usize, user_align: usize) -> *mut u8 {
     user_addr as *mut u8
 }
 
+// Hosted syscalls deliberately return EOPNOTSUPP. Supply real backing
+// only to the allocator under test, never to the public syscall wrappers.
+#[cfg(all(test, target_os = "linux", feature = "dynamic-heap"))]
+mod host {
+    use core::ffi::c_void;
+    extern "C" {
+        pub(super) fn mmap(
+            address: *mut c_void,
+            length: usize,
+            protection: i32,
+            flags: i32,
+            fd: i32,
+            offset: isize,
+        ) -> *mut c_void;
+        #[cfg(feature = "adaptive-display-heap")]
+        pub(super) fn mprotect(address: *mut c_void, length: usize, protection: i32) -> i32;
+        pub(super) fn munmap(address: *mut c_void, length: usize) -> i32;
+    }
+}
+
+#[cfg(feature = "dynamic-heap")]
+unsafe fn unmap_heap(base: *mut u8, length: usize) -> bool {
+    #[cfg(all(test, target_os = "linux"))]
+    {
+        host::munmap(base.cast(), length) == 0
+    }
+    #[cfg(not(all(test, target_os = "linux")))]
+    {
+        crate::mman::munmap(base, length).is_ok()
+    }
+}
+
 #[cfg(feature = "dynamic-heap")]
 #[inline]
 fn map_heap(
@@ -738,6 +770,32 @@ fn map_heap(
 ) -> Result<*mut u8, crate::sys::Errno> {
     #[cfg(feature = "heap-diagnostics")]
     let start = diagnostics::cycles();
+    #[cfg(all(test, target_os = "linux"))]
+    let result = {
+        use crate::mman::*;
+        assert!(address.is_null());
+        assert_eq!(
+            (protection, flags, fd, offset),
+            (PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0)
+        );
+        let base = unsafe {
+            host::mmap(
+                address.cast(),
+                length,
+                protection as i32,
+                flags as i32,
+                fd,
+                0,
+            )
+        }
+        .cast::<u8>();
+        if base == MAP_FAILED || base.is_null() {
+            Err(crate::sys::Errno::NoMemory)
+        } else {
+            Ok(base)
+        }
+    };
+    #[cfg(not(all(test, target_os = "linux")))]
     let result = crate::mman::mmap(address, length, protection, flags, fd, offset);
     #[cfg(feature = "heap-diagnostics")]
     diagnostics::mapping(result.is_ok(), diagnostics::cycles().wrapping_sub(start));
@@ -917,6 +975,26 @@ mod tests {
     extern crate std;
 
     use super::*;
+
+    #[cfg(all(
+        target_os = "linux",
+        feature = "dynamic-heap",
+        not(any(feature = "adaptive-heap", feature = "adaptive-display-heap"))
+    ))]
+    #[test]
+    fn dynamic_region_initializes_once_and_releases() {
+        let mut heap = Heap::new();
+        unsafe {
+            assert!(heap.initialize());
+            let start = heap.start;
+            assert_eq!(start % 4096, 0);
+            assert_eq!(heap.end - start, DYNAMIC_HEAP_SIZE);
+            assert!(heap.initialize());
+            assert_eq!(heap.start, start);
+            assert!(heap.invariants_hold());
+            assert!(unmap_heap(start as *mut u8, DYNAMIC_HEAP_SIZE));
+        }
+    }
 
     fn assert_heap_invariants() {
         let guard = HeapGuard::lock();

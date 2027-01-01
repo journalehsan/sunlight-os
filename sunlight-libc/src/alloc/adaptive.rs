@@ -91,7 +91,7 @@ impl ProcessHeap {
         let length = region.end - region.start;
         if (*region.head).size == length
             && (*region.head).next.is_null()
-            && mman::munmap(region.start as *mut u8, length).is_ok()
+            && super::unmap_heap(region.start as *mut u8, length)
         {
             *region = Heap::new();
             self.committed -= length;
