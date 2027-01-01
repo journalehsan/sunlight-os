@@ -1,0 +1,252 @@
+Generation 7 | installation, redirection and reinstall excerpts
+Welcome to SunlightOS
+Type commands at the prompt below.
+user@sunlight:~$ sunpkg install Downloads/Prism01A/Managed51.sunapp --user
+Installed "Downloads/Prism01A/Managed51.sunapp" (user)
+user@sunlight:~$ sunpkg install Downloads/Prism01A/Managed53.sunapp --user
+Installed "Downloads/Prism01A/Managed53.sunapp" (user)
+user@sunlight:~$ sun-exec managed51
+PE 49 begin 51
+PE 49 ok 51 data_new=true reg_new=true ns=20000000,30000000,0 cwd=/home/user args=[] ✓
+user@sunlight:~$ echo $?
+51
+user@sunlight:~$ sun-exec managed53 hello
+PE 52 begin 53
+PE 52 ok 53 data_new=true reg_new=true ns=10000000,20000000,0 cwd=/home/user args=["hello"] ✓
+user@sunlight:~$ sun-exec managed51 hold | sun-exec managed53 hold
+PE 55 begin 51
+PE 56 begin 53
+PE 55 ok 51 data_new=false reg_new=false ns=10000000,0,0 cwd=/home/user args=["hold"] ✓
+PE 56 ok 53 data_new=false reg_new=false ns=0,10000000,0 cwd=/home/user args=["hold"] ✓
+user@sunlight:~$ sun-exec managed51 > /home/user/prism-g7.txt
+PE 659 begin 51
+PE 659 ok 51 data_new=false reg_new=false ns=10000000,0,0 cwd=/home/user args=[] ✓
+user@sunlight:~$ cat /home/user/prism-g7.txt
+user@sunlight:~$ echo y | sunpkg remove org.sunlight.managed53 --user
+Remove "Managed 53" "1.0.0" (user) from "/home/user/Applications/Managed53.sunapp"? [y/N] Removed org.sunlight.managed53 (user)
+user@sunlight:~$ sun-exec managed53
+user@sunlight:~$ echo $?
+1
+user@sunlight:~$ sunpkg install Downloads/Prism01A/Managed53.sunapp --user
+Installed "Downloads/Prism01A/Managed53.sunapp" (user)
+user@sunlight:~$ sun-exec managed53
+PE 763 begin 53
+PE 763 ok 53 data_new=false reg_new=false ns=10000000,0,0 cwd=/home/user args=[] ✓
+user@sunlight:~$ cat Documents/prism-01a.txt
+keep-01A
+Generation 8 | stream checks and cancelled run excerpts
+Welcome to SunlightOS
+Type commands at the prompt below.
+user@sunlight:~$ sun-exec managed51 alpha > prism-g8.txt
+PE 47 begin 51
+user@sunlight:~$ echo $?
+51
+user@sunlight:~$ cat prism-g8.txt
+PE 47 ok 51 data_new=false reg_new=false ns=0,10000000,0 cwd=/home/user args=["alpha"] ✓
+user@sunlight:~$ echo flow-53 | sun-exec managed53 echo
+PE 52 begin 53
+flow-53
+PE 52 ok 53 data_new=false reg_new=false ns=0,0,0 cwd=/home/user args=["echo"] ✓
+user@sunlight:~$ echo $?
+53
+user@sunlight:~$ sun-exec managed51 hold | sun-exec managed53 echo
+PE 56 begin 51
+PE 57 begin 53
+PE 56 ok 51 data_new=false reg_new=false ns=0,10000000,0 cwd=/home/user args=["hold"] ✓
+PE 57 ok 53 data_new=false reg_new=false ns=0,10000000,0 cwd=/home/user args=["echo"] ✓
+user@sunlight:~$ sun-exec managed51 2> prism-err.txt
+PE 59 ok 51 data_new=false reg_new=false ns=0,0,0 cwd=/home/user args=[] ✓
+user@sunlight:~$ cat prism-err.txt
+PE 59 begin 51
+user@sunlight:~$ sun-exec managed53 echo < prism-g7.txt
+PE 62 begin 53
+PE 62 ok 53 data_new=false reg_new=false ns=0,0,0 cwd=/home/user args=["echo"] ✓
+managed failure 93
+managed failure 93
+130
+Generation 9 | warmup, pair samples, lease boundary, repeat samples and regressions
+VM running
+listener announced +16.34s
+running generation 9 matches staging
+desktop ready before probe: False
+SSH listener reachable; user prompt received
+SSH authenticated uid=1000 gid=1000
+authenticated shell +17.14s
+{"boot": {"pid": 2909303, "source": "[BOOT-SOURCE] media=0 installation=64c38e6b-9429-455a-b2a9-a9c4feffedfe", "images": ["disk.qcow2", "../ssh/state.raw", "home.raw", "applications.raw", "/usr/share/edk2/x64/OVMF_CODE.4m.fd", "vars.fd"], "kvm": false}, "generation": 9, "build": "fe35b38c3d16a35b7648981bd1968670a839addde6e7bcdc16936148b57f3a5d", "listener_reachable": true, "authenticated": true, "native_shell": true, "desktop_ready_at_probe": false, "post_desktop_ssh": null}
+Welcome to SunlightOS
+Type commands at the prompt below.
+user@sunlight:~$ sun-exec managed51 hold | sun-exec managed53 echo
+PE 48 begin 51
+PE 49 begin 53
+PE 48 ok 51 data_new=false reg_new=false ns=0,10000000,0 cwd=/home/user args=["hold"] ✓
+PE 49 ok 53 data_new=false reg_new=false ns=10000000,0,0 cwd=/home/user args=["echo"] ✓
+PE 53 begin 51
+PE 54 begin 53
+PE 53 ok 51 data_new=false reg_new=false ns=0,0,0 cwd=/home/user args=["hold"] ✓
+PE 54 ok 53 data_new=false reg_new=false ns=10000000,0,0 cwd=/home/user args=["echo"] ✓
+PE 2609 begin 53
+PE 2610 begin 51
+PE 2610 ok 51 data_new=false reg_new=false ns=10000000,0,0 cwd=/home/user args=["hold"] ✓
+PE 2609 ok 53 data_new=false reg_new=false ns=10000000,0,10000000 cwd=/home/user args=["echo"] ✓
+PE 2613 begin 51
+PE 2614 begin 53
+Welcome to SunlightOS
+Type commands at the prompt below.
+PE 2619 begin 51
+PE 2620 begin 53
+PE 2619 ok 51 data_new=false reg_new=false ns=0,10000000,0 cwd=/home/user args=["hold"] ✓
+PE 2620 ok 53 data_new=false reg_new=false ns=0,0,0 cwd=/home/user args=["echo"] ✓
+PE 3256 ok 53 data_new=false reg_new=false ns=20000000,0,0 cwd=/home/user args=["echo"] ✓
+PE 3259 begin 53
+PE 3259 ok 53 data_new=false reg_new=false ns=0,0,0 cwd=/home/user args=[] ✓
+PE 3857 ok 53 data_new=false reg_new=false ns=0,10000000,0 cwd=/home/user args=[] ✓
+PE 4062 begin 51
+PE 4063 begin 51
+PE 4062 ok 51 data_new=false reg_new=false ns=10000000,10000000,0 cwd=/home/user args=["hold"] ✓
+PE 4063 ok 51 data_new=false reg_new=false ns=0,0,0 cwd=/home/user args=["echo"] ✓
+user@sunlight:~$ compute41
+user@sunlight:~$ echo $?
+41
+user@sunlight:~$ /home/user/Applications/hello-exit42.sunapp
+user@sunlight:~$ echo $?
+42
+user@sunlight:~$ compute41 extra
+Prism: managed PE execution requires process confinement
+windows-loader: managed Windows runtime unavailable
+user@sunlight:~$ echo $?
+76
+user@sunlight:~$ /home/user/Applications/Stack.sunapp/Program/stack L
+stack limit 2097152 2097152
+stack 1536 KiB OK
+user@sunlight:~$ echo $?
+0
+user@sunlight:~$ /home/user/Applications/Stack.sunapp/Program/threads 4
+stack threads OK
+user@sunlight:~$ echo $?
+0
+user@sunlight:~$ /home/user/Applications/Stack.sunapp/Program/native 4
+stack threads OK
+user@sunlight:~$ echo $?
+0
+user@sunlight:~$ btop --version
+btop version: 1.4.5
+Compiled with: c++ (15.2.0)
+Configured with: make STATIC=true GPU_SUPPORT=false RSMI_STATIC=
+user@sunlight:~$ sun-exec managed51 binary > prism-binary.out
+PE 4123 begin 51
+user@sunlight:~$ echo $?
+51
+user@sunlight:~$ sun-exec managed53 echo < prism-g7.txt
+PE 4126 begin 53
+PE 4126 ok 53 data_new=false reg_new=false ns=10000000,0,0 cwd=/home/user args=["echo"] ✓
+user@sunlight:~$ sun-exec managed53 echo
+PE 4128 begin 53
+interactPE 4128 ok 53 data_new=false reg_new=false ns=0,10000000,0 cwd=/home/user args=["echo"] ✓
+user@sunlight:~$ echo $?
+53
+user@sunlight:~$ sun-exec managed51 echo
+PE 4131 begin 51
+ive-53
+PE 4131 ok 51 data_new=false reg_new=false ns=0,10000000,0 cwd=/home/user args=["echo"] ✓
+user@sunlight:~$ ^C
+user@sunlight:~$ echo $?
+130
+user@sunlight:~$ sun-exec managed51 echo
+PE 4134 begin 51
+user@sunlight:~$ echo $?
+130
+user@sunlight:~$ sun-exec managed53 final > prism9.txt
+PE 4137 begin 53
+user@sunlight:~$ cat prism9.txt
+PE 4137 ok 53 data_new=false reg_new=false ns=10000000,0,0 cwd=/home/user args=["final"] ✓
+user@sunlight:~$ sun-exec managed51 2> prism9-err.txt
+PE 4140 ok 51 data_new=false reg_new=false ns=0,0,0 cwd=/home/user args=[] ✓
+user@sunlight:~$ cat prism9-err.txt
+PE 4140 begin 51
+user@sunlight:~$ exit
+exit
+Generation 9 | redirected binary prefix (hex)
+61 00 ff 62 50 45 20 34
+Generation 9 | cold
+VM running
+listener announced +15.54s
+running generation 9 matches staging
+desktop ready before probe: False
+SSH listener reachable; user prompt received
+SSH authenticated uid=1000 gid=1000
+authenticated shell +16.19s
+{"boot": {"pid": 2946453, "source": "[BOOT-SOURCE] media=0 installation=64c38e6b-9429-455a-b2a9-a9c4feffedfe", "images": ["disk.qcow2", "../ssh/state.raw", "home.raw", "applications.raw", "/usr/share/edk2/x64/OVMF_CODE.4m.fd", "vars.fd"], "kvm": false}, "generation": 9, "build": "fe35b38c3d16a35b7648981bd1968670a839addde6e7bcdc16936148b57f3a5d", "listener_reachable": true, "authenticated": true, "native_shell": true, "desktop_ready_at_probe": false, "post_desktop_ssh": null}
+Welcome to SunlightOS
+Type commands at the prompt below.
+user@sunlight:~$ sun-exec managed51 cold
+PE 47 begin 51
+PE 47 ok 51 data_new=false reg_new=false ns=10000000,0,0 cwd=/home/user args=["cold"] ✓
+user@sunlight:~$ echo $?
+51
+user@sunlight:~$ sun-exec managed53 cold
+PE 50 begin 53
+PE 50 ok 53 data_new=false reg_new=false ns=0,10000000,0 cwd=/home/user args=["cold"] ✓
+user@sunlight:~$ echo $?
+53
+user@sunlight:~$ cat Documents/prism-01a.txt
+keep-01A
+user@sunlight:~$ sun-exec managed51 hold | sun-exec managed53 echo
+PE 55 begin 51
+PE 56 begin 53
+PE 55 ok 51 data_new=false reg_new=false ns=20000000,0,0 cwd=/home/user args=["hold"] ✓
+PE 56 ok 53 data_new=false reg_new=false ns=0,10000000,0 cwd=/home/user args=["echo"] ✓
+user@sunlight:~$ sun-exec managed53 hold | sun-exec managed53 echo
+PE 59 begin 53
+PE 60 begin 53
+PE 59 ok 53 data_new=false reg_new=false ns=0,0,0 cwd=/home/user args=["hold"] ✓
+PE 60 ok 53 data_new=false reg_new=false ns=0,10000000,0 cwd=/home/user args=["echo"] ✓
+user@sunlight:~$ echo cold-input | sun-exec managed51 echo > prism-cold.txt
+PE 63 begin 51
+user@sunlight:~$ cat prism-cold.txt
+cold-input
+PE 63 ok 51 data_new=false reg_new=false ns=0,10000000,0 cwd=/home/user args=["echo"] ✓
+user@sunlight:~$ /home/user/Applications/hello-exit42.sunapp
+user@sunlight:~$ echo $?
+42
+user@sunlight:~$ compute41
+user@sunlight:~$ echo $?
+41
+user@sunlight:~$ sun-exec compute43
+user@sunlight:~$ echo $?
+43
+user@sunlight:~$ /home/user/Downloads/Prism01A/Managed51.sunapp
+sshl: cannot launch /home/user/Downloads/Prism01A/Managed51.sunapp
+user@sunlight:~$ echo $?
+126
+user@sunlight:~$ sunpkg inspect /Applications/ChronosDosShell.sunapp
+Name: "Chronos"
+ID: org.sunlight.chronos.shell
+Version: "0.2.0"
+Architecture: x86 (DOS guest)
+Runtime: chronos
+Kind: "terminal-window"
+Entry: "C:\\\\SUNSH.EXE"
+Scope: source
+Bundle: "/Applications/ChronosDosShell.sunapp"
+user@sunlight:~$ sunpkg inspect Applications/SevenZip.sunapp
+Name: "7-Zip Extra"
+ID: org.7-zip.7za
+Version: "26.07"
+Architecture: x86_64 (Windows loader)
+Runtime: windows
+Kind: "terminal"
+Entry: "Program/7za.exe"
+Scope: source
+Bundle: "Applications/SevenZip.sunapp"
+user@sunlight:~$ sunpkg inspect Applications/Managed51.sunapp
+Name: "Managed 51"
+ID: org.sunlight.managed51
+Version: "1.0.0"
+Architecture: x86_64 (Windows loader)
+Runtime: windows
+Kind: "terminal"
+Entry: "Program/managed51.exe"
+Scope: source
+Bundle: "Applications/Managed51.sunapp"
+user@sunlight:~$ exit
+exit

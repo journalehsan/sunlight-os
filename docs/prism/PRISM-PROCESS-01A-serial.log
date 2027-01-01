@@ -1,0 +1,585 @@
+=== gen7 ===
+[BOOT-SOURCE] media=0 installation=64c38e6b-9429-455a-b2a9-a9c4feffedfe
+[PTY] destroy
+[DEV-STACK] pid=49 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=49 admission_ns=62288393 initial=Some(114688)
+[COMPUTE] pid=49 vm=112 uid=1000 tty=Some(129)/2 slot=2 package=[441b9d68184cf884, d077f61e2a431591, 6bad088cf907fd71, cec51e96e659634] startup_ns=29968435 resident=Some(1167360)
+[NATIVE-GROUP] terminal pid=49 incarnation=105 vm=112 code=51 reason=exit
+[SCHED] process_mark_finished pid=49 name='windows-loader' reason=exit code=51
+[COMPUTE] pid=49 vm=112 status=51 final=Some(1167360)
+[DEV-REAP] pid=49 idx=42 slots=43 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=49 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[DEV-STACK] pid=52 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=52 admission_ns=61478308 initial=Some(114688)
+[COMPUTE] pid=52 vm=118 uid=1000 tty=Some(129)/2 slot=3 package=[e014767deff1458b, d54e5f7474144c21, 10a6539a077f5a9, d80639c65a9dc7db] startup_ns=39910712 resident=Some(1167360)
+[NATIVE-GROUP] terminal pid=52 incarnation=110 vm=118 code=53 reason=exit
+[SCHED] process_mark_finished pid=52 name='windows-loader' reason=exit code=53
+[COMPUTE] pid=52 vm=118 status=53 final=Some(1167360)
+[DEV-REAP] pid=52 idx=42 slots=43 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=52 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[DEV-RESOURCES] ticks=6438 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=6438 used=264040448 private=73965568 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4985904 reusable=11791312 ramfs=0 unknown=0
+[DEV-STACK] pid=59 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=59 admission_ns=51084674 initial=Some(114688)
+[COMPUTE] pid=59 vm=132 uid=1000 tty=Some(129)/2 slot=3 package=[e014767deff1458b, d54e5f7474144c21, 10a6539a077f5a9, d80639c65a9dc7db] startup_ns=39238651 resident=Some(1167360)
+[NATIVE-GROUP] terminal pid=59 incarnation=119 vm=132 code=53 reason=exit
+[SCHED] process_mark_finished pid=59 name='windows-loader' reason=exit code=53
+[COMPUTE] pid=59 vm=132 status=53 final=Some(1167360)
+[DEV-REAP] pid=59 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=59 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[DEV-STACK] pid=657 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=657 admission_ns=73323035 initial=Some(114688)
+[COMPUTE] pid=657 vm=1328 uid=1000 tty=Some(129)/2 slot=3 package=[e014767deff1458b, d54e5f7474144c21, 10a6539a077f5a9, d80639c65a9dc7db] startup_ns=46337506 resident=Some(1167360)
+[NATIVE-GROUP] terminal pid=657 incarnation=717 vm=1328 code=53 reason=exit
+[SCHED] process_mark_finished pid=657 name='windows-loader' reason=exit code=53
+[COMPUTE] pid=657 vm=1328 status=53 final=Some(1167360)
+[DEV-REAP] pid=657 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=657 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[DEV-RESOURCES] ticks=48266 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=48266 used=264040448 private=73965568 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4985904 reusable=11791312 ramfs=0 unknown=0
+[DEV-STACK] pid=659 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=659 admission_ns=77497702 initial=Some(114688)
+[COMPUTE] pid=659 vm=1332 uid=1000 tty=Some(129)/2 slot=2 package=[441b9d68184cf884, d077f61e2a431591, 6bad088cf907fd71, cec51e96e659634] startup_ns=51906740 resident=Some(1167360)
+[NATIVE-GROUP] terminal pid=659 incarnation=720 vm=1332 code=51 reason=exit
+[SCHED] process_mark_finished pid=659 name='windows-loader' reason=exit code=51
+[COMPUTE] pid=659 vm=1332 status=51 final=Some(1167360)
+[DEV-REAP] pid=659 idx=42 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=659 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[DEV-RESOURCES] ticks=52967 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=52967 used=264040448 private=73965568 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4985904 reusable=11791312 ramfs=0 unknown=0
+[DEV-STACK] pid=668 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=668 admission_ns=196805712 initial=Some(114688)
+[COMPUTE] pid=668 vm=1350 uid=1000 tty=Some(129)/2 slot=2 package=[441b9d68184cf884, d077f61e2a431591, 6bad088cf907fd71, cec51e96e659634] startup_ns=88114057 resident=Some(1167360)
+[DEV-STACK] pid=669 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=669 admission_ns=179231416 initial=Some(114688)
+[COMPUTE] pid=669 vm=1352 uid=1000 tty=Some(129)/2 slot=3 package=[e014767deff1458b, d54e5f7474144c21, 10a6539a077f5a9, d80639c65a9dc7db] startup_ns=54311138 resident=Some(1167360)
+[NATIVE-GROUP] terminal pid=668 incarnation=734 vm=1350 code=51 reason=exit
+[SCHED] process_mark_finished pid=668 name='windows-loader' reason=exit code=51
+[COMPUTE] pid=668 vm=1350 status=51 final=Some(1167360)
+[DEV-REAP] pid=668 idx=44 slots=46 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=668 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[NATIVE-GROUP] terminal pid=669 incarnation=735 vm=1352 code=53 reason=exit
+[SCHED] process_mark_finished pid=669 name='windows-loader' reason=exit code=53
+[COMPUTE] pid=669 vm=1352 status=53 final=Some(1167360)
+[DEV-REAP] pid=669 idx=45 slots=46 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=669 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[DEV-RESOURCES] ticks=56367 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=56367 used=264040448 private=73965568 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=5004320 reusable=11772896 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=56793 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=56793 used=264040448 private=73965568 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=5004320 reusable=11772896 ramfs=0 unknown=0
+[DEV-STACK] pid=709 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=709 admission_ns=103010228 initial=Some(114688)
+[COMPUTE] pid=709 vm=1432 uid=1000 tty=Some(129)/2 slot=2 package=[441b9d68184cf884, d077f61e2a431591, 6bad088cf907fd71, cec51e96e659634] startup_ns=67319947 resident=Some(1167360)
+[DEV-STACK] pid=710 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=710 admission_ns=119645293 initial=Some(114688)
+[COMPUTE] pid=710 vm=1434 uid=1000 tty=Some(129)/2 slot=2 package=[441b9d68184cf884, d077f61e2a431591, 6bad088cf907fd71, cec51e96e659634] startup_ns=45632376 resident=Some(1167360)
+[NATIVE-GROUP] terminal pid=709 incarnation=776 vm=1432 code=51 reason=exit
+[SCHED] process_mark_finished pid=709 name='windows-loader' reason=exit code=51
+[COMPUTE] pid=709 vm=1432 status=51 final=Some(1167360)
+[DEV-REAP] pid=709 idx=44 slots=46 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=709 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[NATIVE-GROUP] terminal pid=710 incarnation=777 vm=1434 code=51 reason=exit
+[SCHED] process_mark_finished pid=710 name='windows-loader' reason=exit code=51
+[COMPUTE] pid=710 vm=1434 status=51 final=Some(1167360)
+[DEV-REAP] pid=710 idx=45 slots=46 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=710 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[DEV-RESOURCES] ticks=60093 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=60093 used=264040448 private=73965568 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=5004320 reusable=11772896 ramfs=0 unknown=0
+sun-exec: launch failed:
+[DEV-STACK] pid=763 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=763 admission_ns=85454213 initial=Some(114688)
+[COMPUTE] pid=763 vm=1540 uid=1000 tty=Some(129)/2 slot=3 package=[e014767deff1458b, d54e5f7474144c21, 10a6539a077f5a9, d80639c65a9dc7db] startup_ns=46365532 resident=Some(1167360)
+[NATIVE-GROUP] terminal pid=763 incarnation=844 vm=1540 code=53 reason=exit
+[SCHED] process_mark_finished pid=763 name='windows-loader' reason=exit code=53
+[COMPUTE] pid=763 vm=1540 status=53 final=Some(1167360)
+[DEV-REAP] pid=763 idx=42 slots=46 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=763 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[PTY] destroy
+[SHUTDOWN] acpi_s5 at_ms=1085680
+=== gen8 ===
+[BOOT-SOURCE] media=0 installation=64c38e6b-9429-455a-b2a9-a9c4feffedfe
+[PTY] destroy
+[DEV-STACK] pid=47 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=47 admission_ns=51633146 initial=Some(114688)
+[COMPUTE] pid=47 vm=108 uid=1000 tty=Some(129)/2 slot=2 package=[441b9d68184cf884, d077f61e2a431591, 6bad088cf907fd71, cec51e96e659634] startup_ns=28129338 resident=Some(1167360)
+[NATIVE-GROUP] terminal pid=47 incarnation=101 vm=108 code=51 reason=exit
+[SCHED] process_mark_finished pid=47 name='windows-loader' reason=exit code=51
+[COMPUTE] pid=47 vm=108 status=51 final=Some(1167360)
+[DEV-REAP] pid=47 idx=42 slots=43 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=47 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[DEV-STACK] pid=52 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=52 admission_ns=50351295 initial=Some(114688)
+[COMPUTE] pid=52 vm=118 uid=1000 tty=Some(129)/2 slot=3 package=[e014767deff1458b, d54e5f7474144c21, 10a6539a077f5a9, d80639c65a9dc7db] startup_ns=39951026 resident=Some(1167360)
+[NATIVE-GROUP] terminal pid=52 incarnation=109 vm=118 code=53 reason=exit
+[SCHED] process_mark_finished pid=52 name='windows-loader' reason=exit code=53
+[COMPUTE] pid=52 vm=118 status=53 final=Some(1167360)
+[DEV-REAP] pid=52 idx=41 slots=43 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=52 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[DEV-RESOURCES] ticks=6395 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=6395 used=264048640 private=73965568 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4985904 reusable=11791312 ramfs=0 unknown=0
+[DEV-STACK] pid=65 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=65 admission_ns=69518216 initial=Some(114688)
+[COMPUTE] pid=65 vm=144 uid=1000 tty=Some(129)/2 slot=3 package=[e014767deff1458b, d54e5f7474144c21, 10a6539a077f5a9, d80639c65a9dc7db] startup_ns=37430273 resident=Some(1167360)
+[NATIVE-GROUP] terminal pid=65 incarnation=128 vm=144 code=53 reason=exit
+[SCHED] process_mark_finished pid=65 name='windows-loader' reason=exit code=53
+[COMPUTE] pid=65 vm=144 status=53 final=Some(1167360)
+[DEV-REAP] pid=65 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=65 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[DEV-STACK] pid=663 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=663 admission_ns=40131836 initial=Some(114688)
+[COMPUTE] pid=663 vm=1340 uid=1000 tty=Some(129)/2 slot=3 package=[e014767deff1458b, d54e5f7474144c21, 10a6539a077f5a9, d80639c65a9dc7db] startup_ns=41788894 resident=Some(1167360)
+[NATIVE-GROUP] terminal pid=663 incarnation=726 vm=1340 code=53 reason=exit
+[SCHED] process_mark_finished pid=663 name='windows-loader' reason=exit code=53
+[COMPUTE] pid=663 vm=1340 status=53 final=Some(1167360)
+[DEV-REAP] pid=663 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=663 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[DEV-RESOURCES] ticks=42797 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=42797 used=264048640 private=73965568 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4985904 reusable=11791312 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=44497 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=44497 used=264048640 private=73965568 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4985904 reusable=11791312 ramfs=0 unknown=0
+[DEV-STACK] pid=777 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[DEV-STACK] pid=777 committed_pages=1
+[DEV-STACK] pid=777 committed_pages=1
+[DEV-STACK] pid=777 committed_pages=1
+[DEV-STACK] pid=777 committed_pages=1
+[DEV-STACK] pid=777 committed_pages=1
+[DEV-STACK] pid=777 committed_pages=1
+[DEV-STACK] pid=777 committed_pages=1
+[DEV-STACK] pid=777 committed_pages=1
+[DEV-STACK] pid=777 committed_pages=1
+sun-exec: launch failed:
+spawn failed
+[NATIVE-GROUP] terminal pid=777 incarnation=841 vm=1568 code=1 reason=exit
+[SCHED] process_mark_finished pid=777 name='sun-exec' reason=exit code=1
+[DEV-REAP] pid=777 idx=42 slots=46 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=777 name='sun-exec' user_frames=2086 page_tables=13 swap_blocks=0 ipc_cleared=0
+[DEV-STACK] pid=1112 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[DEV-STACK] pid=1112 committed_pages=1
+[DEV-STACK] pid=1112 committed_pages=1
+[DEV-STACK] pid=1112 committed_pages=1
+[DEV-STACK] pid=1112 committed_pages=1
+[DEV-STACK] pid=1112 committed_pages=1
+[DEV-STACK] pid=1112 committed_pages=1
+[DEV-STACK] pid=1112 committed_pages=1
+[DEV-STACK] pid=1112 committed_pages=1
+[DEV-STACK] pid=1112 committed_pages=1
+sun-exec: launch failed:
+spawn failed
+[NATIVE-GROUP] terminal pid=1112 incarnation=1176 vm=2238 code=1 reason=exit
+[SCHED] process_mark_finished pid=1112 name='sun-exec' reason=exit code=1
+[DEV-REAP] pid=1112 idx=42 slots=46 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=1112 name='sun-exec' user_frames=2086 page_tables=13 swap_blocks=0 ipc_cleared=0
+[DEV-STACK] pid=1140 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[DEV-STACK] pid=1140 committed_pages=1
+[DEV-STACK] pid=1140 committed_pages=1
+[DEV-STACK] pid=1140 committed_pages=1
+[DEV-STACK] pid=1140 committed_pages=1
+[DEV-STACK] pid=1140 committed_pages=1
+[DEV-STACK] pid=1140 committed_pages=1
+[DEV-STACK] pid=1140 committed_pages=1
+[DEV-STACK] pid=1140 committed_pages=1
+[DEV-STACK] pid=1140 committed_pages=1
+[DEV-STACK] pid=1141 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=1141 admission_ns=91334716 initial=Some(114688)
+sun-exec: launch failed:
+spawn failed
+[NATIVE-GROUP] terminal pid=1140 incarnation=1204 vm=2294 code=1 reason=exit
+[SCHED] process_mark_finished pid=1140 name='sun-exec' reason=exit code=1
+[DEV-REAP] pid=1140 idx=43 slots=46 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=1140 name='sun-exec' user_frames=2086 page_tables=13 swap_blocks=0 ipc_cleared=0
+[COMPUTE] pid=1141 vm=2296 uid=1000 tty=Some(129)/2 slot=2 package=[441b9d68184cf884, d077f61e2a431591, 6bad088cf907fd71, cec51e96e659634] startup_ns=60906703 resident=Some(1167360)
+[NATIVE-GROUP] terminal pid=1141 incarnation=1205 vm=2296 code=93 reason=exit
+[SCHED] process_mark_finished pid=1141 name='windows-loader' reason=exit code=93
+[COMPUTE] pid=1141 vm=2296 status=93 final=Some(1167360)
+[DEV-REAP] pid=1141 idx=44 slots=46 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=1141 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+sun-exec: launch failed:
+spawn failed
+[DEV-STACK] pid=1244 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=1244 admission_ns=239140688 initial=Some(114688)
+[COMPUTE] pid=1244 vm=2502 uid=1000 tty=Some(129)/2 slot=2 package=[441b9d68184cf884, d077f61e2a431591, 6bad088cf907fd71, cec51e96e659634] startup_ns=83605860 resident=Some(1167360)
+[NATIVE-GROUP] terminal pid=1244 incarnation=1308 vm=2502 code=93 reason=exit
+[SCHED] process_mark_finished pid=1244 name='windows-loader' reason=exit code=93
+[COMPUTE] pid=1244 vm=2502 status=93 final=Some(1167360)
+[DEV-REAP] pid=1244 idx=44 slots=46 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=1244 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[DEV-STACK] pid=1263 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=1263 admission_ns=50707024 initial=Some(114688)
+[COMPUTE] pid=1263 vm=2540 uid=1000 tty=Some(129)/2 slot=2 package=[441b9d68184cf884, d077f61e2a431591, 6bad088cf907fd71, cec51e96e659634] startup_ns=52218664 resident=Some(1167360)
+[DEV-STACK] pid=1264 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=1264 admission_ns=90397673 initial=Some(114688)
+[COMPUTE] pid=1264 vm=2542 uid=1000 tty=Some(129)/2 slot=3 package=[e014767deff1458b, d54e5f7474144c21, 10a6539a077f5a9, d80639c65a9dc7db] startup_ns=40011820 resident=Some(1167360)
+[NATIVE-GROUP] terminal pid=1263 incarnation=1327 vm=2540 code=130 reason=exit
+[SCHED] process_mark_finished pid=1263 name='windows-loader' reason=exit code=130
+[COMPUTE] pid=1263 vm=2540 status=130 final=Some(1167360)
+[DEV-REAP] pid=1263 idx=44 slots=46 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=1263 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[NATIVE-GROUP] terminal pid=1264 incarnation=1328 vm=2542 code=130 reason=exit
+[SCHED] process_mark_finished pid=1264 name='windows-loader' reason=exit code=130
+[COMPUTE] pid=1264 vm=2542 status=130 final=Some(1167360)
+[DEV-REAP] pid=1264 idx=45 slots=46 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=1264 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[DEV-RESOURCES] ticks=84004 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=84004 used=264048640 private=73965568 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=5004320 reusable=11772896 ramfs=0 unknown=0
+[PTY] destroy
+[SHUTDOWN] acpi_s5 at_ms=1040620
+=== gen9 ===
+[BOOT-SOURCE] media=0 installation=64c38e6b-9429-455a-b2a9-a9c4feffedfe
+[PTY] destroy
+[DEV-STACK] pid=48 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=48 admission_ns=137123955 initial=Some(114688)
+[COMPUTE] pid=48 vm=110 uid=1000 tty=Some(129)/2 slot=2 package=[441b9d68184cf884, d077f61e2a431591, 6bad088cf907fd71, cec51e96e659634] startup_ns=46461013 resident=Some(1167360)
+[DEV-STACK] pid=49 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=49 admission_ns=109096186 initial=Some(114688)
+[COMPUTE] pid=49 vm=112 uid=1000 tty=Some(129)/2 slot=3 package=[e014767deff1458b, d54e5f7474144c21, 10a6539a077f5a9, d80639c65a9dc7db] startup_ns=44984167 resident=Some(1167360)
+[NATIVE-GROUP] terminal pid=48 incarnation=102 vm=110 code=51 reason=exit
+[SCHED] process_mark_finished pid=48 name='windows-loader' reason=exit code=51
+[COMPUTE] pid=48 vm=110 status=51 final=Some(1167360)
+[DEV-REAP] pid=48 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=48 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[NATIVE-GROUP] terminal pid=49 incarnation=103 vm=112 code=53 reason=exit
+[SCHED] process_mark_finished pid=49 name='windows-loader' reason=exit code=53
+[COMPUTE] pid=49 vm=112 status=53 final=Some(1167360)
+[DEV-REAP] pid=49 idx=44 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=49 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[DEV-RESOURCES] ticks=3379 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=3379 used=264040448 private=73957376 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4985904 reusable=11791312 ramfs=0 unknown=0
+[DEV-STACK] pid=53 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=53 admission_ns=64382062 initial=Some(114688)
+[COMPUTE] pid=53 vm=120 uid=1000 tty=Some(129)/2 slot=2 package=[441b9d68184cf884, d077f61e2a431591, 6bad088cf907fd71, cec51e96e659634] startup_ns=47573233 resident=Some(1167360)
+[DEV-STACK] pid=54 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=54 admission_ns=121761300 initial=Some(114688)
+[COMPUTE] pid=54 vm=122 uid=1000 tty=Some(129)/2 slot=3 package=[e014767deff1458b, d54e5f7474144c21, 10a6539a077f5a9, d80639c65a9dc7db] startup_ns=34097751 resident=Some(1167360)
+[NATIVE-GROUP] terminal pid=53 incarnation=108 vm=120 code=51 reason=exit
+[SCHED] process_mark_finished pid=53 name='windows-loader' reason=exit code=51
+[NATIVE-GROUP] terminal pid=54 incarnation=109 vm=122 code=53 reason=exit
+[SCHED] process_mark_finished pid=54 name='windows-loader' reason=exit code=53
+[COMPUTE] pid=53 vm=120 status=51 final=Some(1167360)
+[DEV-REAP] pid=53 idx=44 slots=46 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=53 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[COMPUTE] pid=54 vm=122 status=53 final=Some(1167360)
+[DEV-REAP] pid=54 idx=45 slots=46 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=54 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[EXEC] admission wait pending pid=84
+[EXEC] admission wait pending pid=199
+[EXEC] admission wait pending pid=231
+[EXEC] admission wait pending pid=231
+[EXEC] admission wait pending pid=231
+[EXEC] admission wait pending pid=479
+[EXEC] admission wait pending pid=479
+[EXEC] admission wait pending pid=479
+[EXEC] admission wait pending pid=536
+[EXEC] admission wait pending pid=596
+[EXEC] admission wait pending pid=596
+[EXEC] admission wait pending pid=608
+[EXEC] admission wait pending pid=804
+[EXEC] admission wait pending pid=815
+[EXEC] admission wait pending pid=1039
+[EXEC] admission wait pending pid=1039
+[EXEC] admission wait pending pid=1068
+[EXEC] admission wait pending pid=1080
+[EXEC] admission wait pending pid=1216
+[EXEC] admission wait pending pid=1216
+[EXEC] admission wait pending pid=1255
+[EXEC] admission wait pending pid=1343
+[EXEC] admission wait pending pid=1343
+[EXEC] admission wait pending pid=1432
+[EXEC] admission wait pending pid=1483
+[EXEC] admission wait pending pid=1556
+[EXEC] admission wait pending pid=1684
+[EXEC] admission wait pending pid=1856
+[EXEC] admission wait pending pid=1872
+[EXEC] admission wait pending pid=2043
+[EXEC] admission wait pending pid=2076
+[EXEC] admission wait pending pid=2103
+[EXEC] admission wait pending pid=2160
+[EXEC] admission wait pending pid=2268
+[EXEC] admission wait pending pid=2295
+[DEV-STACK] pid=2609 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=2609 admission_ns=135214134 initial=Some(114688)
+[COMPUTE] pid=2609 vm=5232 uid=1000 tty=Some(129)/2 slot=3 package=[e014767deff1458b, d54e5f7474144c21, 10a6539a077f5a9, d80639c65a9dc7db] startup_ns=87656667 resident=Some(1167360)
+[DEV-STACK] pid=2610 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=2610 admission_ns=87024694 initial=Some(114688)
+[COMPUTE] pid=2610 vm=5234 uid=1000 tty=Some(129)/2 slot=2 package=[441b9d68184cf884, d077f61e2a431591, 6bad088cf907fd71, cec51e96e659634] startup_ns=49450702 resident=Some(1167360)
+[NATIVE-GROUP] terminal pid=2610 incarnation=2665 vm=5234 code=51 reason=exit
+[SCHED] process_mark_finished pid=2610 name='windows-loader' reason=exit code=51
+[NATIVE-GROUP] terminal pid=2609 incarnation=2664 vm=5232 code=53 reason=exit
+[SCHED] process_mark_finished pid=2609 name='windows-loader' reason=exit code=53
+[COMPUTE] pid=2609 vm=5232 status=53 final=Some(1167360)
+[DEV-REAP] pid=2609 idx=44 slots=46 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=2609 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[COMPUTE] pid=2610 vm=5234 status=51 final=Some(1167360)
+[DEV-REAP] pid=2610 idx=45 slots=46 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=2610 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[DEV-STACK] pid=2613 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=2613 admission_ns=63119129 initial=Some(114688)
+[COMPUTE] pid=2613 vm=5240 uid=1000 tty=Some(129)/2 slot=2 package=[441b9d68184cf884, d077f61e2a431591, 6bad088cf907fd71, cec51e96e659634] startup_ns=48156187 resident=Some(1167360)
+[DEV-STACK] pid=2614 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=2614 admission_ns=72473519 initial=Some(114688)
+[COMPUTE] pid=2614 vm=5242 uid=1000 tty=Some(129)/2 slot=3 package=[e014767deff1458b, d54e5f7474144c21, 10a6539a077f5a9, d80639c65a9dc7db] startup_ns=44190943 resident=Some(1167360)
+[PTY] destroy
+[NATIVE-GROUP] terminal pid=2614 incarnation=2669 vm=5242 code=129 reason=exit
+[SCHED] process_mark_finished pid=2614 name='windows-loader' reason=exit code=129
+[COMPUTE] pid=2614 vm=5242 status=129 final=Some(1167360)
+[DEV-REAP] pid=2614 idx=45 slots=46 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=2614 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[NATIVE-GROUP] terminal pid=2613 incarnation=2668 vm=5240 code=129 reason=exit
+[SCHED] process_mark_finished pid=2613 name='windows-loader' reason=exit code=129
+[COMPUTE] pid=2613 vm=5240 status=129 final=Some(1167360)
+[DEV-REAP] pid=2613 idx=44 slots=46 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=2613 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[DEV-RESOURCES] ticks=181169 fds=114 pending=1 replies=0 deferred=1 sessions=0 receipts=0 grants=0
+[DEV-MEM] ticks=181169 used=262287360 private=72257536 shared=12288 pt=1667072 fs=0 graphics=0 tasks=40 users=40 heap=4970152 reusable=11807064 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=191169 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=191169 used=264048640 private=73961472 shared=20480 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=5004336 reusable=11772880 ramfs=0 unknown=0
+[DEV-STACK] pid=2619 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=2619 admission_ns=76428882 initial=Some(114688)
+[COMPUTE] pid=2619 vm=5252 uid=1000 tty=Some(129)/3 slot=2 package=[441b9d68184cf884, d077f61e2a431591, 6bad088cf907fd71, cec51e96e659634] startup_ns=43920872 resident=Some(1167360)
+[DEV-STACK] pid=2620 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=2620 admission_ns=101928446 initial=Some(114688)
+[COMPUTE] pid=2620 vm=5254 uid=1000 tty=Some(129)/3 slot=3 package=[e014767deff1458b, d54e5f7474144c21, 10a6539a077f5a9, d80639c65a9dc7db] startup_ns=45338186 resident=Some(1167360)
+[NATIVE-GROUP] terminal pid=2619 incarnation=2675 vm=5252 code=51 reason=exit
+[SCHED] process_mark_finished pid=2619 name='windows-loader' reason=exit code=51
+[COMPUTE] pid=2619 vm=5252 status=51 final=Some(1167360)
+[DEV-REAP] pid=2619 idx=44 slots=46 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=2619 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[NATIVE-GROUP] terminal pid=2620 incarnation=2676 vm=5254 code=53 reason=exit
+[SCHED] process_mark_finished pid=2620 name='windows-loader' reason=exit code=53
+[COMPUTE] pid=2620 vm=5254 status=53 final=Some(1167360)
+[DEV-REAP] pid=2620 idx=45 slots=46 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=2620 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[EXEC] admission wait pending pid=2698
+[EXEC] admission wait pending pid=2893
+[EXEC] admission wait pending pid=2893
+[EXEC] admission wait pending pid=2893
+[EXEC] admission wait pending pid=3062
+[EXEC] admission wait pending pid=3249
+[DEV-STACK] pid=3255 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=3255 admission_ns=73668638 initial=Some(114688)
+[COMPUTE] pid=3255 vm=6524 uid=1000 tty=Some(129)/3 slot=2 package=[441b9d68184cf884, d077f61e2a431591, 6bad088cf907fd71, cec51e96e659634] startup_ns=49714476 resident=Some(1167360)
+[DEV-STACK] pid=3256 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=3256 admission_ns=90949476 initial=Some(114688)
+[COMPUTE] pid=3256 vm=6526 uid=1000 tty=Some(129)/3 slot=3 package=[e014767deff1458b, d54e5f7474144c21, 10a6539a077f5a9, d80639c65a9dc7db] startup_ns=45069548 resident=Some(1167360)
+[NATIVE-GROUP] terminal pid=3255 incarnation=3311 vm=6524 code=51 reason=exit
+[SCHED] process_mark_finished pid=3255 name='windows-loader' reason=exit code=51
+[NATIVE-GROUP] terminal pid=3256 incarnation=3312 vm=6526 code=53 reason=exit
+[SCHED] process_mark_finished pid=3256 name='windows-loader' reason=exit code=53
+[COMPUTE] pid=3255 vm=6524 status=51 final=Some(1167360)
+[DEV-REAP] pid=3255 idx=44 slots=46 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=3255 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[COMPUTE] pid=3256 vm=6526 status=53 final=Some(1167360)
+[DEV-REAP] pid=3256 idx=45 slots=46 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=3256 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[DEV-RESOURCES] ticks=232578 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=232578 used=264048640 private=73965568 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=5004320 reusable=11772896 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=234878 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=234878 used=264048640 private=73965568 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=5004320 reusable=11772896 ramfs=0 unknown=0
+[DEV-STACK] pid=3259 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=3259 admission_ns=46732825 initial=Some(114688)
+[COMPUTE] pid=3259 vm=6532 uid=1000 tty=Some(129)/3 slot=3 package=[e014767deff1458b, d54e5f7474144c21, 10a6539a077f5a9, d80639c65a9dc7db] startup_ns=34583718 resident=Some(1167360)
+[NATIVE-GROUP] terminal pid=3259 incarnation=3316 vm=6532 code=53 reason=exit
+[SCHED] process_mark_finished pid=3259 name='windows-loader' reason=exit code=53
+[COMPUTE] pid=3259 vm=6532 status=53 final=Some(1167360)
+[DEV-REAP] pid=3259 idx=43 slots=46 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=3259 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[DEV-STACK] pid=3857 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=3857 admission_ns=100748731 initial=Some(114688)
+[COMPUTE] pid=3857 vm=7728 uid=1000 tty=Some(129)/3 slot=3 package=[e014767deff1458b, d54e5f7474144c21, 10a6539a077f5a9, d80639c65a9dc7db] startup_ns=46961302 resident=Some(1167360)
+[NATIVE-GROUP] terminal pid=3857 incarnation=3914 vm=7728 code=53 reason=exit
+[SCHED] process_mark_finished pid=3857 name='windows-loader' reason=exit code=53
+[COMPUTE] pid=3857 vm=7728 status=53 final=Some(1167360)
+[DEV-REAP] pid=3857 idx=43 slots=46 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=3857 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[DEV-RESOURCES] ticks=271087 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=271087 used=264048640 private=73965568 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=5004320 reusable=11772896 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=272487 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=272487 used=264048640 private=73965568 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=5004320 reusable=11772896 ramfs=0 unknown=0
+[DEV-STACK] pid=3860 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=3860 admission_ns=53549469 initial=Some(73728)
+[COMPUTE] pid=3860 vm=7734 uid=1000 tty=Some(129)/3 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=37159217 resident=Some(1126400)
+[NATIVE-GROUP] terminal pid=3860 incarnation=3918 vm=7734 code=43 reason=exit
+[SCHED] process_mark_finished pid=3860 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=3860 vm=7734 status=43 final=Some(1126400)
+[DEV-REAP] pid=3860 idx=43 slots=46 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=3860 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+[DEV-STACK] pid=4058 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=4058 admission_ns=47150548 initial=Some(73728)
+[COMPUTE] pid=4058 vm=8130 uid=1000 tty=Some(129)/3 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=60504523 resident=Some(1126400)
+[NATIVE-GROUP] terminal pid=4058 incarnation=4116 vm=8130 code=43 reason=exit
+[SCHED] process_mark_finished pid=4058 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=4058 vm=8130 status=43 final=Some(1126400)
+[DEV-REAP] pid=4058 idx=43 slots=46 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=4058 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+[DEV-RESOURCES] ticks=285387 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=285387 used=264048640 private=73965568 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=5004320 reusable=11772896 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=286987 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=286987 used=264048640 private=73965568 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=5004320 reusable=11772896 ramfs=0 unknown=0
+[DEV-STACK] pid=4062 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=4062 admission_ns=108880505 initial=Some(114688)
+[COMPUTE] pid=4062 vm=8138 uid=1000 tty=Some(129)/3 slot=2 package=[441b9d68184cf884, d077f61e2a431591, 6bad088cf907fd71, cec51e96e659634] startup_ns=37031833 resident=Some(1167360)
+[DEV-STACK] pid=4063 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=4063 admission_ns=112505763 initial=Some(114688)
+[COMPUTE] pid=4063 vm=8140 uid=1000 tty=Some(129)/3 slot=2 package=[441b9d68184cf884, d077f61e2a431591, 6bad088cf907fd71, cec51e96e659634] startup_ns=48569726 resident=Some(1167360)
+[NATIVE-GROUP] terminal pid=4062 incarnation=4121 vm=8138 code=51 reason=exit
+[SCHED] process_mark_finished pid=4062 name='windows-loader' reason=exit code=51
+[COMPUTE] pid=4062 vm=8138 status=51 final=Some(1167360)
+[DEV-REAP] pid=4062 idx=44 slots=46 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=4062 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[NATIVE-GROUP] terminal pid=4063 incarnation=4122 vm=8140 code=51 reason=exit
+[SCHED] process_mark_finished pid=4063 name='windows-loader' reason=exit code=51
+[COMPUTE] pid=4063 vm=8140 status=51 final=Some(1167360)
+[DEV-REAP] pid=4063 idx=45 slots=46 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=4063 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[EXEC] admission wait pending pid=4092
+[DEV-STACK] pid=4098 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=4098 admission_ns=85973001 initial=Some(114688)
+[COMPUTE] pid=4098 vm=8210 uid=1000 tty=Some(129)/3 slot=2 package=[441b9d68184cf884, d077f61e2a431591, 6bad088cf907fd71, cec51e96e659634] startup_ns=99366496 resident=Some(1167360)
+[DEV-STACK] pid=4099 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=4099 admission_ns=124296641 initial=Some(114688)
+[COMPUTE] pid=4099 vm=8212 uid=1000 tty=Some(129)/3 slot=2 package=[441b9d68184cf884, d077f61e2a431591, 6bad088cf907fd71, cec51e96e659634] startup_ns=67823465 resident=Some(1167360)
+[NATIVE-GROUP] terminal pid=4098 incarnation=4157 vm=8210 code=51 reason=exit
+[SCHED] process_mark_finished pid=4098 name='windows-loader' reason=exit code=51
+[NATIVE-GROUP] terminal pid=4099 incarnation=4158 vm=8212 code=51 reason=exit
+[SCHED] process_mark_finished pid=4099 name='windows-loader' reason=exit code=51
+[COMPUTE] pid=4098 vm=8210 status=51 final=Some(1167360)
+[DEV-REAP] pid=4098 idx=44 slots=46 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=4098 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[COMPUTE] pid=4099 vm=8212 status=51 final=Some(1167360)
+[DEV-REAP] pid=4099 idx=45 slots=46 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=4099 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[DEV-RESOURCES] ticks=290087 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=290087 used=264048640 private=73965568 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=5004320 reusable=11772896 ramfs=0 unknown=0
+[SCHED] process_mark_finished pid=4103 name='windows-loader' reason=exit code=42
+[SCHED] process_mark_finished pid=4102 name='windows-loader' reason=exit code=42
+[DEV-STACK] pid=4134 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=4134 admission_ns=85642723 initial=Some(114688)
+[COMPUTE] pid=4134 vm=8264 uid=1000 tty=Some(129)/3 slot=2 package=[441b9d68184cf884, d077f61e2a431591, 6bad088cf907fd71, cec51e96e659634] startup_ns=35289842 resident=Some(1167360)
+[NATIVE-GROUP] terminal pid=4134 incarnation=4232 vm=8264 code=130 reason=exit
+[SCHED] process_mark_finished pid=4134 name='windows-loader' reason=exit code=130
+[COMPUTE] pid=4134 vm=8264 status=130 final=Some(1167360)
+[DEV-REAP] pid=4134 idx=42 slots=46 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=4134 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[DEV-RESOURCES] ticks=303987 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=303987 used=264089600 private=73998336 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=5004320 reusable=11772896 ramfs=0 unknown=0
+[PTY] destroy
+[SHUTDOWN] acpi_s5 at_ms=3054470
+=== cold ===
+[BOOT-SOURCE] media=0 installation=64c38e6b-9429-455a-b2a9-a9c4feffedfe
+[PTY] destroy
+[DEV-RESOURCES] ticks=1813 fds=120 pending=1 replies=1 deferred=0 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=1813 used=272646144 private=82501632 shared=16384 pt=1777664 fs=0 graphics=0 tasks=42 users=42 heap=4923520 reusable=11853696 ramfs=0 unknown=0
+[DEV-STACK] pid=47 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=47 admission_ns=66980807 initial=Some(114688)
+[COMPUTE] pid=47 vm=108 uid=1000 tty=Some(129)/2 slot=2 package=[441b9d68184cf884, d077f61e2a431591, 6bad088cf907fd71, cec51e96e659634] startup_ns=35323362 resident=Some(1167360)
+[NATIVE-GROUP] terminal pid=47 incarnation=101 vm=108 code=51 reason=exit
+[SCHED] process_mark_finished pid=47 name='windows-loader' reason=exit code=51
+[COMPUTE] pid=47 vm=108 status=51 final=Some(1167360)
+[DEV-REAP] pid=47 idx=42 slots=43 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=47 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[DEV-STACK] pid=50 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=50 admission_ns=50824430 initial=Some(114688)
+[COMPUTE] pid=50 vm=114 uid=1000 tty=Some(129)/2 slot=3 package=[e014767deff1458b, d54e5f7474144c21, 10a6539a077f5a9, d80639c65a9dc7db] startup_ns=40807367 resident=Some(1167360)
+[NATIVE-GROUP] terminal pid=50 incarnation=106 vm=114 code=53 reason=exit
+[SCHED] process_mark_finished pid=50 name='windows-loader' reason=exit code=53
+[COMPUTE] pid=50 vm=114 status=53 final=Some(1167360)
+[DEV-REAP] pid=50 idx=42 slots=43 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=50 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[DEV-RESOURCES] ticks=3113 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=3113 used=264048640 private=73965568 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4906928 reusable=11870288 ramfs=0 unknown=0
+[DEV-STACK] pid=55 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=55 admission_ns=69247770 initial=Some(114688)
+[COMPUTE] pid=55 vm=124 uid=1000 tty=Some(129)/2 slot=2 package=[441b9d68184cf884, d077f61e2a431591, 6bad088cf907fd71, cec51e96e659634] startup_ns=40238856 resident=Some(1167360)
+[DEV-STACK] pid=56 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=56 admission_ns=140862084 initial=Some(114688)
+[COMPUTE] pid=56 vm=126 uid=1000 tty=Some(129)/2 slot=3 package=[e014767deff1458b, d54e5f7474144c21, 10a6539a077f5a9, d80639c65a9dc7db] startup_ns=34789993 resident=Some(1167360)
+[NATIVE-GROUP] terminal pid=55 incarnation=114 vm=124 code=51 reason=exit
+[SCHED] process_mark_finished pid=55 name='windows-loader' reason=exit code=51
+[NATIVE-GROUP] terminal pid=56 incarnation=115 vm=126 code=53 reason=exit
+[SCHED] process_mark_finished pid=56 name='windows-loader' reason=exit code=53
+[COMPUTE] pid=55 vm=124 status=51 final=Some(1167360)
+[DEV-REAP] pid=55 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=55 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[COMPUTE] pid=56 vm=126 status=53 final=Some(1167360)
+[DEV-REAP] pid=56 idx=44 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=56 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[DEV-STACK] pid=59 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=59 admission_ns=37797033 initial=Some(114688)
+[COMPUTE] pid=59 vm=132 uid=1000 tty=Some(129)/2 slot=3 package=[e014767deff1458b, d54e5f7474144c21, 10a6539a077f5a9, d80639c65a9dc7db] startup_ns=55691607 resident=Some(1167360)
+[DEV-STACK] pid=60 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=60 admission_ns=63064588 initial=Some(114688)
+[COMPUTE] pid=60 vm=134 uid=1000 tty=Some(129)/2 slot=3 package=[e014767deff1458b, d54e5f7474144c21, 10a6539a077f5a9, d80639c65a9dc7db] startup_ns=42470158 resident=Some(1167360)
+[NATIVE-GROUP] terminal pid=59 incarnation=119 vm=132 code=53 reason=exit
+[SCHED] process_mark_finished pid=59 name='windows-loader' reason=exit code=53
+[COMPUTE] pid=59 vm=132 status=53 final=Some(1167360)
+[DEV-REAP] pid=59 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=59 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[NATIVE-GROUP] terminal pid=60 incarnation=120 vm=134 code=53 reason=exit
+[SCHED] process_mark_finished pid=60 name='windows-loader' reason=exit code=53
+[COMPUTE] pid=60 vm=134 status=53 final=Some(1167360)
+[DEV-REAP] pid=60 idx=44 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=60 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[DEV-STACK] pid=63 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=63 admission_ns=64807503 initial=Some(114688)
+[COMPUTE] pid=63 vm=140 uid=1000 tty=Some(129)/2 slot=2 package=[441b9d68184cf884, d077f61e2a431591, 6bad088cf907fd71, cec51e96e659634] startup_ns=37300744 resident=Some(1167360)
+[NATIVE-GROUP] terminal pid=63 incarnation=124 vm=140 code=51 reason=exit
+[SCHED] process_mark_finished pid=63 name='windows-loader' reason=exit code=51
+[COMPUTE] pid=63 vm=140 status=51 final=Some(1167360)
+[DEV-REAP] pid=63 idx=41 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=63 name='windows-loader' user_frames=285 page_tables=12 swap_blocks=0 ipc_cleared=0
+[DEV-STACK] pid=65 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[SCHED] process_mark_finished pid=66 name='windows-loader' reason=exit code=42
+[NATIVE-GROUP] terminal pid=65 incarnation=128 vm=144 code=42 reason=exit
+[SCHED] process_mark_finished pid=65 name='windows-loader' reason=exit code=42
+[DEV-REAP] pid=66 idx=42 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=66 name='windows-loader' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[DEV-REAP] pid=65 idx=41 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=65 name='windows-loader' user_frames=13 page_tables=8 swap_blocks=0 ipc_cleared=0
+[DEV-RESOURCES] ticks=5813 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=5813 used=264056832 private=73973760 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4984736 reusable=11792480 ramfs=0 unknown=0
+[DEV-STACK] pid=68 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[COMPUTE] pid=68 admission_ns=32628541 initial=Some(73728)
+[COMPUTE] pid=68 vm=148 uid=1000 tty=Some(129)/2 slot=0 package=[262ecbfd22c43bb1, a3631f7b5c119346, 1cf623ee9b022929, c1b240a5f8d522ad] startup_ns=38476378 resident=Some(1126400)
+[NATIVE-GROUP] terminal pid=68 incarnation=135 vm=148 code=41 reason=exit
+[SCHED] process_mark_finished pid=68 name='windows-loader' reason=exit code=41
+[COMPUTE] pid=68 vm=148 status=41 final=Some(1126400)
+[DEV-REAP] pid=68 idx=41 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=68 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+[DEV-STACK] pid=70 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[DEV-STACK] pid=70 committed_pages=1
+[DEV-STACK] pid=70 committed_pages=1
+[DEV-STACK] pid=70 committed_pages=1
+[DEV-STACK] pid=70 committed_pages=1
+[DEV-STACK] pid=70 committed_pages=1
+[DEV-STACK] pid=70 committed_pages=1
+[DEV-STACK] pid=70 committed_pages=1
+[DEV-STACK] pid=70 committed_pages=1
+[DEV-STACK] pid=70 committed_pages=1
+[NATIVE-GROUP] terminal pid=70 incarnation=139 vm=152 code=43 reason=exit
+[SCHED] process_mark_finished pid=70 name='sun-exec' reason=exit code=43
+[DEV-REAP] pid=70 idx=41 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=70 name='sun-exec' user_frames=2086 page_tables=13 swap_blocks=0 ipc_cleared=0
+[DEV-RESOURCES] ticks=12713 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=12713 used=264073216 private=73990144 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4984736 reusable=11792480 ramfs=0 unknown=0
+[PTY] destroy
+[SHUTDOWN] acpi_s5 at_ms=142000
+=== gen7 | spawn boundaries ===
+launch[66120] source=unknown org.sunlight.managed53 phase=spawn_entered timestamp_ms=66640 delta=520ms
+launch[481240] source=unknown org.sunlight.managed53 phase=spawn_entered timestamp_ms=481840 delta=600ms
+launch[531020] source=unknown org.sunlight.managed51 phase=spawn_entered timestamp_ms=532010 delta=990ms
+launch[561260] source=unknown org.sunlight.managed51 phase=spawn_entered timestamp_ms=561780 delta=520ms
+launch[569760] source=unknown org.sunlight.managed51 phase=spawn_entered timestamp_ms=570330 delta=570ms
+launch[597210] source=unknown org.sunlight.managed51 phase=spawn_entered timestamp_ms=598060 delta=850ms
+=== gen8 | spawn boundaries ===
+launch[65860] source=unknown org.sunlight.managed53 phase=spawn_entered timestamp_ms=66400 delta=540ms
+launch[426570] source=unknown org.sunlight.managed53 phase=spawn_entered timestamp_ms=427180 delta=610ms
+launch[447040] source=unknown org.sunlight.managed51 phase=spawn_entered timestamp_ms=447430 delta=390ms
+launch[839050] source=unknown org.sunlight.managed53 phase=spawn_entered timestamp_ms=839460 delta=410ms
+=== gen9 | spawn boundaries ===
+launch[35370] source=unknown org.sunlight.managed51 phase=spawn_entered timestamp_ms=35720 delta=350ms
+launch[1808920] source=unknown org.sunlight.managed53 phase=spawn_entered timestamp_ms=1809350 delta=430ms
+launch[1914090] source=unknown org.sunlight.managed51 phase=spawn_entered timestamp_ms=1914480 delta=390ms
+launch[2322890] source=unknown org.sunlight.managed53 phase=spawn_entered timestamp_ms=2323290 delta=400ms
+launch[2351010] source=unknown org.sunlight.managed53 phase=spawn_entered timestamp_ms=2351530 delta=520ms
+launch[2709500] source=unknown org.sunlight.managed53 phase=spawn_entered timestamp_ms=2710060 delta=560ms
+launch[2871530] source=unknown org.sunlight.managed51 phase=spawn_entered timestamp_ms=2871900 delta=370ms
+launch[2897690] source=unknown org.sunlight.managed51 phase=spawn_entered timestamp_ms=2898350 delta=660ms
