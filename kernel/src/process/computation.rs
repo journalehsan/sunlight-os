@@ -24,13 +24,17 @@ impl Computation {
 // Qualification images opt in with a digest and ordered absolute runtime paths.
 // Only the authenticated executable backing path can establish eligibility.
 #[cfg(feature = "vfs_c2e_candidate")]
-pub(crate) fn measure(path: &str, bytes: &[u8]) -> Result<Option<usize>, ()> {
-    use sha2::{Digest, Sha256};
-    let Some(slot) = option_env!("SUNLIGHT_COMPUTE_PATHS")
+pub(crate) fn slot(path: &str) -> Option<usize> {
+    option_env!("SUNLIGHT_COMPUTE_PATHS")
         .unwrap_or("")
         .split(':')
         .position(|item| item.starts_with('/') && item == path)
-    else {
+}
+
+#[cfg(feature = "vfs_c2e_candidate")]
+pub(crate) fn measure(path: &str, bytes: &[u8]) -> Result<Option<usize>, ()> {
+    use sha2::{Digest, Sha256};
+    let Some(slot) = slot(path) else {
         return Ok(None);
     };
     let expected = option_env!("SUNLIGHT_COMPUTE_SHA256").ok_or(())?;

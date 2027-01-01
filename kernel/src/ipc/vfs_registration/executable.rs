@@ -25,6 +25,11 @@ static BUFFER_LIVE: AtomicBool = AtomicBool::new(false);
 pub(crate) struct BufferSlot;
 
 impl BufferSlot {
+    #[cfg(not(test))]
+    pub(crate) fn occupied() -> bool {
+        BUFFER_LIVE.load(Ordering::Acquire)
+    }
+
     fn acquire() -> Result<Self, file::Error> {
         BUFFER_LIVE
             .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)

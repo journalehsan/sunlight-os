@@ -157,6 +157,8 @@ pub struct Process {
     pub(crate) proc_executable: Option<alloc::string::String>,
     pub(crate) sunapp_key: u64,
     pub(crate) computation: Option<computation::Computation>,
+    #[cfg(feature = "vfs_c2e_candidate")]
+    pub(crate) computation_retries: u8,
     pub(crate) proc_args: alloc::vec::Vec<u8>,
     pub state: ProcessState,
     pub address_space: AddressSpace,
@@ -623,6 +625,8 @@ impl Process {
             proc_executable: None,
             sunapp_key: 0,
             computation: None,
+            #[cfg(feature = "vfs_c2e_candidate")]
+            computation_retries: 0,
             proc_args: alloc::vec::Vec::new(),
             state: ProcessState::Ready,
             address_space,
@@ -903,6 +907,8 @@ impl Process {
             proc_executable: None,
             sunapp_key: 0,
             computation: None,
+            #[cfg(feature = "vfs_c2e_candidate")]
+            computation_retries: 0,
             proc_args: alloc::vec::Vec::new(),
             state: ProcessState::Ready,
             address_space,

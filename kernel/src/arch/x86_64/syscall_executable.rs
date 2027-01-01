@@ -99,6 +99,24 @@ impl Acquisition {
         if replay && process.state == crate::process::ProcessState::Ready {
             return Some(Ok(None));
         }
+        // A second measured launch can arrive while the first still owns
+        // the sole staging window. Yield before acquiring anything. Replay
+        // recaptures every argument and repeats admission from scratch.
+        if !replay && self.spawn && crate::process::computation::slot(&path).is_some() {
+            let retries = &mut sched.current_process_mut().computation_retries;
+            if pending.is_some() || executable::BufferSlot::occupied() {
+                let Some(next) = retries.checked_add(1) else {
+                    *retries = 0;
+                    return Some(Err(()));
+                };
+                *retries = next;
+                drop(pending);
+                drop(sched);
+                super::process_yield();
+                return Some(Ok(None));
+            }
+            *retries = 0;
+        }
         if !replay && pending.is_some() {
             return Some(Err(()));
         }
