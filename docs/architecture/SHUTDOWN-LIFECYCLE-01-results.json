@@ -1,0 +1,352 @@
+{
+  "milestone": "SHUTDOWN-LIFECYCLE-01",
+  "candidate": {
+    "version": "0.3.12458-alpha.3",
+    "revision": "1d274cf37a03bb6583b2bcc87c347d0be8b44440",
+    "dirty": false,
+    "profile": "alpha-minix",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "83a18da651a3e750b2ab428f8619de70c528c9655e42062a612b723e7707daac",
+      "boot/sunlight-resources.bin": "dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff"
+    },
+    "id": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f"
+  },
+  "generation": 9,
+  "vm": {
+    "memory": 4096,
+    "cpu": 2,
+    "firmware": "bios",
+    "gpu": "std",
+    "network": "none",
+    "resolution": "auto",
+    "size": 4,
+    "profile": "alpha",
+    "accel": "tcg",
+    "uuid": "33322da4-9377-4aef-a40a-660c2230977d"
+  },
+  "installation": "1431a452-6a67-413b-bf3d-4af52f511d4c",
+  "storage": "blocks.json",
+  "uart": "file:serial.log",
+  "history": {
+    "verified_serial_digests": 72,
+    "early_refusals": 10,
+    "visible_refusals": [
+      14,
+      16,
+      17
+    ],
+    "exact_historical_cause": "inferred",
+    "diagnostic_deadlines": 4,
+    "diagnostic_refusals": 4
+  },
+  "cause": "Display poll timeout collapsed to invalid state and aborted the entire drain",
+  "corrections": [
+    "8351e5e6a",
+    "21d48de00",
+    "1d274cf37"
+  ],
+  "hosted": {
+    "target": "x86_64-unknown-linux-gnu",
+    "rust_pass": 1378,
+    "baseline": 1101,
+    "diagnostics_pass": 26,
+    "registry_cycles": 100000,
+    "repeated_supervision_excluded": 17
+  },
+  "ledger": "ledger.json",
+  "by_generation": {
+    "7": {
+      "cold_launches": 5,
+      "shutdown_requests": 8,
+      "no_request": 0,
+      "first_success": 2,
+      "first_failure": 3,
+      "later_success": 3,
+      "s5": 5
+    },
+    "8": {
+      "cold_launches": 5,
+      "shutdown_requests": 9,
+      "no_request": 0,
+      "first_success": 2,
+      "first_failure": 3,
+      "later_success": 3,
+      "s5": 5
+    },
+    "9": {
+      "cold_launches": 53,
+      "shutdown_requests": 54,
+      "no_request": 1,
+      "first_success": 49,
+      "first_failure": 3,
+      "later_success": 2,
+      "s5": 51
+    }
+  },
+  "total": {
+    "cold_launches": 63,
+    "shutdown_requests": 71,
+    "no_request": 1,
+    "first_success": 53,
+    "first_failure": 9,
+    "later_success": 8,
+    "s5": 61
+  },
+  "acceptance": {
+    "sequence": [
+      "confirmed",
+      "menu",
+      "idle",
+      "apps",
+      "closed"
+    ],
+    "first_success": 30,
+    "first_failure": 0,
+    "longest_consecutive_cold_desktop": 30,
+    "manual_observations": 1,
+    "deadline_polls": 16,
+    "affected_cycles": 11,
+    "entry_points": {
+      "vortex": 10,
+      "terminal": 10,
+      "fixed_button": 10
+    }
+  },
+  "refusals": {
+    "confirmed_protection": 2,
+    "unconfirmed_pending": 1,
+    "pre_fix_refusal_events": 7
+  },
+  "warm": {
+    "requests": 10,
+    "consecutive": 10,
+    "visible_boots": 11,
+    "storage_confirmations": 10
+  },
+  "timings_ms": {
+    "receipt_to_drain": {
+      "n": 30,
+      "min": 0,
+      "median": 0.0,
+      "p95": 30,
+      "max": 30
+    },
+    "drain": {
+      "n": 30,
+      "min": 0,
+      "median": 220.0,
+      "p95": 2820,
+      "max": 2820
+    },
+    "logout": {
+      "n": 30,
+      "min": 100,
+      "median": 100.0,
+      "p95": 120,
+      "max": 120
+    },
+    "storage": {
+      "n": 30,
+      "min": 0,
+      "median": 0.0,
+      "p95": 10,
+      "max": 10
+    },
+    "to_register": {
+      "n": 30,
+      "min": 0,
+      "median": 0.0,
+      "p95": 10,
+      "max": 10
+    },
+    "total": {
+      "n": 30,
+      "min": 130,
+      "median": 570.0,
+      "p95": 3170,
+      "max": 3250
+    },
+    "host_observation": {
+      "n": 29,
+      "min": 415.653043,
+      "median": 1249.131709,
+      "p95": 3641.837796,
+      "max": 3876.922796
+    }
+  },
+  "not_separately_timed": [
+    "all services",
+    "filesystem-only",
+    "physical transition"
+  ],
+  "endurance": {
+    "seconds": 912.306,
+    "rounds": 62,
+    "file_syncs": 1000,
+    "directory_syncs": 204,
+    "chmod": 200,
+    "first_s5": true
+  },
+  "resources": {
+    "released_heap": 192166,
+    "retained_dma_per_controller": 20480,
+    "pre_transition": {
+      "service_descriptions": 0,
+      "refs": 0,
+      "blocks": 0,
+      "flush": 0,
+      "unresolved": 0
+    }
+  },
+  "integrity": {
+    "verified": [
+      "qcow2",
+      "GPT",
+      "FAT32 ESP",
+      "FAT auxiliary",
+      "MINIX read-only Linux and fsck",
+      "saved proof",
+      "cold reopen"
+    ],
+    "inode_count": [
+      14,
+      15
+    ],
+    "data_zones": [
+      14,
+      15
+    ],
+    "intentional_new_files": 1,
+    "zero_link_inodes": 0,
+    "parents_unchanged": true,
+    "physical_durability": false
+  },
+  "matrix": [
+    {
+      "gate": "Existing architecture audit",
+      "status": "PASS",
+      "scope": "Source and installed dispatch"
+    },
+    {
+      "gate": "Historical refusal investigation",
+      "status": "PASS",
+      "scope": "All 72 serial hashes and 13 event sequences. Original inner code unavailable"
+    },
+    {
+      "gate": "Application lifecycle contract",
+      "status": "PASS",
+      "scope": "Window snapshot, owner exit and cancellation"
+    },
+    {
+      "gate": "Canonical dependency ordering",
+      "status": "PASS",
+      "scope": "Interactive clients through powerd, early direct exception"
+    },
+    {
+      "gate": "Confirmed defect correction",
+      "status": "PASS",
+      "scope": "Matched deadline, single-request recovery and ten gated resets"
+    },
+    {
+      "gate": "Legitimate refusal behavior",
+      "status": "PASS",
+      "scope": "Terminal and editor with UI evidence"
+    },
+    {
+      "gate": "User-data protection",
+      "status": "PASS",
+      "scope": "Save, cancel, persistent readback"
+    },
+    {
+      "gate": "Session settlement",
+      "status": "PASS",
+      "scope": "Stopped and logout on accepted Desktop requests"
+    },
+    {
+      "gate": "Service settlement",
+      "status": "PASS",
+      "scope": "Session helpers, PTY teardown where exercised and mandatory VFS reply. No global service-stop claim"
+    },
+    {
+      "gate": "Storage settlement",
+      "status": "PASS",
+      "scope": "Vacant inventory including attached MINIX and FAT controls"
+    },
+    {
+      "gate": "Final-close regression",
+      "status": "PASS",
+      "scope": "Hosted and repeated installed releases"
+    },
+    {
+      "gate": "Resource accounting regression",
+      "status": "PASS",
+      "scope": "Zero outstanding test obligations"
+    },
+    {
+      "gate": "Mount identity regression",
+      "status": "PASS",
+      "scope": "100,000 hosted cycles and installed fixture"
+    },
+    {
+      "gate": "Clean-source provenance",
+      "status": "PASS",
+      "scope": "Generation 9 staged, installed and running match"
+    },
+    {
+      "gate": "First-request Desktop shutdown",
+      "status": "PASS",
+      "scope": "30 consecutive cold Desktop cycles, 29 automated and one manual observation"
+    },
+    {
+      "gate": "Supported shutdown entry points",
+      "status": "PASS",
+      "scope": "Ten menu, ten Terminal, ten fixed button and separate TTY"
+    },
+    {
+      "gate": "Warm restart",
+      "status": "PASS",
+      "scope": "Ten consecutive guest resets"
+    },
+    {
+      "gate": "Installed boot regression",
+      "status": "PASS",
+      "scope": "Required publication and visible acceptance"
+    },
+    {
+      "gate": "Focused post-activity shutdown",
+      "status": "PASS",
+      "scope": "912 s filesystem workload, then Desktop and live playback"
+    },
+    {
+      "gate": "Independent offline integrity",
+      "status": "PASS",
+      "scope": "Before and after cold readback"
+    }
+  ],
+  "decisions": {
+    "first_request_desktop": "PASS",
+    "reproduced_false_refusal": "resolved",
+    "protection": "preserved",
+    "warm_restart": "PASS",
+    "installed_desktop_boot": "PASS",
+    "server_shutdown": "NOT_RUN",
+    "mount_identity": "PASS",
+    "final_close": "CLOSED",
+    "resource_accounting": "CLOSED",
+    "storage_contract": "PASS",
+    "virtio_audit": "PASS",
+    "storage_error": "BLOCKED",
+    "native_cancellation": "BLOCKED",
+    "authorization": "BLOCKED",
+    "minix_04": "BLOCKED"
+  },
+  "limitations": [
+    "PowerCtl 1 can now return after queuing. External raw noreturn callers unverified",
+    "No global service-stop receipt",
+    "One unobserved Terminal prompt timeout retained",
+    "No persistent Home or State",
+    "No Server guest"
+  ],
+  "evidence_directory": "shutdown-lifecycle-01-evidence",
+  "checksums_sha256": "fb65fba06b8df19aea197052147e11a8a6c7e331779701bb146c188b81c4659d"
+}

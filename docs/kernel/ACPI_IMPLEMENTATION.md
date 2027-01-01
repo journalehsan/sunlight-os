@@ -1,5 +1,11 @@
 # SunlightOS ACPI & Power Management Implementation (Phase 5.11)
 
+The [installed power lifecycle](../architecture/SHUTDOWN-LIFECYCLE-01.md)
+coordinates both ordinary transitions. Interactive
+shutdown and restart queue an intent for powerd. The kernel selects S5 or
+reset after the same required VFS barrier. A request receipt does not prove
+a power transition. Early direct power-off is a separate path.
+
 ## Overview
 This document describes the complete ACPI (Advanced Configuration and Power Interface) implementation for SunlightOS x86_64, following a microkernel architecture pattern. The implementation provides power management capabilities (shutdown/reboot) with minimal Ring 0 complexity, following design patterns from the Lux kernel.
 
@@ -87,15 +93,16 @@ pub fn shutdown() -> !
 
 #### 4. **kernel/src/arch/x86_64/syscall.rs** (MODIFIED)
 - Added `PowerCtl = 80` syscall for power management
-- Implemented `sys_powerctl(command: u64)` handler:
-  - `0`: Shutdown
-  - `1`: Reboot
+- Command 1 submits restart and 3 submits power-off. A zero return
+  acknowledges submission or coalescing. A conflicting request returns busy.
+- Powerd uses 2 to claim and 4 to clear on refusal. Command 0 completes the
+  claimed transition or performs direct shutdown for early boot callers.
 
-#### 5. **sunshell/src/main.rs** (MODIFIED)
-- Added `cmd_shutdown()` and `cmd_reboot()` methods
-- Implemented syscall wrappers using inline assembly
-- Updated help text to include new commands
-- Commands trigger PowerCtl syscall (80) with appropriate command codes
+#### 5. **sunshell/src/main.rs**
+
+The shared `cmd_power` completes the input reply, then calls
+`sunlight_libc::power::request_shutdown` or `request_reboot`. The process
+can continue if the session requires a user decision.
 
 ## Execution Flow
 
@@ -123,18 +130,10 @@ pub fn shutdown() -> !
 
 ### Shell Command Execution
 ```
-user@sunlightos:~$ shutdown
-  ↓
-[TTY] cmd: shutdown -> Broadcasting system shutdown loop...
-  ↓
-syscall(80, 0)  // PowerCtl syscall with command=0
-  ↓
-[Kernel] sys_powerctl(0)
-  ↓
-[ACPI] shutdown()
-  ├─ Write SLP_TYPa to PM1a_CNT_BLK
-  ├─ Write SLP_TYPb to PM1b_CNT_BLK (if present)
-  └─ System powers down (enters S5 sleep state)
+sshl → PowerCtl(3 or 1) → powerd claim
+     → sessiond → Display owner drain → session retirement
+     → PowerCtl(0) → required VFS and device settlement
+     → ACPI shutdown or reset
 ```
 
 ## Diagnostic Output

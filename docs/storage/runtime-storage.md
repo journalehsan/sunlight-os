@@ -1,5 +1,11 @@
 # Runtime storage registration and privileged mounts
 
+[Installed shutdown and restart](../architecture/SHUTDOWN-LIFECYCLE-01.md)
+distinguishes manual detach from settlement of a live attachment. On the
+retained path, VFS must synchronize and release leases before the kernel
+checks for unresolved block, DMA and flush obligations. The controller
+reserve can remain allocated. No physical power-loss guarantee follows.
+
 [Boot storage readiness](../architecture/BOOT-STORAGE-01.md) distinguishes
 PCI discovery, registration, completed reads and a leased, published volume.
 Inventory can outlive a failed partition probe. Check the exact attachment

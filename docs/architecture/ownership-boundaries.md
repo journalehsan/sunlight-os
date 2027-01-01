@@ -1,5 +1,10 @@
 # Kernel and user-space ownership
 
+[Orderly power transitions](SHUTDOWN-LIFECYCLE-01.md) keep Desktop drain
+policy in powerd, generation checks in sessiond and window ownership in
+Display. The kernel retains the claimed transition across the existing
+storage call and selects reset or S5 only after required settlement.
+
 [Installed boot](BOOT-STORAGE-01.md) maps kernel transport readiness to
 Ring 3 mount publication. Init owns the required-storage admission decision.
 The isolated close fixture runs before user tasks and has no production

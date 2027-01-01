@@ -1,5 +1,11 @@
 # Copied VFS file channel
 
+[Shutdown and restart](../architecture/SHUTDOWN-LIFECYCLE-01.md) share
+SettleShutdown when retained storage requires it. Dispatch follows release
+of service descriptions. A successful reply still requires a vacant device
+inventory before either transition. A queue deadline does not release a
+final-close obligation.
+
 ## First request after boot
 
 [Installed boot qualification](../architecture/BOOT-STORAGE-01.md) documents

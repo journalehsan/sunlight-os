@@ -1,5 +1,11 @@
 # Session Manager documentation
 
+During [orderly shutdown](../architecture/SHUTDOWN-LIFECYCLE-01.md),
+powerd polls one Desktop ID and generation. Sessiond returns ERR_BUSY for
+a Display poll deadline. Only a valid zero-owner reply permits ordinary
+logout. A live client may still need a user decision. Cancellation releases
+the Display snapshot, and session revocation starts at logout.
+
 This folder collects permanent design notes and implementation fix records for
 the SunlightOS **session manager** stack:
 

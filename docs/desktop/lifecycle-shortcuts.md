@@ -1,5 +1,11 @@
 # Desktop lifecycle shortcuts
 
+Orderly machine shutdown uses the same application close callbacks. Display
+snapshots non-system owners once and waits for both window removal and
+process exit. A Terminal session can require confirmation. Text Editor
+retains dirty tabs until a save or explicit user decision. See the
+[installed lifecycle evidence](../architecture/SHUTDOWN-LIFECYCLE-01.md).
+
 | Shortcut | Action | Owner |
 | --- | --- | --- |
 | Ctrl+W | Close active tab | Application |
