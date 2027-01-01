@@ -1,0 +1,206 @@
+{
+  "milestone": "PRISM-CORE-02A",
+  "overall": "PARTIAL",
+  "gates": {
+    "PRISM-CORE-02 baseline preservation": "PASS",
+    "Same isolated DevVM reuse": "PASS",
+    "Original executable identity": "PASS",
+    "Existing failure reproduction": "PASS",
+    "Complete import inventory": "PASS",
+    "Allocator regression resolution": "PASS",
+    "Existing Windows fixture execution": "PASS",
+    "Protected VM preservation": "PASS",
+    "Verified ordinal resolution": "PARTIAL",
+    "DLL bridge coverage": "PARTIAL",
+    "Native PE process foundation": "PARTIAL",
+    "Direct SunShell execution": "PARTIAL",
+    "Automatic sun-exec dispatch": "PARTIAL",
+    "Console and exit status correctness": "PARTIAL",
+    "Managed filesystem environment": "PARTIAL",
+    "Native authorization enforcement": "PARTIAL",
+    "Registry private persistence": "PARTIAL",
+    "Registry authorization": "PARTIAL",
+    "VM cold reboot persistence": "PARTIAL",
+    "Regression qualification": "PARTIAL",
+    "CRT initialization": "BLOCKED",
+    "Native process confinement": "BLOCKED",
+    "Unmodified 7-Zip PE entry": "BLOCKED",
+    "Help and version output": "BLOCKED",
+    "Native registry mappings": "BLOCKED",
+    "Registry Manager": "BLOCKED",
+    "Archive creation": "NOT_RUN",
+    "Archive listing": "NOT_RUN",
+    "Archive integrity testing": "NOT_RUN",
+    "Archive extraction": "NOT_RUN",
+    "SHA-256 fixture correctness": "NOT_RUN",
+    "Unicode filenames": "NOT_RUN",
+    "Single-threaded compression": "NOT_RUN",
+    "Multithreaded compression": "NOT_RUN",
+    "Performance measurement": "NOT_RUN",
+    "Resource settlement": "NOT_RUN",
+    "Endurance": "NOT_RUN"
+  },
+  "source": {
+    "baseline": "f3e4909f054c6713016b8581289c668847893da1",
+    "allocator": "c39b0c4059eb964f5ecdf7c38c382b5afbb4d4af",
+    "candidate": "5e771a01be48a645e8d101e417c718cc9a2343ac",
+    "registry_view": "6dd039342b6ed884b6ebaec24031a9152650f774",
+    "compiler": "rustc 1.98.0-nightly (8954863c8 2026-06-05)",
+    "state_features": "ea64704b114f94b74ddd9babbb03b9ab3bbbddab"
+  },
+  "upstream": {
+    "url": "https://github.com/ip7z/7zip/releases/download/26.07/7z2607-extra.7z",
+    "archive_sha256": "085ccc68e773f0ab98de0cd67460f1cc942c43302182e1c03f2b909de7886f4b",
+    "path": "x64/7za.exe",
+    "sha256": "b23235958aa072e60e5d380c0f5bd695541dd9f22b822f7b4d33d4b290ba19cd"
+  },
+  "imports": {
+    "initial": "PRISM-CORE-02-imports.json",
+    "final": "PRISM-CORE-02A-imports.json",
+    "families": "PRISM-CORE-02A-bridges.md",
+    "total": 145,
+    "initial_resolved": 7,
+    "final_resolved": 15,
+    "unresolved": 130,
+    "variant_subset": [
+      9,
+      10
+    ],
+    "ordinals": {
+      "2": "SysAllocString",
+      "4": "SysAllocStringLen",
+      "6": "SysFreeString",
+      "7": "SysStringLen",
+      "9": "VariantClear",
+      "10": "VariantCopy"
+    },
+    "bound": 0,
+    "observed_calls": 0
+  },
+  "guest": {
+    "directory": "vm-prism-core-02",
+    "disk": "dev/disk.qcow2",
+    "installation": "64c38e6b-9429-455a-b2a9-a9c4feffedfe",
+    "hardware": {
+      "memory": 4096,
+      "cpu": 2,
+      "firmware": "uefi",
+      "gpu": "virtio",
+      "network": "user",
+      "resolution": "auto",
+      "size": 16,
+      "profile": "alpha",
+      "accel": "tcg",
+      "uuid": "e96cff74-f1ea-41d1-9ac5-668b1fa24e4e",
+      "ssh_port": 22372
+    },
+    "generation": 2,
+    "build": {
+      "version": "0.3.12458-alpha.3",
+      "revision": "0a23e17ff19bd84c4829eee5b32e061195962521",
+      "dirty": false,
+      "profile": "alpha-ssh",
+      "sha256": {
+        "boot/sunlight-kernel.elf": "489cfa7e1fc3e9d024e66123f66b50b2400d4881e9d468b6f34034f434845d3c",
+        "boot/sunlight-resources.bin": "b35d8c3042c510a3ce844b741663ef7154f29ba94f3d48437524667cb8e6b4fe"
+      },
+      "home": "a4b46399-27e9-4071-b2c7-b35c79afdec0",
+      "applications": "9135b6f1-05f3-4452-b50b-facc476a2ad8",
+      "id": "18103c44d89ed36f9b42fed015dfcd7ac7ce21974f80e09ee9cbb80f9276c863"
+    },
+    "uid": 1000,
+    "desktop_ready_at_probe": false,
+    "baseline": {
+      "loader_revision": "c12c01f92de4782ebab54b51b3ad2e29756bd95a",
+      "loader_sha256": "7b278467fa3770cd75b2a79caa68d23de35e4e3e59118725c4197e3b5d8245e2",
+      "installed_sha256": "b23235958aa072e60e5d380c0f5bd695541dd9f22b822f7b4d33d4b290ba19cd",
+      "diagnostic": "Prism: Module: OLEAUT32.dll!Ordinal(7)\nwindows-loader: managed Windows runtime unavailable",
+      "shell": 76,
+      "sun_exec": 76,
+      "fixture": 42,
+      "downloads": 126
+    },
+    "removed": "command not found: 7za",
+    "candidate": {
+      "loader_sha256": "1dc7a37a0f2a0c6cbde5b68edb4253c9bf070d81425ff41899d6efe7f5f3c265",
+      "installed_sha256": "b23235958aa072e60e5d380c0f5bd695541dd9f22b822f7b4d33d4b290ba19cd",
+      "diagnostic": "Prism: Module: USER32.dll!Name(\"CharUpperW\")\nwindows-loader: managed Windows runtime unavailable",
+      "shell": 76,
+      "sun_exec": 76,
+      "fixture": 42,
+      "after_cold_boot": {
+        "shell": 76,
+        "sun_exec": 76,
+        "fixture": 42,
+        "btop": "1.4.5"
+      }
+    },
+    "pe_7za_executions": 0,
+    "stopped": true,
+    "screenshots": []
+  },
+  "host": {
+    "combined_before_libc_failed": 9,
+    "combined_after_libc_passed": 175,
+    "compat_windows": 22,
+    "state_storage": 6,
+    "libc_file_ops": 174,
+    "terminal_chronos_passed": 400,
+    "ignored": 8,
+    "reference_manifest_sha256": "562a07fddcc9d39be25268af3c11b1287bd8b02e83a1d64ff9e4051b1d4605dd",
+    "existing_reference_hashes_rechecked": 28,
+    "state_transport_passed": 2
+  },
+  "archive": [
+    {
+      "format": "7z",
+      "mmt": 1,
+      "create": "NOT_RUN",
+      "list": "NOT_RUN",
+      "test": "NOT_RUN",
+      "extract": "NOT_RUN",
+      "verified_files": 0
+    },
+    {
+      "format": "7z",
+      "mmt": 2,
+      "create": "NOT_RUN",
+      "list": "NOT_RUN",
+      "test": "NOT_RUN",
+      "extract": "NOT_RUN",
+      "verified_files": 0
+    },
+    {
+      "format": "zip",
+      "mmt": 1,
+      "create": "NOT_RUN",
+      "list": "NOT_RUN",
+      "test": "NOT_RUN",
+      "extract": "NOT_RUN",
+      "verified_files": 0
+    },
+    {
+      "format": "zip",
+      "mmt": 2,
+      "create": "NOT_RUN",
+      "list": "NOT_RUN",
+      "test": "NOT_RUN",
+      "extract": "NOT_RUN",
+      "verified_files": 0
+    }
+  ],
+  "registry": {
+    "hosted": "PASS",
+    "native_scope": "BLOCKED",
+    "native_object": "BLOCKED",
+    "native_reboot": "NOT_RUN",
+    "native_mappings": [],
+    "manager": "BLOCKED"
+  },
+  "performance": {
+    "measurements": null,
+    "short_runs": 0,
+    "cycles": 0,
+    "sustained_minutes": 0
+  }
+}
