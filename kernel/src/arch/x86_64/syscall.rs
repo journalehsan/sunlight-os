@@ -4203,6 +4203,8 @@ fn thread_spawn(frame: &mut SyscallFrame, shared_descriptors: bool) -> u64 {
         Err(error) => {
             #[cfg(all(debug_assertions, feature = "thread_lifecycle_race_test"))]
             crate::sched::t2r_fixture::rejected(&sched, &error);
+            #[cfg(devvm_apps)]
+            crate::serial_println!("[DEV-WORKER] admission pid={} {:?}", sched.current_process().pid, error);
             let _ = error;
             return u64::MAX - 1; // native EAGAIN
         }
@@ -4737,6 +4739,10 @@ fn retry_worker_publication(
     result: Result<Option<usize>, crate::ipc::vfs_registration::spawn::Error>,
     failure: u64,
 ) -> u64 {
+    #[cfg(devvm_apps)]
+    if let Err(error) = &result {
+        crate::serial_println!("[DEV-WORKER] publication syscall={} {:?}", frame.rax, error);
+    }
     match result {
         Ok(Some(tid)) => tid as u64,
         Ok(None) => replay_futex_wait(frame, frame.rax),
@@ -5005,6 +5011,18 @@ fn sys_linux_futex(frame: &mut SyscallFrame) -> u64 {
         }
         drop(sched);
         return replay_futex_wait(frame, 202);
+    }
+    #[cfg(devvm_apps)]
+    {
+        use core::sync::atomic::{AtomicUsize, Ordering};
+        static SAMPLES: AtomicUsize = AtomicUsize::new(0);
+        if SAMPLES.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n|
+            (n < 32).then_some(n + 1)).is_ok() {
+            crate::serial_println!(
+                "[DEV-FUTEX] pid={} op={} addr={:#x} val={} arg4={:#x} mask={:#x}",
+                current.pid, op, address, frame.rdx as u32, frame.r10, frame.r9 as u32
+            );
+        }
     }
     let value = match crate::memory::user::read_process_futex_u32(current, hhdm, address) {
         Ok(value) => value,
@@ -15326,6 +15344,21 @@ fn sys_mprotect(frame: &mut SyscallFrame) -> u64 {
     #[cfg(all(debug_assertions, feature = "helios_runtime_mmap"))]
     let before = mmap_probe_snapshot(&sched, &pmm, addr);
     let result = crate::process::mmap::sys_mprotect(addr, length, prot, &pmm, &mut sched);
+    #[cfg(devvm_apps)]
+    if linux_compat && prot == 0 {
+        use core::sync::atomic::{AtomicUsize, Ordering};
+        static SAMPLES: AtomicUsize = AtomicUsize::new(0);
+        if SAMPLES.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n|
+            (n < 16).then_some(n + 1)).is_ok() {
+            let denied = sched.current_memory_owner().address_space.lookup_region(addr)
+                .is_some_and(|r| !r.protection.readable() && !r.protection.writable()
+                    && !r.protection.executable() && r.end - addr >= length);
+            crate::serial_println!(
+                "[DEV-PROT-NONE] pid={} addr={:#x} bytes={} ok={} denied={}",
+                sched.current_process().pid, addr, length, result.is_ok(), denied
+            );
+        }
+    }
     #[cfg(all(debug_assertions, feature = "helios_runtime_mmap"))]
     if let Some(before) = before {
         crate::serial_println!(
