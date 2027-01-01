@@ -60,6 +60,7 @@ Legend: I = IMPLEMENTED, P = PARTIAL, S = STUB, U = UNSUPPORTED, M = MISSING.
 | 87 | unlink | I | native | VFS unlink | | runtime | | |
 | 89 | readlink | I | readlinkat AT_FDCWD | VFS stat | EINVAL if exists (no symlinks) | runtime | | |
 | 96 | gettimeofday | I | `sys_linux_gettimeofday` | RTC unix time | timezone written as zeros | runtime | | |
+| 97 | getrlimit | P | stack_limit_output | USER_STACK_SIZE | RLIMIT_STACK only, non-null output | hosted | | |
 | 102 | getuid | I | native | process.uid | | runtime | | |
 | 104 | getgid | I | native | process.gid | | runtime | | |
 | 107 | geteuid | I | native getuid | process.uid | no euid split | runtime | | |
@@ -89,6 +90,7 @@ Legend: I = IMPLEMENTED, P = PARTIAL, S = STUB, U = UNSUPPORTED, M = MISSING.
 | 291 | epoll_create1 | I | epoll_create | epoll | EPOLL_CLOEXEC | | Y | |
 | 292 | dup3 | I | fd_table.dup3 | fd table | O_CLOEXEC only; same fd EINVAL | runtime | | |
 | 293 | pipe2 | I | pipe + flags | kernel pipe | O_CLOEXEC / O_NONBLOCK | | | |
+| 302 | prlimit64 | P | stack_limit_output | USER_STACK_SIZE | pid zero, RLIMIT_STACK, no new limit, non-null output | [stack](../architecture/HELIOS-STACK-01.md) | Y | |
 | 318 | getrandom | I | entropy::fill | kernel entropy | unknown flags EINVAL | tier1 | Y | |
 | 334 | rseq | S | ENOSYS | | libc disables rseq | | Y | |
 

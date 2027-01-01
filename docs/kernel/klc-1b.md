@@ -1,5 +1,7 @@
 # KLC-1B — Service image retirement and VFS settlement
 
+[HELIOS-STACK-01](../architecture/HELIOS-STACK-01.md) · The user stack belongs to the address space through last-owner retirement. Worker reap alone cannot release a shared main stack. A successful exec retires the old stack along with the old VM. See the current stack lifecycle and resource evidence.
+
 **PARTIAL — IMPLEMENTED and HOST_VALIDATED.** Exact last-owner exit still settles embedded-service registrations. Successful live exec now settles the *private VFS backing* of that exact former image. Endpoint withdrawal alone leaves remote ownership outstanding. The change is suitable for review as a provisional VFS-L1 dependency; production integration remains blocked and **NATIVE_QUALIFIED: NOT_RUN** on UP and SMP.
 
 ## Independent review and production change

@@ -1,5 +1,7 @@
 # Helios Linux compatibility
 
+[HELIOS-STACK-01](../architecture/HELIOS-STACK-01.md) · Alpha Linux main stacks now use the same guarded demand mechanism as native images. The fixed 2 MiB limit is queryable. Runtime worker stacks remain runtime-owned, with glibc join qualification still open.
+
 [Bound GNU PIE](../architecture/GEEKBENCH-01.md) adds an explicit
 spawn profile alongside the static baseline. [Large inputs](../architecture/GEEKBENCH-01B.md)
 can use up to 96 MiB of file contents and a 128 MiB application span.

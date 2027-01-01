@@ -1,5 +1,7 @@
 # Native runtime R2B.3: thread groups, reclamation and races
 
+[HELIOS-STACK-01](../architecture/HELIOS-STACK-01.md) · Join waits for borrower quiescence before releasing the runtime-owned anonymous stack and TLS mappings. The native default is 2 MiB eagerly mapped per worker. NO_MERGE preserves boundaries without reserving guard pages.
+
 Date: 2026-11-14. Branch `main`; baseline/final Git revision
 `f6b5ccb24d3ef2d2077eaada148a9208e3e2c738`. Implementation remains uncommitted.
 

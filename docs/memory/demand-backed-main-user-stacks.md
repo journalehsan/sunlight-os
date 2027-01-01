@@ -1,5 +1,7 @@
 # STACK-1: Demand-backed main user stacks
 
+[HELIOS-STACK-01](../architecture/HELIOS-STACK-01.md) · Alpha now applies the guarded 2 MiB reservation to Linux ELF images as well as native leaders. Initial sizing includes the real auxiliary vector and executable path. The historical prototype results below retain their original scope.
+
 **PARTIAL qualification.** The opt-in prototype saved 15,908 private stack frames (62.14 MiB) at the matched 32-leader document-idle checkpoint. All four demand guests and their eager controls passed the bounded compressed boot and interactive TLS gate. The prototype remains off by default.
 
 Enable kernel feature `demand_main_stack` for the early native init, VFS and TTY stacks and the native spawn/exec image builder. Linux personality images, worker stack allocation, and kernel stacks retain their existing paths. The ordinary eager stack helper still maps all 512 pages. The native startup writer retains its ABI: checked seed sizing covers argv, envp, pointer tables, AT_RANDOM, alignment and red-zone slack, with a four-page minimum. Raw boot entry seeds four pages and keeps its original stack pointer.
