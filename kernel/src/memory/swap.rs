@@ -89,7 +89,16 @@ pub fn reserve_candidates(additional: usize) -> Result<(), ()> {
     // and slot publication are serialized by the scheduler and PMM locks.
     let additional = additional.checked_add(zram::live_slots()).ok_or(())?;
     let mut candidates = CANDIDATES.lock();
+    #[cfg(devvm_apps)]
+    let before = candidates.capacity();
     let result = candidates.try_reserve(additional);
+    #[cfg(devvm_apps)]
+    if candidates.capacity() != before {
+        crate::serial_println!(
+            "[DEV-RECLAIM] live={} additional={} slots_before={} slots_after={} retained_bytes={}",
+            candidates.len(), additional, before, candidates.capacity(), candidates.storage_bytes()
+        );
+    }
     #[cfg(feature = "zram_pressure_test")]
     if result.is_err() {
         crate::serial_println!("[ZRAM-PRESSURE] reserve_failed len={} capacity={} extra={} heap={}",

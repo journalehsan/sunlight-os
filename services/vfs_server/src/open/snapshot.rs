@@ -78,6 +78,25 @@ struct Mapping {
 
 #[cfg(any(target_os = "none", target_os = "sunlightos"))]
 impl Mapping {
+    fn observe(stage: &str, size: usize) {
+        if option_env!("SUNLIGHT_VM_DIR").is_some() {
+            use core::fmt::Write;
+            let stats = sunlight_libc::alloc::heap_stats();
+            let mut line = heapless::String::<160>::new();
+            if write!(
+                line,
+                "[VFS-EXEC] {stage} size={size} heap={} high_water={} live={}",
+                stats.allocated_backing_bytes,
+                stats.high_water_allocated_bytes,
+                stats.live_allocation_count
+            )
+            .is_ok()
+            {
+                sunlight_ipc::debug_log(&line);
+            }
+        }
+    }
+
     fn allocate(size: usize) -> Result<Self, FsError> {
         use sunlight_libc::mman::*;
         let base = if size == 0 {
@@ -93,6 +112,7 @@ impl Mapping {
             )
             .map_err(|_| FsError::NoMemory)?
         };
+        Self::observe("allocated", size);
         Ok(Self {
             base: base as usize,
             size,
@@ -106,6 +126,7 @@ impl Drop for Mapping {
         if self.size != 0 {
             sunlight_libc::mman::munmap(self.base as *mut u8, self.size)
                 .expect("owned executable mapping must unmap");
+            Self::observe("unmapped", self.size);
         }
     }
 }
@@ -123,7 +144,10 @@ mod tests {
         ));
         let image = Snapshot::allocate(MAX_EXECUTABLE_BYTES, &live).unwrap();
         assert_eq!(image.as_slice().len(), MAX_EXECUTABLE_BYTES);
-        assert!(matches!(Snapshot::allocate(1, &live), Err(FsError::NoMemory)));
+        assert!(matches!(
+            Snapshot::allocate(1, &live),
+            Err(FsError::NoMemory)
+        ));
         drop(image);
         let next = Snapshot::allocate(1, &live).unwrap();
         assert_eq!(next.as_slice(), &[0]);

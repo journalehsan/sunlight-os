@@ -708,6 +708,31 @@ mod backing_tests {
     use std::panic::{catch_unwind, AssertUnwindSafe};
 
     #[test]
+    fn contiguous_staging_skips_fragmented_prefix_and_settles() {
+        let _guard = accounting::TEST_COUNTERS.lock().unwrap();
+        let mut pmm = PhysicalMemoryManager::new();
+        let entry = Entry {
+            base: 0,
+            length: (8 * FRAME_SIZE) as u64,
+            type_: limine::memmap::MEMMAP_USABLE,
+        };
+        unsafe {
+            pmm.init(&[&entry], KernelReservedSpan { phys_start: 0, phys_end: 0, frame_count: 0 });
+        }
+        let prefix = pmm.alloc_frames(3).unwrap();
+        pmm.free_frame(prefix);
+        pmm.free_frame(prefix + FRAME_SIZE as u64);
+        assert!(pmm.alloc_frames(6).is_none());
+        assert_eq!(pmm.free_page_count(), 7);
+        let run = pmm.alloc_frames(5).unwrap();
+        assert_eq!(run, prefix + (3 * FRAME_SIZE) as u64);
+        for index in 2..8 {
+            pmm.free_frame(prefix + (index * FRAME_SIZE) as u64);
+        }
+        assert_eq!(pmm.stats(), (8, 8));
+    }
+
+    #[test]
     fn backing_batch_lifecycle() {
         let _guard = accounting::TEST_COUNTERS.lock().unwrap();
         let mut pmm = PhysicalMemoryManager::new();

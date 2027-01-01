@@ -1449,7 +1449,7 @@ impl<D: BlockDevice> Vfs<D> {
     }
 
     /// Hosted integration fixtures can exceed the production tmpfs quota.
-    #[cfg(not(any(target_os = "none", target_os = "sunlightos")))]
+    #[cfg(target_os = "linux")]
     pub fn mount_downloads_with_limits(&mut self, limits: crate::TmpfsLimits) -> Result<(), FsError> {
         self.mount_downloads(Some(limits))
     }

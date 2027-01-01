@@ -69,6 +69,11 @@ impl<T: Copy, A: Allocator> CandidateQueue<T, A> {
         self.capacity
     }
 
+    #[cfg(any(devvm_apps, test))]
+    pub(super) fn storage_bytes(&self) -> usize {
+        self.capacity / CHUNK_SLOTS * core::mem::size_of::<Chunk<T>>()
+    }
+
     pub(super) fn try_reserve(&mut self, additional: usize) -> Result<(), ()> {
         let required = self.len.checked_add(additional).ok_or(())?;
         if required <= self.capacity {
@@ -340,6 +345,25 @@ mod tests {
         assert_eq!(queue.try_reserve(usize::MAX), Err(()));
         drop(queue);
         drop(guards);
+        assert_eq!(arena.used(), 0);
+    }
+
+    #[test]
+    fn snapshot_sized_batches_reuse_chunks_after_untrack() {
+        let arena = Arena::new(HEAP_BYTES);
+        let mut queue = CandidateQueue::new_in(&arena);
+        for pages in [108, 1082, 22374, 1082, 22374] {
+            let previous = queue.capacity();
+            queue.try_reserve(pages).unwrap();
+            assert_eq!(queue.capacity(), previous.max(pages.div_ceil(CHUNK_SLOTS) * CHUNK_SLOTS));
+            for i in 0..pages {
+                queue.push_back([i as u64; 3]);
+            }
+            queue.retain(|_| false);
+            assert_eq!(queue.len(), 0);
+            assert_eq!(arena.used(), queue.storage_bytes());
+        }
+        drop(queue);
         assert_eq!(arena.used(), 0);
     }
 
