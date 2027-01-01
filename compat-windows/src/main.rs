@@ -68,7 +68,8 @@ fn read_file(path: &str, buf: &mut [u8]) -> Result<usize, Failure> {
     let fd = libc::open_with_flags(path.as_bytes(), libc::O_NOFOLLOW).map_err(|_| Failure::Open)?;
     let mut len = 0;
     let result = loop {
-        match libc::read(fd, &mut buf[len..]) {
+        let end = buf.len().min(len + 65536);
+        match libc::read(fd, &mut buf[len..end]) {
             Ok(0) => break Ok(()),
             Ok(n) if n < buf.len() - len => len += n,
             _ => break Err(Failure::Read),
@@ -104,17 +105,34 @@ pub unsafe extern "C" fn _start(argc: u64, argv: *const *const u8) -> ! {
 // A managed request is inspection-only until process confinement exists.
 // Keep the original fixture path entirely separate.
 fn inspect(path: &str, libraries: &str) -> Result<u8, Failure> {
-    use compat_windows::{bridge, preflight::Image};
     let size = libc::stat(path.as_bytes()).map_err(|_| Failure::Open)?.size as usize;
     if size == 0 || size > 16 * 1024 * 1024 {
         return Err(Failure::Read);
     }
-    let mut data = alloc::vec::Vec::new();
-    data.try_reserve_exact(size + 1)
-        .map_err(|_| Failure::Read)?;
-    data.resize(size + 1, 0);
-    let len = read_file(path, &mut data)?;
-    if len != size {
+    use libc::mman::*;
+    // The guest file may exceed the loader heap. Keep scratch bytes NX.
+    let capacity = size + 1;
+    let ptr = mmap(
+        core::ptr::null_mut(),
+        capacity,
+        PROT_READ | PROT_WRITE,
+        MAP_PRIVATE | MAP_ANONYMOUS,
+        -1,
+        0,
+    )
+    .map_err(|_| Failure::Read)?;
+    // The private mapping stays live for this call and no borrow escapes.
+    let result = inspect_bytes(path, libraries, unsafe {
+        core::slice::from_raw_parts_mut(ptr, capacity)
+    });
+    munmap(ptr, capacity).map_err(|_| Failure::Unmap)?;
+    result
+}
+
+fn inspect_bytes(path: &str, libraries: &str, data: &mut [u8]) -> Result<u8, Failure> {
+    use compat_windows::{bridge, preflight::Image};
+    let len = read_file(path, data)?;
+    if len + 1 != data.len() {
         return Err(Failure::Read);
     }
     let log = |msg: &str| {
