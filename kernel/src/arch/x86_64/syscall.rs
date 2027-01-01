@@ -5613,14 +5613,34 @@ fn sys_spawn(frame: &mut SyscallFrame) -> u64 {
     // Consume an acquisition backoff before re-reading any caller memory.
     // Interrupted waits fail closed. No VFS receipt survives the delay.
     #[cfg(feature = "vfs_c2e_candidate")]
-    if option_env!("SUNLIGHT_COMPUTE_PATHS").is_some() {
+    if option_env!("SUNLIGHT_COMPUTE_PATHS").is_some()
+        || option_env!("SUNLIGHT_MANAGED_PATHS").is_some()
+    {
         let mut scheduler = sched::SCHEDULER.lock();
         if scheduler.current_process().computation_retries != 0
             && scheduler.current_process().sleep_wait.is_some()
-            && scheduler.sleep_monotonic(0, 1) != Some(0)
         {
-            scheduler.current_process_mut().computation_retries = 0;
-            return u64::MAX;
+            match scheduler.sleep_monotonic(0, 1) {
+                Some(0) => {}
+                None => {
+                    // A replay can reach us before the park notification.
+                    // Keep the original deadline and retry budget intact, as
+                    // in SLEEP_SYSCALL. No executable input has been acquired.
+                    crate::serial_println!("[EXEC] admission wait pending pid={}", scheduler.current_pid());
+                    frame.rcx = frame.rcx.saturating_sub(2);
+                    sched::request_park_after_sysret();
+                    #[cfg(feature = "time_hr_oneshot")]
+                    {
+                        drop(scheduler);
+                        super::clock_event::notify();
+                    }
+                    return frame.rax;
+                }
+                Some(_) => {
+                    scheduler.current_process_mut().computation_retries = 0;
+                    return u64::MAX;
+                }
+            }
         }
     }
     let runas = frame.r9 == ::sunlight_ipc::runas::SPAWN_EXTENSION;
