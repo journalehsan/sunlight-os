@@ -389,6 +389,7 @@ fn plan_image(
 
 pub struct DynamicImage<'a> {
     bytes: &'a [u8],
+    load_alignment: u64,
     pub header: ElfHeader,
     pub interpreter: Option<&'a [u8]>,
 }
@@ -420,6 +421,7 @@ impl<'a> DynamicImage<'a> {
             return Err(ElfError::InvalidDynamicHeader);
         }
         let mut interpreter = None;
+        let mut load_alignment = PAGE_SIZE;
         let start = header.phoff as usize;
         let end = start + usize::from(header.phnum) * 56;
         for ph in bytes[start..end].chunks_exact(56) {
@@ -432,10 +434,14 @@ impl<'a> DynamicImage<'a> {
                 let align = u64::from_le_bytes(ph[48..56].try_into().unwrap());
                 if size > memsz
                     || offset % PAGE_SIZE != vaddr % PAGE_SIZE
-                    || (align > 1 && (!align.is_power_of_two() || align > PAGE_SIZE))
+                    || (align > 1
+                        && (!align.is_power_of_two()
+                            || align > 0x20_0000
+                            || offset % align != vaddr % align))
                 {
                     return Err(ElfError::InvalidSegment);
                 }
+                load_alignment = load_alignment.max(align);
             }
             if kind != PT_INTERP {
                 continue;
@@ -456,6 +462,7 @@ impl<'a> DynamicImage<'a> {
         }
         Ok(Self {
             bytes,
+            load_alignment,
             header,
             interpreter,
         })
@@ -470,6 +477,9 @@ impl<'a> DynamicImage<'a> {
         if self.header.entry == 0 {
             return Err(ElfError::InvalidEntry);
         }
+        if bias % self.load_alignment != 0 {
+            return Err(ElfError::InvalidSegment);
+        }
         plan_image(self.bytes, &self.header, window, bias, true, emit)
     }
 
@@ -481,6 +491,9 @@ impl<'a> DynamicImage<'a> {
     ) -> Result<(), ElfError> {
         if self.header.elf_type != 3 || self.interpreter.is_some() {
             return Err(ElfError::InvalidDynamicHeader);
+        }
+        if bias % self.load_alignment != 0 {
+            return Err(ElfError::InvalidSegment);
         }
         plan_image(self.bytes, &self.header, window, bias, true, emit)
     }
@@ -604,6 +617,59 @@ mod tests {
         let mut plans = Vec::new();
         plan_segments(elf, &header, USER_LO, USER_HI, &mut |p| plans.push(*p))?;
         Ok(plans)
+    }
+
+    fn pie(align: u64, vaddr: u64) -> Vec<u8> {
+        let mut elf = build_elf(
+            vaddr + 128,
+            &[Phdr {
+                p_type: PT_LOAD,
+                flags: 5,
+                offset: 0,
+                vaddr,
+                filesz: 256,
+                memsz: 4097,
+            }],
+            256,
+        );
+        elf[5..8].copy_from_slice(&[1, 1, 3]);
+        elf[16] = 3;
+        elf[20] = 1;
+        elf[52] = 64;
+        elf[112..120].copy_from_slice(&align.to_le_bytes());
+        elf
+    }
+
+    #[test]
+    fn large_alignment_preserves_small_pages_and_bias() {
+        let bytes = pie(0x20_0000, 0);
+        let image = DynamicImage::parse(&bytes).unwrap();
+        let mut pages = 0;
+        image
+            .plan((USER_LO, USER_HI), 0x200000, &mut |p| pages += p.page_count)
+            .unwrap();
+        assert_eq!(pages, 2);
+        for bias in [0x201000, u64::MAX - 0x1fffff] {
+            assert!(image
+                .plan((USER_LO, USER_HI), bias, &mut |_| panic!())
+                .is_err());
+            assert!(image
+                .plan_library((USER_LO, USER_HI), bias, &mut |_| panic!())
+                .is_err());
+        }
+    }
+
+    #[test]
+    fn dynamic_alignment_rejects_bad_congruence_and_unsupported_sizes() {
+        for (align, vaddr) in [(0x200000, 4096), (4096, 1), (3072, 0), (0x400000, 0)] {
+            assert!(matches!(
+                DynamicImage::parse(&pie(align, vaddr)),
+                Err(ElfError::InvalidSegment)
+            ));
+        }
+        for align in [0, 1, 4096, 65536, 0x200000] {
+            assert!(DynamicImage::parse(&pie(align, 0)).is_ok());
+        }
     }
 
     #[test]

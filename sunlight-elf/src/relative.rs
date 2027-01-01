@@ -307,6 +307,7 @@ mod tests {
         write: impl FnMut(u64, u64) -> Result<(), Error>,
     ) -> Result<(), Error> {
         let image = DynamicImage {
+            load_alignment: 4096,
             bytes,
             header: ElfHeader {
                 entry: 0x300,
