@@ -1,0 +1,22 @@
+[bundle]
+format = 1
+
+[application]
+id = "org.sunlight.managed53"
+name = "Managed 53"
+version = "1.0.0"
+kind = "terminal"
+
+[runtime]
+type = "windows"
+loader = "Program/windows-loader"
+format = "pe"
+architecture = "x86_64"
+subsystem = "console"
+libraries = "kernel32.dll"
+environment = "private"
+permissions = "bundle-read,private-state,stdio"
+
+[entry]
+executable = "Program/managed53.exe"
+arguments = []

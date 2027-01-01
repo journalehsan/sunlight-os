@@ -9,3 +9,6 @@ pub mod preflight;
 pub mod registry;
 #[cfg(feature = "process-fixtures")]
 pub mod computation;
+
+#[cfg(feature = "process-fixtures")]
+pub mod private;

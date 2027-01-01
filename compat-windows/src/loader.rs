@@ -83,7 +83,7 @@ fn map_and_start(image: Image<'_>, top: *mut usize) -> Result<u8, Failure> {
 }
 
 #[cfg(feature = "process-fixtures")]
-pub fn compute(elf: &str, pe: &str) -> Result<core::convert::Infallible, Failure> {
+pub fn compute(elf: &str, pe: &str, args: &[&str]) -> Result<core::convert::Infallible, Failure> {
     use compat_windows::{computation::PACKAGES, fixture};
     use sunlight_ipc::SunlightSyscall::SealComputation;
     use sunlight_libc as libc;
@@ -94,6 +94,9 @@ pub fn compute(elf: &str, pe: &str) -> Result<core::convert::Infallible, Failure
             || pe != alloc::format!("{root}/Program/{}", package.entry)
         {
             continue;
+        }
+        if !package.managed() && !args.is_empty() {
+            return Err(Failure::Unsupported);
         }
         let mut manifest = [0; 1024];
         let n = crate::read_file(&alloc::format!("{root}/Manifest.toml"), &mut manifest)?;
@@ -122,10 +125,17 @@ pub fn compute(elf: &str, pe: &str) -> Result<core::convert::Infallible, Failure
             core::ptr::copy_nonoverlapping(
                 file[512..].as_ptr(),
                 entry as *mut u8,
-                fixture::CODE.len(),
+                if package.managed() {
+                    21
+                } else {
+                    fixture::CODE.len()
+                },
             )
         };
         protect(entry, PROT_READ | PROT_EXEC)?;
+        if package.managed() {
+            return crate::managed::launch(index, [a, b, c, d], entry, args);
+        }
         let pid = libc::getpid();
         let seal = SealComputation as u64;
         if unsafe { sys::syscall6(seal, a, b, c, d, index as u64, 0) } != pid {

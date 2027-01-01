@@ -3,6 +3,8 @@
 
 extern crate alloc;
 mod loader;
+#[cfg(feature = "process-fixtures")]
+mod managed;
 mod trampoline;
 use compat_windows::{fixture, pe};
 use sunlight_libc as libc;
@@ -92,8 +94,8 @@ pub unsafe extern "C" fn _start(argc: u64, argv: *const *const u8) -> ! {
         Failure::Usage.exit()
     }
     #[cfg(feature = "process-fixtures")]
-    if argc == 4 && args[2] == "--prism" && args[3] == "kernel32.dll" {
-        match loader::compute(args[0], args[1]) {
+    if argc >= 4 && args[2] == "--prism" && args[3] == "kernel32.dll" {
+        match loader::compute(args[0], args[1], &args[4..argc as usize]) {
             Err(error) => error.exit(),
             Ok(never) => match never {},
         }

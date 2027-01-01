@@ -137,7 +137,7 @@ fn windows_profile<'a>(source: &'a [u8], kind: &str) -> Result<Option<&'a str>, 
         Some("x86_64"),
         Some(subsystem),
         Some("private"),
-        Some("bundle-read"),
+        Some("bundle-read" | "bundle-read,private-state,stdio"),
         Some(libraries),
     ) = profile
     else {
