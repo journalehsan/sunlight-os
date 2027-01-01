@@ -10,8 +10,8 @@ const COMMANDS: &[(&str, &str, &str)] = &[
     ("Sort-Object", "Property", "Descending Unique CaseSensitive"),
     ("Select-Object", "Property First Last Skip", "Unique"),
     ("Measure-Object", "Property", ""),
-    ("Where-Object", "Property Operator Value", ""),
-    ("ForEach-Object", "Process", ""),
+    ("Where-Object", "Property Operator Value FilterScript", ""),
+    ("ForEach-Object", "Process MemberName", ""),
     ("Get-Location", "", ""),
     ("Set-Location", "Path LiteralPath", ""),
     ("Resolve-Path", "Path", ""),
@@ -174,6 +174,18 @@ impl<'a> Params<'a> {
             )
         });
         for v in positional {
+            if v.starts_with('{') && matches!(cmd, "Where-Object" | "ForEach-Object") {
+                let name = if cmd == "Where-Object" {
+                    "FilterScript"
+                } else {
+                    "Process"
+                };
+                if p.has(name) {
+                    return Err(invalid(name, "Duplicate parameter."));
+                }
+                p.0.push((name, v));
+                continue;
+            }
             if cmd == "Measure-Object" {
                 return Err(invalid(
                     v,

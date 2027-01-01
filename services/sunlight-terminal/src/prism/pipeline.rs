@@ -34,7 +34,7 @@ fn process<'a>(
         "Select-Object" => aggregate::select(p, input),
         "Measure-Object" => aggregate::measure(p, input),
         "Where-Object" => filter::where_object(p, input, report),
-        "ForEach-Object" => filter::each(p, input),
+        "ForEach-Object" => filter::each(p, input, report),
         _ => Err(invalid(cmd, "Expected a pipeline processor.")),
     }
 }

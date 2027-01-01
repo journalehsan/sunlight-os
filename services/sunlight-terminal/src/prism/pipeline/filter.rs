@@ -54,6 +54,28 @@ pub(super) fn where_object<'a>(
     input: Stream<'a>,
     report: impl Fn(Object) + 'a,
 ) -> Result<Stream<'a>> {
+    if let Some(raw) = p.get("FilterScript") {
+        if ["Property", "Operator", "Value"].iter().any(|k| p.has(k)) {
+            return Err(invalid(
+                raw,
+                "Cannot combine a block and a property predicate.",
+            ));
+        }
+        let expressions = script::parse(raw)?;
+        return Ok(Box::new(input.filter(move |row| {
+            let mut keep = false;
+            for expr in &expressions {
+                match expr.eval(row) {
+                    Ok(v) => keep = script::truth(&v),
+                    Err(e) => {
+                        report(e);
+                        return false;
+                    }
+                }
+            }
+            keep
+        })));
+    }
     let key = p.require("Property")?;
     let op = p.require("Operator")?.to_ascii_lowercase();
     if !predicate(&op) {
@@ -120,7 +142,7 @@ pub(super) fn where_object<'a>(
     })))
 }
 
-fn wrap(value: Value) -> Option<Object> {
+pub(super) fn wrap(value: Value) -> Option<Object> {
     match value {
         Value::Null => None,
         Value::Object(row) => Some(*row),
@@ -129,8 +151,59 @@ fn wrap(value: Value) -> Option<Object> {
     }
 }
 
-pub(super) fn each<'a>(p: Params<'a>, input: Stream<'a>) -> Result<Stream<'a>> {
+pub(super) fn each<'a>(
+    p: Params<'a>,
+    input: Stream<'a>,
+    report: impl Fn(Object) + 'a,
+) -> Result<Stream<'a>> {
+    if let Some(raw) = p.get("MemberName") {
+        if p.has("Process") {
+            return Err(invalid(raw, "Cannot combine Process and MemberName."));
+        }
+        let key = raw.strip_suffix("()").unwrap_or(raw);
+        if key.is_empty() {
+            return Err(invalid(raw, "Expected a member name."));
+        }
+        return Ok(Box::new(input.filter_map(move |row| match script::member(
+            &Value::Object(Box::new(row)),
+            key,
+            key != raw,
+        ) {
+            Ok(value) => value.and_then(wrap),
+            Err(e) => {
+                report(e);
+                None
+            }
+        })));
+    }
     let key = p.require("Process")?;
+    if key.starts_with('{') {
+        let expressions = script::parse(key)?;
+        // Keep only the current item until all its expressions have been pulled.
+        let mut input = input;
+        let mut current = None;
+        let mut index = expressions.len();
+        if index == 0 {
+            return Ok(Box::new(core::iter::empty()));
+        }
+        return Ok(Box::new(core::iter::from_fn(move || loop {
+            if index == expressions.len() {
+                current = input.next();
+                index = 0
+            }
+            let row = current.as_ref()?;
+            let expr = &expressions[index];
+            index += 1;
+            match expr.eval(row) {
+                Ok(value) => {
+                    if let Some(row) = wrap(value) {
+                        return Some(row);
+                    }
+                }
+                Err(e) => report(e),
+            }
+        })));
+    }
     if key.eq_ignore_ascii_case("Identity") {
         return Ok(Box::new(input.map(|mut row| {
             if row.type_name == "String" {
