@@ -201,7 +201,7 @@ pub fn exec_into_process(
 #[cfg(feature = "vfs_c2e_candidate")]
 pub(crate) fn spawn_authenticated_image(
     bytes: &[u8],
-    interpreter: &super::elf_loader::MuslInterpreter,
+    interpreter: &super::elf_loader::BoundInterpreter,
     process: &mut Process,
     pmm: &mut PhysicalMemoryManager,
     hhdm: VirtAddr,
@@ -249,7 +249,7 @@ pub(super) fn load_pending_image(
 }
 
 fn exec_into_process_inner(
-    #[cfg(feature = "vfs_c2e_candidate")] interpreter: Option<&super::elf_loader::MuslInterpreter>,
+    #[cfg(feature = "vfs_c2e_candidate")] interpreter: Option<&super::elf_loader::BoundInterpreter>,
     bytes: &[u8],
     process: &mut Process,
     pmm: &mut PhysicalMemoryManager,
@@ -262,7 +262,21 @@ fn exec_into_process_inner(
         super::elf_loader::handoff::Fault,
     >,
 ) -> Result<u64, SpawnError> {
-    let personality = match super::elf_loader::personality(bytes) {
+    let selected = super::elf_loader::personality(bytes);
+    #[cfg(feature = "vfs_c2e_candidate")]
+    let selected = if interpreter.is_some_and(|ld| ld.gnu) {
+        // Only a pinned interpreter paired with an authenticated GNU PIE
+        // can override an ambiguous SYSV identification.
+        if process.uid == 0 || envp.iter().any(|e| {
+            e.starts_with(b"LD_") || e.starts_with(b"GLIBC_TUNABLES=")
+        }) {
+            return Err(SpawnError::UnsupportedPersonality);
+        }
+        sunlight_elf::Personality::Linux
+    } else {
+        selected
+    };
+    let personality = match selected {
         sunlight_elf::Personality::Native => super::ProcessPersonality::Native,
         sunlight_elf::Personality::Linux => {
             super::ProcessPersonality::Linux(super::LinuxProcessState::new())
@@ -523,7 +537,7 @@ fn exec_into_process_inner(
 }
 
 fn build_exec_image(
-    #[cfg(feature = "vfs_c2e_candidate")] interpreter: Option<&super::elf_loader::MuslInterpreter>,
+    #[cfg(feature = "vfs_c2e_candidate")] interpreter: Option<&super::elf_loader::BoundInterpreter>,
     bytes: &[u8],
     process: &mut Process,
     pmm: &mut PhysicalMemoryManager,
@@ -540,7 +554,7 @@ fn build_exec_image(
         .map(|ld| ld.load(bytes, process, pmm, hhdm_offset))
         .transpose()
         .map_err(|error| {
-            crate::serial_println!("[MUSL] image rejected pid={} error={:?}", process.pid, error);
+            crate::serial_println!("[HELIOS] image rejected pid={} error={:?}", process.pid, error);
             SpawnError::ElfLoadFailed
         })?;
     #[cfg(not(feature = "vfs_c2e_candidate"))]

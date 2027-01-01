@@ -176,7 +176,11 @@ fn plan(image: &DynamicImage<'_>, window: (u64, u64), bias: u64) -> Result<Plans
 const MUSL_INTERPRETER: &str = "/lib/ld-musl-x86_64.so.1";
 
 #[cfg(feature = "vfs_c2e_candidate")]
-pub(crate) fn musl_interpreter_path(bytes: &[u8], path: &str) -> Option<alloc::string::String> {
+pub(crate) fn interpreter_path(bytes: &[u8], path: &str) -> Option<alloc::string::String> {
+    if sunlight_elf::gnu::application(bytes).is_ok() {
+        let parent = sunlight_elf::gnu::program_directory(path)?;
+        return Some(alloc::format!("{parent}/{}", sunlight_elf::gnu::SIBLING));
+    }
     let image = DynamicImage::parse(bytes).ok()?;
     if image.header.elf_type != 3 || image.interpreter != Some(MUSL_INTERPRETER.as_bytes()) {
         return None;
@@ -186,18 +190,20 @@ pub(crate) fn musl_interpreter_path(bytes: &[u8], path: &str) -> Option<alloc::s
         .then(|| alloc::format!("{parent}/ld-musl-x86_64.so.1"))
 }
 
-/// The release runtime binding for the qualified Alpine musl artifact.
+/// The runtime kind is derived again from the held application snapshot.
 #[cfg(feature = "vfs_c2e_candidate")]
-pub(crate) struct MuslInterpreter {
+pub(crate) struct BoundInterpreter {
+    pub(super) gnu: bool,
     bytes: alloc::vec::Vec<u8>,
     pub(crate) executable_path: alloc::string::String,
 }
 
 #[cfg(feature = "vfs_c2e_candidate")]
-impl MuslInterpreter {
+impl BoundInterpreter {
     pub(crate) fn authenticate(
         bytes: alloc::vec::Vec<u8>,
         executable_path: alloc::string::String,
+        application: &[u8],
     ) -> Option<Self> {
         use sha2::{Digest, Sha256};
         const DIGEST: [u8; 32] = [
@@ -205,7 +211,9 @@ impl MuslInterpreter {
             0xa7, 0xff, 0xce, 0x01, 0xf6, 0x78, 0x58, 0x70, 0x40, 0xd6, 0x5b, 0xa1,
             0x8c, 0x57, 0x49, 0x81, 0xdc, 0x63, 0x0d, 0xe5,
         ];
-        (Sha256::digest(&bytes)[..] == DIGEST).then_some(Self { bytes, executable_path })
+        let gnu = sunlight_elf::gnu::application(application).is_ok();
+        let digest = if gnu { sunlight_elf::gnu::SHA256 } else { DIGEST };
+        (Sha256::digest(&bytes)[..] == digest).then_some(Self { bytes, executable_path, gnu })
     }
 
     pub(super) fn load(
@@ -215,11 +223,15 @@ impl MuslInterpreter {
         pmm: &mut PhysicalMemoryManager,
         hhdm: VirtAddr,
     ) -> Result<Handoff, ElfError> {
-        let app = DynamicImage::parse(bytes)?;
+        let app = if self.gnu {
+            sunlight_elf::gnu::application(bytes)?
+        } else {
+            DynamicImage::parse(bytes)?
+        };
         let ld = DynamicImage::parse_bundle_image(&self.bytes)?;
         if !process.is_linux_compat()
             || app.header.elf_type != 3
-            || app.interpreter != Some(MUSL_INTERPRETER.as_bytes())
+            || (!self.gnu && app.interpreter != Some(MUSL_INTERPRETER.as_bytes()))
             || ld.header.elf_type != 3
             || ld.interpreter.is_some()
         {

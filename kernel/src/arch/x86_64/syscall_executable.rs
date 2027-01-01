@@ -48,7 +48,7 @@ pub(super) struct Acquisition {
     parked: bool,
     authority: Option<executable::Authority>,
     buffer_slot: Option<executable::BufferSlot>,
-    pub(super) interpreter: Option<crate::process::elf_loader::MuslInterpreter>,
+    pub(super) interpreter: Option<crate::process::elf_loader::BoundInterpreter>,
 }
 
 impl Acquisition {
@@ -131,21 +131,23 @@ impl Acquisition {
             };
             if let Some((launch_path, application)) = source.application.take() {
                 let Some(interpreter) =
-                    crate::process::elf_loader::MuslInterpreter::authenticate(bytes, launch_path)
+                    crate::process::elf_loader::BoundInterpreter::authenticate(bytes, launch_path, &application)
                 else {
                     crate::serial_println!(
-                        "[MUSL] interpreter identity rejected path={}",
+                        "[HELIOS] interpreter identity rejected path={}",
                         source.path
                     );
                     break Err(executable::Error::Protocol);
                 };
-                crate::serial_println!("[MUSL] authenticated interpreter path={}", source.path);
+                crate::serial_println!("[{}] authenticated interpreter path={}",
+                    if source.path.ends_with(sunlight_elf::gnu::SIBLING) { "GNU" } else { "MUSL" },
+                    source.path);
                 self.interpreter = Some(interpreter);
                 break Ok(Some(application));
             }
             if self.spawn {
                 if let Some(interpreter_path) =
-                    crate::process::elf_loader::musl_interpreter_path(&bytes, &source.path)
+                    crate::process::elf_loader::interpreter_path(&bytes, &source.path)
                 {
                     // VFS consumes the app CLOSE before the next OPEN. The launch
                     // keeps its caller receipt, snapshot and buffer reservation.

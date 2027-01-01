@@ -11,7 +11,7 @@ pub(crate) use super::file::Error;
 
 pub(crate) type Authority = (AdmissionIdentity, Receipt);
 
-// One active launch may hold an app snapshot and the fixed-size musl runtime.
+// One active launch may hold an app snapshot and the one fixed-size pinned runtime.
 const MUSL_INTERPRETER_BYTES: usize = 670_312;
 static BUFFER_LIVE: AtomicBool = AtomicBool::new(false);
 
@@ -145,7 +145,12 @@ impl Source {
             if self.buffer_slot.is_none() {
                 self.buffer_slot = Some(BufferSlot::acquire()?);
             }
-            if self.application.is_some() && self.size != MUSL_INTERPRETER_BYTES {
+            let expected = if self.path.ends_with(sunlight_elf::gnu::SIBLING) {
+                sunlight_elf::gnu::SIZE
+            } else {
+                MUSL_INTERPRETER_BYTES
+            };
+            if self.application.is_some() && self.size != expected {
                 return Err(file::Error::Protocol);
             }
             self.bytes

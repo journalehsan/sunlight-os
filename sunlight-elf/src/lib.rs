@@ -394,6 +394,7 @@ pub struct DynamicImage<'a> {
     pub interpreter: Option<&'a [u8]>,
 }
 
+pub mod gnu;
 pub mod relative;
 pub mod shared_fixture;
 
