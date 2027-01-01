@@ -770,6 +770,50 @@ fn retirement_clears_caller_and_registration_publications() {
 }
 
 #[test]
+fn first_fstab_open_budget_starts_after_isolated_boot_work() {
+    // Measured timer catch-up on the installed diagnostic guest. Publishing
+    // before catch-up reproduces EIO without a single pull by the service.
+    for (started, expired) in [(902, true), (1479, false)] {
+        let (mut runtime, mut sched, identity) = setup();
+        let receipt = Receipt::from_parts(
+            identity.registration,
+            Scope {
+                caller: identity.caller,
+                namespace_id: 21,
+                namespace_generation: 22,
+            },
+            31,
+            32,
+        )
+        .unwrap();
+        sched.global_tick = started;
+        runtime
+            .publish_file(
+                identity,
+                FileOperation::Open {
+                    anchor: 0,
+                    path: "/etc/fstab",
+                    access: api::ACCESS_READ,
+                    mode: 0,
+                },
+                Some(receipt),
+                &mut sched,
+            )
+            .unwrap();
+        runtime.expire_files(1479);
+        if expired {
+            assert_eq!(runtime.pullable_file(identity.registration), None);
+            assert_eq!(runtime.take_file(identity.caller, api::OPEN).unwrap().errno, 5);
+        } else {
+            runtime.expire_files(started + TIMEOUT_TICKS - 1);
+            let mut frame = [0; api::FRAME_BYTES];
+            assert_eq!(runtime.next_file(identity.registration, &mut frame), Ok(Some(1)));
+            assert_eq!(api::Request::decode(&frame).unwrap().payload, b"/etc/fstab");
+        }
+    }
+}
+
+#[test]
 fn open_requires_a_retained_receipt_and_carries_exact_correlation() {
     let (mut runtime, mut sched, identity) = setup();
     assert_eq!(

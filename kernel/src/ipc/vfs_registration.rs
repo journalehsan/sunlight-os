@@ -710,6 +710,8 @@ pub(crate) mod spawn;
 pub(crate) mod executable;
 #[path = "vfs_registration/file.rs"]
 mod file;
+#[cfg(not(test))]
+pub(crate) use file::qualify_file_channel;
 #[path = "vfs_registration/physical.rs"]
 mod physical;
 #[cfg(feature = "vfs_c1e1_test")]

@@ -3,7 +3,7 @@ use super::*;
 use core::sync::atomic::{AtomicBool, Ordering};
 
 #[inline(never)]
-pub(super) fn run_once(sched: &mut Scheduler) {
+pub(crate) fn run_once(sched: &mut Scheduler) {
     static DONE: AtomicBool = AtomicBool::new(false);
     static TEST: spin::Mutex<Runtime> = spin::Mutex::new(Runtime::new());
     if DONE.swap(true, Ordering::Relaxed) {

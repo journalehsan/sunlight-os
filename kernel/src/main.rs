@@ -1075,6 +1075,13 @@ pub extern "C" fn _start() -> ! {
     #[cfg(feature = "key_inject")]
     setup_key_injection();
 
+    // The isolated lifecycle workload holds the scheduler lock. Run it before
+    // any user deadlines exist so the next timer catch-up cannot charge its
+    // elapsed time to the first real file request.
+    if option_env!("SUNLIGHT_VFS_LIFECYCLE_TEST") == Some("1") {
+        sched::with_scheduler(ipc::vfs_registration::qualify_file_channel);
+    }
+
     // 9. Spawn init (pid=1)
     splash.set_status("Loading init process");
     serial_println!("[PROC] Spawning init (pid=1)...");

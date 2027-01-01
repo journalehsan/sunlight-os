@@ -2083,9 +2083,6 @@ pub(crate) fn file_call(
     caps: &CapabilityBroker,
     install: impl FnOnce(&mut Scheduler, u64, u64) -> Result<u64, u64>,
 ) -> Result<FileCall, Error> {
-    if option_env!("SUNLIGHT_VFS_LIFECYCLE_TEST") == Some("1") {
-        qualification::run_once(sched);
-    }
     let routed = sched
         .processes
         .iter()
@@ -2463,3 +2460,5 @@ pub(in crate::ipc::vfs_registration) mod tests;
 
 #[path = "close_qualification.rs"]
 mod qualification;
+#[cfg(not(test))]
+pub(crate) use qualification::run_once as qualify_file_channel;
