@@ -78,7 +78,7 @@ pub(crate) struct Source {
     pub(crate) authority: (AdmissionIdentity, Receipt),
     pub(crate) application: Option<(String, Input)>,
     #[cfg(not(test))]
-    started_ns: u64,
+    pub(crate) started_ns: u64,
     token: u64,
     bytes: Input,
     size: usize,

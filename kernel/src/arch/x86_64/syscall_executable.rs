@@ -48,6 +48,7 @@ pub(super) struct Acquisition {
     parked: bool,
     authority: Option<executable::Authority>,
     buffer_slot: Option<executable::BufferSlot>,
+    pub(super) started_ns: u64,
     pub(super) interpreter: Option<crate::process::elf_loader::BoundInterpreter>,
 }
 
@@ -61,6 +62,7 @@ impl Acquisition {
             parked: false,
             authority: None,
             buffer_slot: None,
+            started_ns: 0,
             interpreter: None,
         }
     }
@@ -176,6 +178,7 @@ impl Acquisition {
             executable::settle(self.caller);
             self.authority = Some(authority);
             if matches!(result, Ok(Some(_))) {
+                self.started_ns = source.started_ns;
                 self.buffer_slot = source.buffer_slot.take();
             }
         }

@@ -6062,7 +6062,7 @@ fn sys_spawn(frame: &mut SyscallFrame) -> u64 {
         if let Some(slot) = computation_slot.filter(|_| child.native_group_owner() && child.proc_executable.is_none()) {
             let started_ns = now_ns();
             crate::serial_println!("[COMPUTE] pid={} admission_ns={} initial={:?}", pid,
-                started_ns.saturating_sub(trace.request_received_ns),
+                started_ns.saturating_sub(source.started_ns),
                 crate::process::computation::resident(&child));
             child.computation = Some(crate::process::computation::Computation::Initializing { slot, started_ns });
         }
