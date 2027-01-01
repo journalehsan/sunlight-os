@@ -1,5 +1,6 @@
 //! Registry state held by a trusted owner. No guest-supplied identity or paths
 //! enter the persistence interface. Native transport is not yet available.
+pub mod view;
 use alloc::{
     collections::BTreeMap,
     string::{String, ToString},
