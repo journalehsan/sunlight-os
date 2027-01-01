@@ -115,8 +115,19 @@ pub(super) fn sort<'a>(
     ))
 }
 
-pub(super) fn select<'a>(p: Params<'a>, input: Stream<'a>) -> Result<Stream<'a>> {
+pub(super) fn select<'a>(
+    p: Params<'a>,
+    input: Stream<'a>,
+    report: impl Fn(Object) + 'a,
+) -> Result<Stream<'a>> {
     let keys = keys(&p)?;
+    let expand = p.get("ExpandProperty");
+    if expand.is_some() && !keys.is_empty() {
+        return Err(invalid(
+            "ExpandProperty",
+            "Cannot combine Property and ExpandProperty.",
+        ));
+    }
     let count = |name: &str| {
         p.get(name)
             .map(|s| {
@@ -155,18 +166,27 @@ pub(super) fn select<'a>(p: Params<'a>, input: Stream<'a>) -> Result<Stream<'a>>
     };
     let mut seen = Vec::new();
     Ok(Box::new(rows.filter_map(move |mut row| {
-        if !keys.is_empty() {
-            row.properties = keys
-                .iter()
-                .filter_map(|k| {
-                    row.properties
-                        .iter()
-                        .find(|f| f.name.eq_ignore_ascii_case(k))
-                        .cloned()
-                })
-                .collect();
+        if let Some(key) = expand {
+            let mut errors = Vec::new();
+            let value = row.lookup(key, &mut errors);
+            for e in errors {
+                report(e)
+            }
+            row = filter::wrap(value)?;
+        } else {
+            if !keys.is_empty() {
+                row.properties = keys
+                    .iter()
+                    .filter_map(|k| {
+                        row.properties
+                            .iter()
+                            .find(|f| f.name.eq_ignore_ascii_case(k))
+                            .cloned()
+                    })
+                    .collect();
+            }
+            row.type_name = format!("Selected.{}", row.type_name).into();
         }
-        row.type_name = format!("Selected.{}", row.type_name).into();
         if unique {
             if seen.contains(&row) {
                 return None;

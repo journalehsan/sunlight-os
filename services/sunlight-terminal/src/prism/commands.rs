@@ -8,7 +8,11 @@ use alloc::{format, string::String, vec, vec::Vec};
 type Result<T> = core::result::Result<T, Object>;
 const COMMANDS: &[(&str, &str, &str)] = &[
     ("Sort-Object", "Property", "Descending Unique CaseSensitive"),
-    ("Select-Object", "Property First Last Skip", "Unique"),
+    (
+        "Select-Object",
+        "Property First Last Skip ExpandProperty",
+        "Unique",
+    ),
     ("Measure-Object", "Property", ""),
     ("Where-Object", "Property Operator Value FilterScript", ""),
     ("ForEach-Object", "Process MemberName", ""),

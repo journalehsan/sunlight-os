@@ -31,7 +31,7 @@ fn process<'a>(
 ) -> Result<Stream<'a>> {
     match cmd {
         "Sort-Object" => aggregate::sort(p, input, report),
-        "Select-Object" => aggregate::select(p, input),
+        "Select-Object" => aggregate::select(p, input, report),
         "Measure-Object" => aggregate::measure(p, input),
         "Where-Object" => filter::where_object(p, input, report),
         "ForEach-Object" => filter::each(p, input, report),
