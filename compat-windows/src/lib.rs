@@ -7,3 +7,5 @@ pub mod paths;
 pub mod pe;
 pub mod preflight;
 pub mod registry;
+#[cfg(feature = "process-fixtures")]
+pub mod computation;

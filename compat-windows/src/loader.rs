@@ -81,3 +81,76 @@ fn map_and_start(image: Image<'_>, top: *mut usize) -> Result<u8, Failure> {
     }
     result
 }
+
+#[cfg(feature = "process-fixtures")]
+pub fn compute(elf: &str, pe: &str) -> Result<core::convert::Infallible, Failure> {
+    use compat_windows::{computation::PACKAGES, fixture};
+    use sunlight_ipc::SunlightSyscall::SealComputation;
+    use sunlight_libc as libc;
+
+    for (index, package) in PACKAGES.iter().enumerate() {
+        let root = alloc::format!("/home/user/Applications/{}", package.folder);
+        if elf != alloc::format!("{root}/Program/windows-loader")
+            || pe != alloc::format!("{root}/Program/{}", package.entry)
+        {
+            continue;
+        }
+        let mut manifest = [0; 1024];
+        let n = crate::read_file(&alloc::format!("{root}/Manifest.toml"), &mut manifest)?;
+        let mut file = [0; fixture::SIZE + 1];
+        let len = crate::read_file(pe, &mut file)?;
+        let [a, b, c, d] = package
+            .verify(&manifest[..n], &file[..len])
+            .ok_or(Failure::Parse)?;
+        // Exact fixture layout, one code page. No guest pointers, imports or writable data.
+        let entry = 0x140001000usize;
+        let raw = unsafe {
+            sys::syscall6(
+                sys::SYS_MMAP,
+                entry as u64,
+                4096,
+                (PROT_READ | PROT_WRITE) as u64,
+                (MAP_PRIVATE | MAP_ANONYMOUS) as u64 | MAP_FIXED_NOREPLACE,
+                u64::MAX,
+                0,
+            )
+        };
+        if raw != entry as u64 {
+            return Err(Failure::Base);
+        }
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                file[512..].as_ptr(),
+                entry as *mut u8,
+                fixture::CODE.len(),
+            )
+        };
+        protect(entry, PROT_READ | PROT_EXEC)?;
+        let pid = libc::getpid();
+        let seal = SealComputation as u64;
+        if unsafe { sys::syscall6(seal, a, b, c, d, index as u64, 0) } != pid {
+            return Err(Failure::Unsupported);
+        }
+        // Only the pinned return instruction sequence can run. Check the
+        // native policy before transfer. Group exit reclaims the whole VM.
+        if libc::getpid() != pid {
+            libc::exit(80);
+        }
+        for number in [
+            sys::SYS_OPEN,
+            sys::SYS_READ,
+            sys::SYS_WRITE,
+            1,
+            22,
+            sys::SYS_MMAP,
+            seal,
+        ] {
+            if unsafe { sys::syscall6(number, 0, 0, 0, 0, 0, 0) } != (-13i64) as u64 {
+                libc::exit(81);
+            }
+        }
+        let run: unsafe extern "win64" fn() -> u32 = unsafe { core::mem::transmute(entry) };
+        libc::exit(unsafe { run() }.into());
+    }
+    Err(Failure::Unsupported)
+}

@@ -483,6 +483,8 @@ version = "0.3.12458-alpha.3"
 dependencies = [
  "serde",
  "serde_json",
+ "sha2",
+ "sunlight-ipc",
  "sunlight-libc",
  "sunlight-state-storage",
  "tempfile",
