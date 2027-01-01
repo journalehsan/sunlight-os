@@ -369,6 +369,27 @@ pub fn init_phase3_demo_rules() {
     }
 }
 
+/// Only read the calling process's fixed stack limit. No remote or set operations.
+pub fn stack_limit_output(nr: u64, args: [u64; 4]) -> Option<u64> {
+    match (nr, args) {
+        (abi::SYS_GETRLIMIT, [abi::RLIMIT_STACK, out, _, _])
+        | (abi::SYS_PRLIMIT64, [0, abi::RLIMIT_STACK, 0, out]) if out != 0 => Some(out),
+        _ => None,
+    }
+}
+
+#[test]
+fn stack_limit_is_query_only() {
+    for nr in [97, 302] {
+        assert_eq!(translate_syscall(nr), abi::SHIM_STACK_LIMIT);
+    }
+    assert_eq!(stack_limit_output(97, [3, 123, 1, 2]), Some(123));
+    assert_eq!(stack_limit_output(302, [0, 3, 0, 123]), Some(123));
+    for args in [[1, 3, 0, 123], [0, 3, 1, 123], [0, 4, 0, 123], [0, 3, 0, 0]] {
+        assert_eq!(stack_limit_output(302, args), None);
+    }
+}
+
 /// Translate Linux x86_64 syscall number to SunlightOS native syscall.
 ///
 /// Returns the native syscall number if translation succeeds,
@@ -451,6 +472,7 @@ pub fn translate_syscall(linux_nr: u64) -> i64 {
         SYS_FCNTL => SUN_FCNTL,
         SYS_OPENAT => SHIM_OPENAT,
         SYS_GETCWD => SUN_GETCWD,
+        SYS_GETRLIMIT | SYS_PRLIMIT64 => SHIM_STACK_LIMIT,
         SYS_CHDIR => SUN_CHDIR,
         SYS_STATFS => SHIM_STATFS,
         SYS_GETRANDOM => SHIM_GETRANDOM,

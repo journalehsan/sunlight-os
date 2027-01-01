@@ -1038,6 +1038,7 @@ pub extern "C" fn syscall_dispatch(frame: &mut SyscallFrame, user_rsp: u64) -> u
                 sunlight_compat_linux::abi::SHIM_RECVMSG => num = 1065,
                 sunlight_compat_linux::abi::SHIM_GETSOCKOPT => num = 1069,
                 sunlight_compat_linux::abi::SHIM_FSYNC => num = 1068,
+                sunlight_compat_linux::abi::SHIM_STACK_LIMIT => num = 1070,
                 -38 => {
                     crate::serial_println!(
                         "[HELIOS] Unsupported Linux syscall {} args={:#x},{:#x},{:#x},{:#x},{:#x},{:#x}",
@@ -1752,6 +1753,21 @@ pub extern "C" fn syscall_dispatch(frame: &mut SyscallFrame, user_rsp: u64) -> u
         #[cfg(feature = "vfs_c1e2_test")]
         1067 if linux_compat => sys_unlink(frame),
         1069 if linux_compat => sys_linux_getsockopt(frame),
+        1070 if linux_compat => {
+            match sunlight_compat_linux::stack_limit_output(
+                original_linux_num,
+                [frame.rdi, frame.rsi, frame.rdx, frame.r10],
+            ) {
+                Some(out) => {
+                    let limit = crate::process::layout::USER_STACK_SIZE.to_le_bytes();
+                    let mut pair = [0; 16];
+                    pair[..8].copy_from_slice(&limit);
+                    pair[8..].copy_from_slice(&limit);
+                    copy_to_user(out, &pair).err().unwrap_or(0)
+                }
+                None => linux_errno(38),
+            }
+        }
         1068 if linux_compat => sync_service_file(frame, true, false),
         ::sunlight_ipc::input_diag::SYSCALL if !linux_compat => sys_input_diagnostic(frame),
         99 => debug_log(frame.rdi, frame.rsi),
@@ -15248,7 +15264,24 @@ fn sys_munmap(frame: &mut SyscallFrame) -> u64 {
     let provider = option_env!("SUNLIGHT_QT18_CENSUS") == Some("1")
         && length == 128 * 4096 && sched.current_process().name.starts_with(b"vfs_server\0");
     let owned_before = provider.then(|| pmm.owned_frame_count(sched.current_memory_owner().pid as u32));
+    #[cfg(devvm_apps)]
+    let thread_region = !linux_compat && sched.current_memory_owner().address_space
+        .lookup_region(addr).is_some_and(|r| {
+            use crate::process::region::{MappingKind, RegionPolicy};
+            r.kind == MappingKind::Anonymous && r.policy.contains(RegionPolicy::NO_MERGE)
+                && r.start == addr && r.end - addr == length
+        });
+    #[cfg(devvm_apps)]
+    let free_before = pmm.free_page_count();
     let result = crate::process::mmap::sys_munmap(addr, length, &mut pmm, &mut sched);
+    #[cfg(devvm_apps)]
+    if thread_region {
+        crate::serial_println!(
+            "[DEV-THREAD-MAP] pid={} bytes={} ok={} freed_pages={}",
+            sched.current_memory_owner().pid, length, result.is_ok(),
+            pmm.free_page_count().saturating_sub(free_before)
+        );
+    }
     if let (Some(before), Ok(())) = (owned_before, result.as_ref()) {
         let after = pmm.owned_frame_count(sched.current_memory_owner().pid as u32);
         crate::serial_println!("[RUNTIME-PMM] unmap base={addr:#x} owned_before={before} owned_after={after}");

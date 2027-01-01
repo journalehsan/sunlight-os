@@ -143,6 +143,9 @@ pub const SYS_FCNTL: u64 = 72;
 pub const SYS_FSYNC: u64 = 74;
 pub const SYS_FDATASYNC: u64 = 75;
 pub const SYS_GETCWD: u64 = 79;
+pub const SYS_GETRLIMIT: u64 = 97;
+pub const SYS_PRLIMIT64: u64 = 302;
+pub const RLIMIT_STACK: u64 = 3;
 pub const SYS_CHDIR: u64 = 80;
 pub const SYS_RENAME: u64 = 82;
 pub const SYS_MKDIR: u64 = 83;
@@ -285,6 +288,7 @@ pub const SHIM_MEMFD_CREATE: i64 = -62;
 pub const SHIM_RECVMSG: i64 = -63;
 pub const SHIM_GETSOCKOPT: i64 = -65;
 pub const SHIM_FSYNC: i64 = -64;
+pub const SHIM_STACK_LIMIT: i64 = -66;
 
 pub const MAP_PRIVATE: u64 = 0x02;
 pub const MAP_FIXED: u64 = 0x10;
