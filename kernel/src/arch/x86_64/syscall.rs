@@ -5014,10 +5014,8 @@ fn sys_linux_futex(frame: &mut SyscallFrame) -> u64 {
     }
     #[cfg(devvm_apps)]
     {
-        use core::sync::atomic::{AtomicUsize, Ordering};
-        static SAMPLES: AtomicUsize = AtomicUsize::new(0);
-        if SAMPLES.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n|
-            (n < 32).then_some(n + 1)).is_ok() {
+        static SAMPLES: core::sync::atomic::AtomicU64 = core::sync::atomic::AtomicU64::new(32);
+        if consume_success_log_budget(&SAMPLES) {
             crate::serial_println!(
                 "[DEV-FUTEX] pid={} op={} addr={:#x} val={} arg4={:#x} mask={:#x}",
                 current.pid, op, address, frame.rdx as u32, frame.r10, frame.r9 as u32
@@ -15346,10 +15344,8 @@ fn sys_mprotect(frame: &mut SyscallFrame) -> u64 {
     let result = crate::process::mmap::sys_mprotect(addr, length, prot, &pmm, &mut sched);
     #[cfg(devvm_apps)]
     if linux_compat && prot == 0 {
-        use core::sync::atomic::{AtomicUsize, Ordering};
-        static SAMPLES: AtomicUsize = AtomicUsize::new(0);
-        if SAMPLES.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n|
-            (n < 16).then_some(n + 1)).is_ok() {
+        static SAMPLES: core::sync::atomic::AtomicU64 = core::sync::atomic::AtomicU64::new(16);
+        if consume_success_log_budget(&SAMPLES) {
             let denied = sched.current_memory_owner().address_space.lookup_region(addr)
                 .is_some_and(|r| !r.protection.readable() && !r.protection.writable()
                     && !r.protection.executable() && r.end - addr >= length);
