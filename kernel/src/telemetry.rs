@@ -681,6 +681,18 @@ pub unsafe fn commit_telemetry_snapshot(snap: &TelemetrySnapshot) {
             break;
         }
         let entry = &mut TELEMETRY.procs[count];
+        #[cfg(devvm_apps)]
+        if entry.pid == ps.pid && entry.generation == ps.generation {
+            if let Some(memory) = ps.memory {
+                let old = TELEMETRY.process_metrics[count].private_bytes;
+                if old != 0 && old != memory.private {
+                    crate::serial_println!(
+                        "[DEV-PRIVATE] ticks={} pid={} before={} after={}",
+                        snap.global_timekeeper_ticks, ps.pid, old, memory.private
+                    );
+                }
+            }
+        }
         entry.pid = ps.pid;
         entry.ppid = ps.ppid;
         entry.state = ps.state;
