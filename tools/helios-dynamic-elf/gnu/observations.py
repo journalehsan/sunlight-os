@@ -179,9 +179,90 @@ def shell_runs(path):
     return runs
 
 
+def lifecycle(path):
+    """Sequential foreground thread fixtures, one serial file per boot."""
+    from collections import Counter
+
+    launches = []
+    current = None
+    samples = []
+    checkpoints = []
+    for line in Path(path).read_text().splitlines():
+        fields = {k: int(v) for k, v in re.findall(r"(\w+)=(\d+)\b", line)}
+        if line.startswith("[DEV-MEM]"):
+            samples.append(fields)
+        if line.startswith("[EXEC] acquired="):
+            checkpoints.append(fields["heap"])
+            name = line.split("/")[-1]
+            if name in {"threads", "native", "syncnat", "syncgnu", "overlap"}:
+                current = dict(name=name, leader=None, workers=0, returned=0,
+                               clears=0, wakes=0, stacks=0, tls=0, exit=None, frames=None)
+                launches.append(current)
+        if current is None:
+            continue
+        if line.startswith("[DEV-STACK]") and "seed_pages" in fields and current["leader"] is None:
+            current["leader"] = fields["pid"]
+        if line.startswith("[DEV-THREAD-MAP]") and fields["pid"] == current["leader"] and "ok=true" in line:
+            if fields["bytes"] in (2097152, 8192):
+                current["stacks" if fields["bytes"] == 2097152 else "tls"] += 1
+        if line.startswith("[HELIOS-THREAD] clear_child_tid") and fields["tid"] != current["leader"]:
+            current["clears"] += 1
+            current["wakes"] += fields["woken"]
+        if "name='" + current["name"] + "'" not in line:
+            continue
+        leader = fields.get("pid") == current["leader"]
+        if "process_mark_finished" in line:
+            if leader:
+                current["exit"] = fields["code"]
+            elif "reason=exit code=0" in line:
+                current["returned"] += 1
+        if "process_reaped" in line:
+            if leader:
+                current["frames"] = fields["user_frames"]
+                current = None
+            else:
+                current["workers"] += 1
+    totals = Counter()
+    for row in launches:
+        if row["exit"] == 0 and row["frames"] and row["workers"] == row["returned"]:
+            totals[row["name"]] += row["workers"]
+    return dict(launches=launches, reaped_in_successful_runs=totals,
+                exec_heap_max=max(checkpoints, default=None),
+                sample_max={k: max(s[k] for s in samples)
+                            for k in ("used", "private", "heap", "tasks")} if samples else {})
+
+
+def batch_times(path):
+    """Group successful timed batches by guest executable and worker count."""
+    from collections import defaultdict
+
+    values = defaultdict(list)
+    for run in shell_runs(path):
+        programs = re.findall(r"\./(syncgnu|syncnat)\b", run["command"])
+        if len(set(programs)) != 1:
+            continue
+        for line, count in run["output"].items():
+            match = re.fullmatch(r"workers=(\d+) error=0 create_ns=(\d+) work_ns=(\d+) join_ns=(\d+)", line)
+            if match:
+                n, *times = map(int, match.groups())
+                for key, value in zip(("create", "work", "join"), times):
+                    values[f"{programs[0]}-{n}-{key}"].extend([value] * count)
+    result = {}
+    for key, items in sorted(values.items()):
+        items.sort()
+        result[key] = dict(n=len(items), minimum=items[0], median=statistics.median(items),
+                           p95=items[math.ceil(.95 * len(items)) - 1] if len(items) >= 20 else None,
+                           maximum=items[-1])
+    return result
+
+
 if __name__ == "__main__":
     paths = sys.argv[1:]
     report = observations
+    if paths[:1] == ["--lifecycle"]:
+        report, paths = lifecycle, paths[1:]
+    elif paths[:1] == ["--times"]:
+        report, paths = batch_times, paths[1:]
     if paths[:1] == ["--stacks"]:
         report = stacks
         paths = paths[1:]

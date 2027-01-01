@@ -22,7 +22,7 @@ PREFIX = r'''
 #![allow(dead_code)]
 use std::sync::{Arc, Mutex, Barrier, atomic::{AtomicU64, Ordering}};
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
-enum ProcessState { Running, Ready, BlockedOnIo, BlockedOnIpc, BlockedOnTimer, Suspended, Finished, Reaped }
+enum ProcessState { Running, Ready, BlockedOnIo, BlockedOnIpc, BlockedOnTimer, BlockedOnDeadline, Suspended, Finished, Reaped }
 mod process { pub mod mm2b_state { #[derive(Clone,Copy,Debug,PartialEq,Eq)] pub struct AddressSpaceIdentity(pub u64); } }
 use process::mm2b_state::AddressSpaceIdentity;
 struct AddressSpace(AddressSpaceIdentity);
@@ -31,7 +31,7 @@ impl AddressSpace { fn identity(&self)->AddressSpaceIdentity { self.0 } }
 struct Process { pid:usize, incarnation:u64, address_space:AddressSpace, state:ProcessState,
  native_futex_wait:Option<u64>, native_futex_deadline:Option<u64>, native_futex_result:Option<(u64,u64)>, futex_return_pending:Option<(u64,bool)>,
  linux:Option<Linux>, priority_wake_pending:bool, block_start_tick:u64,
- tty_write_wait:Option<u64>, tty_read_wait:Option<u64>, owner:Option<usize>, cpu:usize }
+ bus_waiting:bool, tty_write_wait:Option<u64>, tty_read_wait:Option<u64>, owner:Option<usize>, cpu:usize }
 impl Process {
  fn linux_state(&self)->Option<&Linux>{self.linux.as_ref()}
  fn linux_state_mut(&mut self)->Option<&mut Linux>{self.linux.as_mut()}
@@ -43,6 +43,7 @@ static REQUESTS:AtomicU64=AtomicU64::new(0);
 fn request_reschedule_on(cpu:usize){REQUESTS.fetch_or(1<<cpu,Ordering::SeqCst);}
 struct Scheduler{processes:Vec<Process>, queues:Vec<Vec<usize>>, global_tick:u64}
 impl Scheduler {
+ fn interrupt_absolute_deadline(&mut self,_:usize){unreachable!("no absolute deadlines in futex controls")}
  fn live_owner_core(&self,i:usize)->Option<usize>{self.processes[i].owner}
  fn remove_from_ready_queues(&mut self,i:usize){for q in &mut self.queues{q.retain(|&j|j!=i);}}
  fn enqueue_ready(&mut self,i:usize){let cpu=self.processes[i].cpu; self.queues[cpu].push(i);}
@@ -54,7 +55,7 @@ fn fixture(n:usize)->Scheduler {
  Scheduler{processes:(0..n).map(|i|Process{pid:100+i,incarnation:1000+i as u64,
  address_space:AddressSpace(AddressSpaceIdentity(7)),state:ProcessState::BlockedOnIo,
  native_futex_wait:Some(4096),native_futex_deadline:Some(10),native_futex_result:None,futex_return_pending:None,
- linux:None,priority_wake_pending:false,block_start_tick:0,tty_write_wait:None,tty_read_wait:None,
+ linux:None,priority_wake_pending:false,block_start_tick:0,bus_waiting:false,tty_write_wait:None,tty_read_wait:None,
  owner:None,cpu:0}).collect(),queues:vec![vec![],vec![]],global_tick:0}
 }
 fn verify(s:&Scheduler,i:usize,result:u64){let p=&s.processes[i];assert_eq!(p.pid,100+i);assert_eq!(p.incarnation,1000+i as u64);
@@ -115,13 +116,17 @@ def main():
 
     # Compile the unchanged production syscall admission and RESULT implementation.
     # VM lookup and post-SYSRET trap are host adapters, explicitly outside this proof.
-    admission = r'''
+    admission = f'''
+extern crate self as sunlight_compat_linux;
+#[path="{ROOT / 'compat-linux/src/abi.rs'}"] mod abi;
+#[path="{ROOT / 'compat-linux/src/futex.rs'}"] mod futex;
+''' + r'''
 #[derive(Clone,Copy)]struct VirtAddr;impl VirtAddr{fn new(_:u64)->Self{Self}}
 struct Response{offset:u64}struct Hhdm;static HHDM_REQ:Hhdm=Hhdm;
 impl Hhdm{fn response(&self)->Option<Response>{Some(Response{offset:0})}}
 const ERR_EINVAL:u64=u64::MAX-5;
 static WORD:std::sync::atomic::AtomicU32=std::sync::atomic::AtomicU32::new(0);
-struct SyscallFrame{rdi:u64,rsi:u64,rdx:u64,r10:u64,rcx:u64}
+struct SyscallFrame{rdi:u64,rsi:u64,rdx:u64,r9:u64,r10:u64,rcx:u64}
 mod memory{pub mod user{pub fn read_process_futex_u32(_: &super::super::Process,_:super::super::VirtAddr,address:u64)->Result<u32,()>{if address!=4096{return Err(());}Ok(super::super::WORD.load(std::sync::atomic::Ordering::Acquire))}}}
 mod sched{use super::*;pub struct Global(Mutex<Scheduler>);impl Global{pub fn lock(&self)->std::sync::MutexGuard<'_,Scheduler>{self.0.lock().unwrap()}}
 pub static SCHEDULER:Global=Global(Mutex::new(Scheduler{processes:vec![],queues:vec![],global_tick:0}));pub fn request_reschedule_after_sysret(){}}
@@ -130,7 +135,7 @@ fn linux_errno(n:u64)->u64{(-(n as i64)) as u64}
 impl Process{fn is_linux_compat(&self)->bool{self.linux.is_some()}fn is_exiting(&self)->bool{matches!(self.state,ProcessState::Finished|ProcessState::Reaped)}}
 fn main(){
  *sched::SCHEDULER.lock()=fixture(1);{let mut s=sched::SCHEDULER.lock();s.processes[0].clear_futex_wait();s.processes[0].state=ProcessState::Running;}
- let mut frame=SyscallFrame{rdi:4096,rsi:0,rdx:0,r10:u64::MAX,rcx:100};
+ let mut frame=SyscallFrame{rdi:4096,rsi:0,rdx:0,r9:0,r10:u64::MAX,rcx:100};
  WORD.store(1,Ordering::Release);assert_eq!(sys_native_futex(&mut frame),1);
  {let s=sched::SCHEDULER.lock();assert_eq!(s.processes[0].state,ProcessState::Running);assert_eq!(s.processes[0].native_futex_wait,None);assert_eq!(s.processes[0].native_futex_result,None);}
  WORD.store(0,Ordering::Release);assert_eq!(sys_native_futex(&mut frame),155);assert_eq!(frame.rcx,98);
@@ -148,6 +153,21 @@ fn main(){
  for _ in 0..8{frame.rcx=100;assert_eq!(sys_linux_futex(&mut frame),202);assert_eq!(frame.rcx,98);let s=sched::SCHEDULER.lock();assert_eq!(s.processes[0].linux_state().unwrap().futex_wait,Some(4096));}
  {let mut s=sched::SCHEDULER.lock();assert_eq!(s.wake_linux_futex(AddressSpaceIdentity(7),4096,1),1);assert_eq!(s.wake_linux_futex(AddressSpaceIdentity(7),4096,1),0);}
  WORD.store(1,Ordering::Release);assert_eq!(sys_linux_futex(&mut frame),0);assert_eq!(sched::SCHEDULER.lock().processes[0].futex_return_pending,None);
+ // The NPTL clear-child-TID wait is untimed, same address and VM.
+ for flags in [0, 128] {
+  {let mut s=sched::SCHEDULER.lock();*s=fixture(1);let p=&mut s.processes[0];p.clear_futex_wait();p.state=ProcessState::Running;p.linux=Some(Linux::default());}
+  frame.rsi=9|256|flags;frame.r9=u32::MAX as u64;frame.r10=1;
+  assert_eq!(sys_linux_futex(&mut frame),linux_errno(38));
+  frame.r10=0;assert_eq!(sys_linux_futex(&mut frame),linux_errno(11));
+  assert_eq!(sched::SCHEDULER.lock().processes[0].state,ProcessState::Running);
+  WORD.store(0,Ordering::Release);assert_eq!(sys_linux_futex(&mut frame),202);
+  {let mut s=sched::SCHEDULER.lock();
+   assert_eq!(s.wake_linux_futex(AddressSpaceIdentity(8),4096,1),0);
+   assert_eq!(s.wake_linux_futex(AddressSpaceIdentity(7),4096,1),1);}
+  WORD.store(1,Ordering::Release);assert_eq!(sys_linux_futex(&mut frame),0);
+  assert_eq!(sys_linux_futex(&mut frame),linux_errno(11));
+ }
+ println!("NPTL: timed refusal, mismatch, VM isolation and one-shot wake PASS");
  println!("C11: production syscall mismatch/register/one-shot receipt PASS; VM/trap adapters");
  println!("DELAYED_IPI: native wake and expiry + Linux wake; eight retries each; one registration; no early return PASS");
 }
