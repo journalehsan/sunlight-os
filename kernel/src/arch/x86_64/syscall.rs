@@ -5836,7 +5836,14 @@ fn sys_spawn(frame: &mut SyscallFrame) -> u64 {
     let bytes = source_bytes.as_ref();
 
     #[cfg(feature = "vfs_c2e_candidate")]
-    let computation_slot = crate::process::computation::measure(path_str, bytes);
+    let Ok(computation_slot) = crate::process::computation::measure(path_str, bytes) else {
+        return u64::MAX;
+    };
+    #[cfg(feature = "vfs_c2e_candidate")]
+    if computation_slot.is_some() && (source.interpreter.is_some()
+        || !matches!(&source_bytes, ExecutableBytes::Acquired(_))) {
+        return u64::MAX;
+    }
     // [LAUNCH-TRACE] Point 3: app resolution finished
     trace.resolve_finished_ns = now_ns();
 
@@ -6054,7 +6061,9 @@ fn sys_spawn(frame: &mut SyscallFrame) -> u64 {
         #[cfg(feature = "vfs_c2e_candidate")]
         if let Some(slot) = computation_slot.filter(|_| child.native_group_owner() && child.proc_executable.is_none()) {
             let started_ns = now_ns();
-            crate::serial_println!("[COMPUTE] pid={} admission_ns={}", pid, started_ns.saturating_sub(trace.request_received_ns));
+            crate::serial_println!("[COMPUTE] pid={} admission_ns={} initial={:?}", pid,
+                started_ns.saturating_sub(trace.request_received_ns),
+                crate::process::computation::resident(&child));
             child.computation = Some(crate::process::computation::Computation::Initializing { slot, started_ns });
         }
     }

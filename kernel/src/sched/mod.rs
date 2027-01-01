@@ -2849,6 +2849,11 @@ impl Scheduler {
             incarnation: self.processes[idx].foreground.incarnation,
             vm_generation: reaped_generation,
         };
+        if self.processes[idx].computation.take().is_some() {
+            crate::serial_println!("[COMPUTE] pid={} vm={} status={} final={:?}", pid,
+                reaped_generation, self.processes[idx].exit_code,
+                crate::process::computation::resident(&self.processes[idx]));
+        }
         let reclaim = if self.processes[idx].owns_address_space {
             let mut pmm = crate::PMM.lock();
             unsafe {
