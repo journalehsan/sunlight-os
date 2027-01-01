@@ -452,6 +452,14 @@ impl Runtime {
                 && !publication.replied
                 && now_tick.wrapping_sub(publication.started_tick) >= TIMEOUT_TICKS
             {
+                if option_env!("SUNLIGHT_VFS_LIFECYCLE_TEST") == Some("1")
+                    && publication.id == 1 && publication.op == api::OPEN
+                {
+                    crate::serial_println!(
+                        "[VFS-LIFECYCLE] first OPEN expired start={} now={} dispatched={}",
+                        publication.started_tick, now_tick, publication.dispatched
+                    );
+                }
                 #[cfg(feature = "vfs_c2j3a_candidate")]
                 if publication.op == api::SETTLE_SHUTDOWN {
                     let (rows, refs) = crate::process::fd_table::FdTable::service_description_counts();

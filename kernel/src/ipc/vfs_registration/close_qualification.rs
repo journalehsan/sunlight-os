@@ -9,6 +9,8 @@ pub(super) fn run_once(sched: &mut Scheduler) {
     if DONE.swap(true, Ordering::Relaxed) {
         return;
     }
+    #[cfg(not(test))]
+    let start = sched.now_ns();
     crate::process::fd_table::FdTable::qualify_service_allocation();
     let mut runtime = TEST.lock();
     let reg = runtime
@@ -72,6 +74,13 @@ pub(super) fn run_once(sched: &mut Scheduler) {
         runtime.retire_file_registration(reg);
         assert!(runtime.file_publications.iter().all(Option::is_none));
     }
+    #[cfg(not(test))]
+    crate::serial_println!(
+        "[VFS-LIFECYCLE] fixture start_ns={} end_ns={} scheduler_tick={}",
+        start,
+        sched.now_ns(),
+        sched.global_tick
+    );
     crate::serial_println!("[VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes={}",
         CLOSE_SLOTS * core::mem::size_of::<Option<Publication>>());
 }
