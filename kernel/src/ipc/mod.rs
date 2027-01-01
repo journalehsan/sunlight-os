@@ -551,23 +551,10 @@ impl IpcBusShard {
             return Err(IpcError::QueueFull);
         }
         msg.badge = call.pid as u64;
-        #[cfg(devvm_apps)]
-        let before = queue.messages.capacity();
         queue.messages.push_back(QueuedMessage {
             msg,
             kind: MessageKind::Ordinary(call),
         });
-        #[cfg(devvm_apps)]
-        if before != queue.messages.capacity() {
-            static BUDGET: AtomicU64 = AtomicU64::new(128);
-            if BUDGET.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| n.checked_sub(1)).is_ok() {
-                crate::serial_println!(
-                    "[DEV-IPC] endpoint={} caller={} slots={} previous={} unit={}",
-                    endpoint_id, call.pid, queue.messages.capacity(), before,
-                    core::mem::size_of::<QueuedMessage>()
-                );
-            }
-        }
         record_enqueue(queue.messages.len());
         #[cfg(feature = "display-latency")]
         if matches!(msg.label, 0xa102 | 0xa103 | 0xa107 | 0x485206b1) {

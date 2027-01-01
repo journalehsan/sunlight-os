@@ -15343,15 +15343,20 @@ fn sys_mprotect(frame: &mut SyscallFrame) -> u64 {
     let before = mmap_probe_snapshot(&sched, &pmm, addr);
     let result = crate::process::mmap::sys_mprotect(addr, length, prot, &pmm, &mut sched);
     #[cfg(devvm_apps)]
-    if linux_compat && prot == 0 {
+    if linux_compat && (prot == 0 || (prot == 3 && length >= 4096)) {
         static SAMPLES: core::sync::atomic::AtomicU64 = core::sync::atomic::AtomicU64::new(16);
         if consume_success_log_budget(&SAMPLES) {
-            let denied = sched.current_memory_owner().address_space.lookup_region(addr)
-                .is_some_and(|r| !r.protection.readable() && !r.protection.writable()
-                    && !r.protection.executable() && r.end - addr >= length);
+            let space = &sched.current_memory_owner().address_space;
+            let inaccessible = |address| space.lookup_region(address).is_some_and(|r| {
+                !r.protection.readable() && !r.protection.writable() && !r.protection.executable()
+            });
+            let guard = if prot == 0 { Some(addr) } else { addr.checked_sub(4096) };
+            let denied = guard.is_some_and(|base| {
+                inaccessible(base) && base.checked_add(4095).is_some_and(inaccessible)
+            });
             crate::serial_println!(
-                "[DEV-PROT-NONE] pid={} addr={:#x} bytes={} ok={} denied={}",
-                sched.current_process().pid, addr, length, result.is_ok(), denied
+                "[DEV-PROTECT] pid={} addr={:#x} bytes={} prot={} ok={} guard_denied={}",
+                sched.current_process().pid, addr, length, prot, result.is_ok(), denied
             );
         }
     }
