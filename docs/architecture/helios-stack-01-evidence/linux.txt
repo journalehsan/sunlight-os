@@ -1,0 +1,71 @@
+ld-linux-x86-64.so.2: OK
+libc.so.6: OK
+/home/ehsantor/Projects/sunlightos-kernel/target/native-std/rustc
+warning: module `NetOp` should have a snake case name
+ --> /home/ehsantor/Projects/sunlightos-kernel/ipc/src/netop.rs:2:9
+  |
+2 | pub mod NetOp {
+  |         ^^^^^ help: convert the identifier to snake case: `net_op`
+  |
+  = note: `#[warn(non_snake_case)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: module `NetWait` should have a snake case name
+  --> /home/ehsantor/Projects/sunlightos-kernel/ipc/src/netop.rs:70:9
+   |
+70 | pub mod NetWait {
+   |         ^^^^^^^ help: convert the identifier to snake case: `net_wait`
+
+warning: module `NetStatus` should have a snake case name
+  --> /home/ehsantor/Projects/sunlightos-kernel/ipc/src/netop.rs:82:9
+   |
+82 | pub mod NetStatus {
+   |         ^^^^^^^^^ help: convert the identifier to snake case: `net_status`
+
+warning: module `NetReady` should have a snake case name
+   --> /home/ehsantor/Projects/sunlightos-kernel/ipc/src/netop.rs:100:9
+    |
+100 | pub mod NetReady {
+    |         ^^^^^^^^ help: convert the identifier to snake case: `net_ready`
+
+warning: module `NetDiagnostic` should have a snake case name
+   --> /home/ehsantor/Projects/sunlightos-kernel/ipc/src/netop.rs:111:9
+    |
+111 | pub mod NetDiagnostic {
+    |         ^^^^^^^^^^^^^ help: convert the identifier to snake case: `net_diagnostic`
+
+warning: `sunlight-ipc` (lib) generated 5 warnings
+   Compiling sunlight-libc v0.3.12458-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/sunlight-libc)
+warning: value assigned to `length` is never read
+    --> /home/ehsantor/Projects/sunlightos-kernel/sunlight-libc/src/sun_exec.rs:1434:22
+     |
+1434 |     let mut length = 0usize;
+     |                      ^^^^^^ this value is reassigned later and never used
+...
+1450 |             length = 1 + command.len();
+     |             -------------------------- `length` is overwritten here before the previous value is read
+     |
+     = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `terminal` is never read
+    --> /home/ehsantor/Projects/sunlightos-kernel/sunlight-libc/src/sun_exec.rs:1276:5
+     |
+1270 | struct ChronosManifest<'a> {
+     |        --------------- field in this struct
+...
+1276 |     terminal: bool,
+     |     ^^^^^^^^
+     |
+     = note: `ChronosManifest` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `sunlight-libc` (lib) generated 2 warnings
+   Compiling sunlight-native-c v0.3.12458-alpha.3 (/home/ehsantor/Projects/sunlightos-kernel/tools/native-c)
+    Finished `release` profile [optimized] target(s) in 2.78s
+stack limit 8388608 18446744073709551615
+stack 256 KiB OK
+./stack elapsed_ns=1675630 maxrss_KiB=2228 wait_status=0
+stack limit 8388608 18446744073709551615
+stack 1536 KiB OK
+./stack elapsed_ns=3727553 maxrss_KiB=3472 wait_status=0
+stack threads OK
+./threads elapsed_ns=1546269 maxrss_KiB=2636 wait_status=0

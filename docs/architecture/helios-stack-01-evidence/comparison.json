@@ -1,0 +1,138 @@
+{
+  "base.focus": {
+    "summary": {
+      "local": {
+        "opened": 2,
+        "acquire_ns": {
+          "n": 2,
+          "minimum": 35616396,
+          "median": 36580556.5,
+          "maximum": 37544717
+        }
+      },
+      "native": {
+        "opened": 3,
+        "acquire_ns": {
+          "n": 3,
+          "minimum": 32803554,
+          "median": 41528268,
+          "maximum": 50254888
+        }
+      },
+      "stack": {
+        "opened": 2,
+        "acquire_ns": {
+          "n": 2,
+          "minimum": 16831640,
+          "median": 20601740.5,
+          "maximum": 24371841
+        },
+        "ld_ns": {
+          "n": 2,
+          "minimum": 118311455,
+          "median": 133977152.0,
+          "maximum": 149642849
+        },
+        "plan_ns": {
+          "n": 2,
+          "minimum": 24395,
+          "median": 447185.0,
+          "maximum": 869975
+        },
+        "map_ns": {
+          "n": 2,
+          "minimum": 2225949,
+          "median": 2265000.0,
+          "maximum": 2304051
+        },
+        "used": {
+          "n": 2,
+          "minimum": 270372864,
+          "median": 270708736.0,
+          "maximum": 271044608
+        },
+        "heap": {
+          "n": 2,
+          "minimum": 4923400,
+          "median": 5029844.0,
+          "maximum": 5136288
+        }
+      }
+    },
+    "samples": 7,
+    "acquisition_errors": [],
+    "allocations": 9,
+    "unmaps": 9,
+    "vfs_heap_high_water": 243864,
+    "peak_used": 271044608,
+    "peak_heap": 5136288
+  },
+  "run.focus": {
+    "summary": {
+      "local": {
+        "opened": 2,
+        "acquire_ns": {
+          "n": 2,
+          "minimum": 11552004,
+          "median": 11838500.0,
+          "maximum": 12124996
+        }
+      },
+      "native": {
+        "opened": 3,
+        "acquire_ns": {
+          "n": 3,
+          "minimum": 13483541,
+          "median": 14445429,
+          "maximum": 22390878
+        }
+      },
+      "stack": {
+        "opened": 2,
+        "acquire_ns": {
+          "n": 2,
+          "minimum": 8240574,
+          "median": 12727497.5,
+          "maximum": 17214421
+        },
+        "ld_ns": {
+          "n": 2,
+          "minimum": 57976127,
+          "median": 73527556.0,
+          "maximum": 89078985
+        },
+        "plan_ns": {
+          "n": 2,
+          "minimum": 30325,
+          "median": 234167.5,
+          "maximum": 438010
+        },
+        "map_ns": {
+          "n": 2,
+          "minimum": 895815,
+          "median": 915240.0,
+          "maximum": 934665
+        },
+        "used": {
+          "n": 2,
+          "minimum": 268054528,
+          "median": 268124160.0,
+          "maximum": 268193792
+        },
+        "heap": {
+          "n": 2,
+          "minimum": 4915264,
+          "median": 4919332.0,
+          "maximum": 4923400
+        }
+      }
+    },
+    "samples": 4,
+    "acquisition_errors": [],
+    "allocations": 9,
+    "unmaps": 9,
+    "vfs_heap_high_water": 244200,
+    "peak_used": 268193792,
+    "peak_heap": 4923400
+  }
+}

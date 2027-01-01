@@ -1,0 +1,275 @@
+{
+  "milestone": "HELIOS-STACK-01",
+  "overall": "PARTIAL",
+  "candidate": {
+    "version": "0.3.12458-alpha.3",
+    "revision": "bd41b05d8d6d87366097a8fa884f23f20cdf1784",
+    "dirty": false,
+    "profile": "alpha-ssh",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "7f97f15dd0c5178984472b1d99d866cf03b45ddb76cb6b218e0e7a3a4a409623",
+      "boot/sunlight-resources.bin": "815f07bb25c960b5748cdf9420a67e2b7d9cb53de9d431da11a1e87bd9903172"
+    },
+    "home": "966353ea-2dde-4302-8dd8-046ffbbc8b2c",
+    "id": "4ae9c41f052f3d5d748bb5226959d8bf261644582563f75859d154c4cee7292f"
+  },
+  "generation": 17,
+  "installation": "8e5d2848-c29e-48b4-85e2-861406ec1b15",
+  "vm": "027e2ea7-2a55-44ae-a3a2-34141f9a19cc",
+  "baseline": {
+    "version": "0.3.12458-alpha.3",
+    "revision": "bc825f7f90d5f49fe608ba0efeab1377a6a10c1e",
+    "dirty": false,
+    "profile": "alpha-ssh",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "9df8c8dba44480187d6c622876f1038e3b199bf1ded90402087cf8472279cc86",
+      "boot/sunlight-resources.bin": "815f07bb25c960b5748cdf9420a67e2b7d9cb53de9d431da11a1e87bd9903172"
+    },
+    "home": "966353ea-2dde-4302-8dd8-046ffbbc8b2c",
+    "id": "6842950be2c4f9c94eecfcfec90b82797d497465183859e8b1be2d58687cae09"
+  },
+  "selected": "A",
+  "main_stack": {
+    "page_bytes": 4096,
+    "reserved_pages": 512,
+    "guard_pages": 2,
+    "minimum_seed_pages": 4,
+    "fixture_seed_pages": 4,
+    "peak_pages": {
+      "gnu_hello": 4,
+      "gnu_256": 65,
+      "gnu_1536": 386,
+      "native_256": 65,
+      "native_1536": 385
+    },
+    "logical_record_bytes": 96,
+    "per_process_peak_rss": null
+  },
+  "native_worker": {
+    "stack_pages": 512,
+    "tls_pages": 2,
+    "overlap_batch_eight_median_ms": 170
+  },
+  "hosted": {
+    "regression_passed": 410,
+    "ignored": 6,
+    "kernel_overlapping_passed": 261,
+    "windows_passed": 7,
+    "libc_thread_passed": 5,
+    "admission_passed": 12,
+    "ledger_passed": 1
+  },
+  "endurance": [
+    {
+      "boot": "run",
+      "ram_mib": 4096,
+      "variant": "native",
+      "seconds": 1577.212235,
+      "cycles": 140,
+      "nonthreaded_success": 574,
+      "batches_success": 139,
+      "batches_failed": 1,
+      "workers_reaped": 1119,
+      "joins_checked": 1112,
+      "peak_sampled": {
+        "used": 361664512,
+        "private": 169791488,
+        "heap": 5694984,
+        "tasks": 44
+      },
+      "before_heap": 5368768,
+      "after_heap": 5369280,
+      "snapshots_created_and_released": 1148,
+      "workload": "FAIL"
+    },
+    {
+      "boot": "one",
+      "ram_mib": 1024,
+      "variant": "overlap",
+      "seconds": 1248.743729,
+      "cycles": 120,
+      "nonthreaded_success": 492,
+      "batches_success": 120,
+      "batches_failed": 0,
+      "workers_reaped": 960,
+      "joins_checked": 960,
+      "peak_sampled": {
+        "used": 361459712,
+        "private": 169791488,
+        "heap": 5803176,
+        "tasks": 50
+      },
+      "before_heap": 5440448,
+      "after_heap": 5440960,
+      "snapshots_created_and_released": 984,
+      "workload": "PASS"
+    }
+  ],
+  "settled_both": {
+    "tasks": 41,
+    "fds": 117,
+    "used": 264052736,
+    "private": 73932800,
+    "page_tables": 1716224,
+    "heap_delta_unattributed": 512
+  },
+  "failures": [
+    "GNU threads pid 88 exited abnormally with 139",
+    "Native pid 1513 exited 3 at worker creation",
+    "Unintended graphical SSH tab backend startup failed",
+    "Generation 16 initial listener verification timed out and retry passed"
+  ],
+  "expected_capacity_refusals_640_mib": 2,
+  "guest_payload_hashes_verified": 44,
+  "admission": {
+    "process_stack": "PASS",
+    "demand_backing": "PASS",
+    "accounting": "PARTIAL",
+    "protection": "Preserved",
+    "native_thread_lifecycle": "PARTIAL",
+    "gnu_initial_stack": "PASS",
+    "linux_runtime_workers": "BLOCKED",
+    "geekbench_workers": "BLOCKED",
+    "settlement": "PARTIAL",
+    "runtime_dependency_identity": "PARTIAL",
+    "process_lifecycle": "BLOCKED",
+    "avx_ymm": "NOT_RUN",
+    "diagnostics": "BLOCKED",
+    "cpu_benchmark": "NOT_RUN",
+    "public_submission": "NOT_RUN",
+    "minix_04": "BLOCKED"
+  },
+  "geekbench": {
+    "version": "6.7.3",
+    "hashes_verified": 5,
+    "observed_peak_stack": "UNVERIFIED",
+    "executed": false
+  },
+  "qualification": {
+    "Existing stack architecture audit": {
+      "status": "PASS",
+      "scope": "Source and installed routes"
+    },
+    "Existing stack limits": {
+      "status": "PASS",
+      "scope": "Policy, ABI and historical limits distinguished"
+    },
+    "Worker stack requirements": {
+      "status": "PARTIAL",
+      "scope": "Static metadata and prior trace, consumption unverified"
+    },
+    "Selected stack architecture": {
+      "status": "PASS",
+      "scope": "A, shared mechanism and distinct runtime ownership"
+    },
+    "Reserved versus committed memory": {
+      "status": "PASS",
+      "scope": "Exact guest main-stack seed and new leaves"
+    },
+    "Existing guard protections": {
+      "status": "PASS",
+      "scope": "Alpha reservation preserved, ledger test, no new negative guest probes"
+    },
+    "Existing NX policy": {
+      "status": "PASS",
+      "scope": "Unchanged PTE and W^X checks, no executable-stack grant"
+    },
+    "Native process stack": {
+      "status": "PASS",
+      "scope": "Both recursive workloads, exit and reap"
+    },
+    "GNU initial process stack": {
+      "status": "PASS",
+      "scope": "PIE, static, tables, TLS and interpreter"
+    },
+    "Supported stack growth": {
+      "status": "PASS",
+      "scope": "Sparse demand inside existing window"
+    },
+    "Larger stack fixture": {
+      "status": "PASS",
+      "scope": "1536 KiB native and GNU"
+    },
+    "Native thread stack ownership": {
+      "status": "PASS",
+      "scope": "Distinct mappings and TLS, borrower reap, owner releases"
+    },
+    "Linux thread stack readiness": {
+      "status": "BLOCKED",
+      "scope": "glibc join failure and guard semantics"
+    },
+    "GNU pthread control": {
+      "status": "FAIL",
+      "scope": "Four workers exited, leader 139"
+    },
+    "Memory-constrained admission": {
+      "status": "PASS",
+      "scope": "Clean 640 MiB capacity refusals with recovery"
+    },
+    "Stack resource settlement": {
+      "status": "PARTIAL",
+      "scope": "Frames, reaps and snapshots balanced, 512 bytes unresolved"
+    },
+    "Repeated process lifecycle": {
+      "status": "PASS",
+      "scope": "Both non-threaded sequences with matched output and reap"
+    },
+    "Repeated thread lifecycle": {
+      "status": "FAIL",
+      "scope": "One fast-worker creation failure"
+    },
+    "Focused endurance": {
+      "status": "PARTIAL",
+      "scope": "4 GiB FAIL, 1 GiB overlap workload passed, heap delta open"
+    },
+    "Existing GNU PIE regression": {
+      "status": "PASS",
+      "scope": "Startup, alignment, TLS, shared, graph and reload"
+    },
+    "Worker-sized executable regression": {
+      "status": "PASS",
+      "scope": "4 and 1 GiB"
+    },
+    "Existing PE regression": {
+      "status": "PASS",
+      "scope": "25 loader and borrower exits"
+    },
+    "Graphical Terminal": {
+      "status": "PARTIAL",
+      "scope": "Native, musl, btop version, Prism and PTY teardown, no graphical GNU bundle"
+    },
+    "Qalculate": {
+      "status": "NOT_RUN",
+      "scope": "No qualified bundle in this installation known to the campaign"
+    },
+    "Additional native dynamic apps": {
+      "status": "NOT_RUN",
+      "scope": "No additional qualified input"
+    },
+    "Independent integrity verification": {
+      "status": "PASS",
+      "scope": "Offline image and FAT checks, hashes, cold boot, applications and S5"
+    },
+    "Geekbench worker stack readiness": {
+      "status": "BLOCKED",
+      "scope": "RWX, guards, runtime threads and unknown use"
+    },
+    "Native Geekbench diagnostics": {
+      "status": "BLOCKED",
+      "scope": "Technical and licensed deployment prerequisites"
+    },
+    "Native Geekbench CPU benchmark": {
+      "status": "NOT_RUN",
+      "scope": "Outside authorization"
+    },
+    "Public submission": {
+      "status": "NOT_RUN",
+      "scope": "No submission attempted"
+    }
+  },
+  "next": "HELIOS-STACK-01A",
+  "evidence": {
+    "manifest": "helios-stack-01-evidence/SHA256SUMS",
+    "sha256": "3efb67b2aa6644dc836e9d71dd8f4a54e354cc1f532744dd6375294e5dfcd498"
+  }
+}

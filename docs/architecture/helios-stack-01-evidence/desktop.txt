@@ -1,0 +1,69 @@
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[SESSION-FOUNDATION] SERVICE_READY PASS
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=1
+[SCHED] process_mark_finished pid=44 name='sshl' reason=exit code=0
+[SCHED] process_reaped pid=44 name='sshl' user_frames=413 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=1
+[SCHED] process_mark_finished pid=45 name='sshl' reason=exit code=0
+[SCHED] process_reaped pid=45 name='sshl' user_frames=415 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[SESSION-FOUNDATION] SHELL_STARTED PASS
+[SESSION-FOUNDATION] SESSION_CREATED PASS
+[SESSION-FOUNDATION] SHELL_READY PASS
+[SESSION] switched to F2 GraphicalDesktop
+[DEV-APP] /bin/sunlight-terminal pid=74 sha256=599e2ddc51b105764bba25c806dd064f967a811eb86520dd1c67975a8f42ddd4
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=1 live=1008152
+[SCHED] process_mark_finished pid=76 name='cpufeat' reason=exit code=0
+[SCHED] process_reaped pid=76 name='cpufeat' user_frames=7 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SCHED] process_mark_finished pid=77 name='hello-linux' reason=exit code=0
+[SCHED] process_reaped pid=77 name='hello-linux' user_frames=113 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] process_mark_finished pid=78 name='btop' reason=exit code=0
+[SCHED] process_reaped pid=78 name='btop' user_frames=700 page_tables=13 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] backend startup failed
+[SUNTERM02] ssh opened=10ms tabs=2 live=1024138
+[SUNTERM02] closed tabs=1 live=1024036
+[DEV-APP] /usr/bin/sunlight-terminal pid=79 sha256=599e2ddc51b105764bba25c806dd064f967a811eb86520dd1c67975a8f42ddd4
+[SUNTERM02] prism opened=100ms tabs=2 live=2031212
+[SCHED] process_mark_finished pid=79 name='sunlight-terminal' reason=exit code=0
+[SCHED] process_reaped pid=79 name='sunlight-terminal' user_frames=5127 page_tables=19 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=1 live=1024036
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=1
+[SCHED] process_mark_finished pid=75 name='sshl129' reason=exit code=0
+[SCHED] process_reaped pid=75 name='sshl129' user_frames=423 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[SUNTERM02] closed tabs=0 live=3136
+[APP_LIFECYCLE] app_window_detached pid=74 win_id=3 remaining=0
+[SCHED] process_mark_finished pid=74 name='sunlight-terminal' reason=exit code=0
+[SCHED] process_reaped pid=74 name='sunlight-terminal' user_frames=5133 page_tables=19 swap_blocks=0 ipc_cleared=0
+[SHUTDOWN] acpi_button at_ms=212610
+[SHUTDOWN] host_received at_ms=212610
+[SHUTDOWN] session_drain_begin at_ms=212610
+[SHUTDOWN] application_close at_ms=212610 owners=[]
+[SHUTDOWN] applications_settled at_ms=212610
+[SHUTDOWN] session_logout_requested at_ms=212630
+[SESSION-FOUNDATION] LOGOUT PASS
+[SHUTDOWN] session_settled at_ms=212730
+[SHUTDOWN] kernel_entry at_ms=212730
+[VFS-SHUTDOWN] before descriptions=0 refs=0
+[VFS-SHUTDOWN] before parent=2 status=Active committed=Some(2) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0
+[SHUTDOWN] storage_dispatch at_ms=212730
+[VFS-SHUTDOWN] synchronized lease=1
+[VFS-SHUTDOWN] released lease=1
+[VFS-SHUTDOWN] synchronized lease=2
+[VFS-SHUTDOWN] released lease=2
+[VFS-SHUTDOWN] service settlement complete
+[SHUTDOWN] kernel_entry at_ms=212740
+[SHUTDOWN] storage_reply at_ms=212740 errno=0
+[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-S5 parent=2 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+[SHUTDOWN] acpi_s5 at_ms=212740

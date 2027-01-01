@@ -1,0 +1,7 @@
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_libc-0d04d84eb09ad41d)
+test thread::tests::admission_error_is_recoverable_and_never_a_tid ... ok
+test mman::tests::thread_storage_keeps_boundaries_and_rejects_fixed_address_combinations ... ok
+test thread::tests::rejects_invalid_stack_sizes_before_mapping ... ok
+test tls::tests::tcb_preserves_native_std_and_pthread_offsets ... ok
+test errno::hosted_errno_is_thread_local ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 157 filtered out; finished in 0.00s

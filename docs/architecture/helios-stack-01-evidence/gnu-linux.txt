@@ -1,0 +1,44 @@
+./GnuLarge.sunapp/Program/bigshared elapsed_ns=1001927 maxrss_KiB=2080 wait_status=0
+GNU startup OK
+./GnuLarge.sunapp/Program/five elapsed_ns=809624 maxrss_KiB=1968 wait_status=0
+GNU startup OK
+./GnuLarge.sunapp/Program/large elapsed_ns=959151 maxrss_KiB=1960 wait_status=0
+GNU startup OK
+./GnuLarge.sunapp/Program/medium elapsed_ns=797733 maxrss_KiB=1976 wait_status=0
+GNU startup OK
+./GnuLarge.sunapp/Program/worker elapsed_ns=758686 maxrss_KiB=1844 wait_status=0
+GNU startup OK
+./GnuStart.sunapp/Program/aligned elapsed_ns=813143 maxrss_KiB=1536 wait_status=0
+GNU startup OK
+./GnuStart.sunapp/Program/args elapsed_ns=777655 maxrss_KiB=1560 wait_status=0
+GNU startup OK
+./GnuStart.sunapp/Program/bss elapsed_ns=6376297 maxrss_KiB=1556 wait_status=0
+GNU startup OK
+./GnuStart.sunapp/Program/entry elapsed_ns=591910 maxrss_KiB=520 wait_status=0
+GNU startup OK
+./GnuStart.sunapp/Program/hello elapsed_ns=841697 maxrss_KiB=1556 wait_status=0
+GNU startup OK
+./GnuStart.sunapp/Program/shared elapsed_ns=897897 maxrss_KiB=1448 wait_status=0
+GNU startup OK
+./GnuStart.sunapp/Program/static elapsed_ns=487614 maxrss_KiB=712 wait_status=0
+GNU startup OK
+./GnuStart.sunapp/Program/tls elapsed_ns=864129 maxrss_KiB=1528 wait_status=0
+GNU startup OK
+./data4400000 elapsed_ns=860503 maxrss_KiB=1788 wait_status=0
+GNU startup OK
+./data4431872 elapsed_ns=741092 maxrss_KiB=1884 wait_status=0
+GNU startup OK
+./data91629552 elapsed_ns=778581 maxrss_KiB=1764 wait_status=0
+GNU startup OK
+./graph elapsed_ns=1102492 maxrss_KiB=1908 wait_status=0
+/home/ehsantor/Projects/sunlightos-kernel/target/gnu01/GnuGraph.sunapp/Program
+GNU graph OK
+GNU reload OK
+./graph elapsed_ns=1101861 maxrss_KiB=1860 wait_status=0
+/home/ehsantor/Projects/sunlightos-kernel/target/gnu01/GnuGraph.sunapp/Program
+GNU graph OK
+GNU reload OK
+./graph elapsed_ns=975029 maxrss_KiB=1904 wait_status=0
+/home/ehsantor/Projects/sunlightos-kernel/target/gnu01/GnuGraph.sunapp/Program
+GNU graph OK
+GNU reload OK

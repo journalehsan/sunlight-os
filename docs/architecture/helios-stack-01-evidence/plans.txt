@@ -1,0 +1,6 @@
+SegmentPlan=56 bytes
+/home/ehsantor/Projects/sunlightos-kernel/target/stack01/Stack.sunapp/Program/stack role=GNU size=16160 cap_ok=true result=Ok(()) count=4 mapped=20480 span=Some(20480)
+/home/ehsantor/Projects/sunlightos-kernel/target/stack01/Stack.sunapp/Program/threads role=GNU size=16296 cap_ok=true result=Ok(()) count=4 mapped=20480 span=Some(20480)
+/tmp/gb00/Geekbench-6.7.3-Linux/geekbench6 role=GNU size=3484424 cap_ok=true result=Ok(()) count=2 mapped=4997120 span=Some(7094272)
+/tmp/gb00/Geekbench-6.7.3-Linux/geekbench_avx2 role=GNU size=91629552 cap_ok=true result=Ok(()) count=2 mapped=79306752 span=Some(81403904)
+/tmp/gb00/Geekbench-6.7.3-Linux/geekbench_x86_64 role=GNU size=83836672 cap_ok=true result=Ok(()) count=2 mapped=72585216 span=Some(74682368)
