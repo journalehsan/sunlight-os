@@ -1,0 +1,101 @@
+{
+  "milestone": "PRISM-PROCESS-01A",
+  "overall": "BLOCKED",
+  "scope": "Native results apply only to generation 6. Candidate staged, deployment rejected by automatic approval review.",
+  "gates": {
+    "PRISM-PROCESS-01 baseline preservation": "PARTIAL",
+    "Same isolated DevVM reuse": "PASS",
+    "Trusted launcher separation": "PARTIAL",
+    "Verified application identity": "PARTIAL",
+    "Native managed-process admission": "BLOCKED",
+    "Runtime authority separation": "PARTIAL",
+    "Application-private persistent storage": "PARTIAL",
+    "Application-private temporary storage": "PARTIAL",
+    "Immutable bundle preservation": "PARTIAL",
+    "Native filesystem authorization": "PARTIAL",
+    "Independent application state": "BLOCKED",
+    "Registry application identity": "PARTIAL",
+    "Registry authorization": "PARTIAL",
+    "Registry typed values": "PARTIAL",
+    "Registry private persistence": "BLOCKED",
+    "Approved native registry mappings": "BLOCKED",
+    "Console broker integration": "PARTIAL",
+    "Standard input": "NOT_RUN",
+    "Standard output": "NOT_RUN",
+    "Standard error": "NOT_RUN",
+    "Exit-code propagation": "PARTIAL",
+    "Console session cleanup": "NOT_RUN",
+    "Concurrent application admission": "NOT_RUN",
+    "Concurrent application completion": "NOT_RUN",
+    "Process and thread lifecycle settlement": "PARTIAL",
+    "Descriptor settlement": "PARTIAL",
+    "Original Windows exit-42 fixture": "PASS",
+    "Original 7-Zip executable integrity": "PASS",
+    "Original 7-Zip admission readiness": "BLOCKED",
+    "Native cold reboot verification": "NOT_RUN",
+    "Performance measurement": "PARTIAL",
+    "Repeated launch qualification": "NOT_RUN",
+    "Endurance": "NOT_RUN",
+    "GNU stack and pthread regression": "NOT_RUN",
+    "Allocator regression preservation": "PARTIAL",
+    "Native and compatibility runtime regression": "PARTIAL",
+    "Protected development VM preservation": "PASS"
+  },
+  "guest": {
+    "directory": "vm-prism-core-02",
+    "installation": "64c38e6b-9429-455a-b2a9-a9c4feffedfe",
+    "uuid": "e96cff74-f1ea-41d1-9ac5-668b1fa24e4e",
+    "generation": 6,
+    "stopped": true,
+    "uid": 1000,
+    "installed_revision": "6054caaa7e61fd97b5a85ca8cf7e4928d90d4c68",
+    "installed_id": "620275639d751983fd935fa1cb69b047933cd5074e439895957c905211ce0c28",
+    "kernel_sha256": "76ad991611d22b801b5c7097cb2332d2f7156389f08a8a48af074c34fe225522",
+    "resources_sha256": "b35d8c3042c510a3ce844b741663ef7154f29ba94f3d48437524667cb8e6b4fe",
+    "protected_disk_and_state_inode_mtime_unchanged": [[46644713,1798666699],[46644714,1798666703]]
+  },
+  "baseline": {
+    "checkout": "edc7c4d66",
+    "fixture_hashes_verified_against": "PRISM-PROCESS-01-results.json#fixtures",
+    "admitted": 2, "sealed": 2, "completed": 2, "reaped": 2,
+    "exit": [41,43], "legacy_exit": 42,
+    "admission_ns": [39414856,27424301],
+    "startup_ns": [35255328,37145776],
+    "initial_mapped_bytes": 73728, "seal_mapped_bytes": 1126400,
+    "open_at_reap": [0,0],
+    "tasks": [41,41], "fds": [117,117], "private_bytes": [72937472,72937472],
+    "heap_bytes": [4817736,4891184]
+  },
+  "candidate": {
+    "revision": "5579b47c9656b8a9f065008a503f11287192efc7",
+    "id": "e16fc4862ca86b7ba0d39d0ac2f5b2e5791e08a0b10726f93bf1aa316fbcb1f6",
+    "kernel_sha256": "867b6dfeaf538bd9abf6f33cbf6704837f166a2ab587150724523c8720e48be0",
+    "resources_sha256": "b35d8c3042c510a3ce844b741663ef7154f29ba94f3d48437524667cb8e6b4fe",
+    "installed_generation": null,
+    "launches": 0,
+    "endurance_seconds": 0,
+    "peak_rss": null,
+    "loader_sha256": "58d9558460d0ac726d15efb0d6fe8b479434c2faecfa609c7f016b3ba355beef",
+    "managed51": {
+      "manifest": "4025439f9986508d7c794bfe22808d8a563d8bd8df3c540ddf62beafa95f7e63",
+      "pe": "3f4e785c8141b9b135de1ff1c5990710fea54d4fd63a57a890fc376eaf2fac69"
+    },
+    "managed53": {
+      "manifest": "6f15619801519e19daf3f324b580851fb0dae700ba7e65238e49858fa33b3248",
+      "pe": "25914a35581135980668eab3b9f7717b7b4fa2d86856756358490b6ce7ecd819"
+    }
+  },
+  "seven_zip": {
+    "id": "org.7-zip.7za", "version": "26.07",
+    "pe": "b23235958aa072e60e5d380c0f5bd695541dd9f22b822f7b4d33d4b290ba19cd",
+    "manifest": "5a109973594fa655c059538c5e6c5e8511019622993d4718b6933422db4a1272",
+    "loader": "1dc7a37a0f2a0c6cbde5b68edb4253c9bf070d81425ff41899d6efe7f5f3c265",
+    "imports": 145, "resolved": 15, "bound": 0, "dir64": 2387, "launches": 0
+  },
+  "host_passed": {
+    "prism": 25, "console": 2, "libc": 175, "state": 6, "kv": 28,
+    "terminal_tty_chronos": 400, "linux": 37, "kernel_mm2a": 261,
+    "sessiond": 27, "uac": 30, "vfs": 118, "vfs_registration": 170, "managed_profile": 1
+  },
+  "evidence": ["PRISM-PROCESS-01A-gen6.log"]
+}

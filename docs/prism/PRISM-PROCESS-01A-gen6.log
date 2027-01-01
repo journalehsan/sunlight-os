@@ -1,0 +1,22 @@
+[DEV-RESOURCES] ticks=2042 fds=117 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=2042 used=262995968 private=72937472 shared=16384 pt=1708032 fs=0 graphics=0 tasks=41 users=41 heap=4817736 reusable=11959480 ramfs=0 unknown=0
+[COMPUTE] pid=46 admission_ns=39414856 initial=Some(73728)
+[COMPUTE] pid=46 vm=106 uid=1000 tty=Some(129)/2 slot=0 package=[262ecbfd22c43bb1, a3631f7b5c119346, 1cf623ee9b022929, c1b240a5f8d522ad] startup_ns=35255328 resident=Some(1126400)
+[SCHED] process_mark_finished pid=46 name='windows-loader' reason=exit code=41
+[COMPUTE] pid=46 vm=106 status=41 final=Some(1126400)
+[DEV-REAP] pid=46 idx=41 slots=42 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=46 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+[COMPUTE] pid=49 admission_ns=27424301 initial=Some(73728)
+[COMPUTE] pid=49 vm=112 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=37145776 resident=Some(1126400)
+[SCHED] process_mark_finished pid=49 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=49 vm=112 status=43 final=Some(1126400)
+[DEV-REAP] pid=49 idx=42 slots=43 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=49 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+[SCHED] process_mark_finished pid=52 name='windows-loader' reason=exit code=42
+[DEV-REAP] pid=52 idx=42 slots=43 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=52 name='windows-loader' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_mark_finished pid=51 name='windows-loader' reason=exit code=42
+[DEV-REAP] pid=51 idx=41 slots=43 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=51 name='windows-loader' user_frames=13 page_tables=8 swap_blocks=0 ipc_cleared=0
+[DEV-RESOURCES] ticks=4943 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=4943 used=262995968 private=72937472 shared=16384 pt=1708032 fs=0 graphics=0 tasks=41 users=41 heap=4891184 reusable=11886032 ramfs=0 unknown=0
