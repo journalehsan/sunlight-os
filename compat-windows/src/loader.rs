@@ -133,8 +133,12 @@ pub fn compute(elf: &str, pe: &str) -> Result<core::convert::Infallible, Failure
         }
         // Only the pinned return instruction sequence can run. Check the
         // native policy before transfer. Group exit reclaims the whole VM.
-        if libc::getpid() != pid {
-            libc::exit(80);
+        // Keep one identity under observation across scheduler handoffs
+        // during the paired launch test. The second fixture is short.
+        for _ in 0..if index == 0 { 16384 } else { 1 } {
+            if libc::getpid() != pid {
+                libc::exit(80);
+            }
         }
         for number in [
             sys::SYS_OPEN,

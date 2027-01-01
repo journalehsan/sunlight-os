@@ -5610,6 +5610,19 @@ fn executable_bytes(
 /// rdx = stdout fd, r10 = stdin fd, r8 = stderr fd (u64::MAX keeps TTY default)
 /// Returns the child pid, or -1 on error.
 fn sys_spawn(frame: &mut SyscallFrame) -> u64 {
+    // Consume an acquisition backoff before re-reading any caller memory.
+    // Interrupted waits fail closed. No VFS receipt survives the delay.
+    #[cfg(feature = "vfs_c2e_candidate")]
+    if option_env!("SUNLIGHT_COMPUTE_PATHS").is_some() {
+        let mut scheduler = sched::SCHEDULER.lock();
+        if scheduler.current_process().computation_retries != 0
+            && scheduler.current_process().sleep_wait.is_some()
+            && scheduler.sleep_monotonic(0, 1) != Some(0)
+        {
+            scheduler.current_process_mut().computation_retries = 0;
+            return u64::MAX;
+        }
+    }
     let runas = frame.r9 == ::sunlight_ipc::runas::SPAWN_EXTENSION;
     #[cfg(not(feature = "native_runas"))]
     if runas {

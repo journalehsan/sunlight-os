@@ -100,19 +100,25 @@ impl Acquisition {
             return Some(Ok(None));
         }
         // A second measured launch can arrive while the first still owns
-        // the sole staging window. Yield before acquiring anything. Replay
+        // the sole staging window. Sleep before acquiring anything. Replay
         // recaptures every argument and repeats admission from scratch.
         if !replay && self.spawn && crate::process::computation::slot(&path).is_some() {
             let retries = &mut sched.current_process_mut().computation_retries;
             if pending.is_some() || executable::BufferSlot::occupied() {
-                let Some(next) = retries.checked_add(1) else {
+                if *retries >= 25 {
                     *retries = 0;
                     return Some(Err(()));
-                };
-                *retries = next;
+                }
+                *retries += 1;
                 drop(pending);
+                if sched.sleep_monotonic(10_000_000, 1).is_some() {
+                    sched.current_process_mut().computation_retries = 0;
+                    return Some(Err(()));
+                }
+                sched::request_park_after_sysret();
                 drop(sched);
-                super::process_yield();
+                #[cfg(feature = "time_hr_oneshot")]
+                super::super::clock_event::notify();
                 return Some(Ok(None));
             }
             *retries = 0;
