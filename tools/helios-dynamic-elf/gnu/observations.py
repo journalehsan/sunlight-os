@@ -90,5 +90,102 @@ def observations(path):
                 peak_heap=max((s["heap"] for s in samples), default=None))
 
 
+# Stack observations use PID, including for the native loader's borrowers.
+# Match events within one boot. A repeated PID invalidates this correlation.
+def stacks(path):
+    from collections import Counter, defaultdict
+
+    rows = {}
+    growth = Counter()
+    releases = defaultdict(Counter)
+    exits = {}
+    descriptors = {}
+    groups = defaultdict(Counter)
+    samples = []
+    errors = []
+    for line in Path(path).read_text().splitlines():
+        fields = {k: int(v) for k, v in re.findall(r"(\w+)=(\d+)\b", line)}
+        pid = fields.get("pid")
+        if line.startswith("[DEV-STACK]"):
+            if "seed_pages" in fields:
+                if pid in rows:
+                    errors.append(line)
+                rows[pid] = fields
+            else:
+                growth[pid] += fields["committed_pages"]
+        elif line.startswith("[DEV-THREAD-MAP]"):
+            if "ok=true" not in line:
+                errors.append(line)
+            releases[pid][(fields["bytes"], fields["freed_pages"])] += 1
+        elif line.startswith("[DEV-REAP]"):
+            descriptors[pid] = fields["open"]
+        elif "process_mark_finished" in line:
+            exits[pid] = fields.get("code") if "reason=exit" in line else None
+        elif "process_reaped" in line:
+            name = line.split("name='", 1)[1].split("'")[0]
+            seed = rows.get(pid, {}).get("seed_pages")
+            pages = seed + growth[pid] if seed is not None else None
+            key = (exits.get(pid), descriptors.get(pid), seed, growth[pid], pages,
+                   fields["user_frames"], fields["page_tables"],
+                   tuple(sorted(releases[pid].items())))
+            groups[name][key] += 1
+        elif line.startswith("[DEV-MEM]"):
+            samples.append(fields)
+    result = {}
+    for name, counts in sorted(groups.items()):
+        result[name] = [
+            dict(count=count, exit=status, open_at_reap=fds, seed=seed, growth=extra,
+                 committed=pages, reaped_frames=frames, tables=pts,
+                 unmaps=[dict(bytes=size, freed_pages=freed, count=n)
+                         for (size, freed), n in unmaps])
+            for (status, fds, seed, extra, pages, frames, pts, unmaps), count in counts.items()
+        ]
+    return dict(by_name=result, errors=errors, samples=len(samples),
+                peaks={k: max(row[k] for row in samples)
+                       for k in ("used", "private", "heap", "tasks")} if samples else {})
+
+
+def shell_runs(path):
+    """Correlate script(1) byte counts with foreground shell markers."""
+    from bisect import bisect_left
+    from collections import Counter
+
+    path = Path(path)
+    body = path.read_bytes().split(b"\n", 1)[1]
+    ends = []
+    times = []
+    offset = 0
+    elapsed = 0.0
+    for line in path.with_suffix(".time").read_text().splitlines():
+        delay, size = line.split()
+        offset += int(size)
+        elapsed += float(delay)
+        ends.append(offset)
+        times.append(elapsed)
+    body = body[:offset]
+    start = b"\x1b]9001;app_start;sh\x07"
+    stop = b"\x1b]9001;app_done\x07"
+    runs = []
+    for match in re.finditer(re.escape(start), body):
+        end = body.find(stop, match.end())
+        if end < 0:
+            raise ValueError(f"{path}: missing foreground completion")
+        command = body[:match.start()].rsplit(b"sh -c ", 1)[-1].split(b"\r", 1)[0]
+        lines = body[match.end():end].decode().splitlines()
+        first = times[bisect_left(ends, match.end())]
+        last = times[bisect_left(ends, end + len(stop))]
+        runs.append(dict(command=command.decode(), elapsed_s=round(last - first, 6),
+                         output=Counter(line for line in lines if line)))
+    return runs
+
+
 if __name__ == "__main__":
-    print(json.dumps({Path(p).name: observations(p) for p in sys.argv[1:]}, indent=2))
+    paths = sys.argv[1:]
+    report = observations
+    if paths[:1] == ["--stacks"]:
+        report = stacks
+        paths = paths[1:]
+    elif paths[:1] == ["--shell"]:
+        report = shell_runs
+        paths = paths[1:]
+    print(json.dumps({Path(p).name: report(p) for p in paths}, indent=2))
