@@ -145,7 +145,7 @@ def stacks(path):
                        for k in ("used", "private", "heap", "tasks")} if samples else {})
 
 
-def shell_runs(path):
+def shell_runs(path, allow_incomplete=False):
     """Correlate script(1) byte counts with foreground shell markers."""
     from bisect import bisect_left
     from collections import Counter
@@ -168,14 +168,19 @@ def shell_runs(path):
     runs = []
     for match in re.finditer(re.escape(start), body):
         end = body.find(stop, match.end())
-        if end < 0:
+        incomplete = end < 0
+        if incomplete and not allow_incomplete:
             raise ValueError(f"{path}: missing foreground completion")
+        if incomplete:
+            end = len(body)
         command = body[:match.start()].rsplit(b"sh -c ", 1)[-1].split(b"\r", 1)[0]
         lines = body[match.end():end].decode().splitlines()
         first = times[bisect_left(ends, match.end())]
-        last = times[bisect_left(ends, end + len(stop))]
-        runs.append(dict(command=command.decode(), elapsed_s=round(last - first, 6),
+        elapsed = None if incomplete else round(times[bisect_left(ends, end + len(stop))] - first, 6)
+        runs.append(dict(command=command.decode(), elapsed_s=elapsed,
                          output=Counter(line for line in lines if line)))
+        if incomplete:
+            runs[-1]["incomplete"] = True
     return runs
 
 
@@ -232,12 +237,14 @@ def lifecycle(path):
                             for k in ("used", "private", "heap", "tasks")} if samples else {})
 
 
-def batch_times(path):
+def batch_times(path, allow_incomplete=False):
     """Group successful timed batches by guest executable and worker count."""
     from collections import defaultdict
 
     values = defaultdict(list)
-    for run in shell_runs(path):
+    for run in shell_runs(path, allow_incomplete):
+        if run.get("incomplete"):
+            continue
         programs = re.findall(r"\./(syncgnu|syncnat)\b", run["command"])
         if len(set(programs)) != 1:
             continue
@@ -268,5 +275,9 @@ if __name__ == "__main__":
         paths = paths[1:]
     elif paths[:1] == ["--shell"]:
         report = shell_runs
+        paths = paths[1:]
+    if report in (shell_runs, batch_times) and paths[:1] == ["--allow-incomplete"]:
+        from functools import partial
+        report = partial(report, allow_incomplete=True)
         paths = paths[1:]
     print(json.dumps({Path(p).name: report(p) for p in paths}, indent=2))
