@@ -1,0 +1,4 @@
+{"QMP": {"version": {"qemu": {"micro": 0, "minor": 2, "major": 11}, "package": ""}, "capabilities": ["oob"]}}
+{"return": {}}
+{"timestamp": {"seconds": 1798775092, "microseconds": 815169}, "event": "POWERDOWN"}
+{"return": {}}

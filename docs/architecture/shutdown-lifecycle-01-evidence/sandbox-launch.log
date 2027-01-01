@@ -1,0 +1,1 @@
+qemu-system-x86_64: -qmp unix:qmp.sock,server=on,wait=off: Failed to bind socket to qmp.sock: Operation not permitted

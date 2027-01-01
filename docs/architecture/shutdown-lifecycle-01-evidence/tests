@@ -1,0 +1,32 @@
+export CARGO_NET_OFFLINE=true
+set -eu
+export MINIX_FIXTURES="$PWD/target/minix.5I5QbxPD"
+t=target/shutdown01
+host=x86_64-unknown-linux-gnu
+bash tools/minix/rw.sh >$t/core 2>&1
+set -eu
+export MINIX_FIXTURES="$PWD/target/minix.5I5QbxPD"
+t=target/shutdown01
+host=x86_64-unknown-linux-gnu
+python3 -m unittest discover -s tools/minix -v >$t/diag 2>&1
+cargo test --manifest-path tools/tests/fd-description/Cargo.toml --offline --target $host >$t/fd 2>&1
+python3 tools/test_vfs_registration_host.py >$t/reg 2>&1
+cargo test --offline --target $host -p sunlight-block -p sunlight-compat-linux -p sunlight-fat -p sunlight-virtio --lib >$t/drivers 2>&1
+for i in 0 1; do
+SUNLIGHT_MINIX_RW=1 SUNLIGHT_STORAGE_TRACE=$i cargo test --offline --target $host --release -p sunlight-ipc --test storage_trace >$t/trace$i 2>&1
+done
+cargo test --locked --offline --target $host -p sunlight-uac --lib >$t/uac 2>&1
+cargo test --locked --offline --target $host -p sunlight-kernel --lib capability:: -- --test-threads=1 >$t/caps 2>&1
+cargo test --locked --offline --target $host -p sunlightd --lib >$t/sunlightd 2>&1
+cargo test --locked --offline --target $host -p sunlight-kernel --lib persistent_boot_mount -- --test-threads=1 >$t/bootmount 2>&1
+cargo test --locked --offline --target $host -p sunlight-kernel --lib timekeeping -- --test-threads=1 >$t/timekeeping 2>&1
+rustc --edition=2021 --test tools/timekeeping-proof.rs -o "$t/clock"
+"$t/clock" --test-threads=1 > "$t/clock.log"
+cargo test --locked --offline --target $host -p sunlight-powerd --lib
+# Run the mm2a_host executable reported by the bootmount invocation.
+target/x86_64-unknown-linux-gnu/debug/deps/sunlight_kernel_mm2a-90ab3ddeb0e00156 power_request --test-threads=1
+cargo test --locked --offline --target $host -p sunlight-sessiond --lib
+cargo test --locked --offline --target $host -p sunlight-display --features sunlight-ui/app --bin sunlight-display
+cargo test --locked --offline --target $host -p sunlight-edit --bin sunlight-edit
+cargo test --locked --offline --target $host -p sunlight-ipc --lib supervision
+cargo test --locked --offline --target $host -p sunlight-terminal --bin sunlight-terminal --features font-pilot

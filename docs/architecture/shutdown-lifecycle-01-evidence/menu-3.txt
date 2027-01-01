@@ -1,0 +1,53 @@
+[BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+[DEV-BUILD] 0.3.12458-alpha.3 83a18da651a3e750b2ab428f8619de70c528c9655e42062a612b723e7707daac profile=alpha-minix
+[DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+[SCHED] process_reaped pid=5 name='storagectl' user_frames=46 page_tables=8 swap_blocks=0 ipc_cleared=0
+[FSTAB] boot apply complete
+[SCHED] process_reaped pid=10 name='sunlight-swapd' user_frames=7 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SESSION-FOUNDATION] SERVICE_READY PASS
+[SCHED] process_reaped pid=43 name='storagectl' user_frames=46 page_tables=8 swap_blocks=0 ipc_cleared=0
+[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+[SCHED] process_reaped pid=44 name='storagectl' user_frames=46 page_tables=8 swap_blocks=0 ipc_cleared=0
+[TTY]  cmd: storagectl minix 4 check -> [MINIX] begin mount=9223372041149823123 source=4\n[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644\n[MINIX] result=Ok(())\n
+[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[SCHED] process_reaped pid=45 name='storagectl' user_frames=46 page_tables=8 swap_blocks=0 ipc_cleared=0
+[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[SCHED] process_reaped pid=46 name='storagectl' user_frames=46 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=42 name='sshl' user_frames=413 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SESSION-FOUNDATION] SHELL_STARTED PASS
+[SESSION-FOUNDATION] SESSION_CREATED PASS
+[SESSION-FOUNDATION] SHELL_READY PASS
+launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=27330 pid=47
+launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=27350 pid=47
+[VORTEX] start menu: shutdown requested
+[VFS-ACCT] file=6 heap=194258->194098 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215463
+[SHUTDOWN] guest_requested at_ms=35430 reboot=false
+[VFS-ACCT] file=6 heap=194258->194098 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215463
+[SHUTDOWN] guest_received at_ms=35890
+[SHUTDOWN] session_drain_begin at_ms=35890
+[SHUTDOWN] application_close at_ms=35900 owners=[]
+[SHUTDOWN] applications_settled at_ms=35910
+[SCHED] process_reaped pid=48 name='wayland' user_frames=2081 page_tables=13 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=50 name='sunlight-pulse' user_frames=79 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SHUTDOWN] session_logout_requested at_ms=35920
+[SCHED] process_reaped pid=49 name='sunlight-vortex-shell' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=47 name='sunlight-vortex-shell' user_frames=7535 page_tables=25 swap_blocks=0 ipc_cleared=0
+[VFS-ACCT] ipc=19 heap=194098->194059 names=283 sessions=0/96 files=0/0 mounts=2 budget=3221215463
+[SESSION-FOUNDATION] LOGOUT PASS
+[SHUTDOWN] session_settled at_ms=36020
+[SHUTDOWN] kernel_entry at_ms=36020
+[VFS-SHUTDOWN] before descriptions=0 refs=0
+[VFS-SHUTDOWN] before parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[SHUTDOWN] storage_dispatch at_ms=36020
+[VFS-SHUTDOWN] service settlement complete
+[VFS-ACCT] storage=0 heap=194059->194059 names=283 sessions=0/96 files=0/0 mounts=2 budget=3221215463
+[SHUTDOWN] kernel_entry at_ms=36020
+[SHUTDOWN] storage_reply at_ms=36020 errno=0
+[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+[SHUTDOWN] acpi_s5 at_ms=36020

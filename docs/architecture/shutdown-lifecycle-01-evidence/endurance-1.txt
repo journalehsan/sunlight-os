@@ -1,0 +1,51 @@
+[BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+[DEV-BUILD] 0.3.12458-alpha.3 83a18da651a3e750b2ab428f8619de70c528c9655e42062a612b723e7707daac profile=alpha-minix
+[DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+[FSTAB] boot apply complete
+[SCHED] process_reaped pid=10 name='sunlight-swapd' user_frames=7 page_tables=8 swap_blocks=0 ipc_cleared=0
+[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+[TTY]  cmd: storagectl minix 4 contract -> [MINIX] begin mount=9223372041149823123 source=4\n[MINIX] begin mount=9223372041149823123 source=4\n[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102\n[MINIX] result=Ok(())\n[MINIX] writer=0
+launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=931200 pid=418
+launch[1] source=shortcut Run phase=window_visible_on_screen timestamp_ms=932050 delta=280ms pid=422
+launch[933730] source=runner Sunlight Files phase=window_visible_on_screen timestamp_ms=934720 delta=990ms pid=424
+launch[2] source=shortcut Run phase=window_visible_on_screen timestamp_ms=935940 delta=300ms pid=426
+[PTY] create
+[PTY-SHELL] welcome+prompt written to PTY master_out
+launch[936880] source=runner Sunlight Terminal phase=window_visible_on_screen timestamp_ms=937500 delta=620ms pid=428
+[PTY] create
+[PTY-SHELL] welcome+prompt written to PTY master_out
+[PTY] destroy
+[PTY] destroy
+launch[3] source=shortcut Run phase=window_visible_on_screen timestamp_ms=941150 delta=300ms pid=431
+launch[945770] source=runner Melody Mina phase=window_visible_on_screen timestamp_ms=948260 delta=2490ms pid=433
+[AUDIOD] dma-progress frames=24917 lpib=341
+[SHUTDOWN] acpi_button at_ms=949380
+[SHUTDOWN] host_received at_ms=949380
+[SHUTDOWN] session_drain_begin at_ms=949380
+[SHUTDOWN] application_close at_ms=949490 owners=[433]
+[MEDIA][playback] submitted_frames=48128 consumed_frames=39271 buffered_frames=8857 buffer_ms=184 write_frames=1024 underruns=0 position_ms=818
+[SHUTDOWN] display_drain_error at_ms=949850 intent=1 cause=deadline
+[SHUTDOWN] drain_poll_deadline at_ms=949850
+[SHUTDOWN] display_drain_error at_ms=950200 intent=1 cause=deadline
+[SHUTDOWN] drain_poll_deadline at_ms=950200
+[SHUTDOWN] applications_settled at_ms=950510
+[SHUTDOWN] session_logout_requested at_ms=950540
+[SESSION-FOUNDATION] LOGOUT PASS
+[SHUTDOWN] session_settled at_ms=950640
+[SHUTDOWN] kernel_entry at_ms=950640
+[VFS-SHUTDOWN] before descriptions=0 refs=0
+[VFS-SHUTDOWN] before parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] before parent=5 status=Active committed=Some(63) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0
+[SHUTDOWN] storage_dispatch at_ms=950640
+[VFS-SHUTDOWN] synchronized lease=63
+[VFS-SHUTDOWN] released lease=63
+[VFS-SHUTDOWN] service settlement complete
+[SHUTDOWN] kernel_entry at_ms=950640
+[SHUTDOWN] storage_reply at_ms=950640 errno=0
+[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] pre-S5 parent=5 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+[SHUTDOWN] acpi_s5 at_ms=950640

@@ -1,0 +1,11 @@
+set -eu
+export PYTHONPATH=$PWD/tools
+t=$PWD/target/shutdown01
+cd "$SUNLIGHT_VM_DIR/dev"
+test "$(qemu-img info --output=json disk.qcow2 |jq -r '."full-backing-filename"')" = "$(dirname "$PYTHONPATH")/.vfs-lifecycle-01.bootstorage/dev/disk.qcow2"
+cmp ../staging.json "$t/$1-build.json"
+mkdir "$t/install-$1"
+flock -n running.lock python3 -c 'import sys,vm_install as vm
+vm.deploy(vm.Path(sys.argv[1]),4<<30)' "$t/install-$1"
+cat installation.json
+sha256sum ../staging.elf ../staging.resources disk.qcow2 ../media/*.raw

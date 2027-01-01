@@ -1,0 +1,664 @@
+[BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+[DEV-BUILD] 0.3.12458-alpha.3 83a18da651a3e750b2ab428f8619de70c528c9655e42062a612b723e7707daac profile=alpha-minix
+[DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+[SCHED] process_reaped pid=5 name='storagectl' user_frames=46 page_tables=8 swap_blocks=0 ipc_cleared=0
+[FSTAB] boot apply complete
+[SCHED] process_reaped pid=10 name='sunlight-swapd' user_frames=7 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SESSION-FOUNDATION] SERVICE_READY PASS
+[SCHED] process_reaped pid=43 name='storagectl' user_frames=46 page_tables=8 swap_blocks=0 ipc_cleared=0
+[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+[SCHED] process_reaped pid=44 name='storagectl' user_frames=46 page_tables=8 swap_blocks=0 ipc_cleared=0
+[TTY]  cmd: storagectl minix 4 check -> [MINIX] begin mount=9223372041149823123 source=4\n[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644\n[MINIX] result=Ok(())\n
+[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[SCHED] process_reaped pid=45 name='storagectl' user_frames=46 page_tables=8 swap_blocks=0 ipc_cleared=0
+[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[SCHED] process_reaped pid=46 name='storagectl' user_frames=46 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=42 name='sshl' user_frames=413 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SESSION-FOUNDATION] SHELL_STARTED PASS
+[SESSION-FOUNDATION] SESSION_CREATED PASS
+[SESSION-FOUNDATION] SHELL_READY PASS
+launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=26370 pid=47
+launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=26380 pid=47
+launch[1] source=shortcut Run phase=on_ready_done timestamp_ms=27010 delta=70ms pid=51
+launch[1] source=shortcut Run phase=window_visible_on_screen timestamp_ms=27260 delta=320ms pid=51
+[APP_LIFECYCLE] app_window_detached pid=51 win_id=2 remaining=0
+[SCHED] process_reaped pid=52 name='sunlight-runner' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=51 name='sunlight-runner' user_frames=672 page_tables=11 swap_blocks=0 ipc_cleared=0
+[PTY] create
+[PTY-SHELL] welcome+prompt written to PTY master_out
+launch[28840] source=runner Sunlight Terminal phase=window_visible_on_screen timestamp_ms=29500 delta=660ms pid=53
+launch[28840] source=runner Sunlight Terminal phase=on_ready_done timestamp_ms=29500 delta=660ms pid=53
+[TTY]  cmd: reboot -> Requesting orderly reboot
+[VFS-ACCT] file=6 heap=194322->194162 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215463
+[SHUTDOWN] guest_requested at_ms=30240 reboot=true
+[SHUTDOWN] guest_received at_ms=30320
+[SHUTDOWN] session_drain_begin at_ms=30320
+[VFS-ACCT] file=6 heap=194322->194162 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215463
+[SHUTDOWN] application_close at_ms=30530 owners=[53]
+[VFS-ACCT] file=6 heap=194322->194162 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215463
+[SHUTDOWN] display_drain_error at_ms=32500 intent=1 cause=deadline
+[SHUTDOWN] drain_poll_deadline at_ms=32500
+[PTY] destroy
+[SCHED] process_reaped pid=54 name='sshl129' user_frames=413 page_tables=10 swap_blocks=0 ipc_cleared=0
+[APP_LIFECYCLE] app_window_detached pid=53 win_id=3 remaining=0
+[SCHED] process_reaped pid=53 name='sunlight-terminal' user_frames=5133 page_tables=19 swap_blocks=0 ipc_cleared=0
+[VFS-ACCT] file=6 heap=194258->194098 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215463
+[SHUTDOWN] applications_settled at_ms=33180
+[SCHED] process_reaped pid=48 name='wayland' user_frames=2081 page_tables=13 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=50 name='sunlight-pulse' user_frames=79 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SHUTDOWN] session_logout_requested at_ms=33200
+[SCHED] process_reaped pid=49 name='sunlight-vortex-shell' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=47 name='sunlight-vortex-shell' user_frames=7535 page_tables=25 swap_blocks=0 ipc_cleared=0
+[VFS-ACCT] ipc=19 heap=194098->194059 names=283 sessions=0/96 files=0/0 mounts=2 budget=3221215463
+[SESSION-FOUNDATION] LOGOUT PASS
+[SHUTDOWN] session_settled at_ms=33300
+[SHUTDOWN] kernel_entry at_ms=33320
+[VFS-SHUTDOWN] before descriptions=0 refs=0
+[VFS-SHUTDOWN] before parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[SHUTDOWN] storage_dispatch at_ms=33320
+[VFS-SHUTDOWN] service settlement complete
+[VFS-ACCT] storage=0 heap=194059->194059 names=283 sessions=0/96 files=0/0 mounts=2 budget=3221215463
+[SHUTDOWN] kernel_entry at_ms=33330
+[SHUTDOWN] storage_reply at_ms=33330 errno=0
+[VFS-SHUTDOWN] pre-reset descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-reset parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before reset
+[ACPI] Attempting system reboot via reset register...
+[BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+[DEV-BUILD] 0.3.12458-alpha.3 83a18da651a3e750b2ab428f8619de70c528c9655e42062a612b723e7707daac profile=alpha-minix
+[DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+[FSTAB] boot apply complete
+[SCHED] process_reaped pid=5 name='storagectl' user_frames=46 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=10 name='sunlight-swapd' user_frames=7 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SESSION-FOUNDATION] SERVICE_READY PASS
+[SESSION-FOUNDATION] SHELL_STARTED PASS
+[SESSION-FOUNDATION] SESSION_CREATED PASS
+[SESSION-FOUNDATION] SHELL_READY PASS
+launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=14150 pid=42
+launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=14180 pid=42
+launch[1] source=shortcut Run phase=on_ready_done timestamp_ms=15540 delta=100ms pid=46
+launch[1] source=shortcut Run phase=window_visible_on_screen timestamp_ms=15930 delta=490ms pid=46
+[APP_LIFECYCLE] app_window_detached pid=46 win_id=2 remaining=0
+[SCHED] process_reaped pid=47 name='sunlight-runner' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=46 name='sunlight-runner' user_frames=672 page_tables=11 swap_blocks=0 ipc_cleared=0
+[PTY] create
+[PTY-SHELL] welcome+prompt written to PTY master_out
+launch[17650] source=runner Sunlight Terminal phase=window_visible_on_screen timestamp_ms=18410 delta=760ms pid=48
+launch[17650] source=runner Sunlight Terminal phase=on_ready_done timestamp_ms=18710 delta=1060ms pid=48
+[TTY]  cmd: reboot -> Requesting orderly reboot
+[VFS-ACCT] file=6 heap=190834->190674 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] guest_requested at_ms=19220 reboot=true
+[VFS-ACCT] file=0 heap=190674->190834 names=322 sessions=1/96 files=1/1 mounts=2 budget=3221215464
+[SHUTDOWN] guest_received at_ms=19390
+[VFS-ACCT] file=6 heap=190834->190674 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] session_drain_begin at_ms=19400
+[VFS-ACCT] file=6 heap=190834->190674 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] display_drain_error at_ms=19670 intent=1 cause=deadline
+[SHUTDOWN] drain_poll_deadline at_ms=19680
+[SHUTDOWN] application_close at_ms=19830 owners=[48]
+[PTY] destroy
+[SCHED] process_reaped pid=49 name='sshl129' user_frames=413 page_tables=10 swap_blocks=0 ipc_cleared=0
+[APP_LIFECYCLE] app_window_detached pid=48 win_id=3 remaining=0
+[SCHED] process_reaped pid=48 name='sunlight-terminal' user_frames=5133 page_tables=19 swap_blocks=0 ipc_cleared=0
+[VFS-ACCT] file=6 heap=190770->190610 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] applications_settled at_ms=21340
+[SCHED] process_reaped pid=43 name='wayland' user_frames=2081 page_tables=13 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=45 name='sunlight-pulse' user_frames=79 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SHUTDOWN] session_logout_requested at_ms=21350
+[SCHED] process_reaped pid=44 name='sunlight-vortex-shell' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=42 name='sunlight-vortex-shell' user_frames=7535 page_tables=25 swap_blocks=0 ipc_cleared=0
+[VFS-ACCT] ipc=19 heap=190610->190571 names=283 sessions=0/96 files=0/0 mounts=2 budget=3221215464
+[SESSION-FOUNDATION] LOGOUT PASS
+[SHUTDOWN] session_settled at_ms=21450
+[SHUTDOWN] kernel_entry at_ms=21450
+[VFS-SHUTDOWN] before descriptions=0 refs=0
+[VFS-SHUTDOWN] before parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[SHUTDOWN] storage_dispatch at_ms=21450
+[VFS-SHUTDOWN] service settlement complete
+[VFS-ACCT] storage=0 heap=190571->190571 names=283 sessions=0/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] kernel_entry at_ms=21450
+[SHUTDOWN] storage_reply at_ms=21450 errno=0
+[VFS-SHUTDOWN] pre-reset descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-reset parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before reset
+[ACPI] Attempting system reboot via reset register...
+[BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+[DEV-BUILD] 0.3.12458-alpha.3 83a18da651a3e750b2ab428f8619de70c528c9655e42062a612b723e7707daac profile=alpha-minix
+[DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+[SCHED] process_reaped pid=5 name='storagectl' user_frames=46 page_tables=8 swap_blocks=0 ipc_cleared=0
+[FSTAB] boot apply complete
+[SCHED] process_reaped pid=10 name='sunlight-swapd' user_frames=7 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SESSION-FOUNDATION] SERVICE_READY PASS
+[SESSION-FOUNDATION] SHELL_STARTED PASS
+[SESSION-FOUNDATION] SESSION_CREATED PASS
+[SESSION-FOUNDATION] SHELL_READY PASS
+launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=15620 pid=42
+launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=15650 pid=42
+launch[1] source=shortcut Run phase=on_ready_done timestamp_ms=16590 delta=80ms pid=46
+launch[1] source=shortcut Run phase=window_visible_on_screen timestamp_ms=17010 delta=500ms pid=46
+[APP_LIFECYCLE] app_window_detached pid=46 win_id=2 remaining=0
+[SCHED] process_reaped pid=47 name='sunlight-runner' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=46 name='sunlight-runner' user_frames=672 page_tables=11 swap_blocks=0 ipc_cleared=0
+[PTY] create
+[PTY-SHELL] welcome+prompt written to PTY master_out
+launch[18550] source=runner Sunlight Terminal phase=window_visible_on_screen timestamp_ms=19350 delta=800ms pid=48
+launch[18550] source=runner Sunlight Terminal phase=on_ready_done timestamp_ms=19350 delta=800ms pid=48
+[TTY]  cmd: reboot -> Requesting orderly reboot
+[VFS-ACCT] file=6 heap=190834->190674 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] guest_requested at_ms=20180 reboot=true
+[VFS-ACCT] file=6 heap=190834->190674 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] guest_received at_ms=20520
+[SHUTDOWN] session_drain_begin at_ms=20520
+[SHUTDOWN] application_close at_ms=20660 owners=[48]
+[VFS-ACCT] file=6 heap=190834->190674 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] display_drain_error at_ms=21010 intent=1 cause=deadline
+[SHUTDOWN] drain_poll_deadline at_ms=21010
+[VFS-ACCT] file=6 heap=190834->190674 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] display_drain_error at_ms=22810 intent=1 cause=deadline
+[SHUTDOWN] drain_poll_deadline at_ms=22810
+[PTY] destroy
+[SCHED] process_reaped pid=49 name='sshl129' user_frames=413 page_tables=10 swap_blocks=0 ipc_cleared=0
+[APP_LIFECYCLE] app_window_detached pid=48 win_id=3 remaining=0
+[SCHED] process_reaped pid=48 name='sunlight-terminal' user_frames=5133 page_tables=19 swap_blocks=0 ipc_cleared=0
+[VFS-ACCT] retain=0 heap=190674->190610 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] applications_settled at_ms=23230
+[SCHED] process_reaped pid=43 name='wayland' user_frames=2081 page_tables=13 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=45 name='sunlight-pulse' user_frames=79 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SHUTDOWN] session_logout_requested at_ms=23240
+[SCHED] process_reaped pid=44 name='sunlight-vortex-shell' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=42 name='sunlight-vortex-shell' user_frames=7535 page_tables=25 swap_blocks=0 ipc_cleared=0
+[VFS-ACCT] ipc=19 heap=190610->190571 names=283 sessions=0/96 files=0/0 mounts=2 budget=3221215464
+[SESSION-FOUNDATION] LOGOUT PASS
+[SHUTDOWN] session_settled at_ms=23340
+[SHUTDOWN] kernel_entry at_ms=23340
+[VFS-SHUTDOWN] before descriptions=0 refs=0
+[VFS-SHUTDOWN] before parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[SHUTDOWN] storage_dispatch at_ms=23340
+[VFS-SHUTDOWN] service settlement complete
+[VFS-ACCT] storage=0 heap=190571->190571 names=283 sessions=0/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] kernel_entry at_ms=23340
+[SHUTDOWN] storage_reply at_ms=23340 errno=0
+[VFS-SHUTDOWN] pre-reset descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-reset parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before reset
+[ACPI] Attempting system reboot via reset register...
+[BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+[DEV-BUILD] 0.3.12458-alpha.3 83a18da651a3e750b2ab428f8619de70c528c9655e42062a612b723e7707daac profile=alpha-minix
+[DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+[FSTAB] boot apply complete
+[SCHED] process_reaped pid=5 name='storagectl' user_frames=46 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=10 name='sunlight-swapd' user_frames=7 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SESSION-FOUNDATION] SERVICE_READY PASS
+[SESSION-FOUNDATION] SHELL_STARTED PASS
+[SESSION-FOUNDATION] SESSION_CREATED PASS
+[SESSION-FOUNDATION] SHELL_READY PASS
+launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=14280 pid=42
+launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=14300 pid=42
+launch[1] source=shortcut Run phase=on_ready_done timestamp_ms=15150 delta=70ms pid=46
+launch[1] source=shortcut Run phase=window_visible_on_screen timestamp_ms=15440 delta=360ms pid=46
+[APP_LIFECYCLE] app_window_detached pid=46 win_id=2 remaining=0
+[SCHED] process_reaped pid=47 name='sunlight-runner' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=46 name='sunlight-runner' user_frames=672 page_tables=11 swap_blocks=0 ipc_cleared=0
+[PTY] create
+[PTY-SHELL] welcome+prompt written to PTY master_out
+launch[0] source=unknown Sunlight Terminal phase=window_visible_on_screen timestamp_ms=18700 pid=48
+launch[17530] source=runner Sunlight Terminal phase=on_ready_done timestamp_ms=19000 delta=1470ms pid=48
+[TTY]  cmd: reboot -> Requesting orderly reboot
+[VFS-ACCT] file=6 heap=190834->190674 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] guest_requested at_ms=19820 reboot=true
+[VFS-ACCT] file=6 heap=190834->190674 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] guest_received at_ms=20160
+[SHUTDOWN] session_drain_begin at_ms=20170
+[SHUTDOWN] application_close at_ms=20320 owners=[48]
+[VFS-ACCT] file=0 heap=190674->190834 names=322 sessions=1/96 files=1/1 mounts=2 budget=3221215464
+[SHUTDOWN] display_drain_error at_ms=20670 intent=1 cause=deadline
+[SHUTDOWN] drain_poll_deadline at_ms=20670
+[VFS-ACCT] file=6 heap=190834->190674 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] display_drain_error at_ms=21800 intent=1 cause=deadline
+[SHUTDOWN] drain_poll_deadline at_ms=21800
+[PTY] destroy
+[SCHED] process_reaped pid=49 name='sshl129' user_frames=413 page_tables=10 swap_blocks=0 ipc_cleared=0
+[APP_LIFECYCLE] app_window_detached pid=48 win_id=3 remaining=0
+[VFS-ACCT] file=6 heap=190770->190610 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] display_drain_error at_ms=22560 intent=1 cause=deadline
+[SHUTDOWN] drain_poll_deadline at_ms=22580
+[SCHED] process_reaped pid=48 name='sunlight-terminal' user_frames=5133 page_tables=19 swap_blocks=0 ipc_cleared=0
+[SHUTDOWN] applications_settled at_ms=22680
+[SCHED] process_reaped pid=43 name='wayland' user_frames=2081 page_tables=13 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=45 name='sunlight-pulse' user_frames=79 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=44 name='sunlight-vortex-shell' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SHUTDOWN] session_logout_requested at_ms=22690
+[SCHED] process_reaped pid=42 name='sunlight-vortex-shell' user_frames=7535 page_tables=25 swap_blocks=0 ipc_cleared=0
+[VFS-ACCT] ipc=19 heap=190610->190571 names=283 sessions=0/96 files=0/0 mounts=2 budget=3221215464
+[SESSION-FOUNDATION] LOGOUT PASS
+[SHUTDOWN] session_settled at_ms=22790
+[SHUTDOWN] kernel_entry at_ms=22790
+[VFS-SHUTDOWN] before descriptions=0 refs=0
+[VFS-SHUTDOWN] before parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[SHUTDOWN] storage_dispatch at_ms=22790
+[VFS-SHUTDOWN] service settlement complete
+[VFS-ACCT] storage=0 heap=190571->190571 names=283 sessions=0/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] kernel_entry at_ms=22790
+[SHUTDOWN] storage_reply at_ms=22790 errno=0
+[VFS-SHUTDOWN] pre-reset descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-reset parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before reset
+[ACPI] Attempting system reboot via reset register...
+[BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+[DEV-BUILD] 0.3.12458-alpha.3 83a18da651a3e750b2ab428f8619de70c528c9655e42062a612b723e7707daac profile=alpha-minix
+[DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+[SCHED] process_reaped pid=5 name='storagectl' user_frames=46 page_tables=8 swap_blocks=0 ipc_cleared=0
+[FSTAB] boot apply complete
+[SCHED] process_reaped pid=10 name='sunlight-swapd' user_frames=7 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SESSION-FOUNDATION] SERVICE_READY PASS
+[SESSION-FOUNDATION] SHELL_STARTED PASS
+[SESSION-FOUNDATION] SESSION_CREATED PASS
+[SESSION-FOUNDATION] SHELL_READY PASS
+launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=13220 pid=42
+launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=13250 pid=42
+launch[1] source=shortcut Run phase=on_ready_done timestamp_ms=14340 delta=90ms pid=46
+launch[1] source=shortcut Run phase=window_visible_on_screen timestamp_ms=14800 delta=550ms pid=46
+[APP_LIFECYCLE] app_window_detached pid=46 win_id=2 remaining=0
+[SCHED] process_reaped pid=47 name='sunlight-runner' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=46 name='sunlight-runner' user_frames=672 page_tables=11 swap_blocks=0 ipc_cleared=0
+[PTY] create
+[PTY-SHELL] welcome+prompt written to PTY master_out
+launch[16370] source=runner Sunlight Terminal phase=window_visible_on_screen timestamp_ms=17130 delta=760ms pid=48
+launch[16370] source=runner Sunlight Terminal phase=on_ready_done timestamp_ms=17140 delta=770ms pid=48
+[TTY]  cmd: reboot -> Requesting orderly reboot
+[VFS-ACCT] file=6 heap=190834->190674 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] guest_requested at_ms=17950 reboot=true
+[SHUTDOWN] guest_received at_ms=18230
+[SHUTDOWN] session_drain_begin at_ms=18240
+[VFS-ACCT] file=6 heap=190834->190674 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] display_drain_error at_ms=18520 intent=1 cause=deadline
+[SHUTDOWN] drain_poll_deadline at_ms=18530
+[SHUTDOWN] application_close at_ms=18630 owners=[48]
+[VFS-ACCT] file=6 heap=190834->190674 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] display_drain_error at_ms=19460 intent=1 cause=deadline
+[SHUTDOWN] drain_poll_deadline at_ms=19460
+[VFS-ACCT] file=6 heap=190834->190674 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] display_drain_error at_ms=19810 intent=1 cause=deadline
+[SHUTDOWN] drain_poll_deadline at_ms=19810
+[VFS-ACCT] file=6 heap=190834->190674 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] display_drain_error at_ms=20510 intent=1 cause=deadline
+[SHUTDOWN] drain_poll_deadline at_ms=20520
+[PTY] destroy
+[SCHED] process_reaped pid=49 name='sshl129' user_frames=413 page_tables=10 swap_blocks=0 ipc_cleared=0
+[APP_LIFECYCLE] app_window_detached pid=48 win_id=3 remaining=0
+[VFS-ACCT] retain=0 heap=190674->190610 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] display_drain_error at_ms=21250 intent=1 cause=deadline
+[SHUTDOWN] drain_poll_deadline at_ms=21270
+[SCHED] process_reaped pid=48 name='sunlight-terminal' user_frames=5133 page_tables=19 swap_blocks=0 ipc_cleared=0
+[VFS-ACCT] file=6 heap=190770->190610 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] applications_settled at_ms=21760
+[SCHED] process_reaped pid=43 name='wayland' user_frames=2081 page_tables=13 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=45 name='sunlight-pulse' user_frames=79 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=44 name='sunlight-vortex-shell' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SHUTDOWN] session_logout_requested at_ms=21780
+[SCHED] process_reaped pid=42 name='sunlight-vortex-shell' user_frames=7535 page_tables=25 swap_blocks=0 ipc_cleared=0
+[VFS-ACCT] ipc=19 heap=190610->190571 names=283 sessions=0/96 files=0/0 mounts=2 budget=3221215464
+[SESSION-FOUNDATION] LOGOUT PASS
+[SHUTDOWN] session_settled at_ms=21880
+[SHUTDOWN] kernel_entry at_ms=21880
+[VFS-SHUTDOWN] before descriptions=0 refs=0
+[VFS-SHUTDOWN] before parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[SHUTDOWN] storage_dispatch at_ms=21880
+[VFS-SHUTDOWN] service settlement complete
+[VFS-ACCT] storage=0 heap=190571->190571 names=283 sessions=0/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] kernel_entry at_ms=21880
+[SHUTDOWN] storage_reply at_ms=21880 errno=0
+[VFS-SHUTDOWN] pre-reset descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-reset parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before reset
+[ACPI] Attempting system reboot via reset register...
+[BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+[DEV-BUILD] 0.3.12458-alpha.3 83a18da651a3e750b2ab428f8619de70c528c9655e42062a612b723e7707daac profile=alpha-minix
+[DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+[FSTAB] boot apply complete
+[SCHED] process_reaped pid=5 name='storagectl' user_frames=46 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=10 name='sunlight-swapd' user_frames=7 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SESSION-FOUNDATION] SERVICE_READY PASS
+[SESSION-FOUNDATION] SHELL_STARTED PASS
+[SESSION-FOUNDATION] SESSION_CREATED PASS
+[SESSION-FOUNDATION] SHELL_READY PASS
+launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=13780 pid=42
+launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=13810 pid=42
+launch[1] source=shortcut Run phase=on_ready_done timestamp_ms=14870 delta=70ms pid=46
+launch[1] source=shortcut Run phase=window_visible_on_screen timestamp_ms=15150 delta=350ms pid=46
+[APP_LIFECYCLE] app_window_detached pid=46 win_id=2 remaining=0
+[SCHED] process_reaped pid=47 name='sunlight-runner' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=46 name='sunlight-runner' user_frames=672 page_tables=11 swap_blocks=0 ipc_cleared=0
+[PTY] create
+[PTY-SHELL] welcome+prompt written to PTY master_out
+launch[0] source=unknown Sunlight Terminal phase=window_visible_on_screen timestamp_ms=17700 pid=48
+launch[16870] source=runner Sunlight Terminal phase=on_ready_done timestamp_ms=18060 delta=1190ms pid=48
+[TTY]  cmd: reboot -> Requesting orderly reboot
+[VFS-ACCT] file=0 heap=190674->190834 names=322 sessions=1/96 files=1/1 mounts=2 budget=3221215464
+[SHUTDOWN] guest_requested at_ms=19770 reboot=true
+[VFS-ACCT] file=6 heap=190834->190674 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] guest_received at_ms=20270
+[SHUTDOWN] session_drain_begin at_ms=20270
+[VFS-ACCT] file=6 heap=190834->190674 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] application_close at_ms=20490 owners=[48]
+[VFS-ACCT] file=6 heap=190834->190674 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] display_drain_error at_ms=21140 intent=1 cause=deadline
+[SHUTDOWN] drain_poll_deadline at_ms=21140
+[VFS-ACCT] file=6 heap=190834->190674 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] display_drain_error at_ms=21500 intent=1 cause=deadline
+[SHUTDOWN] drain_poll_deadline at_ms=21500
+[PTY] destroy
+[SCHED] process_reaped pid=49 name='sshl129' user_frames=413 page_tables=10 swap_blocks=0 ipc_cleared=0
+[APP_LIFECYCLE] app_window_detached pid=48 win_id=3 remaining=0
+[SCHED] process_reaped pid=48 name='sunlight-terminal' user_frames=5133 page_tables=19 swap_blocks=0 ipc_cleared=0
+[VFS-ACCT] file=6 heap=190770->190610 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] applications_settled at_ms=21980
+[SCHED] process_reaped pid=43 name='wayland' user_frames=2081 page_tables=13 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=45 name='sunlight-pulse' user_frames=79 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SHUTDOWN] session_logout_requested at_ms=22000
+[SCHED] process_reaped pid=44 name='sunlight-vortex-shell' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=42 name='sunlight-vortex-shell' user_frames=7535 page_tables=25 swap_blocks=0 ipc_cleared=0
+[VFS-ACCT] ipc=19 heap=190610->190571 names=283 sessions=0/96 files=0/0 mounts=2 budget=3221215464
+[SESSION-FOUNDATION] LOGOUT PASS
+[SHUTDOWN] session_settled at_ms=22100
+[SHUTDOWN] kernel_entry at_ms=22100
+[VFS-SHUTDOWN] before descriptions=0 refs=0
+[VFS-SHUTDOWN] before parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[SHUTDOWN] storage_dispatch at_ms=22100
+[VFS-SHUTDOWN] service settlement complete
+[VFS-ACCT] storage=0 heap=190571->190571 names=283 sessions=0/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] kernel_entry at_ms=22110
+[SHUTDOWN] storage_reply at_ms=22110 errno=0
+[VFS-SHUTDOWN] pre-reset descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-reset parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before reset
+[ACPI] Attempting system reboot via reset register...
+[BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+[DEV-BUILD] 0.3.12458-alpha.3 83a18da651a3e750b2ab428f8619de70c528c9655e42062a612b723e7707daac profile=alpha-minix
+[DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+[SCHED] process_reaped pid=5 name='storagectl' user_frames=46 page_tables=8 swap_blocks=0 ipc_cleared=0
+[FSTAB] boot apply complete
+[SCHED] process_reaped pid=10 name='sunlight-swapd' user_frames=7 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SESSION-FOUNDATION] SERVICE_READY PASS
+[SESSION-FOUNDATION] SHELL_STARTED PASS
+[SESSION-FOUNDATION] SESSION_CREATED PASS
+[SESSION-FOUNDATION] SHELL_READY PASS
+launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=14180 pid=42
+launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=14210 pid=42
+launch[1] source=shortcut Run phase=on_ready_done timestamp_ms=15110 delta=70ms pid=46
+launch[1] source=shortcut Run phase=window_visible_on_screen timestamp_ms=15410 delta=370ms pid=46
+[APP_LIFECYCLE] app_window_detached pid=46 win_id=2 remaining=0
+[SCHED] process_reaped pid=47 name='sunlight-runner' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=46 name='sunlight-runner' user_frames=672 page_tables=11 swap_blocks=0 ipc_cleared=0
+[PTY] create
+[PTY-SHELL] welcome+prompt written to PTY master_out
+launch[16960] source=runner Sunlight Terminal phase=window_visible_on_screen timestamp_ms=17780 delta=820ms pid=48
+launch[16960] source=runner Sunlight Terminal phase=on_ready_done timestamp_ms=17780 delta=820ms pid=48
+[TTY]  cmd: reboot -> Requesting orderly reboot
+[VFS-ACCT] file=6 heap=190834->190674 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] guest_requested at_ms=18980 reboot=true
+[SHUTDOWN] guest_received at_ms=19170
+[SHUTDOWN] session_drain_begin at_ms=19170
+[VFS-ACCT] file=6 heap=190834->190674 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] display_drain_error at_ms=19420 intent=1 cause=deadline
+[SHUTDOWN] drain_poll_deadline at_ms=19420
+[SHUTDOWN] application_close at_ms=19520 owners=[48]
+[VFS-ACCT] file=6 heap=190834->190674 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] display_drain_error at_ms=20260 intent=1 cause=deadline
+[SHUTDOWN] drain_poll_deadline at_ms=20270
+[VFS-ACCT] file=6 heap=190834->190674 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] display_drain_error at_ms=20910 intent=1 cause=deadline
+[SHUTDOWN] drain_poll_deadline at_ms=20910
+[VFS-ACCT] file=6 heap=190834->190674 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] display_drain_error at_ms=21380 intent=1 cause=deadline
+[SHUTDOWN] drain_poll_deadline at_ms=21380
+[PTY] destroy
+[APP_LIFECYCLE] app_window_detached pid=48 win_id=3 remaining=0
+[SCHED] process_reaped pid=49 name='sshl129' user_frames=413 page_tables=10 swap_blocks=0 ipc_cleared=0
+[VFS-ACCT] file=6 heap=190770->190610 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] display_drain_error at_ms=22240 intent=1 cause=deadline
+[SHUTDOWN] drain_poll_deadline at_ms=22240
+[SCHED] process_reaped pid=48 name='sunlight-terminal' user_frames=5133 page_tables=19 swap_blocks=0 ipc_cleared=0
+[SHUTDOWN] applications_settled at_ms=22660
+[SCHED] process_reaped pid=43 name='wayland' user_frames=2081 page_tables=13 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=45 name='sunlight-pulse' user_frames=79 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=44 name='sunlight-vortex-shell' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=42 name='sunlight-vortex-shell' user_frames=7535 page_tables=25 swap_blocks=0 ipc_cleared=0
+[SHUTDOWN] session_logout_requested at_ms=22690
+[VFS-ACCT] ipc=19 heap=190610->190571 names=283 sessions=0/96 files=0/0 mounts=2 budget=3221215464
+[SESSION-FOUNDATION] LOGOUT PASS
+[SHUTDOWN] session_settled at_ms=22790
+[SHUTDOWN] kernel_entry at_ms=22790
+[VFS-SHUTDOWN] before descriptions=0 refs=0
+[VFS-SHUTDOWN] before parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[SHUTDOWN] storage_dispatch at_ms=22790
+[VFS-SHUTDOWN] service settlement complete
+[VFS-ACCT] storage=0 heap=190571->190571 names=283 sessions=0/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] kernel_entry at_ms=22800
+[SHUTDOWN] storage_reply at_ms=22800 errno=0
+[VFS-SHUTDOWN] pre-reset descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-reset parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before reset
+[ACPI] Attempting system reboot via reset register...
+[BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+[DEV-BUILD] 0.3.12458-alpha.3 83a18da651a3e750b2ab428f8619de70c528c9655e42062a612b723e7707daac profile=alpha-minix
+[DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+[FSTAB] boot apply complete
+[SCHED] process_reaped pid=5 name='storagectl' user_frames=46 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=10 name='sunlight-swapd' user_frames=7 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SESSION-FOUNDATION] SERVICE_READY PASS
+[SESSION-FOUNDATION] SHELL_STARTED PASS
+[SESSION-FOUNDATION] SESSION_CREATED PASS
+[SESSION-FOUNDATION] SHELL_READY PASS
+launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=14480 pid=42
+launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=14500 pid=42
+launch[1] source=shortcut Run phase=on_ready_done timestamp_ms=15590 delta=100ms pid=46
+launch[1] source=shortcut Run phase=window_visible_on_screen timestamp_ms=16070 delta=580ms pid=46
+[APP_LIFECYCLE] app_window_detached pid=46 win_id=2 remaining=0
+[SCHED] process_reaped pid=47 name='sunlight-runner' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=46 name='sunlight-runner' user_frames=672 page_tables=11 swap_blocks=0 ipc_cleared=0
+[PTY] create
+[PTY-SHELL] welcome+prompt written to PTY master_out
+launch[17720] source=runner Sunlight Terminal phase=window_visible_on_screen timestamp_ms=18490 delta=770ms pid=48
+launch[17720] source=runner Sunlight Terminal phase=on_ready_done timestamp_ms=18810 delta=1090ms pid=48
+[TTY]  cmd: reboot -> Requesting orderly reboot
+[VFS-ACCT] file=6 heap=190834->190674 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] guest_requested at_ms=19310 reboot=true
+[SHUTDOWN] guest_received at_ms=19360
+[SHUTDOWN] session_drain_begin at_ms=19360
+[VFS-ACCT] file=6 heap=190834->190674 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] display_drain_error at_ms=19610 intent=1 cause=deadline
+[SHUTDOWN] drain_poll_deadline at_ms=19610
+[SHUTDOWN] application_close at_ms=19790 owners=[48]
+[VFS-ACCT] file=6 heap=190834->190674 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] display_drain_error at_ms=20430 intent=1 cause=deadline
+[SHUTDOWN] drain_poll_deadline at_ms=20430
+[PTY] destroy
+[SCHED] process_reaped pid=49 name='sshl129' user_frames=413 page_tables=10 swap_blocks=0 ipc_cleared=0
+[APP_LIFECYCLE] app_window_detached pid=48 win_id=3 remaining=0
+[SCHED] process_reaped pid=48 name='sunlight-terminal' user_frames=5133 page_tables=19 swap_blocks=0 ipc_cleared=0
+[VFS-ACCT] file=6 heap=190770->190610 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] applications_settled at_ms=22480
+[SCHED] process_reaped pid=43 name='wayland' user_frames=2081 page_tables=13 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=45 name='sunlight-pulse' user_frames=79 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SHUTDOWN] session_logout_requested at_ms=22510
+[SCHED] process_reaped pid=44 name='sunlight-vortex-shell' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=42 name='sunlight-vortex-shell' user_frames=7535 page_tables=25 swap_blocks=0 ipc_cleared=0
+[VFS-ACCT] ipc=19 heap=190610->190571 names=283 sessions=0/96 files=0/0 mounts=2 budget=3221215464
+[SESSION-FOUNDATION] LOGOUT PASS
+[SHUTDOWN] session_settled at_ms=22610
+[SHUTDOWN] kernel_entry at_ms=22610
+[VFS-SHUTDOWN] before descriptions=0 refs=0
+[VFS-SHUTDOWN] before parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[SHUTDOWN] storage_dispatch at_ms=22610
+[VFS-SHUTDOWN] service settlement complete
+[VFS-ACCT] storage=0 heap=190571->190571 names=283 sessions=0/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] kernel_entry at_ms=22610
+[SHUTDOWN] storage_reply at_ms=22610 errno=0
+[VFS-SHUTDOWN] pre-reset descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-reset parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before reset
+[ACPI] Attempting system reboot via reset register...
+[BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+[DEV-BUILD] 0.3.12458-alpha.3 83a18da651a3e750b2ab428f8619de70c528c9655e42062a612b723e7707daac profile=alpha-minix
+[DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+[SCHED] process_reaped pid=5 name='storagectl' user_frames=46 page_tables=8 swap_blocks=0 ipc_cleared=0
+[FSTAB] boot apply complete
+[SCHED] process_reaped pid=10 name='sunlight-swapd' user_frames=7 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SESSION-FOUNDATION] SERVICE_READY PASS
+[SESSION-FOUNDATION] SHELL_STARTED PASS
+[SESSION-FOUNDATION] SESSION_CREATED PASS
+[SESSION-FOUNDATION] SHELL_READY PASS
+launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=14150 pid=42
+launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=14170 pid=42
+launch[1] source=shortcut Run phase=on_ready_done timestamp_ms=14980 delta=70ms pid=46
+launch[1] source=shortcut Run phase=window_visible_on_screen timestamp_ms=15290 delta=380ms pid=46
+[APP_LIFECYCLE] app_window_detached pid=46 win_id=2 remaining=0
+[SCHED] process_reaped pid=47 name='sunlight-runner' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=46 name='sunlight-runner' user_frames=672 page_tables=11 swap_blocks=0 ipc_cleared=0
+[PTY] create
+[PTY-SHELL] welcome+prompt written to PTY master_out
+launch[0] source=unknown Sunlight Terminal phase=window_visible_on_screen timestamp_ms=18590 pid=48
+launch[17130] source=runner Sunlight Terminal phase=on_ready_done timestamp_ms=18590 delta=1460ms pid=48
+[TTY]  cmd: reboot -> Requesting orderly reboot
+[VFS-ACCT] file=6 heap=190834->190674 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] guest_requested at_ms=19730 reboot=true
+[SHUTDOWN] guest_received at_ms=19990
+[SHUTDOWN] session_drain_begin at_ms=20010
+[SHUTDOWN] application_close at_ms=20070 owners=[48]
+[PTY] destroy
+[APP_LIFECYCLE] app_window_detached pid=48 win_id=3 remaining=0
+[SCHED] process_reaped pid=49 name='sshl129' user_frames=413 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=48 name='sunlight-terminal' user_frames=5133 page_tables=19 swap_blocks=0 ipc_cleared=0
+[VFS-ACCT] file=6 heap=190770->190610 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] applications_settled at_ms=21590
+[SCHED] process_reaped pid=43 name='wayland' user_frames=2081 page_tables=13 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=45 name='sunlight-pulse' user_frames=79 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SHUTDOWN] session_logout_requested at_ms=21610
+[SCHED] process_reaped pid=44 name='sunlight-vortex-shell' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=42 name='sunlight-vortex-shell' user_frames=7535 page_tables=25 swap_blocks=0 ipc_cleared=0
+[VFS-ACCT] ipc=19 heap=190610->190571 names=283 sessions=0/96 files=0/0 mounts=2 budget=3221215464
+[SESSION-FOUNDATION] LOGOUT PASS
+[SHUTDOWN] session_settled at_ms=21710
+[SHUTDOWN] kernel_entry at_ms=21710
+[VFS-SHUTDOWN] before descriptions=0 refs=0
+[VFS-SHUTDOWN] before parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[SHUTDOWN] storage_dispatch at_ms=21710
+[VFS-SHUTDOWN] service settlement complete
+[VFS-ACCT] storage=0 heap=190571->190571 names=283 sessions=0/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] kernel_entry at_ms=21710
+[SHUTDOWN] storage_reply at_ms=21710 errno=0
+[VFS-SHUTDOWN] pre-reset descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-reset parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before reset
+[ACPI] Attempting system reboot via reset register...
+[BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+[DEV-BUILD] 0.3.12458-alpha.3 83a18da651a3e750b2ab428f8619de70c528c9655e42062a612b723e7707daac profile=alpha-minix
+[DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+[FSTAB] boot apply complete
+[SCHED] process_reaped pid=5 name='storagectl' user_frames=46 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=10 name='sunlight-swapd' user_frames=7 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SESSION-FOUNDATION] SERVICE_READY PASS
+[SESSION-FOUNDATION] SHELL_STARTED PASS
+[SESSION-FOUNDATION] SESSION_CREATED PASS
+[SESSION-FOUNDATION] SHELL_READY PASS
+launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=14580 pid=42
+launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=14600 pid=42
+launch[1] source=shortcut Run phase=on_ready_done timestamp_ms=15520 delta=100ms pid=46
+launch[1] source=shortcut Run phase=window_visible_on_screen timestamp_ms=15950 delta=530ms pid=46
+[APP_LIFECYCLE] app_window_detached pid=46 win_id=2 remaining=0
+[SCHED] process_reaped pid=47 name='sunlight-runner' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=46 name='sunlight-runner' user_frames=672 page_tables=11 swap_blocks=0 ipc_cleared=0
+[PTY] create
+[PTY-SHELL] welcome+prompt written to PTY master_out
+launch[0] source=unknown Sunlight Terminal phase=window_visible_on_screen timestamp_ms=19230 pid=48
+launch[18170] source=runner Sunlight Terminal phase=on_ready_done timestamp_ms=19230 delta=1060ms pid=48
+[TTY]  cmd: reboot -> Requesting orderly reboot
+[VFS-ACCT] file=6 heap=190834->190674 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] guest_requested at_ms=20690 reboot=true
+[SHUTDOWN] guest_received at_ms=20730
+[SHUTDOWN] session_drain_begin at_ms=20730
+[SHUTDOWN] application_close at_ms=20880 owners=[48]
+[VFS-ACCT] file=6 heap=190834->190674 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] display_drain_error at_ms=21580 intent=1 cause=deadline
+[SHUTDOWN] drain_poll_deadline at_ms=21590
+[VFS-ACCT] file=6 heap=190834->190674 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] display_drain_error at_ms=21940 intent=1 cause=deadline
+[SHUTDOWN] drain_poll_deadline at_ms=21940
+[VFS-ACCT] file=6 heap=190834->190674 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] display_drain_error at_ms=22970 intent=1 cause=deadline
+[SHUTDOWN] drain_poll_deadline at_ms=22980
+[PTY] destroy
+[SCHED] process_reaped pid=49 name='sshl129' user_frames=413 page_tables=10 swap_blocks=0 ipc_cleared=0
+[APP_LIFECYCLE] app_window_detached pid=48 win_id=3 remaining=0
+[VFS-ACCT] retain=0 heap=190674->190610 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] display_drain_error at_ms=23330 intent=1 cause=deadline
+[SHUTDOWN] drain_poll_deadline at_ms=23330
+[SCHED] process_reaped pid=48 name='sunlight-terminal' user_frames=5133 page_tables=19 swap_blocks=0 ipc_cleared=0
+[VFS-ACCT] file=6 heap=190770->190610 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] applications_settled at_ms=23540
+[SCHED] process_reaped pid=43 name='wayland' user_frames=2081 page_tables=13 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=45 name='sunlight-pulse' user_frames=79 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=44 name='sunlight-vortex-shell' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SHUTDOWN] session_logout_requested at_ms=23560
+[SCHED] process_reaped pid=42 name='sunlight-vortex-shell' user_frames=7535 page_tables=25 swap_blocks=0 ipc_cleared=0
+[VFS-ACCT] ipc=19 heap=190610->190571 names=283 sessions=0/96 files=0/0 mounts=2 budget=3221215464
+[SESSION-FOUNDATION] LOGOUT PASS
+[SHUTDOWN] session_settled at_ms=23660
+[SHUTDOWN] kernel_entry at_ms=23660
+[VFS-SHUTDOWN] before descriptions=0 refs=0
+[VFS-SHUTDOWN] before parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[SHUTDOWN] storage_dispatch at_ms=23660
+[VFS-SHUTDOWN] service settlement complete
+[VFS-ACCT] storage=0 heap=190571->190571 names=283 sessions=0/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] kernel_entry at_ms=23660
+[SHUTDOWN] storage_reply at_ms=23660 errno=0
+[VFS-SHUTDOWN] pre-reset descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-reset parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before reset
+[ACPI] Attempting system reboot via reset register...
+[BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+[DEV-BUILD] 0.3.12458-alpha.3 83a18da651a3e750b2ab428f8619de70c528c9655e42062a612b723e7707daac profile=alpha-minix
+[DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+[FSTAB] boot apply complete
+[SCHED] process_reaped pid=5 name='storagectl' user_frames=46 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=10 name='sunlight-swapd' user_frames=7 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SESSION-FOUNDATION] SERVICE_READY PASS
+[SESSION-FOUNDATION] SHELL_STARTED PASS
+[SESSION-FOUNDATION] SESSION_CREATED PASS
+[SESSION-FOUNDATION] SHELL_READY PASS
+launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=14530 pid=42
+launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=14530 pid=42
+[VFS-ACCT] file=6 heap=190770->190610 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] acpi_button at_ms=14890
+[SHUTDOWN] host_received at_ms=14890
+[SHUTDOWN] session_drain_begin at_ms=14910
+[VFS-ACCT] file=6 heap=190770->190610 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] display_drain_error at_ms=15160 intent=1 cause=deadline
+[SHUTDOWN] drain_poll_deadline at_ms=15160
+[SHUTDOWN] application_close at_ms=15260 owners=[]
+[SHUTDOWN] applications_settled at_ms=15260
+[SCHED] process_reaped pid=43 name='wayland' user_frames=2081 page_tables=13 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=45 name='sunlight-pulse' user_frames=79 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=44 name='sunlight-vortex-shell' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=42 name='sunlight-vortex-shell' user_frames=7535 page_tables=25 swap_blocks=0 ipc_cleared=0
+[SHUTDOWN] session_logout_requested at_ms=15290
+[VFS-ACCT] ipc=19 heap=190610->190571 names=283 sessions=0/96 files=0/0 mounts=2 budget=3221215464
+[SESSION-FOUNDATION] LOGOUT PASS
+[SHUTDOWN] session_settled at_ms=15410
+[SHUTDOWN] kernel_entry at_ms=15410
+[VFS-SHUTDOWN] before descriptions=0 refs=0
+[VFS-SHUTDOWN] before parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[SHUTDOWN] storage_dispatch at_ms=15410
+[VFS-SHUTDOWN] service settlement complete
+[VFS-ACCT] storage=0 heap=190571->190571 names=283 sessions=0/96 files=0/0 mounts=2 budget=3221215464
+[SHUTDOWN] kernel_entry at_ms=15410
+[SHUTDOWN] storage_reply at_ms=15410 errno=0
+[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+[SHUTDOWN] acpi_s5 at_ms=15410

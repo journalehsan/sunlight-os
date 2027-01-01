@@ -1,0 +1,9 @@
+03f2d51159812baba66a12d395f86812091a96dd195656f343085e7b98beb388  editor-refused-0.png
+Save changes before closing?
+8b57ba78aa31c741f0328c5061738c7144ad1bfad48165a30c0368dfcbc02f1f  editor-resumed-3.png
+Ln1,Cola | Modified | UTF | LF
+6b8ac618805acb6e5e70cb0d8a7476e545c8127f99ec06f623f54c624b1b6b07  saved.png
+6556e3de5e174304864e09d9f62538c72cb08c4386c019801081269265df7ebe  protected-terminal-0.png
+End all sessions and close Terminal?
+d9735e3e183c7e56214217fa974e10de3caea9d1bbdae5497b69b1c3594fd225  document-saved-1.png
+Saved

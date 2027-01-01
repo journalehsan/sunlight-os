@@ -1,0 +1,23 @@
+1d274cf37a03bb6583b2bcc87c347d0be8b44440
+ 80 files changed, 11955 insertions(+)
+rustc 1.98.0-nightly (8954863c8 2026-06-05)
+binary: rustc
+commit-hash: 8954863c81df429ebf96ea38a16c76f209995833
+commit-date: 2026-06-05
+host: x86_64-unknown-linux-gnu
+release: 1.98.0-nightly
+LLVM version: 22.1.6
+cargo 1.98.0-nightly (0b1123a48 2026-06-01)
+QEMU emulator version 11.2.0
+Copyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  475G  303G  167G  65% /home/ehsantor/Projects/sunlightos-kernel
+c792d3f1adda76375b0346d526fbd03f009c67d79095ae74a93e65265acb407e  Cargo.lock
+973e644b5e87baf1e58d608c00ab077d5519c93e8c793244189e87529131b8b0  rust-toolchain.toml
+185727c35b0d99ffb5332b5ef9f5cf5b7cea2b5e4376467f791f7b9d8571e854  .cargo/config.toml
+164de3db30b9e3efd5e749e5111302429b2f5de66578bb5d1364b008a9e83c57  tools/alpha-release.sh
+/home/ehsantor/Projects/sunlightos-kernel/target/shutdown01/diagnostic.build:Building clean revision a7b244a2f7a67b1d88e5d8bfaa41ac023255b06b
+/home/ehsantor/Projects/sunlightos-kernel/target/shutdown01/rebuild:Building clean revision 1d274cf37a03bb6583b2bcc87c347d0be8b44440
+5743f31624b9ed45d176451b898b3711a022c79d093ac312b1fdfc7adeaa3aec  /home/ehsantor/Projects/sunlightos-kernel/target/shutdown01/diagnostic.build
+f528799338aab5c52352295d507e8670697eb755689604c5ea1f1e177d461c65  /home/ehsantor/Projects/sunlightos-kernel/target/shutdown01/final.build
+d812cc8c96bf8a789e1144495d2d6a5fe1545ce33b8ed4e851570dea8a6074a5  /home/ehsantor/Projects/sunlightos-kernel/target/shutdown01/rebuild

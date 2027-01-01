@@ -1,0 +1,43 @@
+[BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+[DEV-BUILD] 0.3.12458-alpha.3 83a18da651a3e750b2ab428f8619de70c528c9655e42062a612b723e7707daac profile=alpha-minix
+[DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+[SCHED] process_reaped pid=5 name='storagectl' user_frames=46 page_tables=8 swap_blocks=0 ipc_cleared=0
+[FSTAB] boot apply complete
+[SCHED] process_reaped pid=10 name='sunlight-swapd' user_frames=7 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SESSION-FOUNDATION] SERVICE_READY PASS
+[SCHED] process_reaped pid=43 name='storagectl' user_frames=46 page_tables=8 swap_blocks=0 ipc_cleared=0
+[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+[SCHED] process_reaped pid=44 name='storagectl' user_frames=46 page_tables=8 swap_blocks=0 ipc_cleared=0
+[TTY]  cmd: storagectl minix 4 check -> [MINIX] begin mount=9223372041149823123 source=4\n[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644\n[MINIX] result=Ok(())\n
+[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[SCHED] process_reaped pid=45 name='storagectl' user_frames=46 page_tables=8 swap_blocks=0 ipc_cleared=0
+[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[SCHED] process_reaped pid=46 name='storagectl' user_frames=46 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=42 name='sshl' user_frames=413 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SESSION-FOUNDATION] SHELL_STARTED PASS
+[SESSION-FOUNDATION] SESSION_CREATED PASS
+[SESSION-FOUNDATION] SHELL_READY PASS
+launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=24100 pid=47
+launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=24110 pid=47
+launch[1] source=shortcut Run phase=on_ready_done timestamp_ms=24630 delta=60ms pid=51
+launch[1] source=shortcut Run phase=window_visible_on_screen timestamp_ms=24880 delta=310ms pid=51
+[APP_LIFECYCLE] app_window_detached pid=51 win_id=2 remaining=0
+[SCHED] process_reaped pid=52 name='sunlight-runner' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=51 name='sunlight-runner' user_frames=672 page_tables=11 swap_blocks=0 ipc_cleared=0
+[PTY] create
+[PTY-SHELL] welcome+prompt written to PTY master_out
+launch[26370] source=runner Sunlight Terminal phase=window_visible_on_screen timestamp_ms=27000 delta=630ms pid=53
+launch[26370] source=runner Sunlight Terminal phase=on_ready_done timestamp_ms=27000 delta=630ms pid=53
+[PTY] create
+[PTY-SHELL] welcome+prompt written to PTY master_out
+[TTY]  cmd: shutdown -> Requesting orderly shutdown
+[VFS-ACCT] file=6 heap=194386->194226 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215463
+[SHUTDOWN] guest_requested at_ms=28810 reboot=false
+[SHUTDOWN] guest_received at_ms=29110
+[SHUTDOWN] session_drain_begin at_ms=29110
+[SHUTDOWN] application_close at_ms=29110 owners=[53]
+[VFS-ACCT] file=6 heap=194386->194226 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215463
+[SHUTDOWN] application_drain_timed_out at_ms=34130

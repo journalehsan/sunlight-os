@@ -1,0 +1,4694 @@
+[
+  {
+    "case": "baseline",
+    "boot": 1,
+    "serial_sha256": "2441892ed417fda8c0d663e67be3a4169e9358dbd6f6a1cde9d601dedb22d855",
+    "generation": 7,
+    "build": "7d9455ff1dd659006c1216cf2e72ba41c5c712ab48eed80f5048f5999a51f9c9",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "acpi_button": 25000,
+          "host_received": 25000,
+          "session_drain_begin": 25000,
+          "application_close": 25090,
+          "applications_settled": 25090,
+          "session_logout_requested": 25130,
+          "session_settled": 25230,
+          "kernel_entry": 25230,
+          "storage_dispatch": 25230,
+          "storage_reply": 25230,
+          "acpi_s5": 25230
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 90,
+          "logout": 100,
+          "storage": 0,
+          "to_register": 0,
+          "total": 230
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "3ab813011c3cf7e75051cfff8d88bde3182bfde72fb28f9987b02cbd4019543b"
+    ],
+    "block_digests": [
+      "817b688f9bcb183071e54225436c03bd4e5789b457d0e431b978379480a9af75"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": false,
+    "extract": "baseline-1.txt"
+  },
+  {
+    "case": "baseline",
+    "boot": 2,
+    "serial_sha256": "f8aeac262b4336eb11bb3b6066cc1586ae812020f34c321acf843437dd4e85b7",
+    "generation": 7,
+    "build": "7d9455ff1dd659006c1216cf2e72ba41c5c712ab48eed80f5048f5999a51f9c9",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "application_drain_refused",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [],
+        "deadline_polls": 0,
+        "events": {
+          "acpi_button": 30700,
+          "host_received": 30700,
+          "session_drain_begin": 30710,
+          "application_drain_refused": 31210
+        },
+        "settled": false,
+        "ms": {
+          "receipt_to_drain": 10,
+          "drain": null,
+          "logout": null,
+          "storage": null,
+          "to_register": null,
+          "total": null
+        },
+        "entry": "fixed_button",
+        "classification": "inconclusive_reply_reported_as_refusal"
+      },
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "acpi_button": 31710,
+          "host_received": 31710,
+          "session_drain_begin": 31720,
+          "application_close": 31920,
+          "applications_settled": 31920,
+          "session_logout_requested": 31980,
+          "session_settled": 32080,
+          "kernel_entry": 32080,
+          "storage_dispatch": 32080,
+          "storage_reply": 32090,
+          "acpi_s5": 32090
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 10,
+          "drain": 200,
+          "logout": 100,
+          "storage": 10,
+          "to_register": 0,
+          "total": 380
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "3ab813011c3cf7e75051cfff8d88bde3182bfde72fb28f9987b02cbd4019543b"
+    ],
+    "block_digests": [
+      "14c45cae0c310f70f6aa1a641d6eec1138835db8cf4ae307c74273af446b942d"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": false,
+    "extract": "baseline-2.txt"
+  },
+  {
+    "case": "baseline",
+    "boot": 3,
+    "serial_sha256": "6daddcf2abf91dc1b0b85aa9c31fbfc072751b62f9370183b96f3db99e856235",
+    "generation": 7,
+    "build": "7d9455ff1dd659006c1216cf2e72ba41c5c712ab48eed80f5048f5999a51f9c9",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "application_drain_refused",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [],
+        "deadline_polls": 0,
+        "events": {
+          "acpi_button": 28630,
+          "host_received": 28630,
+          "session_drain_begin": 28640,
+          "application_drain_refused": 29010
+        },
+        "settled": false,
+        "ms": {
+          "receipt_to_drain": 10,
+          "drain": null,
+          "logout": null,
+          "storage": null,
+          "to_register": null,
+          "total": null
+        },
+        "entry": "fixed_button",
+        "classification": "inconclusive_reply_reported_as_refusal"
+      },
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "acpi_button": 29130,
+          "host_received": 29130,
+          "session_drain_begin": 29130,
+          "application_close": 29130,
+          "applications_settled": 29130,
+          "session_logout_requested": 29140,
+          "session_settled": 29240,
+          "kernel_entry": 29240,
+          "storage_dispatch": 29240,
+          "storage_reply": 29240,
+          "acpi_s5": 29240
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 0,
+          "logout": 100,
+          "storage": 0,
+          "to_register": 0,
+          "total": 110
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "3ab813011c3cf7e75051cfff8d88bde3182bfde72fb28f9987b02cbd4019543b"
+    ],
+    "block_digests": [
+      "bab50f766d4ce07e9e8fd5c5f2ba684fa35cd666eec67da6528554f2de579ffe"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": false,
+    "extract": "baseline-3.txt"
+  },
+  {
+    "case": "baseline",
+    "boot": 4,
+    "serial_sha256": "d389a85daece3abe274d34afbf5fddaad2575fc4dcd1d26651150e5a13f1b126",
+    "generation": 7,
+    "build": "7d9455ff1dd659006c1216cf2e72ba41c5c712ab48eed80f5048f5999a51f9c9",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "application_drain_refused",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [],
+        "deadline_polls": 0,
+        "events": {
+          "acpi_button": 33490,
+          "host_received": 33490,
+          "session_drain_begin": 33500,
+          "application_drain_refused": 34010
+        },
+        "settled": false,
+        "ms": {
+          "receipt_to_drain": 10,
+          "drain": null,
+          "logout": null,
+          "storage": null,
+          "to_register": null,
+          "total": null
+        },
+        "entry": "fixed_button",
+        "classification": "inconclusive_reply_reported_as_refusal"
+      },
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "acpi_button": 34510,
+          "host_received": 34510,
+          "session_drain_begin": 34510,
+          "application_close": 34580,
+          "applications_settled": 34580,
+          "session_logout_requested": 34620,
+          "session_settled": 34750,
+          "kernel_entry": 34750,
+          "storage_dispatch": 34750,
+          "storage_reply": 34760,
+          "acpi_s5": 34760
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 70,
+          "logout": 130,
+          "storage": 10,
+          "to_register": 0,
+          "total": 250
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "3ab813011c3cf7e75051cfff8d88bde3182bfde72fb28f9987b02cbd4019543b"
+    ],
+    "block_digests": [
+      "0c0b19c86393000c2a6d0240260813447487baad1ee84b411b1f58594489f25d"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": false,
+    "extract": "baseline-4.txt"
+  },
+  {
+    "case": "baseline",
+    "boot": 5,
+    "serial_sha256": "85b71e4d1656da3d6d7313748930e856fbd34fb3032c210dce7e8bf234e8c416",
+    "generation": 7,
+    "build": "7d9455ff1dd659006c1216cf2e72ba41c5c712ab48eed80f5048f5999a51f9c9",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "acpi_button": 34150,
+          "host_received": 34150,
+          "session_drain_begin": 34150,
+          "application_close": 34210,
+          "applications_settled": 34210,
+          "session_logout_requested": 34250,
+          "session_settled": 34350,
+          "kernel_entry": 34350,
+          "storage_dispatch": 34350,
+          "storage_reply": 34350,
+          "acpi_s5": 34360
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 60,
+          "logout": 100,
+          "storage": 0,
+          "to_register": 10,
+          "total": 210
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "3ab813011c3cf7e75051cfff8d88bde3182bfde72fb28f9987b02cbd4019543b"
+    ],
+    "block_digests": [
+      "468ef7d68e14956a99f6ae86978f6b56a6acaed288112d78094d663cf4b91cdb"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": false,
+    "extract": "baseline-5.txt"
+  },
+  {
+    "case": "diagnostic",
+    "boot": 1,
+    "serial_sha256": "a72512e6adca790ff2e582ed1dd36640cac9c9a47a8d90753506e1dc9a26c7b1",
+    "generation": 8,
+    "build": "bf0e314255f705bbb82fe017acb0ac9e20eaab68a1228fe6cd94a7f2bf3dcdd1",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "application_drain_refused",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [],
+        "deadline_polls": 0,
+        "events": {
+          "acpi_button": 35310,
+          "host_received": 35310,
+          "session_drain_begin": 35310,
+          "display_drain_error": 35560,
+          "application_drain_refused": 35610
+        },
+        "settled": false,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": null,
+          "logout": null,
+          "storage": null,
+          "to_register": null,
+          "total": null
+        },
+        "entry": "fixed_button",
+        "classification": "inconclusive_reply_reported_as_refusal"
+      },
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "acpi_button": 35820,
+          "host_received": 35820,
+          "session_drain_begin": 35860,
+          "application_close": 36040,
+          "applications_settled": 36040,
+          "session_logout_requested": 36060,
+          "session_settled": 36160,
+          "kernel_entry": 36160,
+          "storage_dispatch": 36160,
+          "storage_reply": 36160,
+          "acpi_s5": 36170
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 40,
+          "drain": 180,
+          "logout": 100,
+          "storage": 0,
+          "to_register": 10,
+          "total": 350
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "5c1702eb0a213cf7604892f6320c40a00e111d4b484dbff45685c5e368f718b8"
+    ],
+    "block_digests": [
+      "b55828b6d7a54fd097818127ce7bf0c8470556de67fd081002d929ea4bfa55d0"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": false,
+    "extract": "diagnostic-1.txt"
+  },
+  {
+    "case": "diagnostic",
+    "boot": 2,
+    "serial_sha256": "ce2b7d9db4d66e524795d963159d72c0fb66f65e64635ee9392ca112f6cda7a6",
+    "generation": 8,
+    "build": "bf0e314255f705bbb82fe017acb0ac9e20eaab68a1228fe6cd94a7f2bf3dcdd1",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "application_drain_refused",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [],
+        "deadline_polls": 0,
+        "events": {
+          "acpi_button": 31790,
+          "host_received": 31970,
+          "session_drain_begin": 32030,
+          "display_drain_error": 32300,
+          "application_drain_refused": 32460
+        },
+        "settled": false,
+        "ms": {
+          "receipt_to_drain": 60,
+          "drain": null,
+          "logout": null,
+          "storage": null,
+          "to_register": null,
+          "total": null
+        },
+        "entry": "fixed_button",
+        "classification": "inconclusive_reply_reported_as_refusal"
+      },
+      {
+        "result": "application_drain_refused",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [],
+        "deadline_polls": 0,
+        "events": {
+          "acpi_button": 32960,
+          "host_received": 32960,
+          "session_drain_begin": 33000,
+          "display_drain_error": 33250,
+          "application_drain_refused": 33270
+        },
+        "settled": false,
+        "ms": {
+          "receipt_to_drain": 40,
+          "drain": null,
+          "logout": null,
+          "storage": null,
+          "to_register": null,
+          "total": null
+        },
+        "entry": "fixed_button",
+        "classification": "inconclusive_reply_reported_as_refusal"
+      },
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "acpi_button": 53510,
+          "host_received": 53510,
+          "session_drain_begin": 53510,
+          "application_close": 53670,
+          "applications_settled": 53670,
+          "session_logout_requested": 53720,
+          "session_settled": 53820,
+          "kernel_entry": 53830,
+          "storage_dispatch": 53830,
+          "storage_reply": 53830,
+          "acpi_s5": 53830
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 160,
+          "logout": 100,
+          "storage": 0,
+          "to_register": 0,
+          "total": 320
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "5c1702eb0a213cf7604892f6320c40a00e111d4b484dbff45685c5e368f718b8"
+    ],
+    "block_digests": [
+      "2d16c01df6ca7856af375899d25633e29965b28b9f3db93a451a66c1aaffc134"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": false,
+    "extract": "diagnostic-2.txt"
+  },
+  {
+    "case": "diagnostic",
+    "boot": 3,
+    "serial_sha256": "daf54bfc2af3c079fd8d1f9f43726a9166ba4c1037549d52b93f2880d2e48f91",
+    "generation": 8,
+    "build": "bf0e314255f705bbb82fe017acb0ac9e20eaab68a1228fe6cd94a7f2bf3dcdd1",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "application_drain_refused",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [],
+        "deadline_polls": 0,
+        "events": {
+          "acpi_button": 33910,
+          "host_received": 33910,
+          "session_drain_begin": 33910,
+          "display_drain_error": 34160,
+          "application_drain_refused": 34270
+        },
+        "settled": false,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": null,
+          "logout": null,
+          "storage": null,
+          "to_register": null,
+          "total": null
+        },
+        "entry": "fixed_button",
+        "classification": "inconclusive_reply_reported_as_refusal"
+      },
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "acpi_button": 34770,
+          "host_received": 34770,
+          "session_drain_begin": 34770,
+          "application_close": 34770,
+          "applications_settled": 34770,
+          "session_logout_requested": 34810,
+          "session_settled": 34910,
+          "kernel_entry": 34910,
+          "storage_dispatch": 34910,
+          "storage_reply": 34910,
+          "acpi_s5": 34920
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 0,
+          "logout": 100,
+          "storage": 0,
+          "to_register": 10,
+          "total": 150
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "5c1702eb0a213cf7604892f6320c40a00e111d4b484dbff45685c5e368f718b8"
+    ],
+    "block_digests": [
+      "04dfd4bc81503eca6d207fba7847f8222c04daf446acbccbda37b5b9a63d494c"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": false,
+    "extract": "diagnostic-3.txt"
+  },
+  {
+    "case": "diagnostic",
+    "boot": 4,
+    "serial_sha256": "ad5694ea9fbace17af93e73d73f3c63376a68c1435e7d619a2af5488273943e7",
+    "generation": 8,
+    "build": "bf0e314255f705bbb82fe017acb0ac9e20eaab68a1228fe6cd94a7f2bf3dcdd1",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "acpi_button": 32150,
+          "host_received": 32150,
+          "session_drain_begin": 32190,
+          "application_close": 32360,
+          "applications_settled": 32370,
+          "session_logout_requested": 32410,
+          "session_settled": 32510,
+          "kernel_entry": 32520,
+          "storage_dispatch": 32510,
+          "storage_reply": 32520,
+          "acpi_s5": 32520
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 40,
+          "drain": 180,
+          "logout": 100,
+          "storage": 10,
+          "to_register": 0,
+          "total": 370
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "5c1702eb0a213cf7604892f6320c40a00e111d4b484dbff45685c5e368f718b8"
+    ],
+    "block_digests": [
+      "3d02042a0b9ba3446ce5ec343cbf67ed113b5cd0e2359c75a4ab38ecd33316d1"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": false,
+    "extract": "diagnostic-4.txt"
+  },
+  {
+    "case": "diagnostic",
+    "boot": 5,
+    "serial_sha256": "9c3384e0713d9d589015a11541767daf01083308a3ade62ca31b447528f0c5e1",
+    "generation": 8,
+    "build": "bf0e314255f705bbb82fe017acb0ac9e20eaab68a1228fe6cd94a7f2bf3dcdd1",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "acpi_button": 28990,
+          "host_received": 28990,
+          "session_drain_begin": 29000,
+          "application_close": 29010,
+          "applications_settled": 29020,
+          "session_logout_requested": 29050,
+          "session_settled": 29150,
+          "kernel_entry": 29150,
+          "storage_dispatch": 29150,
+          "storage_reply": 29150,
+          "acpi_s5": 29150
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 10,
+          "drain": 20,
+          "logout": 100,
+          "storage": 0,
+          "to_register": 0,
+          "total": 160
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "5c1702eb0a213cf7604892f6320c40a00e111d4b484dbff45685c5e368f718b8"
+    ],
+    "block_digests": [
+      "9abe7b2850b13291761df15121d7f8cbd5ea70b01210d012875caed87a42b2f2"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": false,
+    "extract": "diagnostic-5.txt"
+  },
+  {
+    "case": "button",
+    "boot": 1,
+    "serial_sha256": "c3773b465fb18adb9b7be1a2406ec8338c0b51bf03263ca6402f562e8650853c",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "acpi_button": 27600,
+          "host_received": 27600,
+          "session_drain_begin": 27610,
+          "application_close": 27780,
+          "applications_settled": 27780,
+          "session_logout_requested": 27790,
+          "session_settled": 27890,
+          "kernel_entry": 27890,
+          "storage_dispatch": 27890,
+          "storage_reply": 27890,
+          "acpi_s5": 27890
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 10,
+          "drain": 170,
+          "logout": 100,
+          "storage": 0,
+          "to_register": 0,
+          "total": 290,
+          "host_observation": 667.943155
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "90da316ccd33668e0cda8758f2fb37d0be7aa921e537c588869963b0fd93fafc"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": false,
+    "extract": "button-1.txt"
+  },
+  {
+    "case": "button",
+    "boot": 2,
+    "serial_sha256": "3a5006ed4ac38b112cc8e86a79814c5b3a72742bebd898e2d1209b3f161b97b5",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 1,
+        "events": {
+          "acpi_button": 26520,
+          "host_received": 26520,
+          "session_drain_begin": 26530,
+          "display_drain_error": 26780,
+          "drain_poll_deadline": 26780,
+          "application_close": 26880,
+          "applications_settled": 26880,
+          "session_logout_requested": 26890,
+          "session_settled": 26990,
+          "kernel_entry": 27000,
+          "storage_dispatch": 26990,
+          "storage_reply": 27000,
+          "acpi_s5": 27000
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 10,
+          "drain": 350,
+          "logout": 100,
+          "storage": 10,
+          "to_register": 0,
+          "total": 480,
+          "host_observation": 616.59219
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "0f8d7698f42804b9e0dfe8bc460ac5e38969ff456dffaed97bdc6730e1ae6699"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": false,
+    "extract": "button-2.txt"
+  },
+  {
+    "case": "button",
+    "boot": 3,
+    "serial_sha256": "86c5c32e8558424c2ae035dfadad0d964eb0a2bb0d04a930f7887129bbc07635",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "acpi_button": 26690,
+          "host_received": 26690,
+          "session_drain_begin": 26690,
+          "application_close": 26840,
+          "applications_settled": 26840,
+          "session_logout_requested": 26850,
+          "session_settled": 26950,
+          "kernel_entry": 26950,
+          "storage_dispatch": 26950,
+          "storage_reply": 26950,
+          "acpi_s5": 26950
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 150,
+          "logout": 100,
+          "storage": 0,
+          "to_register": 0,
+          "total": 260,
+          "host_observation": 717.773089
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "805e113647f50414f3f0d5bcd0b4da2835697a7b5b34b8e9fd66a74a7297d076"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": false,
+    "extract": "button-3.txt"
+  },
+  {
+    "case": "button",
+    "boot": 4,
+    "serial_sha256": "9e744080c47d057fbe538478671dcfad27796ee379b6c27c79ad6b1f1b651fe1",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "acpi_button": 26580,
+          "host_received": 26580,
+          "session_drain_begin": 26590,
+          "application_close": 26660,
+          "applications_settled": 26660,
+          "session_logout_requested": 26670,
+          "session_settled": 26770,
+          "kernel_entry": 26770,
+          "storage_dispatch": 26770,
+          "storage_reply": 26770,
+          "acpi_s5": 26770
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 10,
+          "drain": 70,
+          "logout": 100,
+          "storage": 0,
+          "to_register": 0,
+          "total": 190,
+          "host_observation": 716.667864
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "b85d5dd5b47b9ff3f36caa6d9db5f70d434a8bcd25e96908fcdeab33db5fb9bd"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": false,
+    "extract": "button-4.txt"
+  },
+  {
+    "case": "button",
+    "boot": 5,
+    "serial_sha256": "c1f913efc2bfcbb30b6aee6852484739e336329bea70a42219db961120b1a62c",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "acpi_button": 26880,
+          "host_received": 26880,
+          "session_drain_begin": 26880,
+          "application_close": 26900,
+          "applications_settled": 26900,
+          "session_logout_requested": 26920,
+          "session_settled": 27020,
+          "kernel_entry": 27020,
+          "storage_dispatch": 27020,
+          "storage_reply": 27020,
+          "acpi_s5": 27020
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 20,
+          "logout": 100,
+          "storage": 0,
+          "to_register": 0,
+          "total": 140,
+          "host_observation": 417.241717
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "13a6f50aeb82af97ed1f74dace5343d04403d89eb7162b76abd7eb6777059d8d"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": false,
+    "extract": "button-5.txt"
+  },
+  {
+    "case": "loaded",
+    "boot": 1,
+    "serial_sha256": "c1e072111d203c4969d3893a8e5529f5c79ba400d67208579040f73fea829a47",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[53, 57]"
+        ],
+        "deadline_polls": 2,
+        "events": {
+          "acpi_button": 35590,
+          "host_received": 35590,
+          "session_drain_begin": 35610,
+          "application_close": 35660,
+          "display_drain_error": 36480,
+          "drain_poll_deadline": 36490,
+          "applications_settled": 36840,
+          "session_logout_requested": 36860,
+          "session_settled": 36960,
+          "kernel_entry": 36970,
+          "storage_dispatch": 36960,
+          "storage_reply": 36970,
+          "acpi_s5": 36970
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 20,
+          "drain": 1230,
+          "logout": 100,
+          "storage": 10,
+          "to_register": 0,
+          "total": 1380,
+          "host_observation": 1771.956069
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "a4115e1db188bd9dd88077d865a66f68da9cd55e183d9be0a239580061023014"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": false,
+    "extract": "loaded-1.txt"
+  },
+  {
+    "case": "loaded",
+    "boot": 2,
+    "serial_sha256": "f3f7973c94c5097a7274ed4ed8ae6ee19f7b8d34824a54eb88e2559696f82f65",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[53, 57]"
+        ],
+        "deadline_polls": 1,
+        "events": {
+          "acpi_button": 34450,
+          "host_received": 34450,
+          "session_drain_begin": 34450,
+          "display_drain_error": 34700,
+          "drain_poll_deadline": 34700,
+          "application_close": 34870,
+          "applications_settled": 35830,
+          "session_logout_requested": 35850,
+          "session_settled": 35950,
+          "kernel_entry": 35950,
+          "storage_dispatch": 35950,
+          "storage_reply": 35950,
+          "acpi_s5": 35950
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 1380,
+          "logout": 100,
+          "storage": 0,
+          "to_register": 0,
+          "total": 1500,
+          "host_observation": 1670.982348
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "eb7a3d15edf52772f0edc1a12e4f213ae9e2723a2beee0824c01f02978333db2"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": false,
+    "extract": "loaded-2.txt"
+  },
+  {
+    "case": "loaded",
+    "boot": 3,
+    "serial_sha256": "8e2427dfb792530875f83242eacf3b004e54e0a6af3657bc87e972a2a7823d2c",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[53, 57]"
+        ],
+        "deadline_polls": 3,
+        "events": {
+          "acpi_button": 34670,
+          "host_received": 34670,
+          "session_drain_begin": 34690,
+          "application_close": 34790,
+          "display_drain_error": 36030,
+          "drain_poll_deadline": 36030,
+          "applications_settled": 36130,
+          "session_logout_requested": 36180,
+          "session_settled": 36280,
+          "kernel_entry": 36290,
+          "storage_dispatch": 36280,
+          "storage_reply": 36290,
+          "acpi_s5": 36290
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 20,
+          "drain": 1440,
+          "logout": 100,
+          "storage": 10,
+          "to_register": 0,
+          "total": 1620,
+          "host_observation": 2022.214052
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "5664c9bd56c1644d73124f8083d07c441d8994015653d488bca979813e4ada25"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": false,
+    "extract": "loaded-3.txt"
+  },
+  {
+    "case": "exit",
+    "boot": 1,
+    "serial_sha256": "82cd2dd62472cc67cf522bbec11a45317643b64bc4a8a6302ef59d278dcc5c4c",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "acpi_button": 30520,
+          "host_received": 30520,
+          "session_drain_begin": 30520,
+          "application_close": 30550,
+          "applications_settled": 30550,
+          "session_logout_requested": 30570,
+          "session_settled": 30670,
+          "kernel_entry": 30680,
+          "storage_dispatch": 30670,
+          "storage_reply": 30680,
+          "acpi_s5": 30680
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 30,
+          "logout": 100,
+          "storage": 10,
+          "to_register": 0,
+          "total": 160,
+          "host_observation": 416.167192
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "aa6cf87d2a623c316c6cbacf39c3aa9255e9271f45e4ff013c5a833a155bda4a"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": false,
+    "extract": "exit-1.txt"
+  },
+  {
+    "case": "exit",
+    "boot": 2,
+    "serial_sha256": "8453e76a1f923e8f9343293ee6c85c8f5355190efe8b08d1c5be17a2f57f3d4c",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "acpi_button": 31410,
+          "host_received": 31410,
+          "session_drain_begin": 31420,
+          "application_close": 31470,
+          "applications_settled": 31470,
+          "session_logout_requested": 31480,
+          "session_settled": 31580,
+          "kernel_entry": 31590,
+          "storage_dispatch": 31590,
+          "storage_reply": 31590,
+          "acpi_s5": 31590
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 10,
+          "drain": 50,
+          "logout": 100,
+          "storage": 0,
+          "to_register": 0,
+          "total": 180,
+          "host_observation": 667.634878
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "d599fd3b64fa5a089d56c54465aef4a1588e2b389e85acf583ce3a4debbfa982"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": false,
+    "extract": "exit-2.txt"
+  },
+  {
+    "case": "terminal",
+    "boot": 1,
+    "serial_sha256": "67433b216a9dc0150053b6c73a6eda2da0f1930f1efd40a6272998bf0e5d0b96",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": false,
+    "requests": [],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "64c0b82c8f2d7dfe6941c12f56af7bd25956c37477d099010516407a3e6e358a"
+    ],
+    "observations": {
+      "pty_created": 1,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": false,
+    "extract": "terminal-1.txt",
+    "note": "No power request. PTY marker mismatch and no S5"
+  },
+  {
+    "case": "tabs",
+    "boot": 1,
+    "serial_sha256": "55f6b3cba3126a601a98db5a82401c78761babfc767486539adf7e3125b33b98",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": false,
+    "requests": [
+      {
+        "result": "application_drain_timed_out",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[53]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "guest_requested": 28810,
+          "guest_received": 29110,
+          "session_drain_begin": 29110,
+          "application_close": 29110,
+          "application_drain_timed_out": 34130
+        },
+        "settled": false,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": null,
+          "logout": null,
+          "storage": null,
+          "to_register": null,
+          "total": null
+        },
+        "entry": "terminal",
+        "classification": "pending_unverified_prompt"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "2e9dbd05867032fe0b03f02c80f157269b3c60ffca3d61e86bfb56c3133cbe2b"
+    ],
+    "observations": {
+      "pty_created": 2,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": false,
+    "extract": "tabs-1.txt",
+    "note": "No S5. Terminal remained pending. Confirmation inferred, no capture"
+  },
+  {
+    "case": "confirmed",
+    "boot": 1,
+    "serial_sha256": "c6ef9d17ff5a14a697172c1c4c243c7016e44f4c7c50e0c954bd978fb67a0891",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[53]"
+        ],
+        "deadline_polls": 2,
+        "events": {
+          "guest_requested": 29570,
+          "guest_received": 29750,
+          "session_drain_begin": 29770,
+          "application_close": 30000,
+          "display_drain_error": 32270,
+          "drain_poll_deadline": 32270,
+          "applications_settled": 32590,
+          "session_logout_requested": 32600,
+          "session_settled": 32700,
+          "kernel_entry": 32710,
+          "storage_dispatch": 32700,
+          "storage_reply": 32710,
+          "acpi_s5": 32710
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 20,
+          "drain": 2820,
+          "logout": 100,
+          "storage": 10,
+          "to_register": 0,
+          "total": 3140,
+          "host_observation": 3876.922796
+        },
+        "idle_controllers": 1,
+        "entry": "terminal",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "ef76e4172f97eff26c7e2f8704ee4dabbeb0089bb80de232f9048fd3be4190d0"
+    ],
+    "observations": {
+      "pty_created": 2,
+      "pty_destroyed": 2,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": true,
+    "extract": "confirmed-1.txt"
+  },
+  {
+    "case": "confirmed",
+    "boot": 2,
+    "serial_sha256": "e5de6106f32f8cdaae37fb8b3843873a33d255640173ad1d1272e7f57b15b8fb",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[53]"
+        ],
+        "deadline_polls": 1,
+        "events": {
+          "guest_requested": 32940,
+          "guest_received": 33020,
+          "session_drain_begin": 33030,
+          "application_close": 33230,
+          "display_drain_error": 34630,
+          "drain_poll_deadline": 34630,
+          "applications_settled": 34950,
+          "session_logout_requested": 34970,
+          "session_settled": 35070,
+          "kernel_entry": 35070,
+          "storage_dispatch": 35070,
+          "storage_reply": 35070,
+          "acpi_s5": 35070
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 10,
+          "drain": 1920,
+          "logout": 100,
+          "storage": 0,
+          "to_register": 0,
+          "total": 2130,
+          "host_observation": 2681.282515
+        },
+        "idle_controllers": 1,
+        "entry": "terminal",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "1c9da1b1d4eceabd1e3c3b63e350ca7f1c771777d248a9e53c2db00fcf821136"
+    ],
+    "observations": {
+      "pty_created": 2,
+      "pty_destroyed": 2,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": true,
+    "extract": "confirmed-2.txt"
+  },
+  {
+    "case": "confirmed",
+    "boot": 3,
+    "serial_sha256": "e563b09f31fdb163873cec4563bd7d2a397fa54c14446b2f796bb698c4afb221",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[53]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "guest_requested": 30950,
+          "guest_received": 31160,
+          "session_drain_begin": 31160,
+          "application_close": 31360,
+          "applications_settled": 33980,
+          "session_logout_requested": 34000,
+          "session_settled": 34100,
+          "kernel_entry": 34100,
+          "storage_dispatch": 34100,
+          "storage_reply": 34100,
+          "acpi_s5": 34100
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 2820,
+          "logout": 100,
+          "storage": 0,
+          "to_register": 0,
+          "total": 3150,
+          "host_observation": 3468.537443
+        },
+        "idle_controllers": 1,
+        "entry": "terminal",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "896bbb01c0edc3e228b2526e492cf6e6873daf85912c196d2bc4836ef78d6d87"
+    ],
+    "observations": {
+      "pty_created": 2,
+      "pty_destroyed": 2,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": true,
+    "extract": "confirmed-3.txt"
+  },
+  {
+    "case": "confirmed",
+    "boot": 4,
+    "serial_sha256": "c470e97111e8833bf2fe254fbf368ce2d60fccdc163fbebb243be2c69c305b14",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[53]"
+        ],
+        "deadline_polls": 1,
+        "events": {
+          "guest_requested": 31270,
+          "guest_received": 31660,
+          "session_drain_begin": 31670,
+          "application_close": 31850,
+          "display_drain_error": 33870,
+          "drain_poll_deadline": 33870,
+          "applications_settled": 34310,
+          "session_logout_requested": 34340,
+          "session_settled": 34440,
+          "kernel_entry": 34440,
+          "storage_dispatch": 34440,
+          "storage_reply": 34440,
+          "acpi_s5": 34440
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 10,
+          "drain": 2640,
+          "logout": 100,
+          "storage": 0,
+          "to_register": 0,
+          "total": 3170,
+          "host_observation": 3641.837796
+        },
+        "idle_controllers": 1,
+        "entry": "terminal",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "5bd971fb4ce1da8486b06e81502734d1c28179ac3a284f429c630bbe5bfb4bd4"
+    ],
+    "observations": {
+      "pty_created": 2,
+      "pty_destroyed": 2,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": true,
+    "extract": "confirmed-4.txt"
+  },
+  {
+    "case": "confirmed",
+    "boot": 5,
+    "serial_sha256": "c720e2bbc8ed502f3d305e7616a6e9a8954729b1604192a3700b396465dc4e35",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[53]"
+        ],
+        "deadline_polls": 3,
+        "events": {
+          "guest_requested": 31840,
+          "guest_received": 32250,
+          "session_drain_begin": 32270,
+          "display_drain_error": 34850,
+          "drain_poll_deadline": 34850,
+          "application_close": 32630,
+          "applications_settled": 34950,
+          "session_logout_requested": 34980,
+          "session_settled": 35080,
+          "kernel_entry": 35080,
+          "storage_dispatch": 35080,
+          "storage_reply": 35080,
+          "acpi_s5": 35090
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 20,
+          "drain": 2680,
+          "logout": 100,
+          "storage": 0,
+          "to_register": 10,
+          "total": 3250,
+          "host_observation": 3412.137089
+        },
+        "idle_controllers": 1,
+        "entry": "terminal",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "ff842d10e0ed0630968a39745216092bef2af8f2c71112a8588bf0d8a5765be1"
+    ],
+    "observations": {
+      "pty_created": 2,
+      "pty_destroyed": 2,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": true,
+    "extract": "confirmed-5.txt"
+  },
+  {
+    "case": "confirmed",
+    "boot": 6,
+    "serial_sha256": "2c31451842145463d20ee2e78a65bfb2c1c5ab6f39ad392a0c02ac625623150c",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[53]"
+        ],
+        "deadline_polls": 1,
+        "events": {
+          "guest_requested": 31590,
+          "guest_received": 31780,
+          "session_drain_begin": 31800,
+          "application_close": 32000,
+          "display_drain_error": 34310,
+          "drain_poll_deadline": 34310,
+          "applications_settled": 34410,
+          "session_logout_requested": 34450,
+          "session_settled": 34550,
+          "kernel_entry": 34550,
+          "storage_dispatch": 34550,
+          "storage_reply": 34550,
+          "acpi_s5": 34550
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 20,
+          "drain": 2610,
+          "logout": 100,
+          "storage": 0,
+          "to_register": 0,
+          "total": 2960,
+          "host_observation": 3613.22784
+        },
+        "idle_controllers": 1,
+        "entry": "terminal",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "b1b363680ee1a9d8886d2ddaedd36f532de796799f01c77f4c6355dde52d4622"
+    ],
+    "observations": {
+      "pty_created": 2,
+      "pty_destroyed": 2,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": true,
+    "extract": "confirmed-6.txt"
+  },
+  {
+    "case": "confirmed",
+    "boot": 7,
+    "serial_sha256": "3110a9901975711cd3e1d37746e9823f11e6796428b465dc59b7be4fdbb834d3",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[53]"
+        ],
+        "deadline_polls": 1,
+        "events": {
+          "guest_requested": 31380,
+          "guest_received": 31460,
+          "session_drain_begin": 31460,
+          "application_close": 31680,
+          "display_drain_error": 32300,
+          "drain_poll_deadline": 32300,
+          "applications_settled": 33010,
+          "session_logout_requested": 33030,
+          "session_settled": 33140,
+          "kernel_entry": 33140,
+          "storage_dispatch": 33140,
+          "storage_reply": 33140,
+          "acpi_s5": 33140
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 1550,
+          "logout": 110,
+          "storage": 0,
+          "to_register": 0,
+          "total": 1760,
+          "host_observation": 2285.860506
+        },
+        "idle_controllers": 1,
+        "entry": "terminal",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "ecbb16e8a52738f53f7d998cc907dbc9dec8a09a8784245f38271b17e03308da"
+    ],
+    "observations": {
+      "pty_created": 2,
+      "pty_destroyed": 2,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": true,
+    "extract": "confirmed-7.txt"
+  },
+  {
+    "case": "confirmed",
+    "boot": 8,
+    "serial_sha256": "f814439b04b19c7884f10d213acf16b720cb74aa96bd3140bbee3dd792278704",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[53]"
+        ],
+        "deadline_polls": 2,
+        "events": {
+          "guest_requested": 31180,
+          "guest_received": 31300,
+          "session_drain_begin": 31310,
+          "display_drain_error": 33970,
+          "drain_poll_deadline": 33980,
+          "application_close": 31730,
+          "applications_settled": 34080,
+          "session_logout_requested": 34100,
+          "session_settled": 34220,
+          "kernel_entry": 34230,
+          "storage_dispatch": 34220,
+          "storage_reply": 34230,
+          "acpi_s5": 34230
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 10,
+          "drain": 2770,
+          "logout": 120,
+          "storage": 10,
+          "to_register": 0,
+          "total": 3050,
+          "host_observation": 3330.40353
+        },
+        "idle_controllers": 1,
+        "entry": "terminal",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "588990452c649bf36514e061e83a367308cc45bb8385bb60ffbc3c3684cf6bfc"
+    ],
+    "observations": {
+      "pty_created": 2,
+      "pty_destroyed": 2,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": true,
+    "extract": "confirmed-8.txt"
+  },
+  {
+    "case": "confirmed",
+    "boot": 9,
+    "serial_sha256": "bc2c00f7421566b41c1fd8faac4a07a5e9e9b8c200c02484e8b05831d2b5a681",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[53]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "guest_requested": 32010,
+          "guest_received": 32300,
+          "session_drain_begin": 32300,
+          "application_close": 32410,
+          "applications_settled": 33690,
+          "session_logout_requested": 33720,
+          "session_settled": 33820,
+          "kernel_entry": 33830,
+          "storage_dispatch": 33820,
+          "storage_reply": 33830,
+          "acpi_s5": 33830
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 1390,
+          "logout": 100,
+          "storage": 10,
+          "to_register": 0,
+          "total": 1820,
+          "host_observation": 2049.470244
+        },
+        "idle_controllers": 1,
+        "entry": "terminal",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "4de13b646e120784152640c40bb6ccf2ed35931c81d599c328b3f7a0ab29f09b"
+    ],
+    "observations": {
+      "pty_created": 2,
+      "pty_destroyed": 2,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": true,
+    "extract": "confirmed-9.txt"
+  },
+  {
+    "case": "confirmed",
+    "boot": 10,
+    "serial_sha256": "2d32d79977cf8539ccb3710ba36a4ecfc4db710045787137f4e56729a7c6a440",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[53]"
+        ],
+        "deadline_polls": 1,
+        "events": {
+          "guest_requested": 31250,
+          "guest_received": 31540,
+          "session_drain_begin": 31540,
+          "application_close": 31540,
+          "display_drain_error": 33740,
+          "drain_poll_deadline": 33740,
+          "applications_settled": 33840,
+          "session_logout_requested": 33870,
+          "session_settled": 33970,
+          "kernel_entry": 33980,
+          "storage_dispatch": 33980,
+          "storage_reply": 33980,
+          "acpi_s5": 33980
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 2300,
+          "logout": 100,
+          "storage": 0,
+          "to_register": 0,
+          "total": 2730,
+          "host_observation": 3349.748199
+        },
+        "idle_controllers": 1,
+        "entry": "terminal",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "5c555410754d9b0a6dbc390459e97845fe10151d1be8100cf4c298249827ed6c"
+    ],
+    "observations": {
+      "pty_created": 2,
+      "pty_destroyed": 2,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": true,
+    "extract": "confirmed-10.txt"
+  },
+  {
+    "case": "menu",
+    "boot": 1,
+    "serial_sha256": "7ea72b17ffb5845a37c8ecf5b1ca5a5ac6e73509c4076fb4952ee6fd1a40cba8",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "guest_requested": 35600,
+          "guest_received": 35850,
+          "session_drain_begin": 35850,
+          "application_close": 35860,
+          "applications_settled": 35860,
+          "session_logout_requested": 35880,
+          "session_settled": 35980,
+          "kernel_entry": 35980,
+          "storage_dispatch": 35980,
+          "storage_reply": 35980,
+          "acpi_s5": 35980
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 10,
+          "logout": 100,
+          "storage": 0,
+          "to_register": 0,
+          "total": 380,
+          "host_observation": 1249.131709
+        },
+        "idle_controllers": 1,
+        "entry": "vortex",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "019884bca45862bb9eec605b6e9c0de0e2f9910b36c42de8e3322fb7f59bf1ee"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": true,
+    "extract": "menu-1.txt"
+  },
+  {
+    "case": "menu",
+    "boot": 2,
+    "serial_sha256": "c2357f1535a3cf5356b9efb420b37cd7e87b6010f8fcf5ae34fe52a82824c73b",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "guest_requested": 33880,
+          "guest_received": 34300,
+          "session_drain_begin": 34300,
+          "application_close": 34300,
+          "applications_settled": 34300,
+          "session_logout_requested": 34320,
+          "session_settled": 34420,
+          "kernel_entry": 34430,
+          "storage_dispatch": 34420,
+          "storage_reply": 34430,
+          "acpi_s5": 34430
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 0,
+          "logout": 100,
+          "storage": 10,
+          "to_register": 0,
+          "total": 550,
+          "host_observation": 1328.975467
+        },
+        "idle_controllers": 1,
+        "entry": "vortex",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "7639c0181bbf762cc6272e6b1848ea14bc32a397f2037ed366a9adf8d7608e1a"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": true,
+    "extract": "menu-2.txt"
+  },
+  {
+    "case": "menu",
+    "boot": 3,
+    "serial_sha256": "eca965f7231e4bc9cc19f1423cbeb94631bf1edca58c405867df7e17ed7c2f8e",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "guest_requested": 35430,
+          "guest_received": 35890,
+          "session_drain_begin": 35890,
+          "application_close": 35900,
+          "applications_settled": 35910,
+          "session_logout_requested": 35920,
+          "session_settled": 36020,
+          "kernel_entry": 36020,
+          "storage_dispatch": 36020,
+          "storage_reply": 36020,
+          "acpi_s5": 36020
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 20,
+          "logout": 100,
+          "storage": 0,
+          "to_register": 0,
+          "total": 590,
+          "host_observation": 1033.548698
+        },
+        "idle_controllers": 1,
+        "entry": "vortex",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "55583f253d5f790a5e6d283f3d2145a0c5c93ad085af871f932efcea10566042"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": true,
+    "extract": "menu-3.txt"
+  },
+  {
+    "case": "menu",
+    "boot": 4,
+    "serial_sha256": "04676bc063f36a11e7d8e593971edf5f5224321a2f379e741ba2af273d85d7e4",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "guest_requested": 34080,
+          "guest_received": 34210,
+          "session_drain_begin": 34240,
+          "application_close": 34360,
+          "applications_settled": 34360,
+          "session_logout_requested": 34380,
+          "session_settled": 34480,
+          "kernel_entry": 34490,
+          "storage_dispatch": 34490,
+          "storage_reply": 34490,
+          "acpi_s5": 34490
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 30,
+          "drain": 120,
+          "logout": 100,
+          "storage": 0,
+          "to_register": 0,
+          "total": 410,
+          "host_observation": 831.85688
+        },
+        "idle_controllers": 1,
+        "entry": "vortex",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "a9bfada0953d50d81c6594e410e8804424609698ab8e77ad5b7012512b37f200"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": true,
+    "extract": "menu-4.txt"
+  },
+  {
+    "case": "menu",
+    "boot": 5,
+    "serial_sha256": "2c561b63c0d2cc68073425e345799b17584fab75e4b322145420acf0a8a26a23",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "guest_requested": 34050,
+          "guest_received": 34140,
+          "session_drain_begin": 34140,
+          "application_close": 34320,
+          "applications_settled": 34330,
+          "session_logout_requested": 34350,
+          "session_settled": 34450,
+          "kernel_entry": 34460,
+          "storage_dispatch": 34450,
+          "storage_reply": 34460,
+          "acpi_s5": 34460
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 190,
+          "logout": 100,
+          "storage": 10,
+          "to_register": 0,
+          "total": 410,
+          "host_observation": 835.221382
+        },
+        "idle_controllers": 1,
+        "entry": "vortex",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "9cb5fc0111184d5feda3d2c9b065dff6d94b34d62730d033313acd6ae4ac2fce"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": true,
+    "extract": "menu-5.txt"
+  },
+  {
+    "case": "menu",
+    "boot": 6,
+    "serial_sha256": "90735f08f2c139fbcec8f656b99bd7f6e19002ed5aacb8840de27253e3f0e39b",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "guest_requested": 33530,
+          "guest_received": 33630,
+          "session_drain_begin": 33660,
+          "application_close": 33820,
+          "applications_settled": 33820,
+          "session_logout_requested": 33830,
+          "session_settled": 33930,
+          "kernel_entry": 33940,
+          "storage_dispatch": 33930,
+          "storage_reply": 33940,
+          "acpi_s5": 33940
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 30,
+          "drain": 160,
+          "logout": 100,
+          "storage": 10,
+          "to_register": 0,
+          "total": 410,
+          "host_observation": 885.154936
+        },
+        "idle_controllers": 1,
+        "entry": "vortex",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "583d580971d7267ee790f61aad9a20de2f767b00d41d96367d075a232d8777bd"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": true,
+    "extract": "menu-6.txt"
+  },
+  {
+    "case": "menu",
+    "boot": 7,
+    "serial_sha256": "4ed8d284f8f74a72c54ebb2ac360ac3330c6ead93b64ed289a9dc29f4f939591",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "guest_requested": 33840,
+          "guest_received": 34220,
+          "session_drain_begin": 34220,
+          "application_close": 34220,
+          "applications_settled": 34220,
+          "session_logout_requested": 34250,
+          "session_settled": 34370,
+          "kernel_entry": 34370,
+          "storage_dispatch": 34370,
+          "storage_reply": 34370,
+          "acpi_s5": 34370
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 0,
+          "logout": 120,
+          "storage": 0,
+          "to_register": 0,
+          "total": 530,
+          "host_observation": 933.706439
+        },
+        "idle_controllers": 1,
+        "entry": "vortex",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "4db1939fd7c9b2a3c1177c683a4afffb66b4d1f650f5f52177e726efdd5d426d"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": true,
+    "extract": "menu-7.txt"
+  },
+  {
+    "case": "menu",
+    "boot": 8,
+    "serial_sha256": "e13ad189ff0d66dbe494981300d67a9d3d24c52d9658130c7b1652562486edd1",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "guest_requested": 34540,
+          "guest_received": 34860,
+          "session_drain_begin": 34860,
+          "application_close": 34860,
+          "applications_settled": 34860,
+          "session_logout_requested": 34900,
+          "session_settled": 35000,
+          "kernel_entry": 35010,
+          "storage_dispatch": 35000,
+          "storage_reply": 35010,
+          "acpi_s5": 35010
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 0,
+          "logout": 100,
+          "storage": 10,
+          "to_register": 0,
+          "total": 470,
+          "host_observation": 1036.534327
+        },
+        "idle_controllers": 1,
+        "entry": "vortex",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "a781b84a5ff6e696b1b0c893203a6341488fb8c1b18b0ad18026a0a49f549f77"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": true,
+    "extract": "menu-8.txt"
+  },
+  {
+    "case": "menu",
+    "boot": 9,
+    "serial_sha256": "93cdf0be21c0a944d61f965d11162b40261d9dc4fe427cfc6e1b60f09e52e12d",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "guest_requested": 33750,
+          "guest_received": 34250,
+          "session_drain_begin": 34260,
+          "application_close": 34500,
+          "applications_settled": 34500,
+          "session_logout_requested": 34510,
+          "session_settled": 34610,
+          "kernel_entry": 34620,
+          "storage_dispatch": 34620,
+          "storage_reply": 34620,
+          "acpi_s5": 34620
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 10,
+          "drain": 240,
+          "logout": 100,
+          "storage": 0,
+          "to_register": 0,
+          "total": 870,
+          "host_observation": 1284.468422
+        },
+        "idle_controllers": 1,
+        "entry": "vortex",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "39ea352475dc8468f1de26e905bd07974f4be78ed8d6f893c2a4547ee7ba0207"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": true,
+    "extract": "menu-9.txt"
+  },
+  {
+    "case": "menu",
+    "boot": 10,
+    "serial_sha256": "d4c06775dda205fedfb9232e3102a5752fd0560b24de61b73fb848174a9fa140",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "guest_requested": 35160,
+          "guest_received": 35650,
+          "session_drain_begin": 35670,
+          "application_close": 35900,
+          "applications_settled": 35900,
+          "session_logout_requested": 35910,
+          "session_settled": 36010,
+          "kernel_entry": 36020,
+          "storage_dispatch": 36020,
+          "storage_reply": 36020,
+          "acpi_s5": 36020
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 20,
+          "drain": 230,
+          "logout": 100,
+          "storage": 0,
+          "to_register": 0,
+          "total": 860,
+          "host_observation": 1286.47678
+        },
+        "idle_controllers": 1,
+        "entry": "vortex",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "844067aed58a64a0ca2637b41e97ce507aeac0bac893d049176795ea881d8e27"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": true,
+    "extract": "menu-10.txt"
+  },
+  {
+    "case": "idle",
+    "boot": 1,
+    "serial_sha256": "f90bd0f2ae8874382090cafdb30ca0ed405ef4c0fef9c9580a5469fb9c71c5e1",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "acpi_button": 26890,
+          "host_received": 26890,
+          "session_drain_begin": 26910,
+          "application_close": 27100,
+          "applications_settled": 27110,
+          "session_logout_requested": 27120,
+          "session_settled": 27220,
+          "kernel_entry": 27230,
+          "storage_dispatch": 27220,
+          "storage_reply": 27230,
+          "acpi_s5": 27230
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 20,
+          "drain": 200,
+          "logout": 100,
+          "storage": 10,
+          "to_register": 0,
+          "total": 340,
+          "host_observation": 716.907874
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "40b7b7185cb0928ba802cd05fda248d758957b22cfca963ffea356d34861b27d"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": true,
+    "extract": "idle-1.txt"
+  },
+  {
+    "case": "idle",
+    "boot": 2,
+    "serial_sha256": "628ecc1396d383e0adde7052a778bfdd51536aab56fc2b4a37a398d4303e538c",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "acpi_button": 26690,
+          "host_received": 26690,
+          "session_drain_begin": 26690,
+          "application_close": 26820,
+          "applications_settled": 26820,
+          "session_logout_requested": 26830,
+          "session_settled": 26930,
+          "kernel_entry": 26930,
+          "storage_dispatch": 26930,
+          "storage_reply": 26940,
+          "acpi_s5": 26940
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 130,
+          "logout": 100,
+          "storage": 10,
+          "to_register": 0,
+          "total": 250,
+          "host_observation": 566.227574
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "57fa42b76d2c331aa5cf4dbabbeaa42faf99acd6e75036f6d8313f5c9d2e60cd"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": true,
+    "extract": "idle-2.txt"
+  },
+  {
+    "case": "idle",
+    "boot": 3,
+    "serial_sha256": "23928a1302ab7ede0ae3fcdfbd3589ea9b83efd83fc9b9fdbb493798e85fba2a",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "acpi_button": 26710,
+          "host_received": 26710,
+          "session_drain_begin": 26740,
+          "application_close": 26850,
+          "applications_settled": 26850,
+          "session_logout_requested": 26870,
+          "session_settled": 26970,
+          "kernel_entry": 26980,
+          "storage_dispatch": 26970,
+          "storage_reply": 26980,
+          "acpi_s5": 26980
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 30,
+          "drain": 110,
+          "logout": 100,
+          "storage": 10,
+          "to_register": 0,
+          "total": 270,
+          "host_observation": 717.421075
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "1e66009d90fe94d05600e1e759acdd3ed7a69727434455da34f056d76a496cef"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": true,
+    "extract": "idle-3.txt"
+  },
+  {
+    "case": "idle",
+    "boot": 4,
+    "serial_sha256": "d472dbf56dee5e22f2f092610b884e891d342988e1b83c953d1c7e1106b7e7fb",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 1,
+        "events": {
+          "acpi_button": 26270,
+          "host_received": 26270,
+          "session_drain_begin": 26270,
+          "display_drain_error": 26520,
+          "drain_poll_deadline": 26520,
+          "application_close": 26620,
+          "applications_settled": 26620,
+          "session_logout_requested": 26640,
+          "session_settled": 26740,
+          "kernel_entry": 26740,
+          "storage_dispatch": 26740,
+          "storage_reply": 26740,
+          "acpi_s5": 26750
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 350,
+          "logout": 100,
+          "storage": 0,
+          "to_register": 10,
+          "total": 480,
+          "host_observation": 968.214804
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "97bed94e8e01c183ed6d3094da632d3a303ff27c061e0bb63382407c70d9e19f"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": true,
+    "extract": "idle-4.txt"
+  },
+  {
+    "case": "idle",
+    "boot": 5,
+    "serial_sha256": "b961c4ba238913897a4b4b633d4e882c6220d9a8c4dd750dee52b48a52045835",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "acpi_button": 26570,
+          "host_received": 26570,
+          "session_drain_begin": 26570,
+          "application_close": 26570,
+          "applications_settled": 26580,
+          "session_logout_requested": 26590,
+          "session_settled": 26690,
+          "kernel_entry": 26700,
+          "storage_dispatch": 26690,
+          "storage_reply": 26700,
+          "acpi_s5": 26700
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 10,
+          "logout": 100,
+          "storage": 10,
+          "to_register": 0,
+          "total": 130,
+          "host_observation": 617.161941
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "db3618a441e11534e1c4156172efb980878266db81118daacad6d80bb9c59c0c"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": true,
+    "extract": "idle-5.txt"
+  },
+  {
+    "case": "apps",
+    "boot": 1,
+    "serial_sha256": "a521bbe1e2294e94b20aa14dc32e7f60f2f144549a41f4be644d4a6ec2e93c88",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[53, 57]"
+        ],
+        "deadline_polls": 1,
+        "events": {
+          "acpi_button": 33040,
+          "host_received": 33040,
+          "session_drain_begin": 33040,
+          "application_close": 33040,
+          "display_drain_error": 33590,
+          "drain_poll_deadline": 33590,
+          "applications_settled": 34010,
+          "session_logout_requested": 34020,
+          "session_settled": 34130,
+          "kernel_entry": 34130,
+          "storage_dispatch": 34130,
+          "storage_reply": 34130,
+          "acpi_s5": 34130
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 970,
+          "logout": 110,
+          "storage": 0,
+          "to_register": 0,
+          "total": 1090,
+          "host_observation": 1319.42606
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "88e8d6a8e6c8dd79098627dc93165a3569a93bc667aafe8e8d6dc7b9c6eb4f0e"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": true,
+    "extract": "apps-1.txt"
+  },
+  {
+    "case": "apps",
+    "boot": 2,
+    "serial_sha256": "2d97b53ed43d05a7afa3368df2cfc63f02a31a1ccd85895340ea48414c818726",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": false,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[57, 53]"
+        ],
+        "deadline_polls": 2,
+        "events": {
+          "acpi_button": 106270,
+          "host_received": 106270,
+          "session_drain_begin": 106280,
+          "application_close": 106280,
+          "display_drain_error": 107290,
+          "drain_poll_deadline": 107290,
+          "applications_settled": 107520,
+          "session_logout_requested": 107530,
+          "session_settled": 107630,
+          "kernel_entry": 107630,
+          "storage_dispatch": 107630,
+          "storage_reply": 107630,
+          "acpi_s5": 107640
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 10,
+          "drain": 1240,
+          "logout": 100,
+          "storage": 0,
+          "to_register": 10,
+          "total": 1370
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "d4b085f0b49f52e5f2ad5cb8f3971e915b5e68f211c3e46b332f9f42a1949646"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": true,
+    "extract": "apps-2.txt",
+    "note": "Matched visible Calendar PID manually. One button, S5 and QEMU exit."
+  },
+  {
+    "case": "closed",
+    "boot": 1,
+    "serial_sha256": "81c0ef2940a00cf4f7881e345494ab103d6c12103f68a830ee1dde016990f118",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "acpi_button": 30860,
+          "host_received": 30860,
+          "session_drain_begin": 30860,
+          "application_close": 30990,
+          "applications_settled": 30990,
+          "session_logout_requested": 31000,
+          "session_settled": 31100,
+          "kernel_entry": 31110,
+          "storage_dispatch": 31100,
+          "storage_reply": 31110,
+          "acpi_s5": 31110
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 130,
+          "logout": 100,
+          "storage": 10,
+          "to_register": 0,
+          "total": 250,
+          "host_observation": 415.653043
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "3c95b5259c81cd436ffb0e4563fa19c4a0ee8a1330fd5f18c334389a086642ea"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": true,
+    "extract": "closed-1.txt"
+  },
+  {
+    "case": "closed",
+    "boot": 2,
+    "serial_sha256": "221846d16ba79146020fe4b6ea09cf34a8569c65b7df7f4514b9e4bbadfc9a6f",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "acpi_button": 30910,
+          "host_received": 30910,
+          "session_drain_begin": 30940,
+          "application_close": 31150,
+          "applications_settled": 31150,
+          "session_logout_requested": 31160,
+          "session_settled": 31260,
+          "kernel_entry": 31260,
+          "storage_dispatch": 31260,
+          "storage_reply": 31260,
+          "acpi_s5": 31260
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 30,
+          "drain": 210,
+          "logout": 100,
+          "storage": 0,
+          "to_register": 0,
+          "total": 350,
+          "host_observation": 417.579633
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "4fa29a75f9432f8f34d3431863a810fb18052fd9ff94b018152d51f60427654e"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": true,
+    "extract": "closed-2.txt"
+  },
+  {
+    "case": "closed",
+    "boot": 3,
+    "serial_sha256": "87f1339f21f360fa9b0d7663a6f44436a4dbbc8c3fe10eb4f2c00a4976c4eeda",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "acpi_button": 30950,
+          "host_received": 30950,
+          "session_drain_begin": 30950,
+          "application_close": 31030,
+          "applications_settled": 31030,
+          "session_logout_requested": 31040,
+          "session_settled": 31150,
+          "kernel_entry": 31160,
+          "storage_dispatch": 31160,
+          "storage_reply": 31160,
+          "acpi_s5": 31160
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 80,
+          "logout": 110,
+          "storage": 0,
+          "to_register": 0,
+          "total": 210,
+          "host_observation": 416.384991
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "8ab40a35d3717705ae6670f582aa643dfadaa18fe87669d9060dbc7ebf044581"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": true,
+    "extract": "closed-3.txt"
+  },
+  {
+    "case": "warm",
+    "boot": 1,
+    "serial_sha256": "b792cda071ac01afd403f85269166d6442587fa2d58f3d11e40197bdc8559992",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 11,
+    "block_checks": 11,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "reset",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[53]"
+        ],
+        "deadline_polls": 1,
+        "events": {
+          "guest_requested": 30240,
+          "guest_received": 30320,
+          "session_drain_begin": 30320,
+          "application_close": 30530,
+          "display_drain_error": 32500,
+          "drain_poll_deadline": 32500,
+          "applications_settled": 33180,
+          "session_logout_requested": 33200,
+          "session_settled": 33300,
+          "kernel_entry": 33330,
+          "storage_dispatch": 33320,
+          "storage_reply": 33330
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 2860,
+          "logout": 100,
+          "storage": 10,
+          "to_register": null,
+          "total": null
+        },
+        "idle_controllers": 1,
+        "entry": "terminal",
+        "classification": "warm_restart"
+      },
+      {
+        "result": "reset",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[48]"
+        ],
+        "deadline_polls": 1,
+        "events": {
+          "guest_requested": 19220,
+          "guest_received": 19390,
+          "session_drain_begin": 19400,
+          "display_drain_error": 19670,
+          "drain_poll_deadline": 19680,
+          "application_close": 19830,
+          "applications_settled": 21340,
+          "session_logout_requested": 21350,
+          "session_settled": 21450,
+          "kernel_entry": 21450,
+          "storage_dispatch": 21450,
+          "storage_reply": 21450
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 10,
+          "drain": 1940,
+          "logout": 100,
+          "storage": 0,
+          "to_register": null,
+          "total": null
+        },
+        "idle_controllers": 1,
+        "entry": "terminal",
+        "classification": "warm_restart"
+      },
+      {
+        "result": "reset",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[48]"
+        ],
+        "deadline_polls": 2,
+        "events": {
+          "guest_requested": 20180,
+          "guest_received": 20520,
+          "session_drain_begin": 20520,
+          "application_close": 20660,
+          "display_drain_error": 22810,
+          "drain_poll_deadline": 22810,
+          "applications_settled": 23230,
+          "session_logout_requested": 23240,
+          "session_settled": 23340,
+          "kernel_entry": 23340,
+          "storage_dispatch": 23340,
+          "storage_reply": 23340
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 2710,
+          "logout": 100,
+          "storage": 0,
+          "to_register": null,
+          "total": null
+        },
+        "idle_controllers": 1,
+        "entry": "terminal",
+        "classification": "warm_restart"
+      },
+      {
+        "result": "reset",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[48]"
+        ],
+        "deadline_polls": 3,
+        "events": {
+          "guest_requested": 19820,
+          "guest_received": 20160,
+          "session_drain_begin": 20170,
+          "application_close": 20320,
+          "display_drain_error": 22560,
+          "drain_poll_deadline": 22580,
+          "applications_settled": 22680,
+          "session_logout_requested": 22690,
+          "session_settled": 22790,
+          "kernel_entry": 22790,
+          "storage_dispatch": 22790,
+          "storage_reply": 22790
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 10,
+          "drain": 2510,
+          "logout": 100,
+          "storage": 0,
+          "to_register": null,
+          "total": null
+        },
+        "idle_controllers": 1,
+        "entry": "terminal",
+        "classification": "warm_restart"
+      },
+      {
+        "result": "reset",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[48]"
+        ],
+        "deadline_polls": 5,
+        "events": {
+          "guest_requested": 17950,
+          "guest_received": 18230,
+          "session_drain_begin": 18240,
+          "display_drain_error": 21250,
+          "drain_poll_deadline": 21270,
+          "application_close": 18630,
+          "applications_settled": 21760,
+          "session_logout_requested": 21780,
+          "session_settled": 21880,
+          "kernel_entry": 21880,
+          "storage_dispatch": 21880,
+          "storage_reply": 21880
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 10,
+          "drain": 3520,
+          "logout": 100,
+          "storage": 0,
+          "to_register": null,
+          "total": null
+        },
+        "idle_controllers": 1,
+        "entry": "terminal",
+        "classification": "warm_restart"
+      },
+      {
+        "result": "reset",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[48]"
+        ],
+        "deadline_polls": 2,
+        "events": {
+          "guest_requested": 19770,
+          "guest_received": 20270,
+          "session_drain_begin": 20270,
+          "application_close": 20490,
+          "display_drain_error": 21500,
+          "drain_poll_deadline": 21500,
+          "applications_settled": 21980,
+          "session_logout_requested": 22000,
+          "session_settled": 22100,
+          "kernel_entry": 22110,
+          "storage_dispatch": 22100,
+          "storage_reply": 22110
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 1710,
+          "logout": 100,
+          "storage": 10,
+          "to_register": null,
+          "total": null
+        },
+        "idle_controllers": 1,
+        "entry": "terminal",
+        "classification": "warm_restart"
+      },
+      {
+        "result": "reset",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[48]"
+        ],
+        "deadline_polls": 5,
+        "events": {
+          "guest_requested": 18980,
+          "guest_received": 19170,
+          "session_drain_begin": 19170,
+          "display_drain_error": 22240,
+          "drain_poll_deadline": 22240,
+          "application_close": 19520,
+          "applications_settled": 22660,
+          "session_logout_requested": 22690,
+          "session_settled": 22790,
+          "kernel_entry": 22800,
+          "storage_dispatch": 22790,
+          "storage_reply": 22800
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 3490,
+          "logout": 100,
+          "storage": 10,
+          "to_register": null,
+          "total": null
+        },
+        "idle_controllers": 1,
+        "entry": "terminal",
+        "classification": "warm_restart"
+      },
+      {
+        "result": "reset",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[48]"
+        ],
+        "deadline_polls": 2,
+        "events": {
+          "guest_requested": 19310,
+          "guest_received": 19360,
+          "session_drain_begin": 19360,
+          "display_drain_error": 20430,
+          "drain_poll_deadline": 20430,
+          "application_close": 19790,
+          "applications_settled": 22480,
+          "session_logout_requested": 22510,
+          "session_settled": 22610,
+          "kernel_entry": 22610,
+          "storage_dispatch": 22610,
+          "storage_reply": 22610
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 3120,
+          "logout": 100,
+          "storage": 0,
+          "to_register": null,
+          "total": null
+        },
+        "idle_controllers": 1,
+        "entry": "terminal",
+        "classification": "warm_restart"
+      },
+      {
+        "result": "reset",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[48]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "guest_requested": 19730,
+          "guest_received": 19990,
+          "session_drain_begin": 20010,
+          "application_close": 20070,
+          "applications_settled": 21590,
+          "session_logout_requested": 21610,
+          "session_settled": 21710,
+          "kernel_entry": 21710,
+          "storage_dispatch": 21710,
+          "storage_reply": 21710
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 20,
+          "drain": 1580,
+          "logout": 100,
+          "storage": 0,
+          "to_register": null,
+          "total": null
+        },
+        "idle_controllers": 1,
+        "entry": "terminal",
+        "classification": "warm_restart"
+      },
+      {
+        "result": "reset",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[48]"
+        ],
+        "deadline_polls": 4,
+        "events": {
+          "guest_requested": 20690,
+          "guest_received": 20730,
+          "session_drain_begin": 20730,
+          "application_close": 20880,
+          "display_drain_error": 23330,
+          "drain_poll_deadline": 23330,
+          "applications_settled": 23540,
+          "session_logout_requested": 23560,
+          "session_settled": 23660,
+          "kernel_entry": 23660,
+          "storage_dispatch": 23660,
+          "storage_reply": 23660
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 2810,
+          "logout": 100,
+          "storage": 0,
+          "to_register": null,
+          "total": null
+        },
+        "idle_controllers": 1,
+        "entry": "terminal",
+        "classification": "warm_restart"
+      },
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 1,
+        "events": {
+          "acpi_button": 14890,
+          "host_received": 14890,
+          "session_drain_begin": 14910,
+          "display_drain_error": 15160,
+          "drain_poll_deadline": 15160,
+          "application_close": 15260,
+          "applications_settled": 15260,
+          "session_logout_requested": 15290,
+          "session_settled": 15410,
+          "kernel_entry": 15410,
+          "storage_dispatch": 15410,
+          "storage_reply": 15410,
+          "acpi_s5": 15410
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 20,
+          "drain": 350,
+          "logout": 120,
+          "storage": 0,
+          "to_register": 0,
+          "total": 520,
+          "host_observation": 867.235349
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28",
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28",
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28",
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28",
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28",
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28",
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28",
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28",
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28",
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28",
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "92bac6e193f2701244cf821cc19bab3a2ff371d91d01949481fa62830191a783",
+      "92bac6e193f2701244cf821cc19bab3a2ff371d91d01949481fa62830191a783",
+      "92bac6e193f2701244cf821cc19bab3a2ff371d91d01949481fa62830191a783",
+      "92bac6e193f2701244cf821cc19bab3a2ff371d91d01949481fa62830191a783",
+      "92bac6e193f2701244cf821cc19bab3a2ff371d91d01949481fa62830191a783",
+      "92bac6e193f2701244cf821cc19bab3a2ff371d91d01949481fa62830191a783",
+      "92bac6e193f2701244cf821cc19bab3a2ff371d91d01949481fa62830191a783",
+      "92bac6e193f2701244cf821cc19bab3a2ff371d91d01949481fa62830191a783",
+      "92bac6e193f2701244cf821cc19bab3a2ff371d91d01949481fa62830191a783",
+      "92bac6e193f2701244cf821cc19bab3a2ff371d91d01949481fa62830191a783",
+      "92bac6e193f2701244cf821cc19bab3a2ff371d91d01949481fa62830191a783"
+    ],
+    "observations": {
+      "pty_created": 10,
+      "pty_destroyed": 10,
+      "visible_desktops": 11,
+      "fstab": 11,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": false,
+    "extract": "warm-1.txt",
+    "note": "Ten resets then one final S5"
+  },
+  {
+    "case": "editor",
+    "boot": 1,
+    "serial_sha256": "974b55ed5ff6fb1916624341650b4c7c55f1c7ef72621d3043aef80124cee8f0",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": false,
+    "requests": [
+      {
+        "result": "application_drain_timed_out",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[53]"
+        ],
+        "deadline_polls": 1,
+        "events": {
+          "acpi_button": 29900,
+          "host_received": 29900,
+          "session_drain_begin": 29920,
+          "application_close": 29940,
+          "display_drain_error": 30500,
+          "drain_poll_deadline": 30500,
+          "application_drain_timed_out": 34920
+        },
+        "settled": false,
+        "ms": {
+          "receipt_to_drain": 20,
+          "drain": null,
+          "logout": null,
+          "storage": null,
+          "to_register": null,
+          "total": null
+        },
+        "entry": "fixed_button",
+        "classification": "confirmed_protection"
+      },
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[53]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "acpi_button": 127840,
+          "host_received": 127840,
+          "session_drain_begin": 127840,
+          "application_close": 127840,
+          "applications_settled": 128770,
+          "session_logout_requested": 128780,
+          "session_settled": 128880,
+          "kernel_entry": 128880,
+          "storage_dispatch": 128880,
+          "storage_reply": 128890,
+          "acpi_s5": 128890
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 930,
+          "logout": 100,
+          "storage": 10,
+          "to_register": 0,
+          "total": 1050
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "44d618b86a938f68656d2c4c6678d250e652fec8e75e41ef2e0143147286f432"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": false,
+    "extract": "editor-1.txt",
+    "note": "Confirmed dirty dialog. Automated text mismatch. Manual cancel, save and second request"
+  },
+  {
+    "case": "media",
+    "boot": 1,
+    "serial_sha256": "2a2ce53592dc262a28d9214347cad73f27dca5d92e6ff3254bc36f1002f36441",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": false,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[53]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "acpi_button": 104250,
+          "host_received": 104250,
+          "session_drain_begin": 104260,
+          "application_close": 104260,
+          "applications_settled": 104930,
+          "session_logout_requested": 104960,
+          "session_settled": 105060,
+          "kernel_entry": 105060,
+          "storage_dispatch": 105060,
+          "storage_reply": 105060,
+          "acpi_s5": 105070
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 10,
+          "drain": 670,
+          "logout": 100,
+          "storage": 0,
+          "to_register": 10,
+          "total": 820
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "77f7b997b2dcd965d2d38eb94d673e7235e483c30af66f88dc450c2da18fac08"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": false,
+    "extract": "media-1.txt",
+    "note": "Open failed. Manual shutdown. No playback credit"
+  },
+  {
+    "case": "play",
+    "boot": 1,
+    "serial_sha256": "8d795ed16c96265d6bb3907864161d218b30d1209d2ec8fe162cbdb0f0fe0bf8",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[54]"
+        ],
+        "deadline_polls": 1,
+        "events": {
+          "acpi_button": 37480,
+          "host_received": 37480,
+          "session_drain_begin": 37490,
+          "application_close": 37610,
+          "display_drain_error": 38110,
+          "drain_poll_deadline": 38110,
+          "applications_settled": 38370,
+          "session_logout_requested": 38400,
+          "session_settled": 38500,
+          "kernel_entry": 38500,
+          "storage_dispatch": 38500,
+          "storage_reply": 38500,
+          "acpi_s5": 38500
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 10,
+          "drain": 880,
+          "logout": 100,
+          "storage": 0,
+          "to_register": 0,
+          "total": 1020,
+          "host_observation": 1119.161462
+        },
+        "idle_controllers": 2,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "7026f6e9a3a9dc948c48e8cb6a8cb020baa7d5abbe2fae9730e2a82860466ec0"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": false,
+    "extract": "play-1.txt"
+  },
+  {
+    "case": "clients",
+    "boot": 1,
+    "serial_sha256": "260f6cc2cadff98ec175ffce8635e886fa595c711cd86f66246b35a3b17fb915",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": false,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[53]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "acpi_button": 48610,
+          "host_received": 48610,
+          "session_drain_begin": 48610,
+          "application_close": 48610,
+          "applications_settled": 49590,
+          "session_logout_requested": 49600,
+          "session_settled": 49700,
+          "kernel_entry": 49700,
+          "storage_dispatch": 49700,
+          "storage_reply": 49700,
+          "acpi_s5": 49710
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 980,
+          "logout": 100,
+          "storage": 0,
+          "to_register": 10,
+          "total": 1100
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "c24fceeda3a5548de44ad2c96d9ec661d81ece51fc9ac8b442b00cd78b6970bc"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": false,
+    "extract": "clients-1.txt",
+    "note": "Settings title mismatch. Manual button"
+  },
+  {
+    "case": "save",
+    "boot": 1,
+    "serial_sha256": "f565fcabe44d385e90de3b2420c2cdea06936c9ad99b208b73a626523c10a9af",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[56]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "acpi_button": 48390,
+          "host_received": 48390,
+          "session_drain_begin": 48390,
+          "application_close": 48490,
+          "applications_settled": 48970,
+          "session_logout_requested": 48990,
+          "session_settled": 49090,
+          "kernel_entry": 49100,
+          "storage_dispatch": 49090,
+          "storage_reply": 49100,
+          "acpi_s5": 49100
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 580,
+          "logout": 100,
+          "storage": 10,
+          "to_register": 0,
+          "total": 710,
+          "host_observation": 1119.472045
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "dfa54df0ef1a733e3c864c9c2105953eb627dbbe4de0d39949ed4ffc7696b378"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": false,
+    "extract": "save-1.txt"
+  },
+  {
+    "case": "more",
+    "boot": 1,
+    "serial_sha256": "d1493c6740cfde8545abab712a060ebec4adde07a2926ef2b0d45b26c1dfe51b",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "acpi_button": 47070,
+          "host_received": 47070,
+          "session_drain_begin": 47070,
+          "application_close": 47070,
+          "applications_settled": 47070,
+          "session_logout_requested": 47090,
+          "session_settled": 47210,
+          "kernel_entry": 47210,
+          "storage_dispatch": 47210,
+          "storage_reply": 47210,
+          "acpi_s5": 47210
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 0,
+          "logout": 120,
+          "storage": 0,
+          "to_register": 0,
+          "total": 140,
+          "host_observation": 515.957525
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "4ddbaeb40ffe0ee151d2cea79622a2e504df7405166dfeabcd9e7b963bf8b898"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": false,
+    "extract": "more-1.txt"
+  },
+  {
+    "case": "endurance",
+    "boot": 1,
+    "serial_sha256": "649f7164dd36a9290a006acf56ad813eaa01319699cf042f0acd7c96653a2c4a",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[433]"
+        ],
+        "deadline_polls": 2,
+        "events": {
+          "acpi_button": 949380,
+          "host_received": 949380,
+          "session_drain_begin": 949380,
+          "application_close": 949490,
+          "display_drain_error": 950200,
+          "drain_poll_deadline": 950200,
+          "applications_settled": 950510,
+          "session_logout_requested": 950540,
+          "session_settled": 950640,
+          "kernel_entry": 950640,
+          "storage_dispatch": 950640,
+          "storage_reply": 950640,
+          "acpi_s5": 950640
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 1130,
+          "logout": 100,
+          "storage": 0,
+          "to_register": 0,
+          "total": 1260,
+          "host_observation": 1417.735026
+        },
+        "idle_controllers": 2,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "445c99f63b0e2c5367e0fde8d59bae25c91fa0a04e2b88baaefb2e465b439c56"
+    ],
+    "observations": {
+      "pty_created": 2,
+      "pty_destroyed": 2,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": false,
+    "extract": "endurance-1.txt"
+  },
+  {
+    "case": "tty",
+    "boot": 1,
+    "serial_sha256": "4fb5e9c9f4fca9e1c640bab96ebffdaac85062aa6426732f9fa23d40992f0ea6",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": false,
+        "ready": false,
+        "fstab": true,
+        "owners": [],
+        "deadline_polls": 0,
+        "events": {
+          "guest_requested": 25010,
+          "guest_received": 25460,
+          "kernel_entry": 25470,
+          "storage_dispatch": 25460,
+          "storage_reply": 25470,
+          "acpi_s5": 25470
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": null,
+          "drain": null,
+          "logout": null,
+          "storage": 10,
+          "to_register": 0,
+          "total": 460
+        },
+        "idle_controllers": 1,
+        "entry": "tty",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "ddf1034409c708d8c0b3826f733f35639ba782fe947610e5f938f0265e73c628"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 0,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": false,
+    "extract": "tty-1.txt",
+    "note": "No graphical session"
+  },
+  {
+    "case": "protect",
+    "boot": 1,
+    "serial_sha256": "c80d91602a9b3358d7b63c6b756582a9f7cd6f11b9e025de2204ddfa0b78bbc7",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "application_drain_timed_out",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[53]"
+        ],
+        "deadline_polls": 2,
+        "events": {
+          "guest_requested": 29850,
+          "guest_received": 30130,
+          "session_drain_begin": 30130,
+          "application_close": 30140,
+          "display_drain_error": 31840,
+          "drain_poll_deadline": 31840,
+          "application_drain_timed_out": 35220
+        },
+        "settled": false,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": null,
+          "logout": null,
+          "storage": null,
+          "to_register": null,
+          "total": null
+        },
+        "entry": "terminal",
+        "classification": "confirmed_protection"
+      },
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[53]"
+        ],
+        "deadline_polls": 1,
+        "events": {
+          "guest_requested": 37900,
+          "guest_received": 38220,
+          "session_drain_begin": 38220,
+          "application_close": 38330,
+          "display_drain_error": 40650,
+          "drain_poll_deadline": 40650,
+          "applications_settled": 40750,
+          "session_logout_requested": 40760,
+          "session_settled": 40870,
+          "kernel_entry": 40870,
+          "storage_dispatch": 40870,
+          "storage_reply": 40870,
+          "acpi_s5": 40870
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 2530,
+          "logout": 110,
+          "storage": 0,
+          "to_register": 0,
+          "total": 2970,
+          "host_observation": 3852.816373
+        },
+        "idle_controllers": 1,
+        "entry": "terminal",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "44e507062f4fa7139f8e0dae3b2454bc51fe485c553c0bf72c5307df90d9d565"
+    ],
+    "observations": {
+      "pty_created": 3,
+      "pty_destroyed": 3,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": false,
+    "extract": "protect-1.txt",
+    "note": "Confirmed Terminal prompt. Cancel and open third tab, then confirmed later shutdown"
+  },
+  {
+    "case": "cold",
+    "boot": 1,
+    "serial_sha256": "20e7fa8b4886f0d48a7a5dbdda82a21e590e929598cd3a5e802ea598d5dc2210",
+    "generation": 9,
+    "build": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f",
+    "versions": 1,
+    "block_checks": 1,
+    "passed_driver": true,
+    "requests": [
+      {
+        "result": "acpi_s5",
+        "visible": true,
+        "ready": true,
+        "fstab": true,
+        "owners": [
+          "[55]"
+        ],
+        "deadline_polls": 0,
+        "events": {
+          "acpi_button": 40240,
+          "host_received": 40240,
+          "session_drain_begin": 40240,
+          "application_close": 40370,
+          "applications_settled": 40830,
+          "session_logout_requested": 40850,
+          "session_settled": 40950,
+          "kernel_entry": 40970,
+          "storage_dispatch": 40950,
+          "storage_reply": 40970,
+          "acpi_s5": 40970
+        },
+        "settled": true,
+        "ms": {
+          "receipt_to_drain": 0,
+          "drain": 590,
+          "logout": 100,
+          "storage": 20,
+          "to_register": 0,
+          "total": 730,
+          "host_observation": 868.834476
+        },
+        "idle_controllers": 1,
+        "entry": "fixed_button",
+        "classification": "orderly_off"
+      }
+    ],
+    "version_digests": [
+      "83d64de278b6736c1fd51d2524ad1af44f6a517b6f0308ef00000be6af0c8f28"
+    ],
+    "block_digests": [
+      "e7dd338da5949e324722df701e89f8ad46cca68e715df5e4f3a36c3950b62ae2"
+    ],
+    "observations": {
+      "pty_created": 0,
+      "pty_destroyed": 0,
+      "visible_desktops": 1,
+      "fstab": 1,
+      "released_heap": [
+        192166
+      ]
+    },
+    "acceptance": false,
+    "extract": "cold-1.txt"
+  }
+]

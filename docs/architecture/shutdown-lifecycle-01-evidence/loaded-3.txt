@@ -1,0 +1,83 @@
+[BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+[DEV-BUILD] 0.3.12458-alpha.3 83a18da651a3e750b2ab428f8619de70c528c9655e42062a612b723e7707daac profile=alpha-minix
+[DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+[FSTAB] boot apply complete
+[SCHED] process_reaped pid=5 name='storagectl' user_frames=46 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=10 name='sunlight-swapd' user_frames=7 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SESSION-FOUNDATION] SERVICE_READY PASS
+[SCHED] process_reaped pid=43 name='storagectl' user_frames=46 page_tables=8 swap_blocks=0 ipc_cleared=0
+[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+[SCHED] process_reaped pid=44 name='storagectl' user_frames=46 page_tables=8 swap_blocks=0 ipc_cleared=0
+[TTY]  cmd: storagectl minix 4 check -> [MINIX] begin mount=9223372041149823123 source=4\n[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644\n[MINIX] result=Ok(())\n
+[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[SCHED] process_reaped pid=45 name='storagectl' user_frames=46 page_tables=8 swap_blocks=0 ipc_cleared=0
+[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[SCHED] process_reaped pid=46 name='storagectl' user_frames=46 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=42 name='sshl' user_frames=413 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SESSION-FOUNDATION] SHELL_STARTED PASS
+[SESSION-FOUNDATION] SESSION_CREATED PASS
+[SESSION-FOUNDATION] SHELL_READY PASS
+launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=25620 pid=47
+launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=25660 pid=47
+launch[1] source=shortcut Run phase=on_ready_done timestamp_ms=26260 delta=50ms pid=51
+launch[1] source=shortcut Run phase=window_visible_on_screen timestamp_ms=26500 delta=290ms pid=51
+[APP_LIFECYCLE] app_window_detached pid=51 win_id=2 remaining=0
+[SCHED] process_reaped pid=52 name='sunlight-runner' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=51 name='sunlight-runner' user_frames=672 page_tables=11 swap_blocks=0 ipc_cleared=0
+launch[28480] source=runner Sunlight Files phase=window_visible_on_screen timestamp_ms=29500 delta=1020ms pid=53
+launch[28480] source=runner Sunlight Files phase=on_ready_done timestamp_ms=29500 delta=1020ms pid=53
+launch[2] source=shortcut Run phase=on_ready_done timestamp_ms=29720 delta=50ms pid=55
+launch[2] source=shortcut Run phase=window_visible_on_screen timestamp_ms=29980 delta=310ms pid=55
+[APP_LIFECYCLE] app_window_detached pid=55 win_id=4 remaining=0
+[SCHED] process_reaped pid=56 name='sunlight-runner' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+launch[32740] source=runner Sunlight phase=window_registered timestamp_ms=33470 delta=730ms pid=57
+[SCHED] process_reaped pid=55 name='sunlight-runner' user_frames=672 page_tables=11 swap_blocks=0 ipc_cleared=0
+launch[32740] source=runner Sunlight Calendar phase=window_registered timestamp_ms=33490 delta=750ms pid=57
+launch[32740] source=runner Sunlight Calendar phase=first_frame_or_first_draw timestamp_ms=33490 delta=750ms pid=57
+launch[32740] source=runner Sunlight Calendar phase=window_visible_on_screen timestamp_ms=34260 delta=1520ms pid=57
+launch[32740] source=runner Sunlight Calendar phase=on_ready_done timestamp_ms=34460 delta=1720ms pid=57
+[VFS-ACCT] file=6 heap=194258->194098 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215463
+[SHUTDOWN] acpi_button at_ms=34670
+[SHUTDOWN] host_received at_ms=34670
+[SHUTDOWN] session_drain_begin at_ms=34690
+[SHUTDOWN] application_close at_ms=34790 owners=[53, 57]
+[APP_LIFECYCLE] app_window_detached pid=57 win_id=5 remaining=0
+[SCHED] process_reaped pid=57 name='sunlight-calendar' user_frames=620 page_tables=9 swap_blocks=0 ipc_cleared=0
+[VFS-ACCT] file=6 heap=194258->194098 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215463
+[SHUTDOWN] display_drain_error at_ms=35160 intent=1 cause=deadline
+[SHUTDOWN] drain_poll_deadline at_ms=35160
+[APP_LIFECYCLE] app_window_detached pid=53 win_id=3 remaining=0
+[SCHED] process_reaped pid=54 name='sunlight-files' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=53 name='sunlight-files' user_frames=5589 page_tables=20 swap_blocks=0 ipc_cleared=0
+[VFS-ACCT] file=6 heap=194258->194098 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215463
+[SHUTDOWN] display_drain_error at_ms=35670 intent=1 cause=deadline
+[SHUTDOWN] drain_poll_deadline at_ms=35670
+[VFS-ACCT] file=6 heap=194258->194098 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215463
+[SHUTDOWN] display_drain_error at_ms=36030 intent=1 cause=deadline
+[SHUTDOWN] drain_poll_deadline at_ms=36030
+[VFS-ACCT] file=6 heap=194258->194098 names=322 sessions=1/96 files=0/0 mounts=2 budget=3221215463
+[SHUTDOWN] applications_settled at_ms=36130
+[SCHED] process_reaped pid=48 name='wayland' user_frames=2081 page_tables=13 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=50 name='sunlight-pulse' user_frames=79 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=49 name='sunlight-vortex-shell' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_reaped pid=47 name='sunlight-vortex-shell' user_frames=7535 page_tables=25 swap_blocks=0 ipc_cleared=0
+[SHUTDOWN] session_logout_requested at_ms=36180
+[VFS-ACCT] ipc=19 heap=194098->194059 names=283 sessions=0/96 files=0/0 mounts=2 budget=3221215463
+[SESSION-FOUNDATION] LOGOUT PASS
+[SHUTDOWN] session_settled at_ms=36280
+[SHUTDOWN] kernel_entry at_ms=36280
+[VFS-SHUTDOWN] before descriptions=0 refs=0
+[VFS-SHUTDOWN] before parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[SHUTDOWN] storage_dispatch at_ms=36280
+[VFS-SHUTDOWN] service settlement complete
+[VFS-ACCT] storage=0 heap=194059->194059 names=283 sessions=0/96 files=0/0 mounts=2 budget=3221215463
+[SHUTDOWN] kernel_entry at_ms=36290
+[SHUTDOWN] storage_reply at_ms=36290 errno=0
+[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+[SHUTDOWN] acpi_s5 at_ms=36290

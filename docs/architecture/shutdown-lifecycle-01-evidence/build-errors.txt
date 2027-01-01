@@ -1,0 +1,25 @@
+error: trailing semicolon in macro used in expression position
+     --> kernel/src/arch/x86_64/serial.rs:62:69
+      |
+   62 |           $crate::arch::x86_64::serial::_print(format_args!($($arg)*));
+      |                                                                       ^
+      |
+     ::: kernel/src/arch/x86_64/syscall.rs:17906:29
+      |
+17906 |                   Ok(true) => crate::serial_println!(
+      |  _____________________________-
+17907 | |                     "[SHUTDOWN] guest_requested at_ms={} reboot={}",
+17908 | |                     crate::timekeeping::monotonic_ms(), command == 1
+17909 | |                 ),
+      | |_________________- in this macro invocation
+      |
+      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+      = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+      = note: `#[deny(semicolon_in_expressions_from_macros)]` (part of `#[deny(future_incompatible)]`) on by default
+error[E0599]: no method named `publication` found for struct `DamageRegion` in the current scope
+ --> services/sunlight-display/src/tests/damage_tests/publication_tests.rs:5:26
+  |
+5 |     let mut msg = damage.publication(win.id, win.surface_generation).unwrap();
+  |                          ^^^^^^^^^^^ method not found in `DamageRegion`
+
+For more information about this error, try `rustc --explain E0599`.

@@ -1,0 +1,12 @@
+set -eu
+t=$PWD/target/shutdown01
+v=$SUNLIGHT_VM_DIR
+bash "$t/offline" "$1" contract
+f=$v/media/fat.raw
+sfdisk --verify "$f"
+dd if="$f" of="$t/$1-fat.img" bs=512 skip=2048 count=129024 status=none
+fsck.fat -n "$t/$1-fat.img"
+mcopy -i "$t/$1-fat.img" ::sample.wav "$t/$1-check.wav"
+cmp assets/sounds/melody-mina-sample-48k-stereo.wav "$t/$1-check.wav"
+sha256sum "$t/$1-check.wav" "$v"/staging.*
+sha256sum -c "$t/parent"
