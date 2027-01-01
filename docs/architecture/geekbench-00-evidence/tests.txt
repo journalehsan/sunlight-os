@@ -1,0 +1,70 @@
+warning: services/sunlight-startup-fixture/Cargo.toml: file `services/sunlight-startup-fixture/src/d2_fixture.rs` found to be present in multiple build targets:
+  * `bin` target `d2-fixture`
+  * `bin` target `d3-leaf`
+  * `bin` target `d3-parent`
+warning: `sunlight-startup-fixture` (manifest) generated 1 warning
+warning: certificatectl/Cargo.toml: file `certificatectl/src/main.rs` found to be present in multiple build targets:
+  * `bin` target `certificatectl`
+  * `bin` target `certificatectrl`
+warning: `certificatectl` (manifest) generated 1 warning
+   Compiling sunlight-elf v0.3.12458-alpha.3 (sunlight-elf)
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.56s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_compat_linux-cfc8197114f4cbf4)
+
+running 34 tests
+test abi::tests::errno_encoding_is_negative_linux_errno ... ok
+test abi::tests::linux_syscall_numbers_match_x86_64 ... ok
+test abi::tests::native_sentinels_do_not_masquerade_as_linux_errno ... ok
+test abi::winsize_tests::linux_geometry_probe_has_exact_x86_64_layout ... ok
+test affinity::tests::current_online_cpu_mask_and_raw_return_size ... ok
+test affinity::tests::rejects_small_or_misaligned_buffer ... ok
+test clone::tests::observed_flags_decode_to_linux_thread_resources ... ok
+test clone::tests::validation_rejects_broken_dependencies_and_exit_signals ... ok
+test clone::tests::validation_rejects_unsupported_process_and_namespace_flags ... ok
+test credentials::rejects_forgery_truncation_and_extra_records ... ok
+test clone::tests::validation_accepts_independent_optional_thread_features ... ok
+test eventfd::tests::eventfd_create_zero_and_initial_value ... ok
+test eventfd::tests::eventfd_duplicate_shared_state_and_close_lifetime ... ok
+test eventfd::tests::eventfd_invalid_flags_and_write_value ... ok
+test eventfd::tests::eventfd_overflow_and_writable_readiness ... ok
+test eventfd::tests::eventfd_read_resets_and_write_accumulates ... ok
+test eventfd::tests::eventfd_semaphore_read_one ... ok
+test eventfd::tests::pooled_eventfd_duplicate_survives_first_close ... ok
+test iovec::tests::empty_invalid_and_overflowing_vectors ... ok
+test iovec::tests::gathered_prefix_preserves_order_and_checks_trailing_vectors ... ok
+test madvise::tests::observed_advice_and_rounding ... ok
+test madvise::tests::rejects_misalignment_unknown_advice_and_overflow ... ok
+test open_flags::tests::existing_file_access_survives_append_without_creation ... ok
+test open_flags::tests::open_accepts_largefile_readonly ... ok
+test open_flags::tests::open_creation_flags_do_not_leak_into_getfl ... ok
+test open_flags::tests::open_directory_constraints_remain_visible_in_getfl ... ok
+test open_flags::tests::open_largefile_preserves_cloexec_separately ... ok
+test open_flags::tests::open_rejects_unknown_and_unsupported_flags ... ok
+test tests::basic_syscalls_translate ... ok
+test tests::mmap_flags_accept_gnu_loader_file_segments ... ok
+test tests::intercepted_open_follows_rules ... ok
+test tests::mmap_flags_accept_linux_stack_advice_without_weakening_contract ... ok
+test tests::special_handling_is_flagged ... ok
+test tests::unsupported_returns_enosys ... ok
+
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/deps/sunlight_elf-523a0e5816ad5b26)
+
+running 14 tests
+test relative::tests::later_failure_reports_error_after_first_write ... ok
+test tests::header_carries_osabi ... ok
+test tests::personality_selection_is_explicit_and_fail_closed ... ok
+test tests::plans_valid_text_and_data_segments ... ok
+test tests::rejects_file_range_past_end_of_binary ... ok
+test relative::tests::rejects_invalid_metadata_and_targets_before_write ... ok
+test tests::rejects_filesz_larger_than_memsz ... ok
+test tests::rejects_kernel_half_segment ... ok
+test relative::tests::writes_relative_address ... ok
+test tests::rejects_entry_outside_executable_segment ... ok
+test tests::rejects_undersized_program_headers_without_panicking ... ok
+test tests::rejects_vaddr_overflow_wraparound ... ok
+test tests::rejects_writable_executable_segment ... ok
+test tests::rejects_wrong_machine ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

@@ -1,0 +1,22 @@
+Geekbench 6.7.3 : https://www.geekbench.com/
+System Information
+  Operating System              Ubuntu 24.04 LTS
+  Kernel                        Linux 7.2.4-1-cachyos x86_64
+  Model                         LENOVO 21AHS1QM00
+  Motherboard                   LENOVO 21AHS1QM00
+  BIOS                          LENOVO N3MET18W (1.17 )
+
+CPU Information
+  Name                          Intel Core i7-1260P
+  Topology                      1 Processor, 12 Cores, 16 Threads
+  Identifier                    GenuineIntel Family 6 Model 154 Stepping 3
+  Base Frequency                4.70 GHz
+  L1 Instruction Cache          64.0 KB x 8
+  L1 Data Cache                 32.0 KB x 8
+  L2 Cache                      2.00 MB x 2
+  L3 Cache                      18.0 MB
+  Instruction Sets              sse2 sse3 pclmul fma3 sse41 aesni avx avx2
+shani vaes avx-vnni
+
+Memory Information
+  Size                          31.0 GB

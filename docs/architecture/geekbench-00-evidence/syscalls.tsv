@@ -1,0 +1,48 @@
+nr	syscall	help	sysinfo	route	support	hosted_subset	native_exact	follow_up	purpose_limits_impact
+21	access	65	2	SHIM_FACCESSAT	PARTIAL	-	UNVERIFIED	01	Check preload visibility and report ENOENT. Check directory-relative access rules
+158	arch_prctl	3	4	SHIM_ARCH_PRCTL	PARTIAL	-	UNVERIFIED	03	Set FS for TLS works in principle. GET_XCOMP_SUPP returns EINVAL so check feature selection
+12	brk	14	8	SHIM_BRK	UNVERIFIED	-	UNVERIFIED	01	Grow heap and return current break on failure. Check PIE heap bounds
+230	clock_nanosleep	0	1	SHIM_NANOSLEEP	PARTIAL	-	UNVERIFIED	04	Sleep five seconds relative to realtime. Relative supported, absolute rejected
+56	clone	1	1	SHIM_CLONE	MISSING	clone	UNVERIFIED	02	Process child with CHILD_CLEARTID CHILD_SETTID and SIGCHLD. Thread validator rejects process creation
+435	clone3	1	0	SHIM_ENOSYS	MISSING	-	UNVERIFIED	02	Shared VM thread with TLS and TID publication. Test libc fallback to clone
+3	close	323	87	SUN_CLOSE	UNVERIFIED	-	UNVERIFIED	01	Release file and directory handles even across exec. Check settlement
+59	execve	2	2	SUN_EXEC	PARTIAL	-	UNVERIFIED	02	Replace child with worker preserving argv and environment. Static header preflight rejects PIE
+60	exit	1	0	SUN_PROCESS_EXIT	PARTIAL	-	UNVERIFIED	02	End helper thread only. Verify clear-TID wake and group lifetime
+231	exit_group	2	2	SHIM_EXIT_GROUP	PARTIAL	-	UNVERIFIED	02	Both images exit zero. Verify sibling teardown and parent notification
+5	fstat	204	22	SUN_FSTAT	PARTIAL	-	UNVERIFIED	01	FD type and size. Check Linux struct layout through native translation
+202	futex	26	8	SHIM_FUTEX	PARTIAL	translation	UNVERIFIED	02	Private wake plus help WAIT_BITSET with realtime and optional private flag. Only WAIT and WAKE subset
+217	getdents64	40	4	SHIM_GETDENTS64	PARTIAL	translation	UNVERIFIED	04	Enumerate CPU and device directories. Missing sysfs content limits discovery
+108	getegid	1	0	SUN_GETGID	PARTIAL	translation	UNVERIFIED	02	Effective group check uses same route as real GID
+107	geteuid	2	0	SUN_GETUID	PARTIAL	translation	UNVERIFIED	02	Effective user check uses same route as real UID
+104	getgid	1	0	SUN_GETGID	UNVERIFIED	-	UNVERIFIED	02	Group identity. Verify inheritance across exec
+39	getpid	1	0	SUN_GETPID	UNVERIFIED	-	UNVERIFIED	02	Group ID. Check shared identity for helper
+318	getrandom	5	4	SHIM_GETRANDOM	PARTIAL	-	UNVERIFIED	01	Nonblocking entropy for initialization. Test short reads and unavailable pool
+186	gettid	1	1	SHIM_GETTID	UNVERIFIED	-	UNVERIFIED	02	Distinct scheduler TID. Check parent and helper lookup
+102	getuid	2	1	SUN_GETUID	UNVERIFIED	-	UNVERIFIED	02	Real caller identity. Verify across child exec
+16	ioctl	53	0	SHIM_IOCTL	MISSING	-	UNVERIFIED	04	DRM device queries during graphics discovery. Terminal ioctl cannot supply DRM
+8	lseek	154	89	SUN_LSEEK	UNVERIFIED	-	UNVERIFIED	01	Seek data streams. Verify large offsets on bundle backend
+28	madvise	2	0	SHIM_MADVISE	PARTIAL	madvise	UNVERIFIED	02	Discard thread pages and install guard. GUARD_INSTALL absent
+9	mmap	325	256	SHIM_MMAP	PARTIAL	mmap	UNVERIFIED	01	Private fixed file RX and RW segments plus anonymous BSS. Verify DENYWRITE and offset semantics
+10	mprotect	54	16	SUN_MPROTECT	PARTIAL	-	UNVERIFIED	01	Seal RELRO read only. Test split regions and W xor X rollback
+11	munmap	6	4	SUN_MUNMAP	UNVERIFIED	-	UNVERIFIED	01	Release mappings. Verify file backing retirement
+262	newfstatat	91	16	SHIM_NEWFSTATAT	PARTIAL	-	UNVERIFIED	01	Relative metadata. Check AT_EMPTY_PATH and symlink semantics
+257	openat	400	88	SHIM_OPENAT	PARTIAL	open_flags	UNVERIFIED	01	Loader cache and DSO opens plus both archives. Verify CLOEXEC and proc and sys namespaces
+157	prctl	1	0	SHIM_ENOSYS	MISSING	-	UNVERIFIED	02	Set helper thread name. Check nonfatal behavior
+302	prlimit64	2	2	SHIM_ENOSYS	MISSING	-	UNVERIFIED	01	Read RLIMIT_STACK 8 MiB soft and unlimited hard. Test glibc stack sizing
+0	read	575	170	SUN_READ	UNVERIFIED	-	UNVERIFIED	01	Read loader headers resources and system files. Check short reads
+89	readlink	361	9	SHIM_READLINKAT	PARTIAL	translation	UNVERIFIED	01	Resolve proc self exe for sibling resources. Other symlinks restricted
+334	rseq	3	2	SHIM_RSEQ	MISSING	-	UNVERIFIED	02	Register per-thread area. Explicit ENOSYS so confirm libc fallback
+13	rt_sigaction	1	0	SHIM_RT_SIGACTION	MISSING	-	UNVERIFIED	02	Install SIGRT_1 with restorer and siginfo. Signal above 32 rejected
+14	rt_sigprocmask	12	3	SHIM_RT_SIGPROCMASK	PARTIAL	-	UNVERIFIED	02	Block and restore around clone. Verify eight-byte masks and inheritance
+204	sched_getaffinity	1	1	SHIM_SCHED_GETAFFINITY	PARTIAL	affinity	UNVERIFIED	04	Read 128-byte capacity mask returning 8 bytes. Online mask lacks per-task restrictions
+203	sched_setaffinity	1	0	SHIM_ENOSYS	MISSING	-	UNVERIFIED	02	Request CPUs 0 to 31 for helper. Verify intersection with allowed CPUs
+144	sched_setscheduler	1	0	SHIM_ENOSYS	MISSING	-	UNVERIFIED	02	Request SCHED_BATCH for helper. Determine error tolerance
+273	set_robust_list	4	3	SHIM_SET_ROBUST_LIST	PARTIAL	-	UNVERIFIED	02	Register 24-byte list. Pointer storage alone does not prove owner-death semantics
+218	set_tid_address	2	2	SHIM_SET_TID_ADDRESS	PARTIAL	-	UNVERIFIED	02	Install clear-child-TID word. Check join visibility and wake
+141	setpriority	1	0	SHIM_ENOSYS	MISSING	-	UNVERIFIED	02	Request nice 19 for helper. Check behavior on failure
+4	stat	8	54	SHIM_NEWFSTATAT	PARTIAL	-	UNVERIFIED	01	Path metadata for data and topology. Verify file size and symlink rules
+137	statfs	1	0	SHIM_STATFS	PARTIAL	-	UNVERIFIED	04	Mesa cache capacity probe. Backend-specific reporting
+99	sysinfo	0	2	SHIM_ENOSYS	MISSING	-	UNVERIFIED	04	Supply Linux RAM load uptime and memory units. Native syscall is a different ABI
+63	uname	0	1	SHIM_UNAME	PARTIAL	-	UNVERIFIED	04	Read OS and kernel fields. SunlightOS identity preserved
+61	wait4	1	1	SHIM_WAIT4	MISSING	-	UNVERIFIED	02	Block for exact child and encode Linux status. Explicit rejection
+1	write	2	1	SUN_WRITE	UNVERIFIED	-	UNVERIFIED	01	Print terminal output and errors. Verify partial writes and PTY

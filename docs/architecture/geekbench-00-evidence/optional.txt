@@ -1,0 +1,214 @@
+--sysinfo
+/usr/lib/libc.so.6
+/usr/lib/libdl.so.2
+/usr/lib/libgcc_s.so.1
+/usr/lib/libm.so.6
+/usr/lib/libpthread.so.0
+/usr/lib/librt.so.1
+--help additional opens and DT_NEEDED
+/usr/lib/libLLVM.so.23.1
+  [libffi.so.8]
+  [libedit.so.0]
+  [libm.so.6]
+  [libz.so.1]
+  [libzstd.so.1]
+  [libxml2.so.16]
+  [libstdc++.so.6]
+  [libgcc_s.so.1]
+  [libc.so.6]
+  [ld-linux-x86-64.so.2]
+/usr/lib/libOpenCL.so
+  [libc.so.6]
+  [ld-linux-x86-64.so.2]
+/usr/lib/libSPIRV-Tools.so
+  [libstdc++.so.6]
+  [libm.so.6]
+  [libc.so.6]
+/usr/lib/libVkLayer_MESA_device_select.so
+  [libdrm.so.2]
+  [libxcb.so.1]
+  [libxcb-dri3.so.0]
+  [libwayland-client.so.0]
+  [libc.so.6]
+/usr/lib/libX11-xcb.so.1
+/usr/lib/libXau.so.6
+  [libc.so.6]
+/usr/lib/libXdmcp.so.6
+  [libc.so.6]
+/usr/lib/libdisplay-info.so.4
+  [libm.so.6]
+  [libc.so.6]
+/usr/lib/libdrm.so.2
+  [libc.so.6]
+/usr/lib/libdrm_amdgpu.so.1
+  [libdrm.so.2]
+  [libc.so.6]
+/usr/lib/libedit.so.0
+  [libncursesw.so.6]
+  [libc.so.6]
+/usr/lib/libelf.so.1
+  [libz.so.1]
+  [libzstd.so.1]
+  [libc.so.6]
+  [ld-linux-x86-64.so.2]
+/usr/lib/libexpat.so.1
+  [libc.so.6]
+/usr/lib/libffi.so.8
+  [libc.so.6]
+/usr/lib/libicudata.so.78
+/usr/lib/libicuuc.so.78
+  [libicudata.so.78]
+  [libstdc++.so.6]
+  [libm.so.6]
+  [libgcc_s.so.1]
+  [libc.so.6]
+  [ld-linux-x86-64.so.2]
+/usr/lib/libncursesw.so.6
+  [libc.so.6]
+/usr/lib/libstdc++.so.6
+  [libm.so.6]
+  [libc.so.6]
+  [ld-linux-x86-64.so.2]
+  [libgcc_s.so.1]
+/usr/lib/libudev.so.1
+  [libgcc_s.so.1]
+  [libc.so.6]
+  [ld-linux-x86-64.so.2]
+/usr/lib/libvulkan.so.1
+  [libc.so.6]
+/usr/lib/libvulkan_intel.so
+  [libdrm.so.2]
+  [libz.so.1]
+  [libzstd.so.1]
+  [libxcb.so.1]
+  [libX11-xcb.so.1]
+  [libxcb-dri3.so.0]
+  [libxcb-present.so.0]
+  [libxcb-xfixes.so.0]
+  [libxcb-sync.so.1]
+  [libxcb-randr.so.0]
+  [libxcb-shm.so.0]
+  [libxshmfence.so.1]
+  [libxcb-keysyms.so.1]
+  [libwayland-client.so.0]
+  [libdisplay-info.so.4]
+  [libudev.so.1]
+  [libSPIRV-Tools.so]
+  [libexpat.so.1]
+  [libstdc++.so.6]
+  [libm.so.6]
+  [libgcc_s.so.1]
+  [libc.so.6]
+/usr/lib/libvulkan_intel_hasvk.so
+  [libdrm.so.2]
+  [libz.so.1]
+  [libzstd.so.1]
+  [libxcb.so.1]
+  [libX11-xcb.so.1]
+  [libxcb-dri3.so.0]
+  [libxcb-present.so.0]
+  [libxcb-xfixes.so.0]
+  [libxcb-sync.so.1]
+  [libxcb-randr.so.0]
+  [libxcb-shm.so.0]
+  [libxshmfence.so.1]
+  [libxcb-keysyms.so.1]
+  [libwayland-client.so.0]
+  [libdisplay-info.so.4]
+  [libudev.so.1]
+  [libSPIRV-Tools.so]
+  [libexpat.so.1]
+  [libstdc++.so.6]
+  [libm.so.6]
+  [libgcc_s.so.1]
+  [libc.so.6]
+/usr/lib/libvulkan_nouveau.so
+  [libdrm.so.2]
+  [libelf.so.1]
+  [libz.so.1]
+  [libzstd.so.1]
+  [libxcb.so.1]
+  [libX11-xcb.so.1]
+  [libxcb-dri3.so.0]
+  [libxcb-present.so.0]
+  [libxcb-xfixes.so.0]
+  [libxcb-sync.so.1]
+  [libxcb-randr.so.0]
+  [libxcb-shm.so.0]
+  [libxshmfence.so.1]
+  [libxcb-keysyms.so.1]
+  [libwayland-client.so.0]
+  [libdisplay-info.so.4]
+  [libSPIRV-Tools.so]
+  [libudev.so.1]
+  [libexpat.so.1]
+  [libstdc++.so.6]
+  [libm.so.6]
+  [libgcc_s.so.1]
+  [libc.so.6]
+  [ld-linux-x86-64.so.2]
+/usr/lib/libvulkan_radeon.so
+  [libLLVM.so.23.1]
+  [libdrm_amdgpu.so.1]
+  [libelf.so.1]
+  [libxcb-dri3.so.0]
+  [libwayland-client.so.0]
+  [libz.so.1]
+  [libzstd.so.1]
+  [libdrm.so.2]
+  [libxcb.so.1]
+  [libX11-xcb.so.1]
+  [libxcb-present.so.0]
+  [libxcb-xfixes.so.0]
+  [libxcb-sync.so.1]
+  [libxcb-randr.so.0]
+  [libxcb-shm.so.0]
+  [libxshmfence.so.1]
+  [libxcb-keysyms.so.1]
+  [libdisplay-info.so.4]
+  [libudev.so.1]
+  [libSPIRV-Tools.so]
+  [libexpat.so.1]
+  [libstdc++.so.6]
+  [libm.so.6]
+  [libgcc_s.so.1]
+  [libc.so.6]
+/usr/lib/libwayland-client.so.0
+  [libffi.so.8]
+  [libc.so.6]
+/usr/lib/libxcb-dri3.so.0
+  [libxcb.so.1]
+  [libc.so.6]
+/usr/lib/libxcb-keysyms.so.1
+  [libxcb.so.1]
+  [libc.so.6]
+/usr/lib/libxcb-present.so.0
+  [libxcb.so.1]
+  [libc.so.6]
+/usr/lib/libxcb-randr.so.0
+  [libxcb.so.1]
+  [libc.so.6]
+/usr/lib/libxcb-shm.so.0
+  [libxcb.so.1]
+  [libc.so.6]
+/usr/lib/libxcb-sync.so.1
+  [libxcb.so.1]
+  [libc.so.6]
+/usr/lib/libxcb-xfixes.so.0
+  [libxcb.so.1]
+  [libc.so.6]
+/usr/lib/libxcb.so.1
+  [libXau.so.6]
+  [libXdmcp.so.6]
+  [libc.so.6]
+/usr/lib/libxml2.so.16
+  [libm.so.6]
+  [libz.so.1]
+  [libicuuc.so.78]
+  [libc.so.6]
+/usr/lib/libxshmfence.so.1
+  [libc.so.6]
+/usr/lib/libz.so.1
+  [libc.so.6]
+/usr/lib/libzstd.so.1
+  [libc.so.6]

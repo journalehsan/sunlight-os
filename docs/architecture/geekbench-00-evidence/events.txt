@@ -1,0 +1,57 @@
+2491336 execve("./geekbench6", ["./geekbench6", "--sysinfo"], <addr> /* 103 vars */) = 0
+2491336 arch_prctl(ARCH_SET_FS, <addr>) = 0
+2491336 readlink("/proc/self/exe", "/tmp/gb00/Geekbench-6.7.3-Linux/geekbench6", 4096) = 42
+2491336 openat(AT_FDCWD, "/tmp/gb00/Geekbench-6.7.3-Linux/geekbench.plar", O_RDONLY) = 3
+2491336 arch_prctl(ARCH_GET_XCOMP_SUPP, [0x207 /* XFEATURE_MASK_FPSSE|XFEATURE_MASK_YMM|XFEATURE_MASK_PKRU */]) = 0
+2491336 readlink("/proc/self/exe", "/tmp/gb00/Geekbench-6.7.3-Linux/geekbench6", 4096) = 42
+2491336 clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=<addr>) = 2491337
+2491337 execve("/tmp/gb00/Geekbench-6.7.3-Linux/geekbench_avx2", ["/tmp/gb00/Geekbench-6.7.3-Linux/geekbench_avx2", "--argv0", "./geekbench6", "--sysinfo"], <addr> /* 103 vars */) = 0
+2491337 arch_prctl(ARCH_SET_FS, <addr>) = 0
+2491337 readlink("/proc/self/exe", "/tmp/gb00/Geekbench-6.7.3-Linux/geekbench_avx2", 4096) = 46
+2491337 openat(AT_FDCWD, "/tmp/gb00/Geekbench-6.7.3-Linux/geekbench.plar", O_RDONLY) = 4
+2491337 readlink("/proc/self/exe", "/tmp/gb00/Geekbench-6.7.3-Linux/geekbench_avx2", 4096) = 46
+2491337 readlink("/proc/self/exe", "/tmp/gb00/Geekbench-6.7.3-Linux/geekbench_avx2", 4096) = 46
+2491337 readlink("/proc/self/exe", "/tmp/gb00/Geekbench-6.7.3-Linux/geekbench_avx2", 4096) = 46
+2491337 readlink("/proc/self/exe", "/tmp/gb00/Geekbench-6.7.3-Linux/geekbench_avx2", 4096) = 46
+2491337 readlink("/proc/self/exe", "/tmp/gb00/Geekbench-6.7.3-Linux/geekbench_avx2", 4096) = 46
+2491337 readlink("/proc/self/exe", "/tmp/gb00/Geekbench-6.7.3-Linux/geekbench_avx2", 4096) = 46
+2491337 openat(AT_FDCWD, "/tmp/gb00/Geekbench-6.7.3-Linux/geekbench-workload.plar", O_RDONLY) = 5
+2491337 sched_getaffinity(2491337, 128, [0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15]) = 8
+2491337 sysinfo({uptime=147083, loads=[94912, 87392, 56928], totalram=33329520640, freeram=1155059712, sharedram=1220395008, bufferram=28672, totalswap=33844355072, freeswap=27995340800, procs=1451, totalhigh=0, freehigh=0, mem_unit=1}) = 0
+2491337 clock_nanosleep(CLOCK_REALTIME, 0, {tv_sec=5, tv_nsec=0}, NULL) = 0
+2491337 arch_prctl(ARCH_GET_XCOMP_SUPP, [0x207 /* XFEATURE_MASK_FPSSE|XFEATURE_MASK_YMM|XFEATURE_MASK_PKRU */]) = 0
+2491337 sysinfo({uptime=147088, loads=[92544, 87008, 56992], totalram=33329520640, freeram=1205243904, sharedram=1220534272, bufferram=28672, totalswap=33844355072, freeswap=27995340800, procs=1451, totalhigh=0, freehigh=0, mem_unit=1}) = 0
+2491337 exit_group(0)                   = ?
+2491336 <... wait4 resumed>, [{WIFEXITED(s) && WEXITSTATUS(s) == 0}], 0, NULL) = 2491337
+2491385 rt_sigaction(SIGRT_1, {sa_handler=<addr>, sa_mask=[], sa_flags=SA_RESTORER|SA_ONSTACK|SA_RESTART|SA_SIGINFO, sa_restorer=<addr>}, NULL, 8) = 0
+2491385 madvise(<addr>, 4096, MADV_GUARD_INSTALL) = 0
+2491385 clone3({flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, child_tid=<addr>, parent_tid=<addr>, exit_signal=0, stack=<addr>, stack_size=0x7fff00, tls=<addr>} => {parent_tid=[2491395]}, 88) = 2491395
+2491385 sched_setscheduler(2491395, SCHED_BATCH, {sched_priority=0} <unfinished ...>
+2491385 <... sched_setscheduler resumed>) = 0
+2491395 sched_setaffinity(2491395, 128, [0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31] <unfinished ...>
+2491395 <... sched_setaffinity resumed>) = 0
+2491395 setpriority(PRIO_PROCESS, 2491395, 19 <unfinished ...>
+2491395 <... setpriority resumed>)      = 0
+2491395 futex(<addr>, FUTEX_WAIT_BITSET_PRIVATE|FUTEX_CLOCK_REALTIME, 0, NULL, FUTEX_BITSET_MATCH_ANY <unfinished ...>
+2491385 futex(<addr>, FUTEX_WAIT_BITSET|FUTEX_CLOCK_REALTIME, 2, NULL, FUTEX_BITSET_MATCH_ANY <unfinished ...>
+2491395 madvise(<addr>, 8368128, MADV_DONTNEED) = 0
+2491378 execve("./geekbench6", ["./geekbench6", "--help"], <addr> /* 103 vars */) = 0
+2491378 set_tid_address(<addr>) = 2491378
+2491378 set_robust_list(<addr>, 24) = 0
+2491378 rseq({cpu_id_start=0, cpu_id=RSEQ_CPU_ID_UNINITIALIZED, rseq_cs=NULL, flags=0, node_id=0, mm_cid=0, slice_ctrl={request=0, granted=0, __reserved=0}, __reserved=0}, 33, 0, <addr>) = 0
+2491378 prlimit64(0, RLIMIT_STACK, NULL, {rlim_cur=8192*1024, rlim_max=RLIM64_INFINITY}) = 0
+2491378 clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=<addr>) = 2491385
+2491385 set_robust_list(<addr>, 24 <unfinished ...>
+2491385 <... set_robust_list resumed>)  = 0
+2491385 execve("/tmp/gb00/Geekbench-6.7.3-Linux/geekbench_avx2", ["/tmp/gb00/Geekbench-6.7.3-Linux/geekbench_avx2", "--argv0", "./geekbench6", "--help"], <addr> /* 103 vars */) = 0
+2491385 set_tid_address(<addr>) = 2491385
+2491385 set_robust_list(<addr>, 24) = 0
+2491385 rseq({cpu_id_start=0, cpu_id=RSEQ_CPU_ID_UNINITIALIZED, rseq_cs=NULL, flags=0, node_id=0, mm_cid=0, slice_ctrl={request=0, granted=0, __reserved=0}, __reserved=0}, 33, 0, <addr>) = 0
+2491385 prlimit64(0, RLIMIT_STACK, NULL, {rlim_cur=8192*1024, rlim_max=RLIM64_INFINITY}) = 0
+2491395 rseq({cpu_id_start=0, cpu_id=RSEQ_CPU_ID_UNINITIALIZED, rseq_cs=NULL, flags=0, node_id=0, mm_cid=0, slice_ctrl={request=0, granted=0, __reserved=0}, __reserved=0}, 33, 0, <addr> <unfinished ...>
+2491395 set_robust_list(<addr>, 24 <unfinished ...>
+2491395 <... set_robust_list resumed>)  = 0
+2491395 prctl(PR_SET_NAME, "geekben:disk$0" <unfinished ...>
+2491385 exit_group(0)                   = ?
+2491378 <... wait4 resumed>, [{WIFEXITED(s) && WEXITSTATUS(s) == 0}], 0, NULL) = 2491385
+2491378 exit_group(0)                   = ?

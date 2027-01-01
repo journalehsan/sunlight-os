@@ -1,0 +1,13 @@
+2027-01-01. cwd /tmp/gb00/Geekbench-6.7.3-Linux
+All five files matched files.sha256 before and after the diagnostics.
+./geekbench6 --help (sandbox) exit 0. OpenCL -1001 warning.
+Geekbench 6.7.3. Listed -h/--help, --unlock EMAIL KEY, --cpu, --sysinfo.
+Default CPU. No GPU options in this invocation.
+strace --sysinfo attempt (sandbox) exit 1 before exec. PTRACE_TRACEME denied.
+../usr/bin/strace -f -qq -s 140 -o ../sys.trace ./geekbench6 --sysinfo
+exit 0. sysinfo.txt contains version and system output with the license banner omitted.
+../usr/bin/strace -f -qq -s 140 -o ../help.trace ./geekbench6 --help
+exit 0. help.txt includes Vulkan discovery. Both traces used approved execution outside sandbox.
+./geekbench6 --sysinfo (sandbox) exit 0. sysinfo-untraced.txt omits license banner.
+Both banners require internet and automatic upload and offer Pro for offline use.
+Output excerpts trim trailing spaces. Raw input digests in private.sha256.

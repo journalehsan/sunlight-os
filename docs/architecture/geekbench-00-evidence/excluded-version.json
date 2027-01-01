@@ -1,0 +1,26 @@
+{
+  "expected": {
+    "version": "0.3.12458-alpha.3",
+    "revision": "1d274cf37a03bb6583b2bcc87c347d0be8b44440",
+    "dirty": false,
+    "profile": "alpha-minix",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "83a18da651a3e750b2ab428f8619de70c528c9655e42062a612b723e7707daac",
+      "boot/sunlight-resources.bin": "dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff"
+    },
+    "id": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f"
+  },
+  "installed": {
+    "version": "0.3.12458-alpha.3",
+    "revision": "1d274cf37a03bb6583b2bcc87c347d0be8b44440",
+    "dirty": false,
+    "profile": "alpha-minix",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "83a18da651a3e750b2ab428f8619de70c528c9655e42062a612b723e7707daac",
+      "boot/sunlight-resources.bin": "dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff"
+    },
+    "id": "47b2996c2fe4deab5fe3670adddedea8576b673ed4bd29b90a921d5d2e5d684f"
+  },
+  "generation": 9,
+  "running": null
+}

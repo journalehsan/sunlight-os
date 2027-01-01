@@ -1,0 +1,23 @@
+/usr/lib/libdl.so.2 is owned by glibc 2.44+r95+ga19add984c22-1
+0db210326a6e4dc324a4f0ab408c04d79911d939db992fbed926157fb7ade3f2  /lib64/libdl.so.2
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+/usr/lib/libm.so.6 is owned by glibc 2.44+r95+ga19add984c22-1
+c4ffbff821afaa0fdf871390db8b4e7dfed32a3f35b4fb5f66855009476971e8  /lib64/libm.so.6
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [ld-linux-x86-64.so.2]
+/usr/lib/libpthread.so.0 is owned by glibc 2.44+r95+ga19add984c22-1
+839b91403f89fa4c6888d50deb2b59cd0612f8cfe3d57dd9d6314832b4cb31ab  /lib64/libpthread.so.0
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+/usr/lib/librt.so.1 is owned by glibc 2.44+r95+ga19add984c22-1
+658abcf378cbba8fc4241816ee8c79a58c84083bbc19933a99f0e97ccf65e862  /lib64/librt.so.1
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [ld-linux-x86-64.so.2]
+/usr/lib/libgcc_s.so.1 is owned by libgcc 16.2.1+r23+gd564253eb6c8-1
+e618cb9c90c2eb3a1dad1cfea5b6c1eebcf2e799ad805976f4ae47bdd61c716a  /lib64/libgcc_s.so.1
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [ld-linux-x86-64.so.2]
+/usr/lib/libc.so.6 is owned by glibc 2.44+r95+ga19add984c22-1
+79e49ff45c40ad03f95b220a70eb80acf61f04b230711f8a94cec2db0dfe7b13  /lib64/libc.so.6
+ 0x0000000000000001 (NEEDED)             Shared library: [ld-linux-x86-64.so.2]
+/usr/lib/ld-linux-x86-64.so.2 is owned by glibc 2.44+r95+ga19add984c22-1
+2dcb0d5e2c3809af1b4dc9ed311d67d6d6541ace2519b36434797d2f20c14cb5  /lib64/ld-linux-x86-64.so.2

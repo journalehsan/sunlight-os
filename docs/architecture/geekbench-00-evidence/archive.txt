@@ -1,0 +1,8 @@
+228095555 Geekbench-6.7.3-Linux.tar.gz
+9b50bfa3e99007f3ebb1fa3e58732204b88834f24af528ab69c363052b5f4b52  Geekbench-6.7.3-Linux.tar.gz
+drwxr-xr-x build/build       0 2026-12-15 05:16 Geekbench-6.7.3-Linux/
+-rwxr-xr-x build/build 3484424 2026-12-15 05:16 Geekbench-6.7.3-Linux/geekbench6
+-rw-r--r-- build/build 4615470 2026-12-15 05:16 Geekbench-6.7.3-Linux/geekbench.plar
+-rwxr-xr-x build/build 91629552 2026-12-15 05:16 Geekbench-6.7.3-Linux/geekbench_avx2
+-rwxr-xr-x build/build 83836672 2026-12-15 05:16 Geekbench-6.7.3-Linux/geekbench_x86_64
+-rw-r--r-- build/build 316571967 2026-12-15 05:16 Geekbench-6.7.3-Linux/geekbench-workload.plar

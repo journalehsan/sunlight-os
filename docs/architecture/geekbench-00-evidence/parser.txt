@@ -1,0 +1,6 @@
+geekbench6
+personality=Linux dynamic=Err(InvalidSegment) marker=false
+geekbench_avx2
+personality=Linux dynamic=Err(InvalidSegment) marker=false
+geekbench_x86_64
+personality=Linux dynamic=Err(InvalidSegment) marker=false
