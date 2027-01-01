@@ -1445,6 +1445,16 @@ impl<D: BlockDevice> Vfs<D> {
 
     /// Install the service-owned mount before publishing any namespace leases.
     pub fn mount_service_downloads(&mut self) -> Result<(), FsError> {
+        self.mount_downloads(None)
+    }
+
+    /// Hosted integration fixtures can exceed the production tmpfs quota.
+    #[cfg(not(any(target_os = "none", target_os = "sunlightos")))]
+    pub fn mount_downloads_with_limits(&mut self, limits: crate::TmpfsLimits) -> Result<(), FsError> {
+        self.mount_downloads(Some(limits))
+    }
+
+    fn mount_downloads(&mut self, limits: Option<crate::TmpfsLimits>) -> Result<(), FsError> {
         const ROOT: &[crate::RamEntry] = &[crate::RamEntry::dir("/", 0, 0, mode::DIR_700)];
         let target = path::SERVICE_DOWNLOADS;
         if self.open_handle_count() != 0 {
@@ -1466,7 +1476,7 @@ impl<D: BlockDevice> Vfs<D> {
         if !empty {
             return Err(FsError::Busy);
         }
-        self.mount_tmpfs(target, crate::Tmpfs::new(ROOT))?;
+        self.mount_tmpfs(target, crate::Tmpfs::with_limits(ROOT, limits)?);
         self.downloads_authority = DownloadsAuthority::Mounted;
         Ok(())
     }

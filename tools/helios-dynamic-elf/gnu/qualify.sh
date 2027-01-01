@@ -20,10 +20,10 @@ e=$PWD/evidence
     qemu-system-x86_64 --version
 } > "$e/host.txt"
 (cd GnuStart.sunapp/Program && sha256sum -c "$src/runtime.sha256")
-sha256sum GnuStart.sunapp/{Manifest.toml,Program/*} data[0-9]* > "$e/fixtures.sha256"
+sha256sum GnuLarge.sunapp/{Manifest.toml,Program/*} GnuStart.sunapp/{Manifest.toml,Program/*} data[0-9]* > "$e/fixtures.sha256"
 : > "$e/linux.txt"
 : > "$e/headers.txt"
-for f in GnuStart.sunapp/Program/* data[0-9]*; do
+for f in GnuLarge.sunapp/Program/* GnuStart.sunapp/Program/* data[0-9]*; do
     { stat -c '%n %s' "$f"; readelf -WhldV "$f"; } >> "$e/headers.txt"
     case "$f" in *.so*) continue;; esac
     args=()

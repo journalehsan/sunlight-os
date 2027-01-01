@@ -27,3 +27,17 @@ done
 cd "$p"
 cp -L /lib64/ld-linux-x86-64.so.2 /usr/lib/libc.so.6 .
 sha256sum -c "$src/runtime.sha256"
+
+cd "$src"
+large=$out/GnuLarge.sunapp
+mkdir -p "$large/Program"
+sed -e 's/gnustart/gnularge/' -e 's/GNU Startup/GNU Large/' -e 's|Program/hello|Program/five|' Manifest.toml > "$large/Manifest.toml"
+cp "$p"/{libc.so.6,ld-linux-x86-64.so.2} "$large/Program/"
+p=$large/Program
+for spec in five:5 medium:16 large:32; do
+    "${cc[@]}" -DLARGE=$(( ${spec#*:} << 20 )) main.c -o "$p/${spec%:*}"
+done
+ln -f "$out/data91629552" "$p/worker"
+gcc -march=x86-64 -O2 -Wl,-z,noexecstack -fPIC -shared biganswer.c -o "$p/libbiganswer.so"
+"${cc[@]}" -DSHARED main.c -L"$p" -lbiganswer -o "$p/bigshared"
+(cd "$p" && sha256sum -c "$src/runtime.sha256")

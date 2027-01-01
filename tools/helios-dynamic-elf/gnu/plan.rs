@@ -37,24 +37,31 @@ fn main() {
                 role = "GNU";
                 (gnu::application(&bytes).unwrap(), 0x20000000)
             };
-            img.plan((base, base + 0x1000000), base, &mut emit)
-                .and_then(|_| img.program_headers(&plans))
-                .and_then(|_| img.relro(&plans, base))
-                .map(|_| ())
+            img.plan(
+                (
+                    base,
+                    base + if role == "ld" {
+                        1 << 24
+                    } else {
+                        sunlight_elf::APPLICATION_WINDOW
+                    },
+                ),
+                base,
+                &mut emit,
+            )
+            .and_then(|_| img.program_headers(&plans))
+            .and_then(|_| img.relro(&plans, base))
+            .map(|_| ())
         };
         let mapped: usize = plans.iter().map(|p| p.page_count * 4096).sum();
         let span = plans.last().zip(plans.first()).map(|(last, first)| {
             last.vaddr_page_start - first.vaddr_page_start + last.page_count as u64 * 4096
         });
-        println!("{path} role={role} size={size} cap_ok={} result={result:?} count={} mapped={mapped} span={span:?}",size<=1082*4096,plans.len());
+        println!("{path} role={role} size={size} cap_ok={} result={result:?} count={} mapped={mapped} span={span:?}",size<=96<<20,plans.len());
         assert!(plans.len() <= 8);
         assert!(plans.windows(2).all(
             |p| p[0].vaddr_page_start + p[0].page_count as u64 * 4096 <= p[1].vaddr_page_start
         ));
-        if size < 16 * 1024 * 1024 {
-            result.unwrap();
-        } else {
-            assert_eq!(result, Err(sunlight_elf::ElfError::SegmentOutOfRange));
-        }
+        result.unwrap();
     }
 }

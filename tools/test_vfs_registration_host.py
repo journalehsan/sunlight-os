@@ -99,7 +99,9 @@ fn downloads_namespaces() -> (sunlight_fs::Vfs, sunlight_vfs_server::directory::
     legacy.mount_tmpfs("/", Tmpfs::new(SEED)).unwrap();
     let mut service = Vfs::new();
     service.mount_tmpfs("/", Tmpfs::new(SEED)).unwrap();
-    service.mount_service_downloads().unwrap();
+    // Allow exact-boundary and over-limit files in the copied-channel harness only.
+    let bytes = 2 * sunlight_ipc::vfs_rpc::file_transport::MAX_EXECUTABLE_BYTES + (64 << 20);
+    service.mount_downloads_with_limits(sunlight_fs::TmpfsLimits::new(bytes, 4096)).unwrap();
     (legacy, sunlight_vfs_server::directory::DirectoryNamespace::mounted(service).unwrap())
 }
 pub mod timekeeping { pub const TICK_HZ: u64 = 100; }
