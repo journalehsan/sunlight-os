@@ -1313,6 +1313,8 @@ pub(crate) fn commit_demand_stack_page(
         pmm.free_frame(addr);
         return Err(SpawnError::NoMemory);
     }
+    #[cfg(devvm_apps)]
+    crate::serial_println!("[DEV-STACK] pid={} committed_pages=1", owner);
     crate::memory::security::note_nx_stack_mapping();
     Ok(true)
 }

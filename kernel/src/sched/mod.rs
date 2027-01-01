@@ -2931,6 +2931,13 @@ impl Scheduler {
         self.processes[idx].linux_sysv_semadj = None;
         // The dying context has already pivoted to its per-core static idle
         // stack. Drop the task-local kernel stack before exposing Reaped.
+        #[cfg(devvm_apps)]
+        crate::serial_println!(
+            "[DEV-REAP] pid={} idx={} slots={} fd_bytes={} open={}",
+            pid, idx, self.processes.len(),
+            core::mem::size_of_val(&*self.processes[idx].fd_table),
+            self.processes[idx].fd_table.open_count()
+        );
         self.processes[idx].kernel_stack = None;
         self.processes[idx].kernel_stack_top = 0;
         self.processes[idx].context_rsp = 0;
