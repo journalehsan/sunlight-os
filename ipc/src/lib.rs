@@ -297,6 +297,8 @@ pub enum SunlightSyscall {
     /// SunApp-installer-only credential lookup for its current IPC caller.
     InstallerGetCallerCredentials = 189,
     SunAppBusy = 203,
+    /// Irreversible measured-runtime transition. Only GetPid and ExitGroup remain.
+    SealComputation = 0xf232,
 }
 
 /// Canonical, kernel-authoritative service identity keys.

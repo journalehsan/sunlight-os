@@ -381,3 +381,11 @@ window queue. Vortex requests activation through SunExec. Terminal and
 SunShell revalidate installed metadata and open a normal local PTY. No
 filesystem permissions, remote PTY admission or shell evaluation are
 conferred by a window activation.
+
+[PRISM-PROCESS-01](../prism/PRISM-PROCESS-01.md) adds an opt-in measured
+native Spawn profile. Only the kernel can bind the verified ELF input to
+the new task and enforce irreversible syscall reduction across dispatch.
+SealComputation accepts four package digest words and a runtime path index.
+The pinned Ring 3 runtime owns package validation, PE and ABI policy. No
+service grants follow from the digest. The installer and VFS retain their
+existing authority.

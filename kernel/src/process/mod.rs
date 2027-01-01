@@ -17,6 +17,7 @@ pub(crate) mod mm2a_plan;
 pub(crate) mod mm2b_state;
 pub mod mmap;
 pub(crate) mod pid;
+pub(crate) mod computation;
 // Production entry points are reserved for the subsequent publication transaction.
 #[allow(dead_code)]
 pub(crate) mod pending;
@@ -155,6 +156,7 @@ pub struct Process {
     pub(crate) proc_reaped_runtime_ns: u64,
     pub(crate) proc_executable: Option<alloc::string::String>,
     pub(crate) sunapp_key: u64,
+    pub(crate) computation: Option<computation::Computation>,
     pub(crate) proc_args: alloc::vec::Vec<u8>,
     pub state: ProcessState,
     pub address_space: AddressSpace,
@@ -620,6 +622,7 @@ impl Process {
             proc_reaped_runtime_ns: 0,
             proc_executable: None,
             sunapp_key: 0,
+            computation: None,
             proc_args: alloc::vec::Vec::new(),
             state: ProcessState::Ready,
             address_space,
@@ -899,6 +902,7 @@ impl Process {
             proc_reaped_runtime_ns: 0,
             proc_executable: None,
             sunapp_key: 0,
+            computation: None,
             proc_args: alloc::vec::Vec::new(),
             state: ProcessState::Ready,
             address_space,

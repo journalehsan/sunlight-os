@@ -668,10 +668,11 @@ pub extern "C" fn syscall_dispatch(frame: &mut SyscallFrame, user_rsp: u64) -> u
     }
 
     // Phase 4.5: Check if this is a Linux-compat process and translate syscall
-    let (denied, identity, _entry_pid) = sched::with_scheduler(|sched| {
+    let (denied, restricted, identity, _entry_pid) = sched::with_scheduler(|sched| {
         let current = sched.current_process_index_on(entry_cpu);
         let index = current.unwrap_or(0);
         let process = &sched.processes[index];
+        let restricted = process.computation.as_ref().is_some_and(|profile| !profile.permits(num));
         let diagnostic_manager = process.trusted_service_manager && !sched.active_manager(process);
         linux_compat = process.is_linux_compat();
         #[cfg(all(debug_assertions, feature = "fastlane_measurement_test"))]
@@ -1067,7 +1068,7 @@ pub extern "C" fn syscall_dispatch(frame: &mut SyscallFrame, user_rsp: u64) -> u
                 }
             }
         }
-        let denied = diagnostic_manager
+        let denied = restricted || diagnostic_manager
             && !::sunlight_ipc::supervision::diagnostic_syscall_allowed(num);
         let identity = matches!(num, 33 | 178).then(|| {
             if let Some(code) = sched.processes[index].foreground.forced_exit.take() {
@@ -1083,7 +1084,7 @@ pub extern "C" fn syscall_dispatch(frame: &mut SyscallFrame, user_rsp: u64) -> u
             };
             Ok(result)
         });
-        (denied, identity, sched.processes[index].pid)
+        (denied, restricted, identity, sched.processes[index].pid)
     });
     // A forced scope exit wins over an in-flight syscall. Identity calls
     // already consumed it under the ABI and admission guard.
@@ -1110,7 +1111,11 @@ pub extern "C" fn syscall_dispatch(frame: &mut SyscallFrame, user_rsp: u64) -> u
     let trace_dispatch = trace_entry.map(|start| crate::ipc::performance::stamp() - start);
     let result = match num {
         33 | 178 => identity_result,
+        _ if restricted => (-13i64) as u64,
         _ if denied => u64::MAX,
+        n if !linux_compat && n == ::sunlight_ipc::SunlightSyscall::SealComputation as u64 => {
+            crate::process::computation::seal([frame.rdi, frame.rsi, frame.rdx, frame.r10], frame.r8)
+        }
         1 => ipc_call(frame, entry_cpu),
         2 => ipc_reply(frame),
         3 => ipc_reply_wait(frame),
@@ -5335,6 +5340,7 @@ extern "C" fn sys_exec(frame: &mut SyscallFrame) -> u64 {
             // Cache the installed command for this PID, not its old launcher.
             // Do this only after success: a failed exec retains its identity.
             process.name = ::sunlight_ipc::telemetry::executable_name(path_str.as_bytes());
+            process.computation = None;
             process.sunapp_key = ::sunlight_ipc::sunapp_install::bundle_key(path_str);
             let cloexec_handles = process.fd_table.take_cloexec_handles();
             for handle in cloexec_handles.into_iter().flatten() {
@@ -5829,6 +5835,8 @@ fn sys_spawn(frame: &mut SyscallFrame) -> u64 {
     };
     let bytes = source_bytes.as_ref();
 
+    #[cfg(feature = "vfs_c2e_candidate")]
+    let computation_slot = crate::process::computation::measure(path_str, bytes);
     // [LAUNCH-TRACE] Point 3: app resolution finished
     trace.resolve_finished_ns = now_ns();
 
@@ -6043,6 +6051,12 @@ fn sys_spawn(frame: &mut SyscallFrame) -> u64 {
     }
     if loaded.is_ok() {
         child.sunapp_key = ::sunlight_ipc::sunapp_install::bundle_key(path_str);
+        #[cfg(feature = "vfs_c2e_candidate")]
+        if let Some(slot) = computation_slot.filter(|_| child.native_group_owner() && child.proc_executable.is_none()) {
+            let started_ns = now_ns();
+            crate::serial_println!("[COMPUTE] pid={} admission_ns={}", pid, started_ns.saturating_sub(trace.request_received_ns));
+            child.computation = Some(crate::process::computation::Computation::Initializing { slot, started_ns });
+        }
     }
     let verified_image = source_bytes.finish(path_str, &mut pmm);
     #[cfg(feature = "vfs_c2e_candidate")]
