@@ -1,8 +1,10 @@
 # Kernel and user-space ownership
 
-[Executable backing](GEEKBENCH-01A.md) keeps execute permission, locked
+[Executable backing](GEEKBENCH-01B.md) keeps execute permission, locked
 capture and snapshot lifetime in Ring 3 VFS. The kernel authenticates
-each copied reply, owns bounded staging and constructs private images.
+each copied reply, owns a single NX staging window above the kernel heap
+and constructs private images. Large staging payload frames release on
+finish or abort. Upper-half page tables remain available for reuse.
 The GNU interpreter remains responsible for later library selection.
 A retained mmap description alone does not seal a dependency graph.
 

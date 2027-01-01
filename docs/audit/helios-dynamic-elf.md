@@ -1,9 +1,11 @@
 # Helios dynamic ELF diagnostic
 
 For the current bound spawn path see [GNU PIE](../architecture/GEEKBENCH-01.md)
-and [executable backing](../architecture/GEEKBENCH-01A.md). Bound
+and [executable backing](../architecture/GEEKBENCH-01B.md). Bound
 applications now have a checked 128 MiB window with 4 KiB mapping pages.
-The interpreter retains 16 MiB. The following diagnostic describes the
+The interpreter retains 16 MiB. The same slice feeds validation and
+segment copies even when adjacent input pages are physically disjoint.
+The following diagnostic describes the
 earlier debug fixture.
 
 This milestone measures the existing policy with three tiny x86-64 Linux

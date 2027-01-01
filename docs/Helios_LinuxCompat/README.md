@@ -1,11 +1,13 @@
 # Helios Linux compatibility
 
 [Bound GNU PIE](../architecture/GEEKBENCH-01.md) adds an explicit
-spawn profile alongside the static baseline. [Large inputs](../architecture/GEEKBENCH-01A.md)
+spawn profile alongside the static baseline. [Large inputs](../architecture/GEEKBENCH-01B.md)
 can use up to 96 MiB of file contents and a 128 MiB application span.
 A sibling glibc 2.44 interpreter is pinned. Global runtime replacement,
 general dynamic execve and arbitrary unmarked Linux admission remain
-outside this profile.
+outside this profile. Large inputs use independently allocated frames.
+Linux getcwd returns the byte count including NUL. The native interface
+continues to return the caller’s buffer pointer.
 
 See the [runtime linkage audit](runtime-linkage-audit.md) for how Helios uses
 Linux libc and how native C and C++ reach SunlightOS services.

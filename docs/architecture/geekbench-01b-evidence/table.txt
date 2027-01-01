@@ -1,0 +1,2 @@
+print-type-size type: `fd_table::FdTable`: 10240 bytes, alignment: 8 bytes
+print-type-size type: `std::option::Option<fd_table::FileDescriptor>`: 40 bytes, alignment: 8 bytes

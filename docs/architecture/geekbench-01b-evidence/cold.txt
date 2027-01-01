@@ -1,0 +1,29 @@
+Script started on 2027-01-01 19:27:21+03:30 [COMMAND="tools/vm/dev.sh ssh" TERM="xterm-256color" TTY="/dev/pts/1" COLUMNS="80" LINES="24"]
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+Welcome to SunlightOS
+Type commands at the prompt below.
+
+sh -c 'sunpkg inspect /home/user/Applications/GnuLarge.sunapp; /home/user/Applications/GnuStart.sunapp/Program/hello; cd /home/user/Applications/GnuLarge.sunapp/Program; ./five; ./medium; ./large; ./worker; ./bigshared'
+Name: "GNU Large"
+ID: org.sunlight.helios.gnularge
+Version: "1.0.0"
+Architecture: x86_64 (GNU PIE header)
+Runtime: helios
+Kind: "terminal"
+Entry: "Program/five"
+Scope: source
+Bundle: "/home/user/Applications/GnuLarge.sunapp"
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+
+user@sunlight:~$ exit
+exit
+Connection to 127.0.0.1 closed.
+
+Script done on 2027-01-01 19:28:39+03:30 [COMMAND_EXIT_CODE="0"]

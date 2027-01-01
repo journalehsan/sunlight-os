@@ -1,0 +1,17 @@
+BdsDxe: failed to load Boot0002 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x6,0x0): Not Found
+BdsDxe: loading Boot0003 "UEFI QEMU HARDDISK QM00001 " from PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x0,0xFFFF,0x0)
+BdsDxe: starting Boot0003 "UEFI QEMU HARDDISK QM00001 " from PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x0,0xFFFF,0x0)
+
+
+
+
+PANIC: High memory allocator: Out of memory
+Stacktrace:
+  [0x1d021ead] <panic+0x9d>
+  [0x1d037da1] <ext_mem_alloc_type_aligned_mode+0x1d1>
+  [0x1d01af97] <freadall_mode+0x67>
+  [0x1d03b19e] <get_file+0x17e>
+  [0x1d03ac8a] <limine_load+0x202a>
+  [0x1d036499] <boot+0x89>
+  [0x1d035f97] <_menu+0x1417>
+End of trace. System halted.

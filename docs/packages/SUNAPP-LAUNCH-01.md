@@ -1,10 +1,12 @@
 # SUNAPP-LAUNCH-01 — Unified Application Launching and Dynamic Desktop Shortcuts
 
-[Large executable launch](../architecture/GEEKBENCH-01A.md) preserves
+[Large executable launch](../architecture/GEEKBENCH-01B.md) preserves
 SunExec admission. Format 1 terminal bundles can opt into the bounded
 Helios gnu-x86_64 profile. Manifest inspection checks a candidate header.
 Execution still requires authorized opens and a pinned sibling interpreter.
 The 96 MiB copied-file bound gives no new registry or console privileges.
+The kernel can stage large inputs without a contiguous physical run.
+Manifest discovery alone does not establish graphical activation.
 
 **Status: PARTIAL.** This slice completes the shared launch boundary for
 validated SunApps and user-owned `.desktop` references. It does not claim a

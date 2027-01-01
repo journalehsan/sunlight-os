@@ -1,0 +1,205 @@
+Script started on 2027-01-01 18:59:16+03:30 [COMMAND="tools/vm/dev.sh ssh" TERM="xterm-256color" TTY="/dev/pts/1" COLUMNS="80" LINES="24"]
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+Welcome to SunlightOS
+Type commands at the prompt below.
+
+user@sunlight:~$ sh -c 'echo ready'
+ready
+
+sh -c 'cd /home/user/Applications/GnuGraph.sunapp/Program; ./graph; ./graph; ./graph'
+/home/user/Applications/GnuGraph.sunapp/Program
+GNU graph OK
+GNU reload OK
+/home/user/Applications/GnuGraph.sunapp/Program
+GNU graph OK
+GNU reload OK
+/home/user/Applications/GnuGraph.sunapp/Program
+GNU graph OK
+GNU reload OK
+
+sh -c 'cd /home/user/Applications/hello-exit42.sunapp/Program; ./windows-loader /home/user/Applications/hello-exit42.sunapp/Program/hello.exe; echo $?'
+42
+
+sh -c 'cpufeat; sunpkg inspect /home/user/Applications/GnuGraph.sunapp; /Applications/Btop.sunapp/Program/btop --version'
+CPU Vendor: AuthenticAMD
+CPU Brand:  QEMU TCG CPU version 2.5+
+
+--- Feature Flags ---
+SSE3: yes
+SSSE3: yes
+SSE4.1: yes
+SSE4.2: yes
+POPCNT: yes
+CMPXCHG16B: yes
+AES-NI: yes
+XSAVE: yes
+OSXSAVE: no
+AVX: yes
+F16C: yes
+FMA: yes
+BMI1: yes
+BMI2: yes
+AVX2: yes
+MOVBE: yes
+XCR0 AVX state: no
+
+--- Microarchitecture Levels ---
+x86-64-v2 capable: no
+x86-64-v3 capable: no
+
+Note: CPU has AVX instructions, but OS has not enabled XCR0 AVX state.
+      v3 requires kernel support for XSAVE/YMM context switching.
+Name: "GNU Graph"
+ID: org.sunlight.helios.gnugraph
+Version: "1.0.0"
+Architecture: x86_64 (GNU PIE header)
+Runtime: helios
+Kind: "terminal"
+Entry: "Program/graph"
+Scope: source
+Bundle: "/home/user/Applications/GnuGraph.sunapp"
+btop version: 1.4.5
+Compiled with: c++ (15.2.0)
+Configured with: make STATIC=true GPU_SUPPORT=false RSMI_STATIC=
+
+sh -c 'export PROBE=beta; cd /home/user/Applications/GnuStart.sunapp/Program; ./static; ./entry; ./hello; ./aligned; ./shared; ./tls; ./bss; ./args alpha; /home/user/Applications/GnuSize.sunapp/Program/below; cd /home/user/Applications/GnuLarge.sunapp/Prog
+sshl: syntax error: unterminated quote
+
+sh -c 'export PROBE=beta; cd /home/user/Applications/GnuStart.sunapp/Program; ./static; ./entry; ./hello; ./aligned; ./shared; ./tls; ./bss; ./args alpha; /home/user/Applications/GnuSize.sunapp/Program/below'
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+
+sh -c 'cd /home/user/Applications/GnuLarge.sunapp/Program; /home/user/Applications/GnuSize.sunapp/Program/above; ./five; ./medium; ./large; ./worker; ./bigshared'
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+
+sh -c 'cd /home/user/Applications/GnuLarge.sunapp/Program; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22; do ./five; ./large; ./worker; ./bigshared; /home/user/Applications/GnuStart.sunapp/Program/hello; done'
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+
+user@sunlight:~$ exit
+exit
+Connection to 127.0.0.1 closed.
+
+Script done on 2027-01-01 19:24:34+03:30 [COMMAND_EXIT_CODE="0"]

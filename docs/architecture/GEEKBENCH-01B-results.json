@@ -1,0 +1,379 @@
+{
+  "milestone": "GEEKBENCH-01B",
+  "verdict": "PARTIAL",
+  "baseline": "5f84579b4",
+  "candidate": {
+    "version": "0.3.12458-alpha.3",
+    "revision": "bc825f7f90d5f49fe608ba0efeab1377a6a10c1e",
+    "dirty": false,
+    "profile": "alpha-ssh",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "9df8c8dba44480187d6c622876f1038e3b199bf1ded90402087cf8472279cc86",
+      "boot/sunlight-resources.bin": "815f07bb25c960b5748cdf9420a67e2b7d9cb53de9d431da11a1e87bd9903172"
+    },
+    "home": "966353ea-2dde-4302-8dd8-046ffbbc8b2c",
+    "id": "6842950be2c4f9c94eecfcfec90b82797d497465183859e8b1be2d58687cae09"
+  },
+  "generation": 16,
+  "vm": {
+    "memory": 4096,
+    "cpu": 2,
+    "firmware": "uefi",
+    "gpu": "virtio",
+    "network": "user",
+    "resolution": "1280x800",
+    "size": 16,
+    "profile": "alpha",
+    "accel": "tcg",
+    "uuid": "027e2ea7-2a55-44ae-a3a2-34141f9a19cc",
+    "ssh_port": 22953
+  },
+  "installation": "8e5d2848-c29e-48b4-85e2-861406ec1b15",
+  "hosted": {
+    "passed": 409,
+    "ignored": 6,
+    "kernel_overlapping": 259,
+    "pe": 7
+  },
+  "native": {
+    "1024": {
+      "trace": "run",
+      "status": "PASS",
+      "gnu_successes": 128,
+      "capacity_refusals": 0,
+      "vfs_allocations": 257,
+      "vfs_unmaps": 257,
+      "peak_sampled_used": 363700224,
+      "peak_sampled_heap": 5770648,
+      "vfs_heap_high_water": 243864,
+      "staging_frames_released": 1109,
+      "window_table_frames": 44
+    },
+    "640": {
+      "trace": "tight",
+      "status": "PASS",
+      "gnu_successes": 6,
+      "capacity_refusals": 2,
+      "vfs_allocations": 14,
+      "vfs_unmaps": 14,
+      "peak_sampled_used": 357486592,
+      "peak_sampled_heap": 5438192,
+      "vfs_heap_high_water": 243864,
+      "staging_frames_released": 30,
+      "window_table_frames": 17
+    },
+    "4096": {
+      "trace": "cold",
+      "status": "PASS",
+      "gnu_successes": 6,
+      "capacity_refusals": 0,
+      "vfs_allocations": 13,
+      "vfs_unmaps": 13,
+      "peak_sampled_used": 362496000,
+      "peak_sampled_heap": 5645424,
+      "vfs_heap_high_water": 246416,
+      "staging_frames_released": 697,
+      "window_table_frames": 44
+    },
+    "512": {
+      "trace": "low",
+      "status": "BLOCKED",
+      "boot": "FAIL",
+      "cause": "Limine high memory allocator out of memory",
+      "execution": "NOT_RUN"
+    }
+  },
+  "architecture": {
+    "selected": "B",
+    "temporary_duplication": "reduced for sparse files, unchanged worst case",
+    "large_physical_run": "eliminated for kernel staging",
+    "staging_frame_bytes": 4096,
+    "worker_file_bytes": 91643512,
+    "worker_mapped_bytes": 91648000,
+    "previous_payload_pair": 183287808,
+    "current_payload_pair": 91668480,
+    "previous_sampled_peak": 449064960,
+    "worker_timings": {
+      "opened": 23,
+      "new_table_pages": 27,
+      "released_frames": 138,
+      "acquire_ns": {
+        "n": 23,
+        "minimum": 24356276131,
+        "median": 33000197629,
+        "maximum": 37547993055,
+        "p95": 36586875415
+      },
+      "ld_ns": {
+        "n": 23,
+        "minimum": 199092736,
+        "median": 268272672,
+        "maximum": 334977729,
+        "p95": 334668765
+      },
+      "plan_ns": {
+        "n": 23,
+        "minimum": 14827,
+        "median": 20111,
+        "maximum": 26365,
+        "p95": 23800
+      },
+      "map_ns": {
+        "n": 23,
+        "minimum": 137786418,
+        "median": 186553677,
+        "maximum": 526189384,
+        "p95": 217711455
+      },
+      "used": {
+        "n": 23,
+        "minimum": 361574400,
+        "median": 362815488,
+        "maximum": 363700224,
+        "p95": 363614208
+      },
+      "heap": {
+        "n": 23,
+        "minimum": 5446760,
+        "median": 5448104,
+        "maximum": 5677648,
+        "p95": 5458872
+      },
+      "staging_bytes": {
+        "n": 23,
+        "minimum": 24576,
+        "median": 24576,
+        "maximum": 24576,
+        "p95": 24576
+      },
+      "zero_aliases": {
+        "n": 23,
+        "minimum": 22368,
+        "median": 22368,
+        "maximum": 22368,
+        "p95": 22368
+      }
+    },
+    "instrumented_loader_heap_peak_1024": 5757904,
+    "peak_process_rss": null
+  },
+  "cold": {
+    "heap_bytes": 20480,
+    "owner": "two scheduler slots with empty FdTable boxes",
+    "private_pages": 2,
+    "private_owner": "sshl main stack"
+  },
+  "endurance": {
+    "seconds": 1275.510086,
+    "launches": 110,
+    "outputs": 110,
+    "exit_zero": 110,
+    "reaped": 110,
+    "staging_frames_released": 396,
+    "private_file_maps": 528,
+    "vfs_allocations": 220,
+    "vfs_unmaps": 220,
+    "matched_ticks": [
+      21445,
+      153278
+    ],
+    "used": 264052736,
+    "heap": 5368112,
+    "private": 73932800,
+    "tasks": 41,
+    "fds": 117,
+    "pending": 2,
+    "deferred": 2,
+    "grants": 0,
+    "receipts": 0,
+    "replies": 0
+  },
+  "trial_generation_15": {
+    "graph_status_2": 3,
+    "other_successes": 14
+  },
+  "gates": [
+    {
+      "gate": "Existing backing audit",
+      "status": "PASS",
+      "scope": "VFS snapshot through VM reap"
+    },
+    {
+      "gate": "Architecture alternatives",
+      "status": "PASS",
+      "scope": "A through E evaluated"
+    },
+    {
+      "gate": "Selected architecture",
+      "status": "PASS",
+      "scope": "B with exact zero chunk reuse"
+    },
+    {
+      "gate": "Executable backing scalability",
+      "status": "PASS",
+      "scope": "96 MiB policy and 128 MiB PIE window preserved"
+    },
+    {
+      "gate": "Segment-only acquisition",
+      "status": "NOT_RUN",
+      "scope": "Not selected. All file bytes still cross IPC"
+    },
+    {
+      "gate": "Temporary memory reduction",
+      "status": "PASS",
+      "scope": "Sparse fixture payload only"
+    },
+    {
+      "gate": "Physical contiguity",
+      "status": "PASS",
+      "scope": "Large kernel staging requests one frame at a time"
+    },
+    {
+      "gate": "Immutable executable identity",
+      "status": "PASS",
+      "scope": "Same snapshot for metadata and segments"
+    },
+    {
+      "gate": "Runtime dependency identity",
+      "status": "PARTIAL",
+      "scope": "Pinned interpreter and offline DSO checks, no seal across opens"
+    },
+    {
+      "gate": "Existing executable authorization",
+      "status": "PASS",
+      "scope": "Existing admission and denial checks unchanged"
+    },
+    {
+      "gate": "ELF mapping semantics",
+      "status": "PASS",
+      "scope": "Original planner and mapper, focused hosted and native controls"
+    },
+    {
+      "gate": "Standard Linux ELF admission",
+      "status": "PARTIAL",
+      "scope": "Explicit GNU PIE spawn profile only"
+    },
+    {
+      "gate": "Worker-sized native execution",
+      "status": "PASS",
+      "scope": "1 and 4 GiB"
+    },
+    {
+      "gate": "Large shared library execution",
+      "status": "PASS",
+      "scope": "Initialized reads and repeated dlopen"
+    },
+    {
+      "gate": "Constrained-memory admission",
+      "status": "PASS",
+      "scope": "640 MiB clean refusal and recovery"
+    },
+    {
+      "gate": "512 MiB installed boot",
+      "status": "FAIL",
+      "scope": "Limine halted before kernel entry"
+    },
+    {
+      "gate": "Cold heap discrepancy",
+      "status": "PASS",
+      "scope": "Two retained empty boxed descriptor tables"
+    },
+    {
+      "gate": "Two private pages",
+      "status": "PASS",
+      "scope": "Interactive SSH shell stack, released on reap"
+    },
+    {
+      "gate": "Repeated resource settlement",
+      "status": "PASS",
+      "scope": "Matched system boundaries, reaps and snapshot counts"
+    },
+    {
+      "gate": "Loader resource settlement",
+      "status": "PARTIAL",
+      "scope": "No complete per-dependency reference lifetime trace"
+    },
+    {
+      "gate": "Peak resource accounting",
+      "status": "PARTIAL",
+      "scope": "No per-process peak RSS or exact combined peak"
+    },
+    {
+      "gate": "Focused endurance",
+      "status": "PASS",
+      "scope": "110 supported mixed launches in 1275.510086 s"
+    },
+    {
+      "gate": "Graphical Terminal",
+      "status": "PARTIAL",
+      "scope": "Native, musl, btop, Prism and PTY teardown passed. User GNU path denied"
+    },
+    {
+      "gate": "Qalculate",
+      "status": "BLOCKED",
+      "scope": "Qualified Alpine bundle unavailable"
+    },
+    {
+      "gate": "Windows PE",
+      "status": "PASS",
+      "scope": "Loader and thread returned 42"
+    },
+    {
+      "gate": "Additional native dynamic application",
+      "status": "NOT_RUN",
+      "scope": "No independent qualified dynamic payload available beyond GNU fixtures"
+    },
+    {
+      "gate": "Local redistributable SunApp",
+      "status": "PARTIAL",
+      "scope": "User PTY and manifest inspection. No graphical activation of user bundle"
+    },
+    {
+      "gate": "Independent integrity",
+      "status": "PASS",
+      "scope": "Offline qcow2, Home, State, hashes, cold boot and S5"
+    },
+    {
+      "gate": "Worker stack audit",
+      "status": "PASS",
+      "scope": "ELF and retained Linux traces"
+    },
+    {
+      "gate": "Worker stack readiness",
+      "status": "BLOCKED",
+      "scope": "RWX thread stack, guard, limits and growth unqualified"
+    },
+    {
+      "gate": "Native Geekbench readiness",
+      "status": "BLOCKED",
+      "scope": "Deployment, runtime, stack, process and SIMD"
+    },
+    {
+      "gate": "Native Geekbench diagnostics",
+      "status": "BLOCKED",
+      "scope": "No vendor execution"
+    },
+    {
+      "gate": "Native Geekbench CPU benchmark",
+      "status": "NOT_RUN",
+      "scope": "Outside authorization"
+    }
+  ],
+  "public_submission": "not attempted",
+  "preserved": {
+    "installed_desktop": "PASS",
+    "first_request_shutdown": "PASS",
+    "warm_restart": "PASS",
+    "mount_identity": "PASS",
+    "storage_contract": "PASS",
+    "final_close": "CLOSED",
+    "resource_accounting": "CLOSED",
+    "storage_error": "BLOCKED",
+    "native_cancellation": "BLOCKED",
+    "authorization": "BLOCKED",
+    "minix_04": "BLOCKED",
+    "minix": "experimental",
+    "installer_defaults": "unchanged"
+  },
+  "checksums": "geekbench-01b-evidence/SHA256SUMS"
+}

@@ -1,0 +1,51 @@
+[DEV-BASE] sunlight-terminal 599e2ddc51b105764bba25c806dd064f967a811eb86520dd1c67975a8f42ddd4
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=1
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=1
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[SESSION-FOUNDATION] SHELL_READY PASS
+[SESSION] switched to F2 GraphicalDesktop
+launch[121220] source=runner app=sunlight-terminal phase=request_received timestamp_ms=121220 delta=0ms
+launch[121220] source=runner /bin/sunlight-terminal phase=app_resolved timestamp_ms=121230 delta=10ms
+launch[121220] source=runner /bin/sunlight-terminal phase=spawn_entered timestamp_ms=121240 delta=20ms
+[DEV-APP] /bin/sunlight-terminal pid=60 sha256=599e2ddc51b105764bba25c806dd064f967a811eb86520dd1c67975a8f42ddd4
+launch[121220] source=runner /bin/sunlight-terminal phase=spawn_returned timestamp_ms=121310 delta=90ms pid=60
+launch[121220] source=runner /bin/sunlight-terminal phase=process_created timestamp_ms=121310 delta=90ms pid=60
+launch[121220] source=runner Sunlight Terminal phase=display_connect_start timestamp_ms=121320 delta=100ms pid=60
+launch[121220] source=runner Sunlight Terminal phase=display_connect_done timestamp_ms=121330 delta=110ms pid=60
+launch[121220] source=runner Sunlight Terminal phase=window_create_request_sent timestamp_ms=121330 delta=110ms pid=60
+launch[121220] source=runner Sunlight Terminal phase=window_registered timestamp_ms=121340 delta=120ms pid=60
+launch[121220] source=runner Sunlight Terminal phase=first_frame_or_first_draw timestamp_ms=121340 delta=120ms pid=60
+launch[121220] source=runner Sunlight Terminal phase=on_ready_start timestamp_ms=121360 delta=140ms pid=60
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[SUNTERM02] shell opened=50ms tabs=1 live=1008152
+launch[121220] source=runner Sunlight Terminal phase=window_visible_on_screen timestamp_ms=121510 delta=290ms pid=60
+[APP_LIFECYCLE] app_window_detached pid=58 win_id=2 remaining=0
+launch[121220] source=runner Sunlight Terminal phase=on_ready_done timestamp_ms=121660 delta=440ms pid=60
+[VFS-RPC] root stat parked caller=61 request=1407 epoch=1
+[VFS-RPC] root stat reply validated=true errno=13 bytes=0
+[SCHED] process_mark_finished pid=62 name='cpufeat' reason=exit code=0
+[SCHED] process_reaped pid=62 name='cpufeat' user_frames=7 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SCHED] process_mark_finished pid=63 name='hello-linux' reason=exit code=0
+[SCHED] process_reaped pid=63 name='hello-linux' user_frames=621 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] process_mark_finished pid=64 name='btop' reason=exit code=0
+[SCHED] process_reaped pid=64 name='btop' user_frames=1208 page_tables=13 swap_blocks=0 ipc_cleared=0
+[DEV-APP] /usr/bin/sunlight-terminal pid=65 sha256=599e2ddc51b105764bba25c806dd064f967a811eb86520dd1c67975a8f42ddd4
+[SUNTERM02] prism opened=90ms tabs=2 live=2031212
+[SCHED] process_mark_finished pid=65 name='sunlight-terminal' reason=exit code=0
+[SCHED] process_reaped pid=65 name='sunlight-terminal' user_frames=5127 page_tables=19 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=1 live=1024036
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=1
+[SCHED] process_mark_finished pid=61 name='sshl129' reason=exit code=0
+[SCHED] process_reaped pid=61 name='sshl129' user_frames=423 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[SUNTERM02] closed tabs=0 live=3136
+[APP_LIFECYCLE] app_window_detached pid=60 win_id=3 remaining=0
+[SCHED] process_mark_finished pid=60 name='sunlight-terminal' reason=exit code=0
+[SCHED] process_reaped pid=60 name='sunlight-terminal' user_frames=5133 page_tables=19 swap_blocks=0 ipc_cleared=0

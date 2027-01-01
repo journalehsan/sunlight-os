@@ -1,0 +1,5 @@
+Finished `release` profile [optimized] target(s) in 1m 06s
+9df8c8dba44480187d6c622876f1038e3b199bf1ded90402087cf8472279cc86  /home/ehsantor/Projects/sunlightos-kernel/.sunterm-02-vm/staging.elf
+815f07bb25c960b5748cdf9420a67e2b7d9cb53de9d431da11a1e87bd9903172  /home/ehsantor/Projects/sunlightos-kernel/.sunterm-02-vm/staging.resources
+built 6842950be2c4f9c94eecfcfec90b82797d497465183859e8b1be2d58687cae09
+    Finished `dev` profile [optimized + debuginfo] target(s) in 59.36s
