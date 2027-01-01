@@ -1,0 +1,29 @@
+launch[24210] source=shell org.sunlight.compute41 phase=spawn_entered timestamp_ms=24690 delta=480ms
+[COMPUTE] pid=46 admission_ns=30544055 initial=Some(73728)
+[COMPUTE] pid=46 vm=106 uid=1000 tty=Some(129)/2 slot=0 package=[262ecbfd22c43bb1, a3631f7b5c119346, 1cf623ee9b022929, c1b240a5f8d522ad] startup_ns=31869204 resident=Some(1126400)
+[SCHED] process_mark_finished pid=46 name='windows-loader' reason=exit code=41
+[COMPUTE] pid=46 vm=106 status=41 final=Some(1126400)
+[DEV-REAP] pid=46 idx=41 slots=42 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=46 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[33220] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=33680 delta=460ms
+[COMPUTE] pid=49 admission_ns=46917447 initial=Some(73728)
+[COMPUTE] pid=49 vm=112 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=33980119 resident=Some(1126400)
+[SCHED] process_mark_finished pid=49 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=49 vm=112 status=43 final=Some(1126400)
+[DEV-REAP] pid=49 idx=42 slots=43 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=49 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+[SCHED] process_mark_finished pid=52 name='windows-loader' reason=exit code=42
+[SCHED] process_mark_finished pid=51 name='windows-loader' reason=exit code=42
+launch[50310] source=shell org.sunlight.compute41 phase=spawn_entered timestamp_ms=50770 delta=460ms
+[COMPUTE] pid=54 admission_ns=23689301 initial=Some(73728)
+[SCHED] process_mark_finished pid=54 name='windows-loader' reason=exit code=76
+[COMPUTE] pid=54 vm=120 status=76 final=Some(1122304)
+[DEV-REAP] pid=54 idx=41 slots=43 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=54 name='windows-loader' user_frames=274 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] process_mark_finished pid=57 name='btop' reason=exit code=0
+[SCHED] process_mark_finished pid=59 name='threads' reason=exit code=0
+[SCHED] process_mark_finished pid=60 name='threads' reason=exit code=0
+[SCHED] process_mark_finished pid=61 name='threads' reason=exit code=0
+[SCHED] process_mark_finished pid=62 name='threads' reason=exit code=0
+[SCHED] process_mark_finished pid=58 name='threads' reason=exit code=0
+[SCHED] process_mark_finished pid=63 name='stack' reason=exit code=0

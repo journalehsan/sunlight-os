@@ -1,0 +1,355 @@
+{
+  "milestone": "PRISM-PROCESS-01",
+  "overall": "PARTIAL",
+  "gates": {
+    "PRISM-CORE-02A baseline preservation": "PASS",
+    "Same isolated DevVM reuse": "PASS",
+    "Native architecture audit": "PASS",
+    "Managed application identity": "PARTIAL",
+    "Trusted identity assignment": "PARTIAL",
+    "Manifest and execution policy integration": "PARTIAL",
+    "Native managed-process admission": "PARTIAL",
+    "Runtime authority separation": "PARTIAL",
+    "Native process confinement": "PARTIAL",
+    "Independent application address spaces": "PASS",
+    "Application resource ownership": "PARTIAL",
+    "Bundle filesystem separation": "PARTIAL",
+    "Application-private state": "BLOCKED",
+    "Application-private temporary storage": "BLOCKED",
+    "Native authorization enforcement": "PARTIAL",
+    "Runtime module ownership": "PARTIAL",
+    "Concurrent application instances": "PARTIAL",
+    "Registry application identity": "BLOCKED",
+    "Registry private persistence": "BLOCKED",
+    "Native registry authorization": "BLOCKED",
+    "Console standard streams": "PARTIAL",
+    "Exit status propagation": "PASS",
+    "Process lifecycle cleanup": "PARTIAL",
+    "Original Windows fixture regression": "PASS",
+    "Original 7-Zip executable integrity": "PASS",
+    "Original 7-Zip process admission recheck": "BLOCKED",
+    "Cold reboot verification": "PASS",
+    "Resource settlement": "PARTIAL",
+    "Endurance": "PASS",
+    "Native and GNU/Linux regressions": "PARTIAL",
+    "Chronos regression": "PARTIAL",
+    "Allocator regression preservation": "PASS",
+    "Protected VM preservation": "PASS"
+  },
+  "source": {
+    "baseline": "07bf10bff865b9240bdef6c9586a7ab85c3d9faa",
+    "compiler": "rustc 1.98.0-nightly (8954863c8 2026-06-05)",
+    "discarded_uninstalled_build": "41fab681d inputs changed while building. Staging rejected."
+  },
+  "guest": {
+    "directory": "vm-prism-core-02",
+    "disk": "dev/disk.qcow2",
+    "initial_disk_sha256": "7a0072730996fac63441bfe1597238710d10e63a07c34609c1ac849cb7b55c20",
+    "initial_home_sha256": "99f83d2cff560a64f31e3fa978a2939ecb7d15a46f2b66c09bb5a5d72d7a3970",
+    "installation": "64c38e6b-9429-455a-b2a9-a9c4feffedfe",
+    "hardware": {
+      "memory": 4096,
+      "cpu": 2,
+      "firmware": "uefi",
+      "gpu": "virtio",
+      "network": "user",
+      "resolution": "auto",
+      "size": 16,
+      "profile": "alpha",
+      "accel": "tcg",
+      "uuid": "e96cff74-f1ea-41d1-9ac5-668b1fa24e4e",
+      "ssh_port": 22372
+    },
+    "home": "a4b46399-27e9-4071-b2c7-b35c79afdec0",
+    "applications": "9135b6f1-05f3-4452-b50b-facc476a2ad8",
+    "profile": "alpha-ssh",
+    "uid": 1000,
+    "resources_sha256": "b35d8c3042c510a3ce844b741663ef7154f29ba94f3d48437524667cb8e6b4fe",
+    "builds": [
+      {
+        "generation": 2,
+        "revision": "0a23e17ff19bd84c4829eee5b32e061195962521",
+        "id": "18103c44d89ed36f9b42fed015dfcd7ac7ce21974f80e09ee9cbb80f9276c863",
+        "kernel_sha256": "489cfa7e1fc3e9d024e66123f66b50b2400d4881e9d468b6f34034f434845d3c",
+        "verified": true
+      },
+      {
+        "generation": 3,
+        "revision": "2aea4e6305a7d2c1de799ab25fdde36edab8c963",
+        "id": "c367603d92465d6c0b508e9be3e31f54ce16d1bebe72861bfc71733bf6e1a777",
+        "kernel_sha256": "c76181ad677bd979bccbc0d758d3f28f8fbd2954406562ad534577c59fdb1746",
+        "verified": true
+      },
+      {
+        "generation": 4,
+        "revision": "0ab20c186ef7219f0cbb388be2f5630337431eb3",
+        "id": "89d374ee755a5b60c7ae7f12d2034871deae140d91e200a3fd4b30d2a00f662e",
+        "kernel_sha256": "7dd530471416768fbcfb8545fa6dbd85805f98674a2f7c1a4d226dd46765a265",
+        "verified": true
+      },
+      {
+        "generation": 5,
+        "revision": "6a0d67e53df8bef6286acc24526ecf6109ad63b8",
+        "id": "c06f1aa3afaa9687d274c3cf4d6226635206c2851e911894a10809072b9afe91",
+        "kernel_sha256": "745b821009092404ecf73ec247a7b0cda6411921f902ab47500588ffb2506adc",
+        "verified": true
+      },
+      {
+        "generation": 6,
+        "revision": "6054caaa7e61fd97b5a85ca8cf7e4928d90d4c68",
+        "id": "620275639d751983fd935fa1cb69b047933cd5074e439895957c905211ce0c28",
+        "kernel_sha256": "76ad991611d22b801b5c7097cb2332d2f7156389f08a8a48af074c34fe225522",
+        "verified": true
+      }
+    ],
+    "stopped": true,
+    "generation": 6,
+    "protected_vm_metadata_unchanged": true
+  },
+  "fixtures": {
+    "loader_sha256_gen3_to_5": "ab1aa94fc9980473d5184d627e2a3b369129a3e17c3e3dd34825efd76e74572f",
+    "loader_sha256_gen6": "8548aba39009ec7fcbfffdcd3497eaad92a4d32a710117237345f685f5eb04cf",
+    "exit42_sha256": "74316ecf31b20ae0ffe4a6595549d2298d3de85450d7bea3af37318f76119c52",
+    "compute41": {
+      "manifest": "a0e5f02614d7b30ec19cab76a181854da0740ed80fd5bea9128652e5224c794c",
+      "pe": "a1e94e34139b0bcce06d99765a25414e73d2361bef0f2ed6923c5b233978fd52"
+    },
+    "compute43": {
+      "manifest": "e1fbfdf9acc28f5489176485571d3be7c0cf9d7ecfc5da458a01c98acf4109fe",
+      "pe": "60166116307f526aafc251265e7c4e1fe272e147fdea37352e29f426f0066837"
+    }
+  },
+  "seven_zip": {
+    "pe": "b23235958aa072e60e5d380c0f5bd695541dd9f22b822f7b4d33d4b290ba19cd",
+    "manifest": "5a109973594fa655c059538c5e6c5e8511019622993d4718b6933422db4a1272",
+    "loader": "1dc7a37a0f2a0c6cbde5b68edb4253c9bf070d81425ff41899d6efe7f5f3c265",
+    "imports": 145,
+    "resolved": 15,
+    "bound": 0,
+    "dir64": 2387,
+    "launches": 0
+  },
+  "host_passed": {
+    "compat_windows": 23,
+    "libc": 175,
+    "state": 6,
+    "terminal_tty_chronos": 400,
+    "compat_linux": 37,
+    "kernel_mm2a": 261,
+    "elf": 18,
+    "vfs": 123,
+    "sunpkg": 17,
+    "stack_ledger": 1,
+    "vfs_registration": 170
+  },
+  "native": {
+    "gen2": {
+      "exit42": 42
+    },
+    "gen3": {
+      "exit42": 42,
+      "compute41": [
+        41,
+        41,
+        41
+      ],
+      "compute43": [
+        43,
+        43,
+        43
+      ],
+      "extra_argument": 76,
+      "downloads": 126,
+      "remove_lookup": "command not found",
+      "reinstall": "PASS",
+      "btop": "1.4.5"
+    },
+    "gen4": {
+      "paired_admitted": 1,
+      "paired_requested": 2,
+      "short_alias_stack": "command not found",
+      "stack_1536_kib": 0,
+      "gnu_threads_4": 0,
+      "native_threads_4": 0,
+      "btop": "1.4.5"
+    },
+    "gen5": {
+      "paired_admitted": 19,
+      "paired_requested": 22
+    },
+    "gen6": {
+      "paired_requested": 22,
+      "paired_admitted": 22,
+      "overlapping_initialization": [
+        83,
+        84
+      ],
+      "cold": {
+        "compute41": 41,
+        "compute43": 43,
+        "original": 42,
+        "extra_argument": 76,
+        "btop": "1.4.5",
+        "gnu_threads_4": 0,
+        "stack_1536_kib": 0,
+        "installed_bytes_equal": true
+      },
+      "cancel": {
+        "loop_limit": 10,
+        "completed": 3,
+        "foreground_exit": 130,
+        "in_pe": "NOT_RUN"
+      }
+    }
+  },
+  "measurements": {
+    "order": [
+      "min",
+      "median_lower",
+      "p95_nearest_rank",
+      "max"
+    ],
+    "units": "time ns, mapped bytes",
+    "gen4": {
+      "n": 100,
+      "ok": 100,
+      "pid": [
+        48,
+        246
+      ],
+      "identities": 100,
+      "overlaps": 0,
+      "admission_ns": [
+        19845892,
+        40266069,
+        70927687,
+        98918764
+      ],
+      "startup_ns": [
+        26664795,
+        40404377,
+        51534218,
+        64657347
+      ],
+      "initial": [
+        73728,
+        73728,
+        73728,
+        73728
+      ],
+      "resident": [
+        1126400,
+        1126400,
+        1126400,
+        1126400
+      ],
+      "final": [
+        1126400,
+        1126400,
+        1126400,
+        1126400
+      ]
+    },
+    "gen5": {
+      "n": 100,
+      "ok": 100,
+      "pid": [
+        90,
+        288
+      ],
+      "identities": 100,
+      "overlaps": 0,
+      "admission_ns": [
+        19865699,
+        41748039,
+        78805546,
+        90647357
+      ],
+      "startup_ns": [
+        33255748,
+        46041813,
+        69305987,
+        91268858
+      ],
+      "initial": [
+        73728,
+        73728,
+        73728,
+        73728
+      ],
+      "resident": [
+        1126400,
+        1126400,
+        1126400,
+        1126400
+      ],
+      "final": [
+        1126400,
+        1126400,
+        1126400,
+        1126400
+      ]
+    },
+    "gen6": {
+      "n": 100,
+      "ok": 100,
+      "pid": [
+        95,
+        293
+      ],
+      "identities": 100,
+      "overlaps": 0,
+      "admission_ns": [
+        17747773,
+        33615669,
+        53196418,
+        70782399
+      ],
+      "startup_ns": [
+        25621909,
+        39646674,
+        54932289,
+        62183052
+      ],
+      "initial": [
+        73728,
+        73728,
+        73728,
+        73728
+      ],
+      "resident": [
+        1126400,
+        1126400,
+        1126400,
+        1126400
+      ],
+      "final": [
+        1126400,
+        1126400,
+        1126400,
+        1126400
+      ],
+      "trace_span_ms": 103290,
+      "system_before_after_equal": {
+        "fds": 117,
+        "tasks": 41,
+        "heap_bytes": 4987408,
+        "private_bytes": 72912896
+      },
+      "per_reap": {
+        "open": 0,
+        "frames": 275,
+        "tables": 12
+      }
+    },
+    "peak_rss": null
+  },
+  "scope": "Two fixed computation packages on a measured runtime. No general PE entry, private storage, registry grants or PE streams.",
+  "evidence": [
+    "PRISM-PROCESS-01-gen3.log",
+    "PRISM-PROCESS-01-gen4.log",
+    "PRISM-PROCESS-01-gen5.log",
+    "PRISM-PROCESS-01-gen6.log",
+    "PRISM-PROCESS-01-cold.log"
+  ]
+}

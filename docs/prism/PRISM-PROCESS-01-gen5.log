@@ -1,0 +1,845 @@
+launch[23710] source=unknown org.sunlight.compute41 phase=spawn_entered timestamp_ms=23980 delta=270ms
+launch[23710] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=24020 delta=310ms
+[COMPUTE] pid=48 admission_ns=53754311 initial=Some(73728)
+[COMPUTE] pid=48 vm=110 uid=1000 tty=Some(129)/2 slot=0 package=[262ecbfd22c43bb1, a3631f7b5c119346, 1cf623ee9b022929, c1b240a5f8d522ad] startup_ns=30999029 resident=Some(1126400)
+[SCHED] process_mark_finished pid=48 name='windows-loader' reason=exit code=41
+[COMPUTE] pid=48 vm=110 status=41 final=Some(1126400)
+[DEV-REAP] pid=48 idx=43 slots=44 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=48 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+[COMPUTE] pid=49 admission_ns=54853487 initial=Some(73728)
+[COMPUTE] pid=49 vm=112 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=45346990 resident=Some(1126400)
+[SCHED] process_mark_finished pid=49 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=49 vm=112 status=43 final=Some(1126400)
+[DEV-REAP] pid=49 idx=41 slots=44 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=49 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[32160] source=unknown org.sunlight.compute41 phase=spawn_entered timestamp_ms=32460 delta=300ms
+launch[32190] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=32530 delta=340ms
+[COMPUTE] pid=53 admission_ns=74940938 initial=Some(73728)
+[COMPUTE] pid=53 vm=120 uid=1000 tty=Some(129)/2 slot=0 package=[262ecbfd22c43bb1, a3631f7b5c119346, 1cf623ee9b022929, c1b240a5f8d522ad] startup_ns=39623642 resident=Some(1126400)
+[SCHED] process_mark_finished pid=53 name='windows-loader' reason=exit code=41
+[COMPUTE] pid=53 vm=120 status=41 final=Some(1126400)
+[DEV-REAP] pid=53 idx=44 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=53 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+[COMPUTE] pid=54 admission_ns=52485902 initial=Some(73728)
+[COMPUTE] pid=54 vm=122 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=40595216 resident=Some(1126400)
+[SCHED] process_mark_finished pid=54 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=54 vm=122 status=43 final=Some(1126400)
+[DEV-REAP] pid=54 idx=42 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=54 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[33000] source=unknown org.sunlight.compute41 phase=spawn_entered timestamp_ms=33290 delta=290ms
+launch[33000] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=33300 delta=300ms
+[EXEC] authenticated source acquisition failed: /home/user/Applications/Compute43.sunapp/Program/windows-loader
+[COMPUTE] pid=57 admission_ns=58224201 initial=Some(73728)
+[COMPUTE] pid=57 vm=128 uid=1000 tty=Some(129)/2 slot=0 package=[262ecbfd22c43bb1, a3631f7b5c119346, 1cf623ee9b022929, c1b240a5f8d522ad] startup_ns=34720790 resident=Some(1126400)
+[SCHED] process_mark_finished pid=57 name='windows-loader' reason=exit code=41
+[COMPUTE] pid=57 vm=128 status=41 final=Some(1126400)
+[DEV-REAP] pid=57 idx=44 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=57 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[33710] source=unknown org.sunlight.compute41 phase=spawn_entered timestamp_ms=33980 delta=270ms
+launch[33720] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=33990 delta=270ms
+[EXEC] authenticated source acquisition failed: /home/user/Applications/Compute43.sunapp/Program/windows-loader
+[COMPUTE] pid=60 admission_ns=47841063 initial=Some(73728)
+[COMPUTE] pid=60 vm=134 uid=1000 tty=Some(129)/2 slot=0 package=[262ecbfd22c43bb1, a3631f7b5c119346, 1cf623ee9b022929, c1b240a5f8d522ad] startup_ns=22518476 resident=Some(1126400)
+[SCHED] process_mark_finished pid=60 name='windows-loader' reason=exit code=41
+[COMPUTE] pid=60 vm=134 status=41 final=Some(1126400)
+[DEV-REAP] pid=60 idx=44 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=60 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[34390] source=unknown org.sunlight.compute41 phase=spawn_entered timestamp_ms=34710 delta=320ms
+launch[34440] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=34790 delta=350ms
+[COMPUTE] pid=63 admission_ns=99672796 initial=Some(73728)
+[COMPUTE] pid=63 vm=140 uid=1000 tty=Some(129)/2 slot=0 package=[262ecbfd22c43bb1, a3631f7b5c119346, 1cf623ee9b022929, c1b240a5f8d522ad] startup_ns=42820062 resident=Some(1126400)
+[SCHED] process_mark_finished pid=63 name='windows-loader' reason=exit code=41
+[COMPUTE] pid=63 vm=140 status=41 final=Some(1126400)
+[DEV-REAP] pid=63 idx=44 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=63 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+[COMPUTE] pid=64 admission_ns=58465743 initial=Some(73728)
+[COMPUTE] pid=64 vm=142 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=27715329 resident=Some(1126400)
+[SCHED] process_mark_finished pid=64 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=64 vm=142 status=43 final=Some(1126400)
+[DEV-REAP] pid=64 idx=42 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=64 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[35260] source=unknown org.sunlight.compute41 phase=spawn_entered timestamp_ms=35530 delta=270ms
+launch[35260] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=35560 delta=300ms
+[COMPUTE] pid=67 admission_ns=38704839 initial=Some(73728)
+[COMPUTE] pid=67 vm=148 uid=1000 tty=Some(129)/2 slot=0 package=[262ecbfd22c43bb1, a3631f7b5c119346, 1cf623ee9b022929, c1b240a5f8d522ad] startup_ns=43016308 resident=Some(1126400)
+[SCHED] process_mark_finished pid=67 name='windows-loader' reason=exit code=41
+[COMPUTE] pid=67 vm=148 status=41 final=Some(1126400)
+[DEV-REAP] pid=67 idx=44 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=67 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+[COMPUTE] pid=68 admission_ns=70929120 initial=Some(73728)
+[COMPUTE] pid=68 vm=150 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=37354459 resident=Some(1126400)
+[SCHED] process_mark_finished pid=68 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=68 vm=150 status=43 final=Some(1126400)
+[DEV-REAP] pid=68 idx=42 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=68 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[36010] source=unknown org.sunlight.compute41 phase=spawn_entered timestamp_ms=36300 delta=290ms
+launch[36010] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=36300 delta=290ms
+[EXEC] authenticated source acquisition failed: /home/user/Applications/Compute43.sunapp/Program/windows-loader
+[COMPUTE] pid=71 admission_ns=71259921 initial=Some(73728)
+[COMPUTE] pid=71 vm=156 uid=1000 tty=Some(129)/2 slot=0 package=[262ecbfd22c43bb1, a3631f7b5c119346, 1cf623ee9b022929, c1b240a5f8d522ad] startup_ns=41348472 resident=Some(1126400)
+[SCHED] process_mark_finished pid=71 name='windows-loader' reason=exit code=41
+[COMPUTE] pid=71 vm=156 status=41 final=Some(1126400)
+[DEV-REAP] pid=71 idx=44 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=71 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[36750] source=unknown org.sunlight.compute41 phase=spawn_entered timestamp_ms=37030 delta=280ms
+launch[36750] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=37040 delta=290ms
+[COMPUTE] pid=74 admission_ns=33736139 initial=Some(73728)
+[COMPUTE] pid=74 vm=162 uid=1000 tty=Some(129)/2 slot=0 package=[262ecbfd22c43bb1, a3631f7b5c119346, 1cf623ee9b022929, c1b240a5f8d522ad] startup_ns=49324341 resident=Some(1126400)
+[SCHED] process_mark_finished pid=74 name='windows-loader' reason=exit code=41
+[COMPUTE] pid=74 vm=162 status=41 final=Some(1126400)
+[DEV-REAP] pid=74 idx=44 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=74 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+[COMPUTE] pid=75 admission_ns=65378084 initial=Some(73728)
+[COMPUTE] pid=75 vm=164 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=37959611 resident=Some(1126400)
+[SCHED] process_mark_finished pid=75 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=75 vm=164 status=43 final=Some(1126400)
+[DEV-REAP] pid=75 idx=42 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=75 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[37510] source=unknown org.sunlight.compute41 phase=spawn_entered timestamp_ms=37830 delta=320ms
+launch[37510] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=37840 delta=330ms
+[COMPUTE] pid=78 admission_ns=26620395 initial=Some(73728)
+[COMPUTE] pid=78 vm=170 uid=1000 tty=Some(129)/2 slot=0 package=[262ecbfd22c43bb1, a3631f7b5c119346, 1cf623ee9b022929, c1b240a5f8d522ad] startup_ns=34157186 resident=Some(1126400)
+[SCHED] process_mark_finished pid=78 name='windows-loader' reason=exit code=41
+[COMPUTE] pid=78 vm=170 status=41 final=Some(1126400)
+[DEV-REAP] pid=78 idx=44 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=78 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+[COMPUTE] pid=79 admission_ns=49959845 initial=Some(73728)
+[COMPUTE] pid=79 vm=172 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=32650519 resident=Some(1126400)
+[SCHED] process_mark_finished pid=79 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=79 vm=172 status=43 final=Some(1126400)
+[DEV-REAP] pid=79 idx=42 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=79 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[38290] source=unknown org.sunlight.compute41 phase=spawn_entered timestamp_ms=38600 delta=310ms
+[COMPUTE] pid=82 admission_ns=31242690 initial=Some(73728)
+launch[38320] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=38670 delta=350ms
+[COMPUTE] pid=82 vm=178 uid=1000 tty=Some(129)/2 slot=0 package=[262ecbfd22c43bb1, a3631f7b5c119346, 1cf623ee9b022929, c1b240a5f8d522ad] startup_ns=57070424 resident=Some(1126400)
+[SCHED] process_mark_finished pid=82 name='windows-loader' reason=exit code=41
+[COMPUTE] pid=82 vm=178 status=41 final=Some(1126400)
+[DEV-REAP] pid=82 idx=44 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=82 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+[COMPUTE] pid=83 admission_ns=67040911 initial=Some(73728)
+[COMPUTE] pid=83 vm=180 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=42296188 resident=Some(1126400)
+[SCHED] process_mark_finished pid=83 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=83 vm=180 status=43 final=Some(1126400)
+[DEV-REAP] pid=83 idx=42 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=83 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[39100] source=unknown org.sunlight.compute41 phase=spawn_entered timestamp_ms=39360 delta=260ms
+launch[39110] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=39430 delta=320ms
+[COMPUTE] pid=86 admission_ns=67440435 initial=Some(73728)
+[COMPUTE] pid=86 vm=186 uid=1000 tty=Some(129)/2 slot=0 package=[262ecbfd22c43bb1, a3631f7b5c119346, 1cf623ee9b022929, c1b240a5f8d522ad] startup_ns=46771366 resident=Some(1126400)
+[SCHED] process_mark_finished pid=86 name='windows-loader' reason=exit code=41
+[COMPUTE] pid=86 vm=186 status=41 final=Some(1126400)
+[DEV-REAP] pid=86 idx=44 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=86 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+[COMPUTE] pid=87 admission_ns=55652477 initial=Some(73728)
+[COMPUTE] pid=87 vm=188 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=40110812 resident=Some(1126400)
+[SCHED] process_mark_finished pid=87 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=87 vm=188 status=43 final=Some(1126400)
+[DEV-REAP] pid=87 idx=42 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=87 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+[SCHED] process_mark_finished pid=50 name='sh' reason=exit code=0
+[DEV-RESOURCES] ticks=4828 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=4828 used=262971392 private=72912896 shared=16384 pt=1708032 fs=0 graphics=0 tasks=41 users=41 heap=4973080 reusable=11804136 ramfs=0 unknown=0
+launch[81760] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=82220 delta=460ms
+[COMPUTE] pid=90 admission_ns=21630865 initial=Some(73728)
+[COMPUTE] pid=90 vm=194 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=49407464 resident=Some(1126400)
+[SCHED] process_mark_finished pid=90 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=90 vm=194 status=43 final=Some(1126400)
+[DEV-REAP] pid=90 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=90 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[82760] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=83240 delta=480ms
+[COMPUTE] pid=92 admission_ns=49217446 initial=Some(73728)
+[COMPUTE] pid=92 vm=198 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=34758477 resident=Some(1126400)
+[SCHED] process_mark_finished pid=92 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=92 vm=198 status=43 final=Some(1126400)
+[DEV-REAP] pid=92 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=92 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[83760] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=84220 delta=460ms
+[COMPUTE] pid=94 admission_ns=39743835 initial=Some(73728)
+[COMPUTE] pid=94 vm=202 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=40929384 resident=Some(1126400)
+[SCHED] process_mark_finished pid=94 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=94 vm=202 status=43 final=Some(1126400)
+[DEV-REAP] pid=94 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=94 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[84730] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=85210 delta=480ms
+[COMPUTE] pid=96 admission_ns=35833268 initial=Some(73728)
+[COMPUTE] pid=96 vm=206 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=34836552 resident=Some(1126400)
+[SCHED] process_mark_finished pid=96 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=96 vm=206 status=43 final=Some(1126400)
+[DEV-REAP] pid=96 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=96 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[85730] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=86200 delta=470ms
+[COMPUTE] pid=98 admission_ns=26382057 initial=Some(73728)
+[COMPUTE] pid=98 vm=210 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=33258759 resident=Some(1126400)
+[SCHED] process_mark_finished pid=98 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=98 vm=210 status=43 final=Some(1126400)
+[DEV-REAP] pid=98 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=98 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[86710] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=87170 delta=460ms
+[COMPUTE] pid=100 admission_ns=40841811 initial=Some(73728)
+[COMPUTE] pid=100 vm=214 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=40769901 resident=Some(1126400)
+[SCHED] process_mark_finished pid=100 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=100 vm=214 status=43 final=Some(1126400)
+[DEV-REAP] pid=100 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=100 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[87690] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=88170 delta=480ms
+[COMPUTE] pid=102 admission_ns=30796439 initial=Some(73728)
+[COMPUTE] pid=102 vm=218 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=38341652 resident=Some(1126400)
+[SCHED] process_mark_finished pid=102 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=102 vm=218 status=43 final=Some(1126400)
+[DEV-REAP] pid=102 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=102 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[88680] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=89160 delta=480ms
+[COMPUTE] pid=104 admission_ns=26171594 initial=Some(73728)
+[COMPUTE] pid=104 vm=222 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=34797338 resident=Some(1126400)
+[SCHED] process_mark_finished pid=104 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=104 vm=222 status=43 final=Some(1126400)
+[DEV-REAP] pid=104 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=104 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[89650] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=90130 delta=480ms
+[COMPUTE] pid=106 admission_ns=20724323 initial=Some(73728)
+[COMPUTE] pid=106 vm=226 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=41775740 resident=Some(1126400)
+[SCHED] process_mark_finished pid=106 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=106 vm=226 status=43 final=Some(1126400)
+[DEV-REAP] pid=106 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=106 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[90630] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=91100 delta=470ms
+[COMPUTE] pid=108 admission_ns=38087588 initial=Some(73728)
+[COMPUTE] pid=108 vm=230 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=45842694 resident=Some(1126400)
+[SCHED] process_mark_finished pid=108 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=108 vm=230 status=43 final=Some(1126400)
+[DEV-REAP] pid=108 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=108 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[91640] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=92150 delta=510ms
+[COMPUTE] pid=110 admission_ns=39786598 initial=Some(73728)
+[COMPUTE] pid=110 vm=234 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=42644520 resident=Some(1126400)
+[SCHED] process_mark_finished pid=110 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=110 vm=234 status=43 final=Some(1126400)
+[DEV-REAP] pid=110 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=110 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[92700] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=93160 delta=460ms
+[COMPUTE] pid=112 admission_ns=29069081 initial=Some(73728)
+[COMPUTE] pid=112 vm=238 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=41935604 resident=Some(1126400)
+[SCHED] process_mark_finished pid=112 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=112 vm=238 status=43 final=Some(1126400)
+[DEV-REAP] pid=112 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=112 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[93670] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=94150 delta=480ms
+[COMPUTE] pid=114 admission_ns=33754416 initial=Some(73728)
+[COMPUTE] pid=114 vm=242 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=36730307 resident=Some(1126400)
+[SCHED] process_mark_finished pid=114 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=114 vm=242 status=43 final=Some(1126400)
+[DEV-REAP] pid=114 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=114 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[94660] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=95140 delta=480ms
+[COMPUTE] pid=116 admission_ns=21497072 initial=Some(73728)
+[COMPUTE] pid=116 vm=246 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=38892084 resident=Some(1126400)
+[SCHED] process_mark_finished pid=116 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=116 vm=246 status=43 final=Some(1126400)
+[DEV-REAP] pid=116 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=116 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[95630] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=96110 delta=480ms
+[COMPUTE] pid=118 admission_ns=44469904 initial=Some(73728)
+[COMPUTE] pid=118 vm=250 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=38111760 resident=Some(1126400)
+[SCHED] process_mark_finished pid=118 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=118 vm=250 status=43 final=Some(1126400)
+[DEV-REAP] pid=118 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=118 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[96630] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=97100 delta=470ms
+[COMPUTE] pid=120 admission_ns=37927636 initial=Some(73728)
+[COMPUTE] pid=120 vm=254 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=42468155 resident=Some(1126400)
+[SCHED] process_mark_finished pid=120 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=120 vm=254 status=43 final=Some(1126400)
+[DEV-REAP] pid=120 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=120 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[97660] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=98100 delta=440ms
+[COMPUTE] pid=122 admission_ns=28018391 initial=Some(73728)
+[COMPUTE] pid=122 vm=258 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=35841689 resident=Some(1126400)
+[SCHED] process_mark_finished pid=122 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=122 vm=258 status=43 final=Some(1126400)
+[DEV-REAP] pid=122 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=122 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[98610] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=99080 delta=470ms
+[COMPUTE] pid=124 admission_ns=20552026 initial=Some(73728)
+[COMPUTE] pid=124 vm=262 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=42622164 resident=Some(1126400)
+[SCHED] process_mark_finished pid=124 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=124 vm=262 status=43 final=Some(1126400)
+[DEV-REAP] pid=124 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=124 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[99570] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=100070 delta=500ms
+[COMPUTE] pid=126 admission_ns=24518788 initial=Some(73728)
+[COMPUTE] pid=126 vm=266 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=36783810 resident=Some(1126400)
+[SCHED] process_mark_finished pid=126 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=126 vm=266 status=43 final=Some(1126400)
+[DEV-REAP] pid=126 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=126 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[100570] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=101040 delta=470ms
+[COMPUTE] pid=128 admission_ns=24941408 initial=Some(73728)
+[COMPUTE] pid=128 vm=270 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=33596564 resident=Some(1126400)
+[SCHED] process_mark_finished pid=128 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=128 vm=270 status=43 final=Some(1126400)
+[DEV-REAP] pid=128 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=128 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[101550] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=102030 delta=480ms
+[COMPUTE] pid=130 admission_ns=32031302 initial=Some(73728)
+[COMPUTE] pid=130 vm=274 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=39866393 resident=Some(1126400)
+[SCHED] process_mark_finished pid=130 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=130 vm=274 status=43 final=Some(1126400)
+[DEV-REAP] pid=130 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=130 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[102560] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=103030 delta=470ms
+[COMPUTE] pid=132 admission_ns=32955527 initial=Some(73728)
+[COMPUTE] pid=132 vm=278 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=36153496 resident=Some(1126400)
+[SCHED] process_mark_finished pid=132 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=132 vm=278 status=43 final=Some(1126400)
+[DEV-REAP] pid=132 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=132 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[103550] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=104000 delta=450ms
+[COMPUTE] pid=134 admission_ns=24077991 initial=Some(73728)
+[COMPUTE] pid=134 vm=282 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=35334560 resident=Some(1126400)
+[SCHED] process_mark_finished pid=134 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=134 vm=282 status=43 final=Some(1126400)
+[DEV-REAP] pid=134 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=134 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[104520] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=105000 delta=480ms
+[COMPUTE] pid=136 admission_ns=27681613 initial=Some(73728)
+[COMPUTE] pid=136 vm=286 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=33374553 resident=Some(1126400)
+[SCHED] process_mark_finished pid=136 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=136 vm=286 status=43 final=Some(1126400)
+[DEV-REAP] pid=136 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=136 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[105500] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=105980 delta=480ms
+[COMPUTE] pid=138 admission_ns=38715007 initial=Some(73728)
+[COMPUTE] pid=138 vm=290 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=33255748 resident=Some(1126400)
+[SCHED] process_mark_finished pid=138 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=138 vm=290 status=43 final=Some(1126400)
+[DEV-REAP] pid=138 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=138 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[106500] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=106980 delta=480ms
+[COMPUTE] pid=140 admission_ns=19865699 initial=Some(73728)
+[COMPUTE] pid=140 vm=294 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=44274243 resident=Some(1126400)
+[SCHED] process_mark_finished pid=140 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=140 vm=294 status=43 final=Some(1126400)
+[DEV-REAP] pid=140 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=140 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[107580] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=108070 delta=490ms
+[COMPUTE] pid=142 admission_ns=47081687 initial=Some(73728)
+[COMPUTE] pid=142 vm=298 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=51501146 resident=Some(1126400)
+[SCHED] process_mark_finished pid=142 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=142 vm=298 status=43 final=Some(1126400)
+[DEV-REAP] pid=142 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=142 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[108780] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=109400 delta=620ms
+[COMPUTE] pid=144 admission_ns=21467267 initial=Some(73728)
+[COMPUTE] pid=144 vm=302 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=44488347 resident=Some(1126400)
+[SCHED] process_mark_finished pid=144 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=144 vm=302 status=43 final=Some(1126400)
+[DEV-REAP] pid=144 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=144 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[109920] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=110390 delta=470ms
+[COMPUTE] pid=146 admission_ns=39188049 initial=Some(73728)
+[COMPUTE] pid=146 vm=306 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=44615718 resident=Some(1126400)
+[SCHED] process_mark_finished pid=146 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=146 vm=306 status=43 final=Some(1126400)
+[DEV-REAP] pid=146 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=146 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[110960] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=111450 delta=490ms
+[COMPUTE] pid=148 admission_ns=67317401 initial=Some(73728)
+[COMPUTE] pid=148 vm=310 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=43052648 resident=Some(1126400)
+[SCHED] process_mark_finished pid=148 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=148 vm=310 status=43 final=Some(1126400)
+[DEV-REAP] pid=148 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=148 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[112080] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=112590 delta=510ms
+[COMPUTE] pid=150 admission_ns=40112028 initial=Some(73728)
+[COMPUTE] pid=150 vm=314 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=48130882 resident=Some(1126400)
+[SCHED] process_mark_finished pid=150 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=150 vm=314 status=43 final=Some(1126400)
+[DEV-REAP] pid=150 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=150 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[113130] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=113600 delta=470ms
+[COMPUTE] pid=152 admission_ns=20893268 initial=Some(73728)
+[COMPUTE] pid=152 vm=318 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=38993225 resident=Some(1126400)
+[SCHED] process_mark_finished pid=152 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=152 vm=318 status=43 final=Some(1126400)
+[DEV-REAP] pid=152 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=152 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[114140] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=114610 delta=470ms
+[COMPUTE] pid=154 admission_ns=23004602 initial=Some(73728)
+[COMPUTE] pid=154 vm=322 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=44808111 resident=Some(1126400)
+[SCHED] process_mark_finished pid=154 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=154 vm=322 status=43 final=Some(1126400)
+[DEV-REAP] pid=154 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=154 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[115160] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=115680 delta=520ms
+[COMPUTE] pid=156 admission_ns=79333814 initial=Some(73728)
+[COMPUTE] pid=156 vm=326 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=50921888 resident=Some(1126400)
+[SCHED] process_mark_finished pid=156 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=156 vm=326 status=43 final=Some(1126400)
+[DEV-REAP] pid=156 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=156 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[116340] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=116880 delta=540ms
+[COMPUTE] pid=158 admission_ns=30813529 initial=Some(73728)
+[COMPUTE] pid=158 vm=330 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=41093904 resident=Some(1126400)
+[SCHED] process_mark_finished pid=158 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=158 vm=330 status=43 final=Some(1126400)
+[DEV-REAP] pid=158 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=158 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[117460] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=118270 delta=810ms
+[COMPUTE] pid=160 admission_ns=53998298 initial=Some(73728)
+[COMPUTE] pid=160 vm=334 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=47498538 resident=Some(1126400)
+[SCHED] process_mark_finished pid=160 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=160 vm=334 status=43 final=Some(1126400)
+[DEV-REAP] pid=160 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=160 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[119580] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=120470 delta=890ms
+[COMPUTE] pid=162 admission_ns=67627318 initial=Some(73728)
+[COMPUTE] pid=162 vm=338 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=68212897 resident=Some(1126400)
+[SCHED] process_mark_finished pid=162 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=162 vm=338 status=43 final=Some(1126400)
+[DEV-REAP] pid=162 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=162 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[121140] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=121690 delta=550ms
+[COMPUTE] pid=164 admission_ns=49287166 initial=Some(73728)
+[COMPUTE] pid=164 vm=342 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=44071036 resident=Some(1126400)
+[SCHED] process_mark_finished pid=164 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=164 vm=342 status=43 final=Some(1126400)
+[DEV-REAP] pid=164 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=164 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[122270] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=122760 delta=490ms
+[COMPUTE] pid=166 admission_ns=42116913 initial=Some(73728)
+[COMPUTE] pid=166 vm=346 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=49438930 resident=Some(1126400)
+[SCHED] process_mark_finished pid=166 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=166 vm=346 status=43 final=Some(1126400)
+[DEV-REAP] pid=166 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=166 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[123430] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=124040 delta=610ms
+[COMPUTE] pid=168 admission_ns=76975079 initial=Some(73728)
+[COMPUTE] pid=168 vm=350 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=53586919 resident=Some(1126400)
+[SCHED] process_mark_finished pid=168 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=168 vm=350 status=43 final=Some(1126400)
+[DEV-REAP] pid=168 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=168 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[124780] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=125390 delta=610ms
+[COMPUTE] pid=170 admission_ns=51690598 initial=Some(73728)
+[COMPUTE] pid=170 vm=354 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=58019130 resident=Some(1126400)
+[SCHED] process_mark_finished pid=170 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=170 vm=354 status=43 final=Some(1126400)
+[DEV-REAP] pid=170 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=170 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[126130] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=126650 delta=520ms
+[COMPUTE] pid=172 admission_ns=56742200 initial=Some(73728)
+[COMPUTE] pid=172 vm=358 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=46985379 resident=Some(1126400)
+[SCHED] process_mark_finished pid=172 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=172 vm=358 status=43 final=Some(1126400)
+[DEV-REAP] pid=172 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=172 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[127310] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=127890 delta=580ms
+[COMPUTE] pid=174 admission_ns=53896794 initial=Some(73728)
+[COMPUTE] pid=174 vm=362 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=69286183 resident=Some(1126400)
+[SCHED] process_mark_finished pid=174 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=174 vm=362 status=43 final=Some(1126400)
+[DEV-REAP] pid=174 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=174 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[128630] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=129160 delta=530ms
+[COMPUTE] pid=176 admission_ns=90647357 initial=Some(73728)
+[COMPUTE] pid=176 vm=366 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=50110754 resident=Some(1126400)
+[SCHED] process_mark_finished pid=176 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=176 vm=366 status=43 final=Some(1126400)
+[DEV-REAP] pid=176 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=176 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[129810] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=130300 delta=490ms
+[COMPUTE] pid=178 admission_ns=52696403 initial=Some(73728)
+[COMPUTE] pid=178 vm=370 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=43139534 resident=Some(1126400)
+[SCHED] process_mark_finished pid=178 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=178 vm=370 status=43 final=Some(1126400)
+[DEV-REAP] pid=178 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=178 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[130960] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=131520 delta=560ms
+[COMPUTE] pid=180 admission_ns=45784367 initial=Some(73728)
+[COMPUTE] pid=180 vm=374 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=64951979 resident=Some(1126400)
+[SCHED] process_mark_finished pid=180 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=180 vm=374 status=43 final=Some(1126400)
+[DEV-REAP] pid=180 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=180 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[132240] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=132840 delta=600ms
+[COMPUTE] pid=182 admission_ns=38838617 initial=Some(73728)
+[COMPUTE] pid=182 vm=378 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=52249268 resident=Some(1126400)
+[SCHED] process_mark_finished pid=182 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=182 vm=378 status=43 final=Some(1126400)
+[DEV-REAP] pid=182 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=182 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[133450] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=133950 delta=500ms
+[COMPUTE] pid=184 admission_ns=34227690 initial=Some(73728)
+[COMPUTE] pid=184 vm=382 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=37269476 resident=Some(1126400)
+[SCHED] process_mark_finished pid=184 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=184 vm=382 status=43 final=Some(1126400)
+[DEV-REAP] pid=184 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=184 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[134510] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=135030 delta=520ms
+[COMPUTE] pid=186 admission_ns=54925206 initial=Some(73728)
+[COMPUTE] pid=186 vm=386 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=54948983 resident=Some(1126400)
+[SCHED] process_mark_finished pid=186 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=186 vm=386 status=43 final=Some(1126400)
+[DEV-REAP] pid=186 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=186 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[135850] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=136680 delta=830ms
+[COMPUTE] pid=188 admission_ns=49677478 initial=Some(73728)
+[COMPUTE] pid=188 vm=390 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=60520911 resident=Some(1126400)
+[SCHED] process_mark_finished pid=188 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=188 vm=390 status=43 final=Some(1126400)
+[DEV-REAP] pid=188 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=188 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[137310] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=137830 delta=520ms
+[COMPUTE] pid=190 admission_ns=37846213 initial=Some(73728)
+[COMPUTE] pid=190 vm=394 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=41226904 resident=Some(1126400)
+[SCHED] process_mark_finished pid=190 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=190 vm=394 status=43 final=Some(1126400)
+[DEV-REAP] pid=190 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=190 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[138390] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=138910 delta=520ms
+[COMPUTE] pid=192 admission_ns=59407833 initial=Some(73728)
+[COMPUTE] pid=192 vm=398 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=52700697 resident=Some(1126400)
+[SCHED] process_mark_finished pid=192 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=192 vm=398 status=43 final=Some(1126400)
+[DEV-REAP] pid=192 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=192 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[139560] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=140130 delta=570ms
+[COMPUTE] pid=194 admission_ns=75008716 initial=Some(73728)
+[COMPUTE] pid=194 vm=402 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=63440250 resident=Some(1126400)
+[SCHED] process_mark_finished pid=194 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=194 vm=402 status=43 final=Some(1126400)
+[DEV-REAP] pid=194 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=194 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[140880] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=141410 delta=530ms
+[COMPUTE] pid=196 admission_ns=36662970 initial=Some(73728)
+[COMPUTE] pid=196 vm=406 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=35896509 resident=Some(1126400)
+[SCHED] process_mark_finished pid=196 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=196 vm=406 status=43 final=Some(1126400)
+[DEV-REAP] pid=196 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=196 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[141960] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=142470 delta=510ms
+[COMPUTE] pid=198 admission_ns=85822202 initial=Some(73728)
+[COMPUTE] pid=198 vm=410 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=35596888 resident=Some(1126400)
+[SCHED] process_mark_finished pid=198 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=198 vm=410 status=43 final=Some(1126400)
+[DEV-REAP] pid=198 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=198 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[143090] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=143620 delta=530ms
+[COMPUTE] pid=200 admission_ns=78606091 initial=Some(73728)
+[COMPUTE] pid=200 vm=414 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=58786428 resident=Some(1126400)
+[SCHED] process_mark_finished pid=200 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=200 vm=414 status=43 final=Some(1126400)
+[DEV-REAP] pid=200 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=200 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[144350] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=144950 delta=600ms
+[COMPUTE] pid=202 admission_ns=37316954 initial=Some(73728)
+[COMPUTE] pid=202 vm=418 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=42393020 resident=Some(1126400)
+[SCHED] process_mark_finished pid=202 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=202 vm=418 status=43 final=Some(1126400)
+[DEV-REAP] pid=202 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=202 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[145540] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=146030 delta=490ms
+[COMPUTE] pid=204 admission_ns=40714037 initial=Some(73728)
+[COMPUTE] pid=204 vm=422 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=48449808 resident=Some(1126400)
+[SCHED] process_mark_finished pid=204 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=204 vm=422 status=43 final=Some(1126400)
+[DEV-REAP] pid=204 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=204 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[146620] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=147160 delta=540ms
+[COMPUTE] pid=206 admission_ns=84748771 initial=Some(73728)
+[COMPUTE] pid=206 vm=426 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=70574006 resident=Some(1126400)
+[SCHED] process_mark_finished pid=206 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=206 vm=426 status=43 final=Some(1126400)
+[DEV-REAP] pid=206 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=206 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[147900] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=148470 delta=570ms
+[COMPUTE] pid=208 admission_ns=50040700 initial=Some(73728)
+[COMPUTE] pid=208 vm=430 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=69305987 resident=Some(1126400)
+[SCHED] process_mark_finished pid=208 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=208 vm=430 status=43 final=Some(1126400)
+[DEV-REAP] pid=208 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=208 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[149140] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=149650 delta=510ms
+[COMPUTE] pid=210 admission_ns=36246773 initial=Some(73728)
+[COMPUTE] pid=210 vm=434 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=52282214 resident=Some(1126400)
+[SCHED] process_mark_finished pid=210 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=210 vm=434 status=43 final=Some(1126400)
+[DEV-REAP] pid=210 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=210 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[150230] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=150730 delta=500ms
+[COMPUTE] pid=212 admission_ns=58271902 initial=Some(73728)
+[COMPUTE] pid=212 vm=438 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=49172256 resident=Some(1126400)
+[SCHED] process_mark_finished pid=212 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=212 vm=438 status=43 final=Some(1126400)
+[DEV-REAP] pid=212 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=212 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[151410] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=151970 delta=560ms
+[COMPUTE] pid=214 admission_ns=53269888 initial=Some(73728)
+[COMPUTE] pid=214 vm=442 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=58966916 resident=Some(1126400)
+[SCHED] process_mark_finished pid=214 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=214 vm=442 status=43 final=Some(1126400)
+[DEV-REAP] pid=214 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=214 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[152700] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=153220 delta=520ms
+[COMPUTE] pid=216 admission_ns=32664956 initial=Some(73728)
+[COMPUTE] pid=216 vm=446 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=45457548 resident=Some(1126400)
+[SCHED] process_mark_finished pid=216 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=216 vm=446 status=43 final=Some(1126400)
+[DEV-REAP] pid=216 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=216 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[153820] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=154330 delta=510ms
+[COMPUTE] pid=218 admission_ns=30982210 initial=Some(73728)
+[COMPUTE] pid=218 vm=450 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=51300413 resident=Some(1126400)
+[SCHED] process_mark_finished pid=218 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=218 vm=450 status=43 final=Some(1126400)
+[DEV-REAP] pid=218 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=218 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[154960] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=155580 delta=620ms
+[COMPUTE] pid=220 admission_ns=52508682 initial=Some(73728)
+[COMPUTE] pid=220 vm=454 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=63441273 resident=Some(1126400)
+[SCHED] process_mark_finished pid=220 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=220 vm=454 status=43 final=Some(1126400)
+[DEV-REAP] pid=220 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=220 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[156290] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=156870 delta=580ms
+[COMPUTE] pid=222 admission_ns=58796499 initial=Some(73728)
+[COMPUTE] pid=222 vm=458 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=51835448 resident=Some(1126400)
+[SCHED] process_mark_finished pid=222 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=222 vm=458 status=43 final=Some(1126400)
+[DEV-REAP] pid=222 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=222 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[157500] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=157990 delta=490ms
+[COMPUTE] pid=224 admission_ns=39526401 initial=Some(73728)
+[COMPUTE] pid=224 vm=462 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=35695576 resident=Some(1126400)
+[SCHED] process_mark_finished pid=224 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=224 vm=462 status=43 final=Some(1126400)
+[DEV-REAP] pid=224 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=224 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[158550] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=159100 delta=550ms
+[COMPUTE] pid=226 admission_ns=50187941 initial=Some(73728)
+[COMPUTE] pid=226 vm=466 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=62485091 resident=Some(1126400)
+[SCHED] process_mark_finished pid=226 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=226 vm=466 status=43 final=Some(1126400)
+[DEV-REAP] pid=226 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=226 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[159840] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=160470 delta=630ms
+[COMPUTE] pid=228 admission_ns=88590496 initial=Some(73728)
+[COMPUTE] pid=228 vm=470 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=91268858 resident=Some(1126400)
+[SCHED] process_mark_finished pid=228 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=228 vm=470 status=43 final=Some(1126400)
+[DEV-REAP] pid=228 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=228 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[161170] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=161680 delta=510ms
+[COMPUTE] pid=230 admission_ns=40350928 initial=Some(73728)
+[COMPUTE] pid=230 vm=474 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=48038269 resident=Some(1126400)
+[SCHED] process_mark_finished pid=230 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=230 vm=474 status=43 final=Some(1126400)
+[DEV-REAP] pid=230 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=230 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[162270] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=162770 delta=500ms
+[COMPUTE] pid=232 admission_ns=57252031 initial=Some(73728)
+[COMPUTE] pid=232 vm=478 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=61681824 resident=Some(1126400)
+[SCHED] process_mark_finished pid=232 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=232 vm=478 status=43 final=Some(1126400)
+[DEV-REAP] pid=232 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=232 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[163460] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=164060 delta=600ms
+[COMPUTE] pid=234 admission_ns=78805546 initial=Some(73728)
+[COMPUTE] pid=234 vm=482 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=58777788 resident=Some(1126400)
+[SCHED] process_mark_finished pid=234 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=234 vm=482 status=43 final=Some(1126400)
+[DEV-REAP] pid=234 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=234 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[164790] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=165320 delta=530ms
+[COMPUTE] pid=236 admission_ns=67821767 initial=Some(73728)
+[COMPUTE] pid=236 vm=486 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=42870143 resident=Some(1126400)
+[SCHED] process_mark_finished pid=236 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=236 vm=486 status=43 final=Some(1126400)
+[DEV-REAP] pid=236 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=236 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[165940] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=166450 delta=510ms
+[COMPUTE] pid=238 admission_ns=53541657 initial=Some(73728)
+[COMPUTE] pid=238 vm=490 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=45040267 resident=Some(1126400)
+[SCHED] process_mark_finished pid=238 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=238 vm=490 status=43 final=Some(1126400)
+[DEV-REAP] pid=238 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=238 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[167070] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=167570 delta=500ms
+[COMPUTE] pid=240 admission_ns=30637389 initial=Some(73728)
+[COMPUTE] pid=240 vm=494 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=48707684 resident=Some(1126400)
+[SCHED] process_mark_finished pid=240 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=240 vm=494 status=43 final=Some(1126400)
+[DEV-REAP] pid=240 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=240 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[168140] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=168630 delta=490ms
+[COMPUTE] pid=242 admission_ns=42205980 initial=Some(73728)
+[COMPUTE] pid=242 vm=498 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=46746824 resident=Some(1126400)
+[SCHED] process_mark_finished pid=242 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=242 vm=498 status=43 final=Some(1126400)
+[DEV-REAP] pid=242 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=242 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[169270] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=169870 delta=600ms
+[COMPUTE] pid=244 admission_ns=56584024 initial=Some(73728)
+[COMPUTE] pid=244 vm=502 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=76494871 resident=Some(1126400)
+[SCHED] process_mark_finished pid=244 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=244 vm=502 status=43 final=Some(1126400)
+[DEV-REAP] pid=244 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=244 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[170640] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=171200 delta=560ms
+[COMPUTE] pid=246 admission_ns=30274556 initial=Some(73728)
+[COMPUTE] pid=246 vm=506 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=51224878 resident=Some(1126400)
+[SCHED] process_mark_finished pid=246 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=246 vm=506 status=43 final=Some(1126400)
+[DEV-REAP] pid=246 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=246 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[171760] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=172280 delta=520ms
+[COMPUTE] pid=248 admission_ns=37260539 initial=Some(73728)
+[COMPUTE] pid=248 vm=510 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=42274580 resident=Some(1126400)
+[SCHED] process_mark_finished pid=248 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=248 vm=510 status=43 final=Some(1126400)
+[DEV-REAP] pid=248 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=248 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[172880] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=173380 delta=500ms
+[COMPUTE] pid=250 admission_ns=50959455 initial=Some(73728)
+[COMPUTE] pid=250 vm=514 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=49986136 resident=Some(1126400)
+[SCHED] process_mark_finished pid=250 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=250 vm=514 status=43 final=Some(1126400)
+[DEV-REAP] pid=250 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=250 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[173970] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=174470 delta=500ms
+[COMPUTE] pid=252 admission_ns=35590798 initial=Some(73728)
+[COMPUTE] pid=252 vm=518 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=37071345 resident=Some(1126400)
+[SCHED] process_mark_finished pid=252 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=252 vm=518 status=43 final=Some(1126400)
+[DEV-REAP] pid=252 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=252 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[175050] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=175630 delta=580ms
+[COMPUTE] pid=254 admission_ns=51405773 initial=Some(73728)
+[COMPUTE] pid=254 vm=522 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=59544290 resident=Some(1126400)
+[SCHED] process_mark_finished pid=254 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=254 vm=522 status=43 final=Some(1126400)
+[DEV-REAP] pid=254 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=254 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[176370] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=176970 delta=600ms
+[COMPUTE] pid=256 admission_ns=48251684 initial=Some(73728)
+[COMPUTE] pid=256 vm=526 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=50463401 resident=Some(1126400)
+[SCHED] process_mark_finished pid=256 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=256 vm=526 status=43 final=Some(1126400)
+[DEV-REAP] pid=256 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=256 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[177550] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=178060 delta=510ms
+[COMPUTE] pid=258 admission_ns=44827442 initial=Some(73728)
+[COMPUTE] pid=258 vm=530 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=39852264 resident=Some(1126400)
+[SCHED] process_mark_finished pid=258 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=258 vm=530 status=43 final=Some(1126400)
+[DEV-REAP] pid=258 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=258 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[178660] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=179200 delta=540ms
+[COMPUTE] pid=260 admission_ns=66697094 initial=Some(73728)
+[COMPUTE] pid=260 vm=534 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=73430590 resident=Some(1126400)
+[SCHED] process_mark_finished pid=260 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=260 vm=534 status=43 final=Some(1126400)
+[DEV-REAP] pid=260 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=260 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[179970] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=180640 delta=670ms
+[COMPUTE] pid=262 admission_ns=67992604 initial=Some(73728)
+[COMPUTE] pid=262 vm=538 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=53712728 resident=Some(1126400)
+[SCHED] process_mark_finished pid=262 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=262 vm=538 status=43 final=Some(1126400)
+[DEV-REAP] pid=262 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=262 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[181270] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=181770 delta=500ms
+[COMPUTE] pid=264 admission_ns=33926356 initial=Some(73728)
+[COMPUTE] pid=264 vm=542 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=46712053 resident=Some(1126400)
+[SCHED] process_mark_finished pid=264 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=264 vm=542 status=43 final=Some(1126400)
+[DEV-REAP] pid=264 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=264 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[182340] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=182870 delta=530ms
+[COMPUTE] pid=266 admission_ns=36397497 initial=Some(73728)
+[COMPUTE] pid=266 vm=546 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=45041423 resident=Some(1126400)
+[SCHED] process_mark_finished pid=266 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=266 vm=546 status=43 final=Some(1126400)
+[DEV-REAP] pid=266 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=266 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[183480] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=184070 delta=590ms
+[COMPUTE] pid=268 admission_ns=62149066 initial=Some(73728)
+[COMPUTE] pid=268 vm=550 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=65953788 resident=Some(1126400)
+[SCHED] process_mark_finished pid=268 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=268 vm=550 status=43 final=Some(1126400)
+[DEV-REAP] pid=268 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=268 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[184810] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=185360 delta=550ms
+[COMPUTE] pid=270 admission_ns=43630441 initial=Some(73728)
+[COMPUTE] pid=270 vm=554 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=37807838 resident=Some(1126400)
+[SCHED] process_mark_finished pid=270 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=270 vm=554 status=43 final=Some(1126400)
+[DEV-REAP] pid=270 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=270 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[185930] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=186440 delta=510ms
+[COMPUTE] pid=272 admission_ns=39016158 initial=Some(73728)
+[COMPUTE] pid=272 vm=558 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=41145348 resident=Some(1126400)
+[SCHED] process_mark_finished pid=272 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=272 vm=558 status=43 final=Some(1126400)
+[DEV-REAP] pid=272 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=272 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[187060] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=187630 delta=570ms
+[COMPUTE] pid=274 admission_ns=76122218 initial=Some(73728)
+[COMPUTE] pid=274 vm=562 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=65322930 resident=Some(1126400)
+[SCHED] process_mark_finished pid=274 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=274 vm=562 status=43 final=Some(1126400)
+[DEV-REAP] pid=274 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=274 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[188440] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=189050 delta=610ms
+[COMPUTE] pid=276 admission_ns=41748039 initial=Some(73728)
+[COMPUTE] pid=276 vm=566 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=58545044 resident=Some(1126400)
+[SCHED] process_mark_finished pid=276 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=276 vm=566 status=43 final=Some(1126400)
+[DEV-REAP] pid=276 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=276 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[189660] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=190150 delta=490ms
+[COMPUTE] pid=278 admission_ns=41041144 initial=Some(73728)
+[COMPUTE] pid=278 vm=570 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=48154274 resident=Some(1126400)
+[SCHED] process_mark_finished pid=278 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=278 vm=570 status=43 final=Some(1126400)
+[DEV-REAP] pid=278 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=278 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[190720] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=191220 delta=500ms
+[COMPUTE] pid=280 admission_ns=46317893 initial=Some(73728)
+[COMPUTE] pid=280 vm=574 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=49092215 resident=Some(1126400)
+[SCHED] process_mark_finished pid=280 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=280 vm=574 status=43 final=Some(1126400)
+[DEV-REAP] pid=280 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=280 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[191800] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=192300 delta=500ms
+[COMPUTE] pid=282 admission_ns=43796042 initial=Some(73728)
+[COMPUTE] pid=282 vm=578 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=50649369 resident=Some(1126400)
+[SCHED] process_mark_finished pid=282 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=282 vm=578 status=43 final=Some(1126400)
+[DEV-REAP] pid=282 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=282 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[192890] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=193390 delta=500ms
+[COMPUTE] pid=284 admission_ns=49137862 initial=Some(73728)
+[COMPUTE] pid=284 vm=582 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=40457257 resident=Some(1126400)
+[SCHED] process_mark_finished pid=284 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=284 vm=582 status=43 final=Some(1126400)
+[DEV-REAP] pid=284 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=284 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[193980] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=194490 delta=510ms
+[COMPUTE] pid=286 admission_ns=64629455 initial=Some(73728)
+[COMPUTE] pid=286 vm=586 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=46041813 resident=Some(1126400)
+[SCHED] process_mark_finished pid=286 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=286 vm=586 status=43 final=Some(1126400)
+[DEV-REAP] pid=286 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=286 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+launch[195170] source=unknown org.sunlight.compute43 phase=spawn_entered timestamp_ms=195780 delta=610ms
+[COMPUTE] pid=288 admission_ns=64592932 initial=Some(73728)
+[COMPUTE] pid=288 vm=590 uid=1000 tty=Some(129)/2 slot=1 package=[54f02278112ea3cd, d689693766c0040d, 99a062c935a61cee, e6154d4922913646] startup_ns=73037861 resident=Some(1126400)
+[SCHED] process_mark_finished pid=288 name='windows-loader' reason=exit code=43
+[COMPUTE] pid=288 vm=590 status=43 final=Some(1126400)
+[DEV-REAP] pid=288 idx=43 slots=45 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=288 name='windows-loader' user_frames=275 page_tables=12 swap_blocks=0 ipc_cleared=0
+[SCHED] process_mark_finished pid=88 name='sh' reason=exit code=43
+[DEV-RESOURCES] ticks=21030 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=21030 used=262971392 private=72912896 shared=16384 pt=1708032 fs=0 graphics=0 tasks=41 users=41 heap=4973080 reusable=11804136 ramfs=0 unknown=0
