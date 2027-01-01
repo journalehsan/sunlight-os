@@ -355,7 +355,8 @@ impl PhysicalMemoryManager {
             return None;
         }
         let total = unsafe { TOTAL_FRAMES };
-        'search: for start in 0..total {
+        let mut start = 0;
+        'search: while start < total {
             let end = start + count;
             if end > total {
                 break;
@@ -364,6 +365,8 @@ impl PhysicalMemoryManager {
             for f in start..end {
                 // SAFETY: BITMAP is only mutated under PMM lock (single-threaded kernel).
                 if unsafe { BITMAP[f / 8] & (1 << (f % 8)) != 0 } {
+                    // No candidate beginning before or at this occupied frame can fit.
+                    start = f + 1;
                     continue 'search;
                 }
             }

@@ -2,7 +2,14 @@
 use super::{file, AdmissionIdentity, Receipt};
 #[cfg(not(test))]
 use super::{Scheduler, RUNTIME};
-use alloc::{string::String, vec::Vec};
+use alloc::string::String;
+#[cfg(not(test))]
+#[path = "executable_input.rs"]
+mod input;
+#[cfg(not(test))]
+pub(crate) use input::Input;
+#[cfg(test)]
+type Input = alloc::vec::Vec<u8>;
 use core::sync::atomic::{AtomicBool, Ordering};
 use sunlight_ipc::vfs_rpc::file_transport as api;
 
@@ -69,9 +76,9 @@ pub(crate) fn settle(caller: super::Caller) {
 pub(crate) struct Source {
     pub(crate) path: String,
     pub(crate) authority: (AdmissionIdentity, Receipt),
-    pub(crate) application: Option<(String, Vec<u8>)>,
+    pub(crate) application: Option<(String, Input)>,
     token: u64,
-    bytes: Vec<u8>,
+    bytes: Input,
     size: usize,
     pub(crate) buffer_slot: Option<BufferSlot>,
     #[cfg(test)]
@@ -85,7 +92,7 @@ impl Source {
             authority,
             application: None,
             token: 0,
-            bytes: Vec::new(),
+            bytes: Input::default(),
             size: 0,
             buffer_slot: None,
             #[cfg(test)]
@@ -93,7 +100,7 @@ impl Source {
         }
     }
 
-    pub(crate) fn select_interpreter(&mut self, path: String, application: Vec<u8>) {
+    pub(crate) fn select_interpreter(&mut self, path: String, application: Input) {
         self.application = Some((core::mem::replace(&mut self.path, path), application));
         self.token = 0;
         self.size = 0;
@@ -109,7 +116,7 @@ impl Source {
             file::FileOperation<'_>,
             Option<(super::Caller, u64)>,
         ) -> Result<file::FileCall, file::Error>,
-    ) -> Result<Option<Vec<u8>>, file::Error> {
+    ) -> Result<Option<Input>, file::Error> {
         let identity = self.authority.0;
         let epoch = identity.registration.epoch;
         if self.token == 0 {
@@ -153,6 +160,9 @@ impl Source {
             if self.application.is_some() && self.size != expected {
                 return Err(file::Error::Protocol);
             }
+            #[cfg(not(test))]
+            self.bytes.reserve(self.size)?;
+            #[cfg(test)]
             self.bytes
                 .try_reserve_exact(self.size)
                 .map_err(|_| file::Error::Capacity)?;

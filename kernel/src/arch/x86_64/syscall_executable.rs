@@ -2,7 +2,7 @@
 use super::{sched, SyscallFrame};
 use crate::capability::CAP_BROKER;
 use crate::ipc::vfs_registration::executable::{self, Source};
-use alloc::{string::String, vec::Vec};
+use alloc::string::String;
 use core::sync::atomic::{AtomicU64, Ordering};
 use sunlight_ipc::vfs_rpc::lifecycle::Caller;
 
@@ -65,7 +65,7 @@ impl Acquisition {
         }
     }
 
-    pub(super) fn step(&mut self, path: &str) -> Option<Result<Option<Vec<u8>>, ()>> {
+    pub(super) fn step(&mut self, path: &str) -> Option<Result<Option<executable::Input>, ()>> {
         let mut sched = sched::SCHEDULER.lock();
         let process = sched.current_process();
         let shared = sched.current_shared_process();

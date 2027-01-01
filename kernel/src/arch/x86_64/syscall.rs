@@ -5304,11 +5304,7 @@ extern "C" fn sys_exec(frame: &mut SyscallFrame) -> u64 {
         &envp_refs,
         true,
     );
-    let verified_image = match &source_bytes {
-        alloc::borrow::Cow::Borrowed(_) => crate::process::spawn::embedded_image(path_str),
-        alloc::borrow::Cow::Owned(_) => [0; 24],
-    };
-    drop(source_bytes);
+    let verified_image = source_bytes.finish(path_str, &mut pmm);
     #[cfg(feature = "vfs_c2e_candidate")]
     source.release_loaded_input();
     match loaded {
@@ -5515,6 +5511,34 @@ fn sys_waitpid(frame: &mut SyscallFrame) -> u64 {
     EAGAIN
 }
 
+enum ExecutableBytes {
+    Local(alloc::borrow::Cow<'static, [u8]>),
+    #[cfg(feature = "vfs_c2e_candidate")]
+    Acquired(crate::ipc::vfs_registration::executable::Input),
+}
+
+impl ExecutableBytes {
+    fn as_ref(&self) -> &[u8] {
+        match self {
+            Self::Local(bytes) => bytes,
+            #[cfg(feature = "vfs_c2e_candidate")]
+            Self::Acquired(bytes) => bytes,
+        }
+    }
+
+    fn finish(self, path: &str, _pmm: &mut crate::PhysicalMemoryManager) -> [u8; 24] {
+        match self {
+            Self::Local(alloc::borrow::Cow::Borrowed(_)) => crate::process::spawn::embedded_image(path),
+            Self::Local(alloc::borrow::Cow::Owned(_)) => [0; 24],
+            #[cfg(feature = "vfs_c2e_candidate")]
+            Self::Acquired(mut bytes) => {
+                bytes.release(_pmm);
+                [0; 24]
+            }
+        }
+    }
+}
+
 enum ExecutableSourceError {
     LegacyNotFound,
     #[cfg(feature = "vfs_c2e_candidate")]
@@ -5527,16 +5551,16 @@ fn executable_bytes(
         &mut SyscallFrame,
         &mut executable_source::Acquisition,
     ),
-) -> Result<alloc::borrow::Cow<'static, [u8]>, ExecutableSourceError> {
+) -> Result<ExecutableBytes, ExecutableSourceError> {
     use alloc::borrow::Cow;
     #[cfg(feature = "vfs_c2j3a_candidate")]
     if let Ok(bytes) = crate::process::spawn::embedded_bytes_for_path(path) {
-        return Ok(Cow::Borrowed(bytes));
+        return Ok(ExecutableBytes::Local(Cow::Borrowed(bytes)));
     }
     #[cfg(feature = "vfs_c2e_candidate")]
     if let Some(result) = source.step(path) {
         return match result {
-            Ok(Some(bytes)) => Ok(Cow::Owned(bytes)),
+            Ok(Some(bytes)) => Ok(ExecutableBytes::Acquired(bytes)),
             Ok(None) => Err(ExecutableSourceError::Service(source.park(frame))),
             Err(()) => {
                 crate::serial_println!("[EXEC] authenticated source acquisition failed: {}", path);
@@ -5546,7 +5570,7 @@ fn executable_bytes(
     }
     #[cfg(not(feature = "vfs_c2j3a_candidate"))]
     if let Ok(bytes) = crate::process::spawn::embedded_bytes_for_path(path) {
-        return Ok(Cow::Borrowed(bytes));
+        return Ok(ExecutableBytes::Local(Cow::Borrowed(bytes)));
     }
     Err(ExecutableSourceError::LegacyNotFound)
 }
@@ -5751,7 +5775,7 @@ fn sys_spawn(frame: &mut SyscallFrame) -> u64 {
     };
     let acquisition = if runas {
         crate::process::spawn::embedded_bytes_for_path(path_str)
-            .map(alloc::borrow::Cow::Borrowed)
+            .map(|b| ExecutableBytes::Local(alloc::borrow::Cow::Borrowed(b)))
             .map_err(|_| ExecutableSourceError::LegacyNotFound)
     } else {
         executable_bytes(
@@ -5772,8 +5796,9 @@ fn sys_spawn(frame: &mut SyscallFrame) -> u64 {
     };
     #[cfg(devvm_apps)]
     let (source_bytes, app_digest) = if let Some(slot) = crate::dev_apps::slot(path_str).filter(|_| !runas) {
-        match crate::dev_apps::select(slot, source_bytes) {
-            Some(selection) => selection,
+        let ExecutableBytes::Local(base) = source_bytes else { return u64::MAX };
+        match crate::dev_apps::select(slot, base) {
+            Some((image, digest)) => (ExecutableBytes::Local(image), digest),
             None => return u64::MAX,
         }
     } else {
@@ -5996,11 +6021,7 @@ fn sys_spawn(frame: &mut SyscallFrame) -> u64 {
     if loaded.is_ok() {
         child.sunapp_key = ::sunlight_ipc::sunapp_install::bundle_key(path_str);
     }
-    let verified_image = match &source_bytes {
-        alloc::borrow::Cow::Borrowed(_) => crate::process::spawn::embedded_image(path_str),
-        alloc::borrow::Cow::Owned(_) => [0; 24],
-    };
-    drop(source_bytes);
+    let verified_image = source_bytes.finish(path_str, &mut pmm);
     #[cfg(feature = "vfs_c2e_candidate")]
     source.release_loaded_input();
     match loaded {

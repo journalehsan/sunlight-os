@@ -321,8 +321,9 @@ pub fn kv_session_path(path: &str) -> bool {
     KV_SESSION_DIRS.contains(&path) || KV_SESSION_LOGS.contains(&path)
 }
 // One retained service snapshot and one kernel loader input can coexist.
-// Both allocate on demand; together their payloads occupy at most 2164 pages.
-pub const MAX_EXECUTABLE_BYTES: usize = 1082 * 4096;
+// Large loader inputs use kernel frames outside the general heap. PREAD
+// remains limited to IO_BYTES, at most 24,576 transfers per application.
+pub const MAX_EXECUTABLE_BYTES: usize = 96 << 20;
 pub const OPEN_ACCESS: u64 = ACCESS_READ | ACCESS_WRITE;
 pub const WRITE_APPEND: u64 = 1;
 

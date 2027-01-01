@@ -886,3 +886,6 @@ mod tests {
         assert_eq!(classify_personality(&native), Personality::Unknown);
     }
 }
+
+/// Checked virtual span for the bound application, independent of interpreter placement.
+pub const APPLICATION_WINDOW: u64 = 128 << 20;

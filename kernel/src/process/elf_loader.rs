@@ -205,14 +205,14 @@ pub(crate) fn interpreter_path(bytes: &[u8], path: &str) -> Option<alloc::string
 #[cfg(feature = "vfs_c2e_candidate")]
 pub(crate) struct BoundInterpreter {
     pub(super) gnu: bool,
-    bytes: alloc::vec::Vec<u8>,
+    bytes: crate::ipc::vfs_registration::executable::Input,
     pub(crate) executable_path: alloc::string::String,
 }
 
 #[cfg(feature = "vfs_c2e_candidate")]
 impl BoundInterpreter {
     pub(crate) fn authenticate(
-        bytes: alloc::vec::Vec<u8>,
+        bytes: crate::ipc::vfs_registration::executable::Input,
         executable_path: alloc::string::String,
         application: &[u8],
     ) -> Option<Self> {
@@ -224,7 +224,7 @@ impl BoundInterpreter {
         ];
         let gnu = sunlight_elf::gnu::application(application).is_ok();
         let digest = if gnu { sunlight_elf::gnu::SHA256 } else { DIGEST };
-        (Sha256::digest(&bytes)[..] == digest).then_some(Self { bytes, executable_path, gnu })
+        (Sha256::digest(&*bytes)[..] == digest).then_some(Self { bytes, executable_path, gnu })
     }
 
     pub(super) fn load(
@@ -252,7 +252,7 @@ impl BoundInterpreter {
         const PIE_BASE: u64 = 0x2000_0000;
         const INTERP_BASE: u64 = 0x8000_0000;
         const WINDOW_SIZE: u64 = 0x0100_0000;
-        let app_plans = plan(&app, (PIE_BASE, PIE_BASE + WINDOW_SIZE), PIE_BASE)?;
+        let app_plans = plan(&app, (PIE_BASE, PIE_BASE + sunlight_elf::APPLICATION_WINDOW), PIE_BASE)?;
         let ld_plans = plan(&ld, (INTERP_BASE, INTERP_BASE + WINDOW_SIZE), INTERP_BASE)?;
         let phdr = app.program_headers(&app_plans)?;
         ld.program_headers(&ld_plans)?;
