@@ -1476,7 +1476,11 @@ impl<D: BlockDevice> Vfs<D> {
         if !empty {
             return Err(FsError::Busy);
         }
-        self.mount_tmpfs(target, crate::Tmpfs::with_limits(ROOT, limits)?);
+        let mount = match limits {
+            Some(limits) => crate::Tmpfs::with_limits(ROOT, limits)?,
+            None => crate::Tmpfs::new(ROOT),
+        };
+        self.mount_tmpfs(target, mount)?;
         self.downloads_authority = DownloadsAuthority::Mounted;
         Ok(())
     }
