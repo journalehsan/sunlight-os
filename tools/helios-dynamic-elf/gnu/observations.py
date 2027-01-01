@@ -49,8 +49,15 @@ def observations(path):
             current["map_heap"] = fields["heap"]
         if "[EXEC] released_pages=" in line:
             current["released_pages"] = fields["released_pages"]
+            if "window_pages" in fields:
+                current["window_pages"] = fields["window_pages"]
+                current["new_tables"] = fields["new_tables"]
+                current["staging_bytes"] = fields["released_pages"] * 4096
+                current["zero_aliases"] = fields["window_pages"] - fields["released_pages"]
         if "[VFS-D2A] committed" in line and fields["pid"] == current.get("pid"):
             current["private_file_maps"] = current.get("private_file_maps", 0) + 1
+        if line.startswith("[DEV-REAP]") and fields["pid"] == current.get("pid"):
+            current["open_at_reap"] = fields["open"]
         if f"name='{current['name']}'" in line:
             if "process_mark_finished" in line and "reason=exit" in line:
                 current["exit"] = fields.get("code")
@@ -63,7 +70,10 @@ def observations(path):
     for name in sorted({item["name"] for item in launches}):
         rows = [item for item in launches if item["name"] == name]
         stats = {"opened": len(rows)}
-        for key in ("acquire_ns", "ld_ns", "plan_ns", "map_ns", "used", "heap"):
+        if any("window_pages" in row for row in rows):
+            stats["new_table_pages"] = sum(row.get("new_tables", 0) for row in rows)
+            stats["released_frames"] = sum(row.get("released_pages", 0) for row in rows)
+        for key in ("acquire_ns", "ld_ns", "plan_ns", "map_ns", "used", "heap", "staging_bytes", "zero_aliases"):
             values = sorted(item[key] for item in rows if key in item)
             if values:
                 stats[key] = dict(n=len(values), minimum=min(values),
