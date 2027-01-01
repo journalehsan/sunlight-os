@@ -1,0 +1,31 @@
+[VFS-RPC] root stat parked caller=12248 request=1949 epoch=1
+[VFS-RPC] root stat reply validated=true errno=0 bytes=80
+[SYSCALL] mmap(0x0, 0xa808) -> 0x104563b000
+[VFS-EXEC] allocated size=43016 heap=242736 high_water=243864 live=36
+[EXEC] snapshot=43016 loader_capacity=43016 path=/home/user/Applications/Stack.sunapp/Program/native
+[PTY] destroy
+
+[SCHED] process_exit_begin reason=exit
+[SCHED] FINISHED process pid=12248 name='sh'
+[NATIVE-GROUP] terminal pid=12248 incarnation=35009 vm=1812 code=129 reason=exit
+[SCHED] process_mark_finished pid=12248 name='sh' reason=exit code=129
+[SCHED] terminating pid=12248 name='sh' reason=exit
+[SCHED] process_exit_begin reason=exit
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+
+[SCHED] FINISHED process pid=45 name='sshl'
+[NATIVE-GROUP] terminal pid=45 incarnation=98 vm=104 code=129 reason=exit
+[SCHED] process_mark_finished pid=45 name='sshl' reason=exit code=129
+[SCHED] terminating pid=45 name='sshl' reason=exit
+[DEV-REAP] pid=45 idx=40 slots=51 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=45 name='sshl' user_frames=415 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=45 frames=415 pts=10 swap=0 ipc_entries_cleared=0
+[SCHED] ipc_entries_reaped_for_process pid=45 cleared_msgs=0
+[DEV-REAP] pid=12248 idx=41 slots=51 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=12248 name='sh' user_frames=411 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=12248 frames=411 pts=10 swap=0 ipc_entries_cleared=0
+[VFS-EXEC] unmapped size=43016 heap=242952 high_water=243864 live=37
+[DEV-MEM] ticks=181822 used=262299648 private=72232960 shared=12288 pt=1667072 fs=0 graphics=0 tasks=40 users=40 heap=5405624 reusable=11371592 ramfs=0 unknown=0
+[DEV-MEM] ticks=181922 used=262299648 private=72232960 shared=12288 pt=1667072 fs=0 graphics=0 tasks=40 users=40 heap=5405624 reusable=11371592 ramfs=0 unknown=0
+[DEV-MEM] ticks=182022 used=262299648 private=72232960 shared=12288 pt=1667072 fs=0 graphics=0 tasks=40 users=40 heap=5405624 reusable=11371592 ramfs=0 unknown=0
+[DEV-MEM] ticks=182122 used=262299648 private=72232960 shared=12288 pt=1667072 fs=0 graphics=0 tasks=40 users=40 heap=5405624 reusable=11371592 ramfs=0 unknown=0

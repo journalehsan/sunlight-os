@@ -1,0 +1,42 @@
+[DEV-RESOURCES] ticks=109442 fds=124 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=109442 used=266936320 private=75923456 shared=16384 pt=1806336 fs=0 graphics=0 tasks=43 users=43 heap=5448776 reusable=11328440 ramfs=0 unknown=0
+[TCP-INV] capacity=128 free=126 listen=1 established=1 closing=0 other=0 queued=0 waiters=1 registrations=2 tickets=1 ms=1094550
+
+[TCP-INV] capacity=128 free=126 listen=1 established=1 closing=0 other=0 queued=0 waiters=0 registrations=0 tickets=0 ms=1094800
+
+[timed] scheduled NTP attempt
+[NET] GETIP served from networkd policy
+[DNSDBG] resolve request host='0.pool.ntp.org' len=14 now=1798821604
+[DNSDBG] local miss host='0.pool.ntp.org' upstream=10.0.2.3
+[DNS] upstream refreshed from resolved
+[DNSDBG] upstream ok host='0.pool.ntp.org' ip=50.7.177.62 ttl=60
+[TIME] realtime step owner=ntp-step cpu=0 monotonic_ns=1095120000000 base_ticks=109512 new_utc_unix=1798821597
+wall: ntp_step utc_unix=1798821597 (monotonic unchanged)
+[TCP-INV] capacity=128 free=126 listen=1 established=1 closing=0 other=0 queued=0 waiters=1 registrations=2 tickets=1 ms=1095120
+
+[timed] NTP sync OK server=0.pool.ntp.org server_unix=1798821599 utc_unix=1798821597 offset_ms=-6009 delay_ms=160 rtc_written=no
+[VFS-D2A] committed pid=1054 base=0x1000002000 span=2240512 bytes=2215072 offset=0 prot=0x1
+[TCP-INV] capacity=128 free=126 listen=1 established=1 closing=0 other=0 queued=0 waiters=0 registrations=0 tickets=0 ms=1035810
+
+[TCP-INV] capacity=128 free=126 listen=1 established=1 closing=0 other=0 queued=0 waiters=1 registrations=2 tickets=1 ms=1036060
+
+[TCP-INV] capacity=128 free=126 listen=1 established=1 closing=0 other=0 queued=0 waiters=0 registrations=0 tickets=0 ms=1036310
+
+[timed] scheduled NTP attempt
+[NET] GETIP served from networkd policy
+[DNSDBG] resolve request host='0.pool.ntp.org' len=14 now=1798823360
+[DNSDBG] local miss host='0.pool.ntp.org' upstream=10.0.2.3
+[DNS] upstream refreshed from resolved
+[DNSDBG] upstream ok host='0.pool.ntp.org' ip=50.7.177.62 ttl=60
+[TIME] realtime step owner=ntp-step cpu=0 monotonic_ns=1036580000000 base_ticks=103658 new_utc_unix=1798823356
+wall: ntp_step utc_unix=1798823356 (monotonic unchanged)
+[timed] NTP sync OK server=0.pool.ntp.org server_unix=1798823357 utc_unix=1798823356 offset_ms=-3275 delay_ms=130 rtc_written=no
+[TCP-INV] capacity=128 free=126 listen=1 established=1 closing=0 other=0 queued=0 waiters=1 registrations=2 tickets=1 ms=1036580
+
+[DEV-RESOURCES] ticks=103660 fds=120 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+target/stack01/mixed.serial:[DEV-MEM] ticks=107041 used=357621760 private=167260160 shared=16384 pt=1941504 fs=0 graphics=0 tasks=42 users=42 heap=5412944 reusable=11364272 ramfs=0 unknown=0
+target/stack01/mixed.serial:[DEV-MEM] ticks=109542 used=268488704 private=78163968 shared=16384 pt=1810432 fs=0 graphics=0 tasks=43 users=43 heap=5447944 reusable=11329272 ramfs=0 unknown=0
+target/stack01/mixed.serial:[DEV-MEM] ticks=116750 used=357621760 private=167260160 shared=16384 pt=1941504 fs=0 graphics=0 tasks=42 users=42 heap=5413456 reusable=11363760 ramfs=0 unknown=0
+target/stack01/second.serial:[DEV-MEM] ticks=103560 used=357617664 private=167260160 shared=16384 pt=1937408 fs=0 graphics=0 tasks=42 users=42 heap=5484624 reusable=11292592 ramfs=0 unknown=0
+target/stack01/second.serial:[DEV-MEM] ticks=103660 used=357617664 private=167260160 shared=16384 pt=1937408 fs=0 graphics=0 tasks=42 users=42 heap=5487264 reusable=11289952 ramfs=0 unknown=0
+target/stack01/second.serial:[DEV-MEM] ticks=103760 used=357617664 private=167260160 shared=16384 pt=1937408 fs=0 graphics=0 tasks=42 users=42 heap=5485136 reusable=11292080 ramfs=0 unknown=0

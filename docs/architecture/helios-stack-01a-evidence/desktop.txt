@@ -1,0 +1,50 @@
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=1
+[SCHED] process_mark_finished pid=44 name='sshl' reason=exit code=0
+[SCHED] process_reaped pid=44 name='sshl' user_frames=413 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[SESSION-FOUNDATION] SHELL_READY PASS
+[VORTEX] session component ready
+[VORTEX] on_ready: force shell chrome repaint
+[DEV-APP] /bin/sunlight-terminal pid=91 sha256=599e2ddc51b105764bba25c806dd064f967a811eb86520dd1c67975a8f42ddd4
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=0
+[SUNTERM02] shell opened=40ms tabs=1 live=1008152
+[SCHED] process_mark_finished pid=93 name='hello-linux' reason=exit code=0
+[SCHED] process_reaped pid=93 name='hello-linux' user_frames=113 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] process_mark_finished pid=95 name='btop' reason=exit code=0
+[SCHED] process_reaped pid=95 name='btop' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_mark_finished pid=97 name='btop' reason=exit code=0
+[SCHED] process_reaped pid=97 name='btop' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_mark_finished pid=98 name='btop' reason=exit code=0
+[SCHED] process_reaped pid=98 name='btop' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_mark_finished pid=99 name='btop' reason=exit code=0
+[SCHED] process_reaped pid=99 name='btop' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_mark_finished pid=100 name='btop' reason=exit code=0
+[SCHED] process_reaped pid=100 name='btop' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_mark_finished pid=101 name='btop' reason=exit code=0
+[SCHED] process_reaped pid=101 name='btop' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_mark_finished pid=96 name='btop' reason=exit code=0
+[SCHED] process_reaped pid=96 name='btop' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_mark_finished pid=94 name='btop' reason=exit code=0
+[SCHED] process_reaped pid=94 name='btop' user_frames=879 page_tables=14 swap_blocks=0 ipc_cleared=0
+[DEV-APP] /usr/bin/sunlight-terminal pid=102 sha256=599e2ddc51b105764bba25c806dd064f967a811eb86520dd1c67975a8f42ddd4
+[SUNTERM02] prism opened=90ms tabs=2 live=2037706
+[SCHED] process_mark_finished pid=102 name='sunlight-terminal' reason=exit code=0
+[SCHED] process_reaped pid=102 name='sunlight-terminal' user_frames=5127 page_tables=19 swap_blocks=0 ipc_cleared=0
+[SUNTERM02] closed tabs=1 live=1030530
+[PTY-INV] capacity=16 used=2 free=14 pending=0 closing=1
+[SCHED] process_mark_finished pid=92 name='sshl130' reason=exit code=0
+[SCHED] process_reaped pid=92 name='sshl130' user_frames=423 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[SUNTERM02] closed tabs=0 live=3136
+[SCHED] process_mark_finished pid=91 name='sunlight-terminal' reason=exit code=0
+[SCHED] process_reaped pid=91 name='sunlight-terminal' user_frames=5133 page_tables=19 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=1
+[SCHED] process_mark_finished pid=45 name='sshl' reason=exit code=0
+[SCHED] process_reaped pid=45 name='sshl' user_frames=415 page_tables=10 swap_blocks=0 ipc_cleared=0
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0

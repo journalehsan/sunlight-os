@@ -1,0 +1,5 @@
+geekbench-00 0 24
+geekbench-01 0 29
+geekbench-01a 0 77
+geekbench-01b 0 65
+helios-stack-01 0 80

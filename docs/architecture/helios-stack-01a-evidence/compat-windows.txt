@@ -1,0 +1,8 @@
+test pe::tests::all_truncations ... ok
+test pe::tests::conflicts_with_native_loader ... ok
+test pe::tests::headers_and_sections ... ok
+test pe::tests::invalid_bases ... ok
+test pe::tests::minimal ... ok
+test pe::tests::overlapping_sections ... ok
+test pe::tests::rejects_nonempty_directories_including_import_exception_reloc_tls ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

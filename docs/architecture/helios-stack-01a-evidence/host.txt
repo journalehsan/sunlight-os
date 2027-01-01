@@ -1,0 +1,84 @@
+PRETTY_NAME="Ubuntu 24.04 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=noble
+Linux ehsan-21ahs1qm00 7.2.4-1-cachyos #1 SMP PREEMPT_DYNAMIC Sun, 13 Sep 2026 08:32:58 +0000 x86_64 GNU/Linux
+gcc (GCC) 16.2.1 20260810
+Copyright (C) 2026 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+GNU ld (GNU Binutils) 2.47
+ldd (GNU libc) 2.44
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+Written by Roland McGrath and Ulrich Drepper.
+real-time non-blocking time  (microseconds, -R) unlimited
+core file size              (blocks, -c) unlimited
+data seg size               (kbytes, -d) unlimited
+scheduling priority                 (-e) 0
+file size                   (blocks, -f) unlimited
+pending signals                     (-i) 126941
+max locked memory           (kbytes, -l) 8192
+max memory size             (kbytes, -m) unlimited
+open files                          (-n) 524288
+pipe size                (512 bytes, -p) 8
+POSIX message queues         (bytes, -q) 819200
+real-time priority                  (-r) 0
+stack size                  (kbytes, -s) 8192
+cpu time                   (seconds, -t) unlimited
+max user processes                  (-u) 126941
+virtual memory              (kbytes, -v) unlimited
+file locks                          (-x) unlimited
+real-time non-blocking time  (microseconds, -R) unlimited
+core file size              (blocks, -c) unlimited
+data seg size               (kbytes, -d) unlimited
+scheduling priority                 (-e) 0
+file size                   (blocks, -f) unlimited
+pending signals                     (-i) 126941
+max locked memory           (kbytes, -l) 8192
+max memory size             (kbytes, -m) unlimited
+open files                          (-n) 524288
+pipe size                (512 bytes, -p) 8
+POSIX message queues         (bytes, -q) 819200
+real-time priority                  (-r) 0
+stack size                  (kbytes, -s) unlimited
+cpu time                   (seconds, -t) unlimited
+max user processes                  (-u) 126941
+virtual memory              (kbytes, -v) unlimited
+file locks                          (-x) unlimited
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  475G  308G  162G  66% /home/ehsantor/Projects/sunlightos-kernel
+QEMU emulator version 11.2.0
+Copyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers
+2dcb0d5e2c3809af1b4dc9ed311d67d6d6541ace2519b36434797d2f20c14cb5  /lib64/ld-linux-x86-64.so.2
+79e49ff45c40ad03f95b220a70eb80acf61f04b230711f8a94cec2db0dfe7b13  /usr/lib/libc.so.6
+000000000002565f <abort@@GLIBC_2.2.5>:
+   256ea:	f4                   	hlt
+a8e05fb47089404301f390cd21c228ed782e09700df8195a78f324301f1b3fdc  target/stack01a/syncgnu
+ec4436785527e4d2fa292213f58dd93d29fc21e53e18032f5ce89f8737d86cf8  target/stack01a/syncnat
+Stack.sunapp/Manifest.toml: OK
+Stack.sunapp/Program/ld-linux-x86-64.so.2: OK
+Stack.sunapp/Program/libc.so.6: OK
+Stack.sunapp/Program/local: OK
+Stack.sunapp/Program/native: OK
+Stack.sunapp/Program/stack: OK
+Stack.sunapp/Program/threads: OK
+Stack.sunapp/Program/overlap: OK
+1bffa4837bf95ac911453c0152c912ed3ea5c778de6db3f674f3dca44b427415  Stack.sunapp/Manifest.toml
+2dcb0d5e2c3809af1b4dc9ed311d67d6d6541ace2519b36434797d2f20c14cb5  Stack.sunapp/Program/ld-linux-x86-64.so.2
+79e49ff45c40ad03f95b220a70eb80acf61f04b230711f8a94cec2db0dfe7b13  Stack.sunapp/Program/libc.so.6
+5d26b24684d6d6a60642497e37082fa6ccc577370a307a32085da5ae019162ba  Stack.sunapp/Program/local
+3a372018ebde930eb8e37e1141151bc56d614468763575900a8ccd1a297bcd78  Stack.sunapp/Program/native
+b401a6fbcc963008f5815466990b58145f2b0886f5cfcc0e782eb61b83fa4e29  Stack.sunapp/Program/stack
+fdcb4b47d2a58481a1e34dc44d1a3ab734b1368c284d293e858fceab2d270743  Stack.sunapp/Program/threads
+c6b17b3e48e3d552985b6b7fdaedb930c14b5ed4b050a4892c0bae3afb3b6121  Stack.sunapp/Program/overlap

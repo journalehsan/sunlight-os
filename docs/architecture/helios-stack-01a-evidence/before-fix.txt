@@ -1,0 +1,14 @@
+---- ipc::vfs_registration::transport::tests::spawn_tests::delivered_worker_survives_sibling_retirement_without_consuming_its_barrier stdout ----
+
+thread 'ipc::vfs_registration::transport::tests::spawn_tests::delivered_worker_survives_sibling_retirement_without_consuming_its_barrier' (457) panicked at /home/ehsantor/Projects/sunlightos-kernel/kernel/src/ipc/vfs_registration/spawn_tests.rs:753:13:
+assertion failed: runtime.authorize_derivation(claim.registration, &request, &sched).is_ok()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    ipc::vfs_registration::transport::tests::spawn_tests::delivered_worker_survives_sibling_retirement_without_consuming_its_barrier
+
+test result: FAILED. 168 passed; 1 failed; 2 ignored; 0 measured; 0 filtered out; finished in 4.61s
+
+error: test failed, to rerun pass `--lib`
+Traceback (most recent call last):

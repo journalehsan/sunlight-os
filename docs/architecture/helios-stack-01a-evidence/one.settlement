@@ -1,0 +1,33 @@
+[POWERD] powerd v0 starting (thermal constraints enabled)
+[POWERD] registered as 'powerd'
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[SESSION-FOUNDATION] SERVICE_READY PASS
+[WISEOWL-DB] state-storage namespace "/state/wiseowl-memorydb": Io
+[WISEOWL-DB] identity storage unavailable: Io; startup suspended until restart
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=1
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=1 free=15 pending=0 closing=0
+[PTY-INV] capacity=16 used=0 free=16 pending=0 closing=0
+[SHUTDOWN] acpi_button at_ms=2025750
+[SHUTDOWN] host_received at_ms=2025750
+[POWERD] desktop settled; requesting guest shutdown
+[SHUTDOWN] kernel_entry at_ms=2025750
+[VFS-SHUTDOWN] before descriptions=0 refs=0
+[VFS-SHUTDOWN] before parent=2 status=Active committed=Some(2) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0
+[SHUTDOWN] storage_dispatch at_ms=2025760
+[VFS-SHUTDOWN] synchronized lease=1
+[VFS-SHUTDOWN] released lease=1
+[VFS-SHUTDOWN] synchronized lease=2
+[VFS-SHUTDOWN] released lease=2
+[VFS-SHUTDOWN] service settlement complete
+[SHUTDOWN] kernel_entry at_ms=2025770
+[SHUTDOWN] storage_reply at_ms=2025770 errno=0
+[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-S5 parent=2 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+[SHUTDOWN] acpi_s5 at_ms=2025770

@@ -1,0 +1,439 @@
+{
+  "cold.serial": {
+    "by_name": {
+      "btop": [
+        {
+          "count": 7,
+          "exit": 0,
+          "open_at_reap": 0,
+          "seed": null,
+          "growth": 0,
+          "committed": null,
+          "reaped_frames": 0,
+          "tables": 0,
+          "unmaps": []
+        },
+        {
+          "count": 1,
+          "exit": 0,
+          "open_at_reap": 0,
+          "seed": 4,
+          "growth": 0,
+          "committed": 4,
+          "reaped_frames": 879,
+          "tables": 14,
+          "unmaps": []
+        }
+      ],
+      "hello": [
+        {
+          "count": 1,
+          "exit": 0,
+          "open_at_reap": 0,
+          "seed": 4,
+          "growth": 0,
+          "committed": 4,
+          "reaped_frames": 659,
+          "tables": 15,
+          "unmaps": []
+        }
+      ],
+      "hello-linux": [
+        {
+          "count": 1,
+          "exit": 0,
+          "open_at_reap": 0,
+          "seed": 4,
+          "growth": 0,
+          "committed": 4,
+          "reaped_frames": 113,
+          "tables": 10,
+          "unmaps": []
+        }
+      ],
+      "kill-test": [
+        {
+          "count": 1,
+          "exit": null,
+          "open_at_reap": 0,
+          "seed": null,
+          "growth": 0,
+          "committed": null,
+          "reaped_frames": 0,
+          "tables": 1,
+          "unmaps": []
+        }
+      ],
+      "local": [
+        {
+          "count": 1,
+          "exit": 0,
+          "open_at_reap": 0,
+          "seed": 4,
+          "growth": 381,
+          "committed": 385,
+          "reaped_frames": 393,
+          "tables": 10,
+          "unmaps": []
+        }
+      ],
+      "mm0-owner": [
+        {
+          "count": 1,
+          "exit": null,
+          "open_at_reap": 0,
+          "seed": null,
+          "growth": 0,
+          "committed": null,
+          "reaped_frames": 1,
+          "tables": 4,
+          "unmaps": []
+        }
+      ],
+      "mm0-thread": [
+        {
+          "count": 25,
+          "exit": null,
+          "open_at_reap": 0,
+          "seed": null,
+          "growth": 0,
+          "committed": null,
+          "reaped_frames": 0,
+          "tables": 0,
+          "unmaps": []
+        }
+      ],
+      "native": [
+        {
+          "count": 8,
+          "exit": 0,
+          "open_at_reap": 0,
+          "seed": null,
+          "growth": 0,
+          "committed": null,
+          "reaped_frames": 0,
+          "tables": 0,
+          "unmaps": []
+        },
+        {
+          "count": 1,
+          "exit": 0,
+          "open_at_reap": 0,
+          "seed": 4,
+          "growth": 0,
+          "committed": 4,
+          "reaped_frames": 270,
+          "tables": 10,
+          "unmaps": [
+            {
+              "bytes": 8192,
+              "freed_pages": 2,
+              "count": 7
+            },
+            {
+              "bytes": 8192,
+              "freed_pages": 3,
+              "count": 1
+            },
+            {
+              "bytes": 2097152,
+              "freed_pages": 512,
+              "count": 1
+            },
+            {
+              "bytes": 2097152,
+              "freed_pages": 513,
+              "count": 7
+            }
+          ]
+        }
+      ],
+      "overlap": [
+        {
+          "count": 8,
+          "exit": 0,
+          "open_at_reap": 0,
+          "seed": null,
+          "growth": 0,
+          "committed": null,
+          "reaped_frames": 0,
+          "tables": 0,
+          "unmaps": []
+        },
+        {
+          "count": 1,
+          "exit": 0,
+          "open_at_reap": 0,
+          "seed": 4,
+          "growth": 0,
+          "committed": 4,
+          "reaped_frames": 283,
+          "tables": 10,
+          "unmaps": [
+            {
+              "bytes": 8192,
+              "freed_pages": 2,
+              "count": 7
+            },
+            {
+              "bytes": 8192,
+              "freed_pages": 3,
+              "count": 1
+            },
+            {
+              "bytes": 2097152,
+              "freed_pages": 512,
+              "count": 1
+            },
+            {
+              "bytes": 2097152,
+              "freed_pages": 513,
+              "count": 7
+            }
+          ]
+        }
+      ],
+      "sh": [
+        {
+          "count": 2,
+          "exit": 0,
+          "open_at_reap": 0,
+          "seed": 4,
+          "growth": 0,
+          "committed": 4,
+          "reaped_frames": 410,
+          "tables": 10,
+          "unmaps": []
+        }
+      ],
+      "sshl": [
+        {
+          "count": 1,
+          "exit": 0,
+          "open_at_reap": 0,
+          "seed": 4,
+          "growth": 3,
+          "committed": 7,
+          "reaped_frames": 413,
+          "tables": 10,
+          "unmaps": []
+        },
+        {
+          "count": 1,
+          "exit": 0,
+          "open_at_reap": 0,
+          "seed": 4,
+          "growth": 5,
+          "committed": 9,
+          "reaped_frames": 415,
+          "tables": 10,
+          "unmaps": []
+        }
+      ],
+      "sshl130": [
+        {
+          "count": 1,
+          "exit": 0,
+          "open_at_reap": 0,
+          "seed": 4,
+          "growth": 13,
+          "committed": 17,
+          "reaped_frames": 423,
+          "tables": 10,
+          "unmaps": []
+        }
+      ],
+      "stack": [
+        {
+          "count": 1,
+          "exit": 0,
+          "open_at_reap": 0,
+          "seed": 4,
+          "growth": 382,
+          "committed": 386,
+          "reaped_frames": 1041,
+          "tables": 15,
+          "unmaps": []
+        }
+      ],
+      "storagectl": [
+        {
+          "count": 1,
+          "exit": 0,
+          "open_at_reap": 0,
+          "seed": 4,
+          "growth": 0,
+          "committed": 4,
+          "reaped_frames": 24,
+          "tables": 8,
+          "unmaps": []
+        }
+      ],
+      "sunlight-pulse": [
+        {
+          "count": 1,
+          "exit": null,
+          "open_at_reap": 0,
+          "seed": 4,
+          "growth": 0,
+          "committed": 4,
+          "reaped_frames": 79,
+          "tables": 10,
+          "unmaps": []
+        }
+      ],
+      "sunlight-runner": [
+        {
+          "count": 1,
+          "exit": 0,
+          "open_at_reap": 0,
+          "seed": null,
+          "growth": 0,
+          "committed": null,
+          "reaped_frames": 0,
+          "tables": 0,
+          "unmaps": []
+        },
+        {
+          "count": 1,
+          "exit": 0,
+          "open_at_reap": 0,
+          "seed": 4,
+          "growth": 0,
+          "committed": 4,
+          "reaped_frames": 673,
+          "tables": 11,
+          "unmaps": []
+        }
+      ],
+      "sunlight-swapd": [
+        {
+          "count": 1,
+          "exit": 0,
+          "open_at_reap": 0,
+          "seed": 4,
+          "growth": 0,
+          "committed": 4,
+          "reaped_frames": 7,
+          "tables": 8,
+          "unmaps": []
+        }
+      ],
+      "sunlight-terminal": [
+        {
+          "count": 1,
+          "exit": 0,
+          "open_at_reap": 0,
+          "seed": 4,
+          "growth": 0,
+          "committed": 4,
+          "reaped_frames": 5127,
+          "tables": 19,
+          "unmaps": []
+        },
+        {
+          "count": 1,
+          "exit": 0,
+          "open_at_reap": 0,
+          "seed": 4,
+          "growth": 6,
+          "committed": 10,
+          "reaped_frames": 5133,
+          "tables": 19,
+          "unmaps": []
+        }
+      ],
+      "sunlight-vortex-shell": [
+        {
+          "count": 1,
+          "exit": 143,
+          "open_at_reap": 0,
+          "seed": null,
+          "growth": 0,
+          "committed": null,
+          "reaped_frames": 0,
+          "tables": 0,
+          "unmaps": []
+        },
+        {
+          "count": 1,
+          "exit": 143,
+          "open_at_reap": 0,
+          "seed": 4,
+          "growth": 35,
+          "committed": 39,
+          "reaped_frames": 7535,
+          "tables": 25,
+          "unmaps": []
+        }
+      ],
+      "threads": [
+        {
+          "count": 13,
+          "exit": 0,
+          "open_at_reap": 0,
+          "seed": null,
+          "growth": 0,
+          "committed": null,
+          "reaped_frames": 0,
+          "tables": 0,
+          "unmaps": []
+        },
+        {
+          "count": 1,
+          "exit": 0,
+          "open_at_reap": 0,
+          "seed": 4,
+          "growth": 0,
+          "committed": 4,
+          "reaped_frames": 2230,
+          "tables": 19,
+          "unmaps": []
+        },
+        {
+          "count": 1,
+          "exit": 0,
+          "open_at_reap": 0,
+          "seed": 4,
+          "growth": 0,
+          "committed": 4,
+          "reaped_frames": 691,
+          "tables": 16,
+          "unmaps": []
+        },
+        {
+          "count": 1,
+          "exit": 0,
+          "open_at_reap": 0,
+          "seed": 4,
+          "growth": 0,
+          "committed": 4,
+          "reaped_frames": 4282,
+          "tables": 23,
+          "unmaps": []
+        }
+      ],
+      "wayland": [
+        {
+          "count": 1,
+          "exit": null,
+          "open_at_reap": 0,
+          "seed": 4,
+          "growth": 7,
+          "committed": 11,
+          "reaped_frames": 2081,
+          "tables": 13,
+          "unmaps": []
+        }
+      ]
+    },
+    "errors": [],
+    "samples": 246,
+    "peaks": {
+      "used": 354091008,
+      "private": 157442048,
+      "heap": 5555128,
+      "tasks": 50
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "tight.pty": [
+    {
+      "command": "'a=/home/user/Applications;cd $a/Stack.sunapp/Program;./threads 4;echo $?;./threads 1;echo $?;./threads 8;echo $?;./native 8;echo $?;./overlap 8;echo $?'",
+      "elapsed_s": 5.688843,
+      "output": {
+        "stack threads OK": 4,
+        "0": 5,
+        "created=8 error=0 batch_ns=160000000": 1,
+        "overlap OK": 1
+      }
+    },
+    {
+      "command": "'a=/home/user/Applications;cd $a/Stack.sunapp/Program;./syncnat 4;echo $?'",
+      "elapsed_s": 1.197069,
+      "output": {
+        "workers=4 error=0 create_ns=80000000 work_ns=0 join_ns=10000000": 2,
+        "workers=4 error=0 create_ns=80000000 work_ns=10000000 join_ns=10000000": 3,
+        "workers=4 error=0 create_ns=110000000 work_ns=0 join_ns=10000000": 1,
+        "workers=4 error=0 create_ns=160000000 work_ns=10000000 join_ns=10000000": 1,
+        "workers=4 error=0 create_ns=120000000 work_ns=0 join_ns=10000000": 1,
+        "workers=4 error=0 create_ns=120000000 work_ns=10000000 join_ns=10000000": 1,
+        "workers=4 error=0 create_ns=90000000 work_ns=0 join_ns=10000000": 1,
+        "lifecycle OK": 1,
+        "0": 1
+      }
+    },
+    {
+      "command": "'a=/home/user/Applications;cd $a/Stack.sunapp/Program;./syncgnu 4;echo $?'",
+      "elapsed_s": 2.57921,
+      "output": {
+        "workers=4 error=0 create_ns=90000000 work_ns=0 join_ns=10000000": 2,
+        "workers=4 error=0 create_ns=80000000 work_ns=10000000 join_ns=10000000": 2,
+        "workers=4 error=0 create_ns=80000000 work_ns=0 join_ns=10000000": 4,
+        "workers=4 error=0 create_ns=70000000 work_ns=20000000 join_ns=30000000": 1,
+        "workers=4 error=0 create_ns=80000000 work_ns=0 join_ns=0": 1,
+        "lifecycle OK": 1,
+        "0": 1
+      }
+    },
+    {
+      "command": "'a=/home/user/Applications;cd $a/Stack.sunapp/Program;./local;./local L;./stack;./stack L'",
+      "elapsed_s": 4.89672,
+      "output": {
+        "stack 256 KiB OK": 2,
+        "stack 1536 KiB OK": 2,
+        "stack limit 2097152 2097152": 2
+      }
+    },
+    {
+      "command": "'a=/home/user/Applications;cd $a/Stack.sunapp/Program;cd $a/GnuLarge.sunapp/Program;./worker;echo $?;./large;echo $?;./worker;echo $?;$a/Stack.sunapp/Program/stack L;echo $?'",
+      "elapsed_s": 24.613408,
+      "output": {
+        "sshl: spawn failed (Failed)": 2,
+        "126": 2,
+        "GNU startup OK": 1,
+        "0": 2,
+        "stack limit 2097152 2097152": 1,
+        "stack 1536 KiB OK": 1
+      }
+    }
+  ]
+}

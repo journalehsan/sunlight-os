@@ -1,0 +1,8 @@
+warning: sunlight-kernel@0.3.12458-alpha.3: prebuilding embedded binary cpu-utils for kernel
+    Finished `release` profile [optimized] target(s) in 1m 46s
+7e64441367d37acd22a2d202de028c283b1039885bfb13c4a009bce9d5761c25  /home/ehsantor/Projects/sunlightos-kernel/.sunterm-02-vm/staging.elf
+815f07bb25c960b5748cdf9420a67e2b7d9cb53de9d431da11a1e87bd9903172  /home/ehsantor/Projects/sunlightos-kernel/.sunterm-02-vm/staging.resources
+built 258bbeb121ad740b8d6d708062c0d1996b8b447663de2a3d3e14dd9ec80090df
+verified generation 19
+warning: sunlight-kernel@0.3.12458-alpha.3: prebuilding embedded binary sunlight-gpu-comp for kernel
+    Finished `dev` profile [optimized + debuginfo] target(s) in 51.21s

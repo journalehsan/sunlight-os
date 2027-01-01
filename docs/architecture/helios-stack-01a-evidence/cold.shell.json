@@ -1,0 +1,24 @@
+{
+  "cold.pty": [
+    {
+      "command": "'a=/home/user/Applications;cd $a/Stack.sunapp/Program;./threads 4;echo $?;./threads 1;echo $?;./threads 8;echo $?;./native 8;echo $?;./overlap 8;echo $?'",
+      "elapsed_s": 5.560247,
+      "output": {
+        "stack threads OK": 4,
+        "0": 5,
+        "created=8 error=0 batch_ns=160000000": 1,
+        "overlap OK": 1
+      }
+    },
+    {
+      "command": "'a=/home/user/Applications;cd $a/Stack.sunapp/Program;./local L;echo $?;./stack L;echo $?;cd $a/GnuStart.sunapp/Program;./hello;echo $?'",
+      "elapsed_s": 3.122722,
+      "output": {
+        "stack 1536 KiB OK": 2,
+        "0": 3,
+        "stack limit 2097152 2097152": 1,
+        "GNU startup OK": 1
+      }
+    }
+  ]
+}

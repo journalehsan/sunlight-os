@@ -1,0 +1,42 @@
+stack threads OK
+target/stack01/Stack.sunapp/Program/threads elapsed_ns=1117704 maxrss_KiB=1936 wait_status=0
+workers=1 error=0 create_ns=55171 work_ns=237721 join_ns=299186
+workers=1 error=0 create_ns=21492 work_ns=256936 join_ns=307284
+workers=1 error=0 create_ns=22404 work_ns=255939 join_ns=276936
+workers=1 error=0 create_ns=21433 work_ns=216183 join_ns=272968
+workers=1 error=0 create_ns=24673 work_ns=253111 join_ns=304608
+workers=1 error=0 create_ns=27918 work_ns=206611 join_ns=222499
+workers=1 error=0 create_ns=18061 work_ns=205602 join_ns=228840
+workers=1 error=0 create_ns=19889 work_ns=208996 join_ns=258899
+workers=1 error=0 create_ns=25231 work_ns=238512 join_ns=259406
+workers=1 error=0 create_ns=18483 work_ns=209135 join_ns=225088
+lifecycle OK
+target/stack01a/syncgnu elapsed_ns=3690742 maxrss_KiB=2168 wait_status=0
+stack threads OK
+target/stack01/Stack.sunapp/Program/threads elapsed_ns=1133960 maxrss_KiB=2360 wait_status=0
+workers=4 error=0 create_ns=133281 work_ns=253420 join_ns=274647
+workers=4 error=0 create_ns=86528 work_ns=255271 join_ns=272841
+workers=4 error=0 create_ns=58179 work_ns=214539 join_ns=228184
+workers=4 error=0 create_ns=35380 work_ns=216548 join_ns=230320
+workers=4 error=0 create_ns=35748 work_ns=216923 join_ns=230389
+workers=4 error=0 create_ns=35467 work_ns=207012 join_ns=221547
+workers=4 error=0 create_ns=36951 work_ns=214051 join_ns=228404
+workers=4 error=0 create_ns=33770 work_ns=215598 join_ns=229853
+workers=4 error=0 create_ns=40118 work_ns=216261 join_ns=230456
+workers=4 error=0 create_ns=34261 work_ns=215968 join_ns=231725
+lifecycle OK
+target/stack01a/syncgnu elapsed_ns=3590289 maxrss_KiB=2484 wait_status=0
+stack threads OK
+target/stack01/Stack.sunapp/Program/threads elapsed_ns=1208397 maxrss_KiB=2812 wait_status=0
+workers=8 error=0 create_ns=239802 work_ns=260702 join_ns=282102
+workers=8 error=0 create_ns=127709 work_ns=250147 join_ns=266018
+workers=8 error=0 create_ns=131806 work_ns=242862 join_ns=260738
+workers=8 error=0 create_ns=125078 work_ns=249892 join_ns=269603
+workers=8 error=0 create_ns=125062 work_ns=249270 join_ns=265146
+workers=8 error=0 create_ns=123158 work_ns=247451 join_ns=265873
+workers=8 error=0 create_ns=133136 work_ns=260825 join_ns=278403
+workers=8 error=0 create_ns=131414 work_ns=245789 join_ns=258177
+workers=8 error=0 create_ns=136516 work_ns=244872 join_ns=261488
+workers=8 error=0 create_ns=119581 work_ns=235168 join_ns=251726
+lifecycle OK
+target/stack01a/syncgnu elapsed_ns=4667513 maxrss_KiB=3192 wait_status=0

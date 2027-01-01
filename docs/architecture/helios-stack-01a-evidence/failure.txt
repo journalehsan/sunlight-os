@@ -1,0 +1,95 @@
+[DEV-STACK] pid=1513 linux=false reserved_pages=512 seed_pages=4 guards=2 region_bytes=40
+[EXEC] Stack: argc=2 envc=17 auxv=2 rsp=0x7fffffffed90
+[EXEC] Loaded ELF entry=0x400234, stack=0x7fffffffed90
+[VFS-EXEC] unmapped size=43016 heap=242736 high_water=244200 live=36
+[SCHED] process_slot_reused idx=42 pid=1513 (reused reaped slot)
+[SCHED] CREATED process #1525 'native' idx=42 burst_score=256 (reused reaped slot)
+[EXEC] pipeline fg pid=1513
+[SYSCALL] mmap(0x0, 0x2000) -> 0x1000000000
+[SYSCALL] mmap(0x0, 0x100000) -> 0x1000002000
+[SYSCALL] mmap(0x0, 0x200000) -> 0x1000102000
+[SYSCALL] mmap(0x0, 0x2000) -> 0x1000302000
+[SYSCALL] mmap(0x0, 0x200000) -> 0x1000304000
+[SYSCALL] mmap(0x0, 0x2000) -> 0x1000504000
+[SCHED] process_exit_begin reason=exit
+[SCHED] process_mark_finished pid=1514 name='native' reason=exit code=0
+[SCHED] terminating pid=1514 name='native' reason=exit
+[SCHED] FINISHED process pid=1514 name='native'
+[DEV-REAP] pid=1514 idx=43 slots=44 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=1514 name='native' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=1514 frames=0 pts=0 swap=0 ipc_entries_cleared=0
+[SCHED] ipc_entries_reaped_for_process pid=1514 cleared_msgs=0
+[SYSCALL] mmap(0x0, 0x200000) -> 0x1000506000
+[SYSCALL] mmap(0x0, 0x2000) -> 0x1000706000
+[SCHED] process_exit_begin reason=exit
+[SCHED] process_mark_finished pid=1515 name='native' reason=exit code=0
+[SCHED] terminating pid=1515 name='native' reason=exit
+[SCHED] FINISHED process pid=1515 name='native'
+[DEV-REAP] pid=1515 idx=43 slots=44 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=1515 name='native' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=1515 frames=0 pts=0 swap=0 ipc_entries_cleared=0
+[SCHED] ipc_entries_reaped_for_process pid=1515 cleared_msgs=0
+[SYSCALL] mmap(0x0, 0x200000) -> 0x1000708000
+[SYSCALL] mmap(0x0, 0x2000) -> 0x1000908000
+[SCHED] process_exit_begin reason=exit
+[SCHED] process_mark_finished pid=1516 name='native' reason=exit code=0
+[SCHED] terminating pid=1516 name='native' reason=exit
+[SCHED] FINISHED process pid=1516 name='native'
+[DEV-REAP] pid=1516 idx=43 slots=44 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=1516 name='native' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=1516 frames=0 pts=0 swap=0 ipc_entries_cleared=0
+[SCHED] ipc_entries_reaped_for_process pid=1516 cleared_msgs=0
+[SYSCALL] mmap(0x0, 0x200000) -> 0x100090a000
+[SYSCALL] mmap(0x0, 0x2000) -> 0x1000b0a000
+[SCHED] process_exit_begin reason=exit
+[SCHED] process_mark_finished pid=1517 name='native' reason=exit code=0
+[SCHED] terminating pid=1517 name='native' reason=exit
+[SCHED] FINISHED process pid=1517 name='native'
+[DEV-REAP] pid=1517 idx=43 slots=44 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=1517 name='native' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=1517 frames=0 pts=0 swap=0 ipc_entries_cleared=0
+[SCHED] ipc_entries_reaped_for_process pid=1517 cleared_msgs=0
+[SYSCALL] mmap(0x0, 0x200000) -> 0x1000b0c000
+[SYSCALL] mmap(0x0, 0x2000) -> 0x1000d0c000
+[SCHED] process_exit_begin reason=exit
+[SCHED] process_mark_finished pid=1518 name='native' reason=exit code=0
+[SCHED] terminating pid=1518 name='native' reason=exit
+[SCHED] FINISHED process pid=1518 name='native'
+[DEV-RESOURCES] ticks=140702 fds=126 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=140702 used=279580672 private=89354240 shared=16384 pt=1822720 fs=0 graphics=0 tasks=43 users=43 heap=5524360 reusable=11252856 ramfs=0 unknown=0
+[DEV-REAP] pid=1518 idx=43 slots=44 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=1518 name='native' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=1518 frames=0 pts=0 swap=0 ipc_entries_cleared=0
+[SCHED] ipc_entries_reaped_for_process pid=1518 cleared_msgs=0
+[TCP-INV] capacity=128 free=126 listen=1 established=1 closing=0 other=0 queued=0 waiters=0 registrations=0 tickets=0 ms=1407020
+
+[SYSCALL] mmap(0x0, 0x200000) -> 0x1000d0e000
+[SYSCALL] mmap(0x0, 0x2000) -> 0x1000f0e000
+[SCHED] process_exit_begin reason=exit
+[SCHED] process_mark_finished pid=1519 name='native' reason=exit code=0
+[SCHED] terminating pid=1519 name='native' reason=exit
+[SCHED] FINISHED process pid=1519 name='native'
+[DEV-REAP] pid=1519 idx=43 slots=44 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=1519 name='native' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=1519 frames=0 pts=0 swap=0 ipc_entries_cleared=0
+[SCHED] ipc_entries_reaped_for_process pid=1519 cleared_msgs=0
+[SYSCALL] mmap(0x0, 0x200000) -> 0x1000f10000
+[SYSCALL] mmap(0x0, 0x2000) -> 0x1001110000
+[SCHED] process_exit_begin reason=exit
+[SCHED] process_mark_finished pid=1520 name='native' reason=exit code=0
+[SCHED] terminating pid=1520 name='native' reason=exit
+[SCHED] FINISHED process pid=1520 name='native'
+[DEV-REAP] pid=1520 idx=43 slots=44 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=1520 name='native' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=1520 frames=0 pts=0 swap=0 ipc_entries_cleared=0
+[SCHED] ipc_entries_reaped_for_process pid=1520 cleared_msgs=0
+[DEV-THREAD-MAP] pid=1513 bytes=2097152 ok=true freed_pages=512
+[DEV-THREAD-MAP] pid=1513 bytes=8192 ok=true freed_pages=3
+[SCHED] process_exit_begin reason=exit
+[SCHED] FINISHED process pid=1513 name='native'
+[NATIVE-GROUP] terminal pid=1513 incarnation=3339 vm=1276 code=3 reason=exit
+[SCHED] process_mark_finished pid=1513 name='native' reason=exit code=3
+[SCHED] terminating pid=1513 name='native' reason=exit
+[VFS-RPC] chdir parked caller=107 waiter=107 retain=2690 epoch=1
+[DEV-REAP] pid=1513 idx=42 slots=44 fd_bytes=10240 open=0
+[SCHED] process_reaped pid=1513 name='native' user_frames=3868 page_tables=17 swap_blocks=0 ipc_cleared=0

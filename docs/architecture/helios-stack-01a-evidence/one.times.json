@@ -1,0 +1,130 @@
+{
+  "one.pty": {
+    "syncgnu-1-create": {
+      "n": 20,
+      "minimum": 10000000,
+      "median": 20000000.0,
+      "p95": 20000000,
+      "maximum": 20000000
+    },
+    "syncgnu-1-join": {
+      "n": 20,
+      "minimum": 0,
+      "median": 10000000.0,
+      "p95": 10000000,
+      "maximum": 20000000
+    },
+    "syncgnu-1-work": {
+      "n": 20,
+      "minimum": 0,
+      "median": 0.0,
+      "p95": 0,
+      "maximum": 0
+    },
+    "syncgnu-4-create": {
+      "n": 20,
+      "minimum": 70000000,
+      "median": 80000000.0,
+      "p95": 90000000,
+      "maximum": 90000000
+    },
+    "syncgnu-4-join": {
+      "n": 20,
+      "minimum": 0,
+      "median": 10000000.0,
+      "p95": 20000000,
+      "maximum": 20000000
+    },
+    "syncgnu-4-work": {
+      "n": 20,
+      "minimum": 0,
+      "median": 0.0,
+      "p95": 10000000,
+      "maximum": 10000000
+    },
+    "syncgnu-8-create": {
+      "n": 1020,
+      "minimum": 140000000,
+      "median": 160000000.0,
+      "p95": 170000000,
+      "maximum": 220000000
+    },
+    "syncgnu-8-join": {
+      "n": 1020,
+      "minimum": 0,
+      "median": 20000000.0,
+      "p95": 30000000,
+      "maximum": 60000000
+    },
+    "syncgnu-8-work": {
+      "n": 1020,
+      "minimum": 0,
+      "median": 10000000.0,
+      "p95": 20000000,
+      "maximum": 50000000
+    },
+    "syncnat-1-create": {
+      "n": 20,
+      "minimum": 20000000,
+      "median": 20000000.0,
+      "p95": 30000000,
+      "maximum": 30000000
+    },
+    "syncnat-1-join": {
+      "n": 20,
+      "minimum": 0,
+      "median": 0.0,
+      "p95": 0,
+      "maximum": 0
+    },
+    "syncnat-1-work": {
+      "n": 20,
+      "minimum": 0,
+      "median": 0.0,
+      "p95": 0,
+      "maximum": 0
+    },
+    "syncnat-4-create": {
+      "n": 20,
+      "minimum": 70000000,
+      "median": 80000000.0,
+      "p95": 80000000,
+      "maximum": 80000000
+    },
+    "syncnat-4-join": {
+      "n": 20,
+      "minimum": 10000000,
+      "median": 10000000.0,
+      "p95": 20000000,
+      "maximum": 20000000
+    },
+    "syncnat-4-work": {
+      "n": 20,
+      "minimum": 0,
+      "median": 0.0,
+      "p95": 10000000,
+      "maximum": 10000000
+    },
+    "syncnat-8-create": {
+      "n": 20,
+      "minimum": 150000000,
+      "median": 160000000.0,
+      "p95": 170000000,
+      "maximum": 190000000
+    },
+    "syncnat-8-join": {
+      "n": 20,
+      "minimum": 20000000,
+      "median": 20000000.0,
+      "p95": 30000000,
+      "maximum": 30000000
+    },
+    "syncnat-8-work": {
+      "n": 20,
+      "minimum": 0,
+      "median": 15000000.0,
+      "p95": 20000000,
+      "maximum": 30000000
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "tight.pty": {
+    "syncgnu-4-create": {
+      "n": 10,
+      "minimum": 70000000,
+      "median": 80000000.0,
+      "p95": null,
+      "maximum": 90000000
+    },
+    "syncgnu-4-join": {
+      "n": 10,
+      "minimum": 0,
+      "median": 10000000.0,
+      "p95": null,
+      "maximum": 30000000
+    },
+    "syncgnu-4-work": {
+      "n": 10,
+      "minimum": 0,
+      "median": 0.0,
+      "p95": null,
+      "maximum": 20000000
+    },
+    "syncnat-4-create": {
+      "n": 10,
+      "minimum": 80000000,
+      "median": 85000000.0,
+      "p95": null,
+      "maximum": 160000000
+    },
+    "syncnat-4-join": {
+      "n": 10,
+      "minimum": 10000000,
+      "median": 10000000.0,
+      "p95": null,
+      "maximum": 10000000
+    },
+    "syncnat-4-work": {
+      "n": 10,
+      "minimum": 0,
+      "median": 5000000.0,
+      "p95": null,
+      "maximum": 10000000
+    }
+  }
+}
