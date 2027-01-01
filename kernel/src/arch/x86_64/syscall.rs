@@ -1249,7 +1249,7 @@ pub extern "C" fn syscall_dispatch(frame: &mut SyscallFrame, user_rsp: u64) -> u
         190 if !linux_compat => sys_stat_path(frame, 40),
         62 => sys_mkdir(frame),
         63 => sys_chdir(frame),
-        64 => sys_getcwd(frame),
+        64 => sys_getcwd(frame, linux_compat),
         65 => sys_unlink(frame),
         66 => sys_rename(frame, false),
         67 => sys_chmod(frame),
@@ -8384,7 +8384,7 @@ fn sys_service_directory_transition(frame: &mut SyscallFrame, root: bool) -> u64
     }
 }
 
-fn sys_getcwd(frame: &mut SyscallFrame) -> u64 {
+fn sys_getcwd(frame: &mut SyscallFrame, linux: bool) -> u64 {
     let buf_len = frame.rsi as usize;
     if frame.rdi == 0 || buf_len == 0 {
         return ERR_EINVAL;
@@ -8404,7 +8404,9 @@ fn sys_getcwd(frame: &mut SyscallFrame) -> u64 {
     if let Err(error) = copy_to_user(frame.rdi, &output) {
         return error;
     }
-    frame.rdi // return buf pointer per Linux getcwd ABI
+    // The raw Linux syscall counts the trailing NUL. Native callers
+    // retain the original buffer-pointer result.
+    if linux { output.len() as u64 } else { frame.rdi }
 }
 
 /// Copied regular-file continuation for explicitly selected callers. The kernel

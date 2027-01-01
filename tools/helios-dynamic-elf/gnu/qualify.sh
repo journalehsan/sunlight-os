@@ -37,6 +37,6 @@ done
  for i in 1 2 3; do
     env -i ../../measure ./graph >../../output 2>> "$e/linux.txt"
     cat ../../output >> "$e/linux.txt"
-    printf "GNU graph OK\nGNU reload OK\n" | cmp ../../output -
+    printf "%s\nGNU graph OK\nGNU reload OK\n" "$PWD" | cmp ../../output -
  done)
 sha256sum -c "$e/fixtures.sha256"

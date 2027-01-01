@@ -2,6 +2,7 @@
 #include <dlfcn.h>
 #include <stdio.h>
 #include <string.h>
+#include <sys/syscall.h>
 #include <unistd.h>
 
 extern int bridge(void);
@@ -10,6 +11,10 @@ int main(void) {
     char cwd[1024];
     if (!getcwd(cwd, sizeof cwd) || !strstr(cwd, "/GnuGraph.sunapp/Program"))
         return 2;
+    long bytes = syscall(SYS_getcwd, cwd, sizeof cwd);
+    if (bytes != (long)strlen(cwd) + 1)
+        return 6;
+    puts(cwd);
     if (bridge() != 51)
         return 3;
     puts("GNU graph OK");
