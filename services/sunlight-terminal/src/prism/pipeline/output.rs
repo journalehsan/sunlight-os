@@ -20,6 +20,10 @@ impl Presentation {
     }
     pub(super) fn push(&mut self, row: Object) -> String {
         match row.type_name.as_ref() {
+            "FormattedText" => row
+                .get("Value")
+                .map(ToString::to_string)
+                .unwrap_or_default(),
             "String" | "StringValue" | "PathInfo" | "Bool" | "ScalarValue" => row
                 .get("Value")
                 .or_else(|| row.get("Path"))
@@ -148,4 +152,48 @@ pub(super) fn file<'a>(
         file.flush();
         None
     })))
+}
+
+// Both command names select the existing default M2 view. AutoSize and
+// Wrap preserve that view's sizing and overflow policy.
+pub(super) fn formatted<'a>(
+    p: Params<'a>,
+    rows: Stream<'a>,
+    mut view: Presentation,
+    report: impl Fn(Object) + 'a,
+) -> Result<Stream<'a>> {
+    let keys = aggregate::keys(&p)?;
+    Ok(Box::new(
+        core::iter::once_with(move || {
+            let mut text = String::new();
+            'rows: for mut row in rows {
+                if !keys.is_empty() {
+                    let mut fields = Vec::with_capacity(keys.len());
+                    for key in &keys {
+                        let Some(field) = row
+                            .properties
+                            .iter()
+                            .find(|f| f.name.eq_ignore_ascii_case(key))
+                        else {
+                            report(Object::error(
+                                "InvalidArgument",
+                                "PropertyNotFound",
+                                key,
+                                &format!("The property '{key}' cannot be found."),
+                            ));
+                            continue 'rows;
+                        };
+                        fields.push(field.clone());
+                    }
+                    row.properties = fields;
+                    row.type_name = "Selected.Format".into();
+                }
+                text.push_str(&view.push(row));
+            }
+            text.push_str(&view.finish());
+            (!text.is_empty())
+                .then(|| Object::new("FormattedText", [("Value", Value::String(text))]))
+        })
+        .flatten(),
+    ))
 }

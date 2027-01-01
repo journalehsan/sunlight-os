@@ -1,7 +1,7 @@
 use super::*;
 use core::cmp::Ordering;
 
-fn keys<'a>(p: &Params<'a>) -> Result<Vec<&'a str>> {
+pub(super) fn keys<'a>(p: &Params<'a>) -> Result<Vec<&'a str>> {
     let Some(raw) = p.get("Property") else {
         return Ok(Vec::new());
     };

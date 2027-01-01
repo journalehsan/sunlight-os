@@ -7,6 +7,8 @@ use crate::scoped::Failure;
 use alloc::{format, string::String, vec, vec::Vec};
 type Result<T> = core::result::Result<T, Object>;
 const COMMANDS: &[(&str, &str, &str)] = &[
+    ("Format-Table", "Property", "AutoSize Wrap"),
+    ("Format-List", "Property", "AutoSize Wrap"),
     ("Out-File", "FilePath Encoding", "Append"),
     ("Tee-Object", "FilePath Variable", ""),
     ("Sort-Object", "Property", "Descending Unique CaseSensitive"),

@@ -28,3 +28,29 @@ fn missing() {
         "Format-Table: The property 'Nope' cannot be found.\n"
     );
 }
+
+#[test]
+fn files_match_host() {
+    let f = Fixture::new();
+    f.run(&["Set-Content a abc; Set-Content longer b"]);
+    let ns = Namespace::open(f.0.to_str().unwrap(), DriveAccess::ReadWrite).unwrap();
+    for src in [
+        "ls -File -Filter 'a*'",
+        "ls -Filter 'a*' | Where-Object { $true }",
+    ] {
+        let expected = f.run(&[src]).replace('\n', "\r\n");
+        for suffix in [
+            "> file",
+            "| Format-List > file",
+            "| Format-Table | Out-File file",
+            "| Tee-Object -FilePath file",
+        ] {
+            f.run(&[&format!("{src} {suffix}")]);
+            assert_eq!(
+                ns.read("/file").unwrap(),
+                expected.as_bytes(),
+                "{src} {suffix}"
+            );
+        }
+    }
+}

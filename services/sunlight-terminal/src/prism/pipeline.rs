@@ -46,6 +46,8 @@ fn processor(cmd: &str) -> bool {
         cmd,
         "Out-File"
             | "Tee-Object"
+            | "Format-Table"
+            | "Format-List"
             | "Where-Object"
             | "ForEach-Object"
             | "Sort-Object"
@@ -217,6 +219,11 @@ pub(super) fn execute(
                     Presentation::new(width, streaming),
                     report,
                 );
+            }
+            if matches!(cmd, "Format-Table" | "Format-List") {
+                let view = Presentation::new(width, streaming && !p.has("Property"));
+                streaming = false;
+                return output::formatted(p, rows, view, report);
             }
             streaming = matches!(cmd, "Where-Object" | "ForEach-Object");
             process(cmd, p, rows, report)
