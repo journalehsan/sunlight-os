@@ -41,3 +41,13 @@ ln -f "$out/data91629552" "$p/worker"
 gcc -march=x86-64 -O2 -Wl,-z,noexecstack -fPIC -shared biganswer.c -o "$p/libbiganswer.so"
 "${cc[@]}" -DSHARED main.c -L"$p" -lbiganswer -o "$p/bigshared"
 (cd "$p" && sha256sum -c "$src/runtime.sha256")
+
+graph=$out/GnuGraph.sunapp
+mkdir -p "$graph/Program"
+sed -e 's/gnustart/gnugraph/' -e 's/GNU Startup/GNU Graph/' -e 's|Program/hello|Program/graph|' Manifest.toml > "$graph/Manifest.toml"
+cp "$p"/{libc.so.6,ld-linux-x86-64.so.2,libbiganswer.so} "$graph/Program/"
+p=$graph/Program
+cp "$bundle/Program/libanswer.so" "$p/"
+gcc -march=x86-64 -O2 -Wl,-z,noexecstack -fPIC -shared bridge.c -L"$p" -lanswer -Wl,-rpath,'$ORIGIN' -o "$p/libbridge.so"
+"${cc[@]}" graph.c -L"$p" -lbridge -ldl -o "$p/graph"
+(cd "$p" && sha256sum -c "$src/runtime.sha256")
