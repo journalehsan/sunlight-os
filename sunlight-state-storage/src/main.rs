@@ -1,7 +1,7 @@
-#![cfg_attr(feature = "sunlightos", no_std)]
-#![cfg_attr(feature = "sunlightos", no_main)]
+#![cfg_attr(all(feature = "sunlightos", not(feature = "host")), no_std)]
+#![cfg_attr(all(feature = "sunlightos", not(feature = "host")), no_main)]
 
-#[cfg(feature = "sunlightos")]
+#[cfg(all(feature = "sunlightos", not(feature = "host")))]
 extern crate alloc;
 
 #[cfg(feature = "host")]
@@ -67,14 +67,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
-#[cfg(feature = "sunlightos")]
+#[cfg(all(feature = "sunlightos", not(feature = "host")))]
 #[no_mangle]
 pub extern "C" fn _start(_argc: u64, _argv: *const *const u8, _envp: *const *const u8) -> ! {
     sunlight_ipc::debug_log("[SUNLIGHT-STATE] native access disabled: authenticated service identity adapter is not available\n");
     sunlight_libc::exit(1)
 }
 
-#[cfg(feature = "sunlightos")]
+#[cfg(all(feature = "sunlightos", not(feature = "host")))]
 #[panic_handler]
 fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
     loop {}

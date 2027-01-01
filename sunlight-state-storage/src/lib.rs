@@ -1,9 +1,8 @@
 //! Local persistent state with explicit service namespaces and revisioned files.
 
-#![cfg_attr(feature = "sunlightos", no_std)]
+#![cfg_attr(all(feature = "sunlightos", not(feature = "host")), no_std)]
 
-#[cfg(feature = "host")]
-extern crate std;
+// Host builds need the std prelude even when a dependency enables the native adapter.
 
 #[cfg(feature = "host")]
 pub mod host;
