@@ -357,7 +357,7 @@ impl PhysicalMemoryManager {
 
     /// CPU-only direct-map storage may use any tracked usable frame. A count
     /// of managed pages is not an address limit on discontiguous memory maps.
-    #[cfg(any(test, feature = "vfs_c2e_candidate"))]
+    #[cfg(test)]
     pub(crate) fn alloc_staging_frames(&mut self, count: usize) -> Option<PhysAddr> {
         self.alloc_run(count, PMM_OWNER_KERNEL, PhysicalMemoryClass::OtherAccounted, MAX_FRAMES)
     }
@@ -741,6 +741,13 @@ mod backing_tests {
         pmm.free_frame(prefix);
         pmm.free_frame(prefix + FRAME_SIZE as u64);
         assert!(pmm.alloc_staging_frames(6).is_none());
+        assert_eq!(pmm.free_page_count(), 7);
+        // The paged loader can use all seven frames despite the hole.
+        let frames: [_; 7] = core::array::from_fn(|_| pmm.alloc_frame().unwrap());
+        assert!(pmm.alloc_frame().is_none());
+        for frame in frames {
+            pmm.free_frame(frame);
+        }
         assert_eq!(pmm.free_page_count(), 7);
         let run = pmm.alloc_staging_frames(5).unwrap();
         assert_eq!(run, prefix + (3 * FRAME_SIZE) as u64);

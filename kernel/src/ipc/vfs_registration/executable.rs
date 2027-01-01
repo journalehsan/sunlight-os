@@ -201,7 +201,10 @@ impl Source {
             {
                 return Err(file::Error::Protocol);
             }
+            #[cfg(test)]
             self.bytes.extend_from_slice(&reply.payload);
+            #[cfg(not(test))]
+            self.bytes.append(&reply.payload)?;
         }
         #[cfg(not(test))]
         crate::serial_println!(
@@ -212,5 +215,28 @@ impl Source {
             self.path
         );
         Ok(Some(core::mem::take(&mut self.bytes)))
+    }
+}
+
+fn zero_chunk(size: usize, offset: usize, bytes: &[u8]) -> Result<bool, file::Error> {
+    if offset >= size || offset % api::IO_BYTES != 0
+        || bytes.len() != (size - offset).min(api::IO_BYTES)
+    {
+        return Err(file::Error::Protocol);
+    }
+    Ok(bytes.iter().all(|&b| b == 0))
+}
+
+#[test]
+fn executable_frame_reuse_requires_exact_zero_chunk() {
+    let n = api::IO_BYTES;
+    let mut page = [0; api::IO_BYTES];
+    assert_eq!(zero_chunk(n + 3, 0, &page), Ok(true));
+    page[n - 1] = 1;
+    assert_eq!(zero_chunk(n + 3, 0, &page), Ok(false));
+    assert_eq!(zero_chunk(n + 3, n, &[0; 3]), Ok(true));
+    assert_eq!(zero_chunk(n + 3, n, &[0, 1, 0]), Ok(false));
+    for offset in [0, 1, n, n + 3, usize::MAX] {
+        assert!(zero_chunk(n + 3, offset, &[0; 2]).is_err());
     }
 }
