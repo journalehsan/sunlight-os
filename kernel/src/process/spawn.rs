@@ -601,29 +601,6 @@ fn build_exec_image(
     )) || fault == Some(super::elf_loader::handoff::Fault::StartupTls(
         super::elf_loader::handoff::tls::StartupFault::Stack,
     ));
-    #[cfg(all(debug_assertions, feature = "helios_dynamic_elf_relocation_fixture"))]
-    if fail_stack {
-        pmm.fail_test_allocations_after(0);
-    }
-    let stack_mapping = if cfg!(feature = "demand_main_stack") && !process.is_linux_compat() {
-        native_stack_seed(argv, envp)
-            .and_then(|seed| map_main_stack(process, pmm, hhdm_offset, Some(seed)))
-    } else {
-        map_user_stack(process, pmm, hhdm_offset)
-    };
-    #[cfg(all(debug_assertions, feature = "helios_dynamic_elf_relocation_fixture"))]
-    if fail_stack {
-        pmm.clear_test_allocation_failure();
-    }
-    stack_mapping.inspect_err(|_error| {
-        if dynamic_entry.is_some() {
-            crate::serial_println!(
-                "[HELIOS-HANDOFF] rejected stage=initial stack pid={}",
-                process.pid
-            );
-        }
-    })?;
-
     // Build auxv for Linux-compat processes so musl's _start doesn't scan
     // past the stack top looking for AT_NULL and fault at USER_STACK_TOP.
     // AT_PHDR + AT_PHENT + AT_PHNUM are required for musl `__init_tls` to walk
@@ -698,6 +675,32 @@ fn build_exec_image(
     let execfn = interpreter.map(|ld| ld.executable_path.as_bytes());
     #[cfg(not(feature = "vfs_c2e_candidate"))]
     let execfn = None;
+    #[cfg(all(debug_assertions, feature = "helios_dynamic_elf_relocation_fixture"))]
+    if fail_stack {
+        pmm.fail_test_allocations_after(0);
+    }
+    let stack_mapping = if cfg!(feature = "demand_main_stack") {
+        super::stack::seed_pages(
+            argv, envp, auxv.len(), execfn, super::layout::USER_STACK_SIZE as usize,
+        )
+        .ok_or(SpawnError::NoMemory)
+        .and_then(|seed| map_main_stack(process, pmm, hhdm_offset, Some(seed)))
+    } else {
+        map_user_stack(process, pmm, hhdm_offset)
+    };
+    #[cfg(all(debug_assertions, feature = "helios_dynamic_elf_relocation_fixture"))]
+    if fail_stack {
+        pmm.clear_test_allocation_failure();
+    }
+    stack_mapping.inspect_err(|_error| {
+        if dynamic_entry.is_some() {
+            crate::serial_println!(
+                "[HELIOS-HANDOFF] rejected stage=initial stack pid={}",
+                process.pid
+            );
+        }
+    })?;
+
     let stack = setup_exec_stack(
         argv, envp, &auxv, execfn, process, hhdm_offset, stack_floor, checkpoint,
     )
@@ -1129,22 +1132,6 @@ pub fn map_boot_user_stack(
     map_main_stack(process, pmm, hhdm_offset, cfg!(feature = "demand_main_stack").then_some(4))
 }
 
-fn native_stack_seed(argv: &[&[u8]], envp: &[&[u8]]) -> Result<usize, SpawnError> {
-    let used = argv.iter().chain(envp).try_fold(16usize, |used, arg| {
-        used.checked_add(arg.len())?.checked_add(1)
-    }).ok_or(SpawnError::NoMemory)?;
-    let words = argv.len().checked_add(envp.len()).and_then(|count| count.checked_add(7))
-        .ok_or(SpawnError::NoMemory)?;
-    let table = words.checked_mul(8).ok_or(SpawnError::NoMemory)?;
-    let used = ((used.checked_add(7).ok_or(SpawnError::NoMemory)? & !7)
-        .checked_add(table).and_then(|used| used.checked_add(15))
-        .ok_or(SpawnError::NoMemory)?) & !15;
-    if used >= super::layout::USER_STACK_SIZE as usize {
-        return Err(SpawnError::NoMemory);
-    }
-    Ok(used.saturating_add(128).div_ceil(4096).clamp(4, 512))
-}
-
 fn map_main_stack(
     process: &mut Process,
     pmm: &mut PhysicalMemoryManager,
@@ -1259,6 +1246,12 @@ fn map_main_stack(
     for guard in guards.into_iter().flatten() {
         process.address_space.commit_region(guard).map_err(|_| SpawnError::NoMemory)?;
     }
+    #[cfg(devvm_apps)]
+    crate::serial_println!(
+        "[DEV-STACK] pid={} linux={} reserved_pages={} seed_pages={} guards={} region_bytes={}",
+        process.pid, process.is_linux_compat(), stack_pages, installed,
+        if demand { 2 } else { 0 }, core::mem::size_of::<MappingRegion>()
+    );
     for _ in 0..installed {
         crate::memory::security::note_nx_stack_mapping();
     }
@@ -1331,7 +1324,7 @@ pub(crate) fn test_main_stack(hhdm: VirtAddr) {
         let large_argument = [b'x'; 17 * 1024];
         let argv: &[&[u8]] = &[b"stack-probe", &large_argument];
         let envp: &[&[u8]] = &[b"STACK=one"];
-        let seed = native_stack_seed(argv, envp).unwrap();
+        let seed = super::stack::seed_pages(argv, envp, 0, None, super::layout::USER_STACK_SIZE as usize).unwrap();
         assert_eq!(seed, 5);
         map_main_stack(&mut process, &mut pmm, hhdm, Some(seed)).unwrap();
         let stack = setup_exec_stack(argv, envp, &[], None, &mut process, hhdm, floor, &mut || Ok(())).unwrap();

@@ -12,6 +12,7 @@ pub(crate) mod route_netlink;
 pub mod foreground;
 pub mod fork;
 pub mod layout;
+mod stack;
 pub(crate) mod mm2a_plan;
 pub(crate) mod mm2b_state;
 pub mod mmap;

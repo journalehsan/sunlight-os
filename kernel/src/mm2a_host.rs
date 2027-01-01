@@ -5,6 +5,10 @@
 #[path = "memory/candidate_queue.rs"]
 mod candidate_queue;
 
+#[cfg(test)]
+#[path = "process/stack.rs"]
+mod stack;
+
 extern crate alloc;
 
 #[cfg(test)]
