@@ -304,12 +304,6 @@ static APPLICATION_REGISTRY: &[ApplicationRegistryEntry] = &[
         aliases: &[],
         executable: b"/Applications/Btop.sunapp",
     },
-    ApplicationRegistryEntry {
-        canonical_id: "7za",
-        display_name: "7-Zip Extra",
-        aliases: &[],
-        executable: b"/Applications/SevenZip.sunapp",
-    },
     #[cfg(feature = "helios-wayland-sunapp-test")]
     ApplicationRegistryEntry {
         canonical_id: "sunlight-canvas",
@@ -750,10 +744,10 @@ pub fn launch_with_environment(
 /// Identify catalog commands that require a loader and a payload argument.
 /// The launcher reads the manifest again and performs admission.
 pub fn managed_windows_command(command: &[u8]) -> bool {
-    let Some(bundle) = map_app_id(command).filter(|path| is_bundle_path(path)) else {
+    let Some(app) = registered_path(command).filter(|app| is_bundle_path(app.path())) else {
         return false;
     };
-    let Ok((manifest, n)) = read_bundle_manifest(bundle) else {
+    let Ok((manifest, n)) = read_bundle_manifest(app.path()) else {
         return false;
     };
     bundle_inspection::metadata(&manifest[..n])
@@ -838,7 +832,15 @@ fn launch_windows_bundle(
         let mut argv: [&[u8]; MAX_ARGS] = [&[]; MAX_ARGS];
         argv[..2].copy_from_slice(&[elf, pe]);
         let (argc, env) = if let Some(libraries) = metadata.windows_libraries {
-            if !bundle.strip_prefix(b"/Applications/").is_some_and(|name| {
+            let mut home = [0; MAX_PATH];
+            let (owner, scoped) = if bundle.starts_with(b"/Applications/") {
+                (0, bundle)
+            } else {
+                let n = libc::account::home_path(&mut home).map_err(|_| LaunchError::PermissionDenied)?;
+                let relative = bundle.strip_prefix(&home[..n]).ok_or(LaunchError::PermissionDenied)?;
+                (libc::getuid(), relative)
+            };
+            if !scoped.strip_prefix(b"/Applications/").is_some_and(|name| {
                 is_strict_identifier(name) && !name.starts_with(b".") && name.ends_with(b".sunapp")
             }) || metadata.entry.matches('/').count() != 1
             {
@@ -860,7 +862,7 @@ fn launch_windows_bundle(
                     &buf[..n]
                 };
                 let stat = libc::stat(item).map_err(|_| LaunchError::MissingEntry)?;
-                if stat.uid != 0 || stat.mode & 0o022 != 0 {
+                if u64::from(stat.uid) != owner || stat.mode & 0o022 != 0 {
                     return Err(LaunchError::PermissionDenied);
                 }
             }

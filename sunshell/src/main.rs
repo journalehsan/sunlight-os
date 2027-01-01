@@ -1464,8 +1464,11 @@ mod sunlight {
         fn run_external(&mut self, cmd: &str, args: &[&str]) -> &'static [u8] {
             use sunlight_libc as ulibc;
 
-            let managed = ulibc::sun_exec::managed_windows_command(cmd.as_bytes());
-            if managed || is_gui_launch_command(cmd) {
+            let desktop = is_gui_launch_command(cmd);
+            let ordinary = if desktop { None } else { self.resolve_in_path(cmd) };
+            let managed = !desktop && ordinary.is_none() && !cmd.contains('/')
+                && ulibc::sun_exec::managed_windows_command(cmd.as_bytes());
+            if managed || desktop {
                 let environment = match self.env.export_blob() {
                     Ok(blob) => blob,
                     Err(message) => {
@@ -1515,11 +1518,16 @@ mod sunlight {
                 return b"";
             }
 
-            self.run_process(cmd, args)
+            self.run_process(cmd, args, ordinary)
         }
 
         // A hosted application must not re-enter desktop dispatch for .sunapp.
-        fn run_process(&mut self, cmd: &str, args: &[&str]) -> &'static [u8] {
+        fn run_process(
+            &mut self,
+            cmd: &str,
+            args: &[&str],
+            ordinary: Option<alloc::string::String>,
+        ) -> &'static [u8] {
             use sunlight_libc as ulibc;
             let registered = || match ulibc::sun_exec::resolve_terminal_application(cmd.as_bytes())
             {
@@ -1527,11 +1535,6 @@ mod sunlight {
                     .ok()
                     .map(alloc::string::String::from),
                 _ => None,
-            };
-            let ordinary = if cmd.ends_with(".sunapp") {
-                None
-            } else {
-                self.resolve_in_path(cmd)
             };
             let from_catalog = ordinary.is_none();
             let path = match ordinary.or_else(registered) {
@@ -4007,7 +4010,7 @@ mod sunlight {
                 shell.env.set("PWD", &shell.cwd);
             }
             let argc = console.args.iter().take_while(|s| !s.is_empty()).count();
-            let output = shell.run_process(bundle, &console.args[..argc]);
+            let output = shell.run_process(bundle, &console.args[..argc], None);
             pty_write_shell_output(service_cap, slave_cap, session_id, generation, output);
             if shell.fg_pid.is_some() {
                 send_osc_app_start(

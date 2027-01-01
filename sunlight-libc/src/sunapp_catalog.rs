@@ -72,6 +72,7 @@ pub struct Entry<'a> {
     pub scope: Scope,
     pub bundle_path: &'a str,
     pub entrypoint: &'a str,
+    pub managed_windows: bool,
     pub runtime: RuntimeKind,
     pub application_type: ApplicationType,
     pub icon: Option<&'a str>,
@@ -127,6 +128,7 @@ pub fn discover<'a>(
             scope: candidate.scope,
             bundle_path: candidate.bundle_path,
             entrypoint: metadata.entry,
+            managed_windows: metadata.windows_libraries.is_some(),
             runtime: metadata.runtime,
             application_type: ApplicationType::from_manifest(metadata.kind),
             icon: metadata.icon,
@@ -262,6 +264,7 @@ mod tests {
             scope: Scope::User,
             bundle_path: "",
             entrypoint: "",
+            managed_windows: false,
             runtime: RuntimeKind::Native,
             application_type: ApplicationType::Unknown,
             icon: None,
@@ -281,6 +284,12 @@ mod tests {
         assert_eq!(lookup(&entries, b"app"), None);
         entries[1].scope = Scope::System;
         assert_eq!(lookup(&entries, b"app"), Some(&entries[1]));
+        entries[1].runtime = RuntimeKind::Windows;
+        entries[1].entrypoint = "Program/7za.exe";
+        assert_eq!(lookup(&entries, b"7za"), None);
+        entries[1].managed_windows = true;
+        assert_eq!(lookup(&entries, b"7za"), Some(&entries[1]));
+        assert_eq!(lookup(&entries, b"7za.exe"), None);
         let catalog = Catalog {
             generation: 7,
             entries: &entries[..count],
@@ -309,6 +318,7 @@ mod tests {
             scope: Scope::System,
             bundle_path: "",
             entrypoint: "",
+            managed_windows: false,
             runtime: RuntimeKind::Native,
             application_type: ApplicationType::Unknown,
             icon: None,
@@ -330,11 +340,15 @@ pub fn lookup<'a>(entries: &'a [Entry<'a>], command: &[u8]) -> Option<&'a Entry<
             return Some(entry);
         }
         let mut aliases = eligible().filter(|e| {
-            e.application_type == ApplicationType::Terminal
-                && e.runtime == RuntimeKind::Helios
-                && e.entrypoint
-                    .strip_prefix("Program/")
-                    .is_some_and(|name| name.as_bytes() == command)
+            let Some(name) = e.entrypoint.strip_prefix("Program/") else {
+                return false;
+            };
+            e.application_type == ApplicationType::Terminal && match e.runtime {
+                RuntimeKind::Helios => name.as_bytes() == command,
+                RuntimeKind::Windows if e.managed_windows => name.strip_suffix(".exe")
+                    .is_some_and(|stem| !stem.is_empty() && stem.as_bytes() == command),
+                _ => false,
+            }
         });
         if let Some(entry) = aliases.next() {
             return aliases.next().is_none().then_some(entry);
@@ -417,6 +431,7 @@ pub fn snapshot<T>(uid: u64, selected: Option<Scope>, visit: impl FnOnce(&[Entry
             scope: *scope,
             bundle_path: path,
             entrypoint: metadata.entry,
+            managed_windows: metadata.windows_libraries.is_some(),
             runtime: metadata.runtime,
             application_type: ApplicationType::from_manifest(metadata.kind),
             icon,
