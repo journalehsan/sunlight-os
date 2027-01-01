@@ -1,5 +1,7 @@
 # T4B — Futex contention, timeout and cancellation hardening
 
+[HELIOS-STACK-01A](../architecture/HELIOS-STACK-01A.md) · The Linux path now admits untimed match-all WAIT_BITSET with optional CLOCK_REALTIME through the same VM and address queue. Timed Linux waits and cancellation remain outside this contract.
+
 **Status: PARTIAL (Deferred to Signal Subsystem Epoch).** The supported private WAIT/WAKE and timeout lifecycle has
 substantial host and native QEMU evidence. Cancellation is only supported as a
 kernel-side spurious wake/termination path; user signal-handler interruption,

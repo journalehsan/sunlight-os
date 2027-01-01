@@ -1,0 +1,490 @@
+{
+  "milestone": "HELIOS-STACK-01A",
+  "status": "PARTIAL",
+  "candidate": {
+    "expected": {
+      "version": "0.3.12458-alpha.3",
+      "revision": "fca0226c1270f7c6a9f70911f0574305279dba20",
+      "dirty": false,
+      "profile": "alpha-ssh",
+      "sha256": {
+        "boot/sunlight-kernel.elf": "7e64441367d37acd22a2d202de028c283b1039885bfb13c4a009bce9d5761c25",
+        "boot/sunlight-resources.bin": "815f07bb25c960b5748cdf9420a67e2b7d9cb53de9d431da11a1e87bd9903172"
+      },
+      "home": "966353ea-2dde-4302-8dd8-046ffbbc8b2c",
+      "id": "258bbeb121ad740b8d6d708062c0d1996b8b447663de2a3d3e14dd9ec80090df"
+    },
+    "installed": {
+      "version": "0.3.12458-alpha.3",
+      "revision": "fca0226c1270f7c6a9f70911f0574305279dba20",
+      "dirty": false,
+      "profile": "alpha-ssh",
+      "sha256": {
+        "boot/sunlight-kernel.elf": "7e64441367d37acd22a2d202de028c283b1039885bfb13c4a009bce9d5761c25",
+        "boot/sunlight-resources.bin": "815f07bb25c960b5748cdf9420a67e2b7d9cb53de9d431da11a1e87bd9903172"
+      },
+      "home": "966353ea-2dde-4302-8dd8-046ffbbc8b2c",
+      "id": "258bbeb121ad740b8d6d708062c0d1996b8b447663de2a3d3e14dd9ec80090df"
+    },
+    "generation": 19,
+    "running": {
+      "version": "0.3.12458-alpha.3",
+      "revision": "fca0226c1270f7c6a9f70911f0574305279dba20",
+      "dirty": false,
+      "profile": "alpha-ssh",
+      "sha256": {
+        "boot/sunlight-kernel.elf": "7e64441367d37acd22a2d202de028c283b1039885bfb13c4a009bce9d5761c25",
+        "boot/sunlight-resources.bin": "815f07bb25c960b5748cdf9420a67e2b7d9cb53de9d431da11a1e87bd9903172"
+      },
+      "home": "966353ea-2dde-4302-8dd8-046ffbbc8b2c",
+      "id": "258bbeb121ad740b8d6d708062c0d1996b8b447663de2a3d3e14dd9ec80090df"
+    }
+  },
+  "environment": {
+    "memory": 4096,
+    "cpu": 2,
+    "firmware": "uefi",
+    "gpu": "virtio",
+    "network": "user",
+    "resolution": "1280x800",
+    "size": 16,
+    "profile": "alpha",
+    "accel": "tcg",
+    "uuid": "027e2ea7-2a55-44ae-a3a2-34141f9a19cc",
+    "ssh_port": 22953
+  },
+  "installation": "8e5d2848-c29e-48b4-85e2-861406ec1b15",
+  "report": "HELIOS-STACK-01A.md",
+  "evidence": "helios-stack-01a-evidence/SHA256SUMS",
+  "manifest_sha256": "e951b15d93227df610e6b6411d9a841c0d0d48aeba17fe5cefa331eb0a7d9614",
+  "matrix": {
+    "Native thread failure investigation": {
+      "status": "PASS",
+      "scope": "Reproduced publication Identity at worker eight. Original errno unavailable"
+    },
+    "Native thread lifecycle contract": {
+      "status": "PASS",
+      "scope": "Creation through off-core retirement, join and VM release documented"
+    },
+    "Confirmed native defect correction": {
+      "status": "PASS",
+      "scope": "Deterministic before and after plus installed fast launches and observed sibling ordering"
+    },
+    "Native thread creation reliability": {
+      "status": "PASS",
+      "scope": "No admission failure in completed generation 19 fixtures at widths 1, 4 and 8"
+    },
+    "Native repeated thread lifecycle": {
+      "status": "PASS",
+      "scope": "9308 joined with paired unmaps and task reaps"
+    },
+    "GNU pthread architecture audit": {
+      "status": "PASS",
+      "scope": "Pinned glibc dependencies and fallback identified"
+    },
+    "Required Linux futex semantics": {
+      "status": "PASS",
+      "scope": "Same VM, untimed WAIT and match-all WAIT_BITSET with WAKE"
+    },
+    "GNU pthread creation": {
+      "status": "PASS",
+      "scope": "Thread clone, TLS and mutex checks"
+    },
+    "GNU pthread completion and join": {
+      "status": "PASS",
+      "scope": "18452 joins, return checks, clear and reap"
+    },
+    "Runtime-managed stack ownership": {
+      "status": "PASS",
+      "scope": "Runtime reuse and final release in tested batches"
+    },
+    "Runtime guard semantics": {
+      "status": "PASS",
+      "scope": "Default one-page glibc mprotect fallback only"
+    },
+    "Existing guard and NX protection": {
+      "status": "PASS",
+      "scope": "Preserved by unchanged mapping policy, ledger tests and guest protection observations"
+    },
+    "Demand-backed stack efficiency": {
+      "status": "PASS",
+      "scope": "Four initial pages, 512 reserved, GNU 65 and 386 at depth"
+    },
+    "512-byte heap discrepancy": {
+      "status": "PARTIAL",
+      "scope": "Unresolved owner and lifetime"
+    },
+    "Thread resource settlement": {
+      "status": "PARTIAL",
+      "scope": "Reaps and mapping returns verified, heap delta unresolved"
+    },
+    "Memory-constrained admission": {
+      "status": "PASS",
+      "scope": "640 MiB refusal and recovery, 1 GiB and 4 GiB success"
+    },
+    "4 GiB focused endurance": {
+      "status": "PARTIAL",
+      "scope": "Continuous workloads passed, 512 bytes retained"
+    },
+    "1 GiB focused endurance": {
+      "status": "PARTIAL",
+      "scope": "Continuous workloads passed, 512 bytes retained"
+    },
+    "Existing GNU PIE regression": {
+      "status": "PASS",
+      "scope": "Static, PIE, alignment, TLS, arguments, graph and large DSO controls"
+    },
+    "Worker-sized executable regression": {
+      "status": "PASS",
+      "scope": "Generic fixture at 4 and 1 GiB"
+    },
+    "Existing PE regression": {
+      "status": "PASS",
+      "scope": "25 launches with expected 42"
+    },
+    "Independent integrity verification": {
+      "status": "PASS",
+      "scope": "Stopped checks, unchanged readback and cold rerun with FAT warnings recorded"
+    },
+    "Graphical Terminal": {
+      "status": "PARTIAL",
+      "scope": "Native, musl, btop, Prism and PTY teardown. Graphical GNU unverified"
+    },
+    "Qalculate": {
+      "status": "NOT_RUN",
+      "scope": "No qualified input"
+    },
+    "Additional native dynamic applications": {
+      "status": "NOT_RUN",
+      "scope": "No additional qualified input"
+    },
+    "General runtime dependency identity": {
+      "status": "PARTIAL",
+      "scope": "LINUX-DSO-01"
+    },
+    "Linux process lifecycle compatibility": {
+      "status": "BLOCKED",
+      "scope": "LINUX-PROCESS-01"
+    },
+    "AVX/YMM context preservation": {
+      "status": "NOT_RUN",
+      "scope": "HELIOS-SIMD-01"
+    },
+    "Geekbench executable-stack requirement": {
+      "status": "BLOCKED",
+      "scope": "Worker RWE metadata and AVX2 Linux RWX mapping conflict with NX policy"
+    },
+    "Geekbench worker stack readiness": {
+      "status": "BLOCKED",
+      "scope": "No qualified vendor NX path"
+    },
+    "Native Geekbench readiness": {
+      "status": "BLOCKED",
+      "scope": "Process, dependency, CPU state, stack and deployment prerequisites"
+    },
+    "Native Geekbench diagnostics": {
+      "status": "BLOCKED",
+      "scope": "Technical and licensing prerequisites"
+    },
+    "Native Geekbench CPU benchmark": {
+      "status": "NOT_RUN",
+      "scope": "Outside authorization"
+    },
+    "Public Geekbench Browser submission": {
+      "status": "NOT_RUN",
+      "scope": "No submission attempted"
+    }
+  },
+  "hosted": {
+    "main": 414,
+    "ignored": 6,
+    "overlapping_kernel": 261,
+    "windows": 7,
+    "admission": 12,
+    "allocation": 8,
+    "libc_filtered": 5,
+    "additive": false
+  },
+  "native_failure": {
+    "status": "resolved",
+    "original_branch": "inferred",
+    "reproduced": "generation 18 syscall 22 Identity after seven completions",
+    "cause": "Sibling exit after VFS delivery invalidated worker retention",
+    "fix": "49c8f0b9d"
+  },
+  "gnu": {
+    "glibc": "2.44",
+    "linux_reference": "Ubuntu 24.04 LTS os-release, 7.2.4-1-cachyos, GCC 16.2.1, ld 2.47",
+    "observed_ops": [
+      128,
+      129,
+      265
+    ],
+    "fix": "74bc3d985",
+    "scope": "same VM untimed match-all wait, ordinary wake",
+    "guard": "mprotect fallback",
+    "reference_exit": 0
+  },
+  "stack": {
+    "reserved_pages": 512,
+    "initial_pages": 4,
+    "guard_pages": 2,
+    "gnu_pages_at_256_1536_KiB": [
+      65,
+      386
+    ],
+    "native_pages_at_256_1536_KiB": [
+      65,
+      385
+    ],
+    "initial_saving_percent": 99.21875
+  },
+  "heap": {
+    "delta_bytes": 512,
+    "attribution": "unresolved",
+    "allocator": "kernel LockedHeap",
+    "owner": null,
+    "bound": null
+  },
+  "boots": {
+    "base": {
+      "generation": 17,
+      "revision": "bd41b05d8d6d87366097a8fa884f23f20cdf1784",
+      "ram_MiB": 4096,
+      "native": 432,
+      "gnu": 0,
+      "by_fixture": {
+        "native": 432
+      },
+      "sample_max": {
+        "used": 283615232,
+        "private": 93560832,
+        "heap": 5056256,
+        "tasks": 44
+      },
+      "exec_heap_max": 5211480,
+      "timings_ns": "base.times.json"
+    },
+    "run": {
+      "generation": 18,
+      "revision": "47f9eefd93ff5f6a311d6a9661d50290923b565f",
+      "ram_MiB": 4096,
+      "native": 2108,
+      "gnu": 1313,
+      "by_fixture": {
+        "threads": 13,
+        "native": 800,
+        "overlap": 8,
+        "syncgnu": 1300,
+        "syncnat": 1300
+      },
+      "sample_max": {
+        "used": 360493056,
+        "private": 169787392,
+        "heap": 5519160,
+        "tasks": 50
+      },
+      "exec_heap_max": 5894584,
+      "timings_ns": "run.times.json"
+    },
+    "four": {
+      "generation": 19,
+      "revision": "fca0226c1270f7c6a9f70911f0574305279dba20",
+      "ram_MiB": 4096,
+      "native": 5016,
+      "gnu": 9713,
+      "by_fixture": {
+        "threads": 413,
+        "native": 3708,
+        "overlap": 8,
+        "syncnat": 1300,
+        "syncgnu": 9300
+      },
+      "sample_max": {
+        "used": 361644032,
+        "private": 169791488,
+        "heap": 5907600,
+        "tasks": 50
+      },
+      "exec_heap_max": 5895344,
+      "timings_ns": "four.times.json",
+      "actual_clear_wakes": 2590
+    },
+    "one": {
+      "generation": 19,
+      "revision": "fca0226c1270f7c6a9f70911f0574305279dba20",
+      "ram_MiB": 1024,
+      "native": 4220,
+      "gnu": 8673,
+      "by_fixture": {
+        "threads": 413,
+        "native": 3952,
+        "overlap": 8,
+        "syncnat": 260,
+        "syncgnu": 8260
+      },
+      "sample_max": {
+        "used": 361512960,
+        "private": 169791488,
+        "heap": 5803096,
+        "tasks": 50
+      },
+      "exec_heap_max": 5894584,
+      "timings_ns": "one.times.json",
+      "actual_clear_wakes": 2211
+    },
+    "tight": {
+      "generation": 19,
+      "revision": "fca0226c1270f7c6a9f70911f0574305279dba20",
+      "ram_MiB": 640,
+      "native": 56,
+      "gnu": 53,
+      "by_fixture": {
+        "threads": 13,
+        "native": 8,
+        "overlap": 8,
+        "syncnat": 40,
+        "syncgnu": 40
+      },
+      "sample_max": {
+        "used": 357490688,
+        "private": 167256064,
+        "heap": 5519264,
+        "tasks": 45
+      },
+      "exec_heap_max": 5750760,
+      "timings_ns": "tight.times.json",
+      "actual_clear_wakes": 20
+    },
+    "cold": {
+      "generation": 19,
+      "revision": "fca0226c1270f7c6a9f70911f0574305279dba20",
+      "ram_MiB": 4096,
+      "native": 16,
+      "gnu": 13,
+      "by_fixture": {
+        "threads": 13,
+        "native": 8,
+        "overlap": 8
+      },
+      "sample_max": {
+        "used": 354091008,
+        "private": 157442048,
+        "heap": 5555128,
+        "tasks": 50
+      },
+      "exec_heap_max": 5427064,
+      "timings_ns": "cold.times.json",
+      "actual_clear_wakes": 3
+    }
+  },
+  "endurance": {
+    "four": {
+      "status": "PARTIAL",
+      "elapsed_s": 1371.797644,
+      "ticks": [
+        41738,
+        180746
+      ],
+      "heap_bytes": [
+        5440040,
+        5440552
+      ],
+      "used_bytes": 264052736,
+      "private_bytes": 73932800,
+      "shared_bytes": 16384,
+      "page_table_bytes": 1716224,
+      "tasks": 41,
+      "fds": 117,
+      "pending": 2,
+      "deferred": 2,
+      "receipts": 0,
+      "grants": 0,
+      "by_fixture": {
+        "native": 800,
+        "threads": 400,
+        "syncgnu": 8000
+      },
+      "sample_max": {
+        "used": 361644032,
+        "private": 169791488,
+        "heap": 5803856,
+        "tasks": 50
+      },
+      "exec_heap_max": 5752512
+    },
+    "one": {
+      "status": "PARTIAL",
+      "elapsed_s": 1534.766738,
+      "ticks": [
+        20010,
+        175020
+      ],
+      "heap_bytes": [
+        5439280,
+        5439792
+      ],
+      "used_bytes": 264052736,
+      "private_bytes": 73932800,
+      "shared_bytes": 16384,
+      "page_table_bytes": 1716224,
+      "tasks": 41,
+      "fds": 117,
+      "pending": 2,
+      "deferred": 2,
+      "receipts": 0,
+      "grants": 0,
+      "by_fixture": {
+        "native": 800,
+        "threads": 400,
+        "syncgnu": 8000
+      },
+      "sample_max": {
+        "used": 361512960,
+        "private": 169791488,
+        "heap": 5803096,
+        "tasks": 50
+      },
+      "exec_heap_max": 5751752
+    }
+  },
+  "interruption": {
+    "boot": "one",
+    "after_endurance": true,
+    "requested": 500,
+    "completed": 193,
+    "interrupted_before_acquisition": 194,
+    "shell_exit": 129,
+    "host_status": 255
+  },
+  "integrity": {
+    "files_matched_each_readback": 46,
+    "home_fsck_n": 0,
+    "state_fsck_n": 0,
+    "warnings": [
+      "uninitialized free cluster summaries",
+      "State boot sector backup signature differs"
+    ],
+    "repair": false,
+    "final_state": "stopped"
+  },
+  "vendor": {
+    "version": "6.7.3",
+    "hash_matches": 5,
+    "execution": false,
+    "submission": false
+  },
+  "preserved": {
+    "storage_error": "BLOCKED",
+    "native_cancellation": "BLOCKED",
+    "authorization": "BLOCKED",
+    "MINIX_04": "BLOCKED",
+    "MINIX": "experimental",
+    "installer_defaults_changed": false
+  },
+  "next": "HELIOS-STACK-01B",
+  "joined_generation_19": {
+    "native": 9308,
+    "gnu": 18452
+  }
+}

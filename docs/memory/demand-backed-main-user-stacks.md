@@ -1,5 +1,7 @@
 # STACK-1: Demand-backed main user stacks
 
+[HELIOS-STACK-01A](../architecture/HELIOS-STACK-01A.md) · GNU NPTL workers have separate runtime-managed reservations. The initial RW map can demand-fault. Later PROT_NONE reservations are eager and mprotect leaves the bottom guard inaccessible. This cost is separate from main-stack commitment.
+
 [HELIOS-STACK-01](../architecture/HELIOS-STACK-01.md) · Alpha now applies the guarded 2 MiB reservation to Linux ELF images as well as native leaders. Initial sizing includes the real auxiliary vector and executable path. The historical prototype results below retain their original scope.
 
 **PARTIAL qualification.** The opt-in prototype saved 15,908 private stack frames (62.14 MiB) at the matched 32-leader document-idle checkpoint. All four demand guests and their eager controls passed the bounded compressed boot and interactive TLS gate. The prototype remains off by default.

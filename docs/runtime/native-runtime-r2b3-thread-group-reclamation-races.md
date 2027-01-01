@@ -1,5 +1,7 @@
 # Native runtime R2B.3: thread groups, reclamation and races
 
+[HELIOS-STACK-01A](../architecture/HELIOS-STACK-01A.md) · The C bridge can observe a completed handle after the kernel slot has retired. The joiner verifies retirement before unmapping. See the fast-worker publication race and the repeated mutex controls.
+
 [HELIOS-STACK-01](../architecture/HELIOS-STACK-01.md) · Join waits for borrower quiescence before releasing the runtime-owned anonymous stack and TLS mappings. The native default is 2 MiB eagerly mapped per worker. NO_MERGE preserves boundaries without reserving guard pages.
 
 Date: 2026-11-14. Branch `main`; baseline/final Git revision

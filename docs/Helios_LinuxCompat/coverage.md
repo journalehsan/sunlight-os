@@ -44,7 +44,7 @@ Legend: I = IMPLEMENTED, P = PARTIAL, S = STUB, U = UNSUPPORTED, M = MISSING.
 | 52 | getpeername | P | `sys_linux_getsockname` | unix_socket path | unnamed peers return family-only address | | | |
 | 53 | socketpair | P | pipe self-pipe | kernel pipe | AF_UNIX SOCK_STREAM only | | Y | |
 | 288 | accept4 | P | `sys_linux_accept` | unix_socket + socketpair | SOCK_NONBLOCK/SOCK_CLOEXEC honoured | | | |
-| 56 | clone | U | ENOSYS | | out of scope | | | |
+| 56 | clone | P | sys_linux_clone | shared VM borrower | thread flags only | [HELIOS-STACK-01A](../architecture/HELIOS-STACK-01A.md) | Y | |
 | 57 | fork | U | ENOSYS | | out of scope | | | |
 | 58 | vfork | U | ENOSYS | | out of scope | | | |
 | 59 | execve | P | native exec of embedded ELFs | spawn/exec | no PT_INTERP | | | |
@@ -70,10 +70,10 @@ Legend: I = IMPLEMENTED, P = PARTIAL, S = STUB, U = UNSUPPORTED, M = MISSING.
 | 158 | arch_prctl | I | ARCH_SET_FS | FS_BASE | | | Y | |
 | 186 | gettid | I | native getpid | pid | single-threaded | | Y | |
 | 200 | tkill | P | same-pid only | kill | | | | |
-| 202 | futex | U | ENOSYS | | out of scope | | | |
+| 202 | futex | P | sys_linux_futex | scheduler wait and wake | same VM, untimed WAIT and match-all WAIT_BITSET, WAKE | [HELIOS-STACK-01A](../architecture/HELIOS-STACK-01A.md) | Y | |
 | 213 | epoll_create | I | epoll pool | epoll | | | Y | |
 | 217 | getdents64 | I | `sys_linux_getdents64` | VFS read_dir | synthetic ino; `.`/`..` added | runtime | | |
-| 218 | set_tid_address | P | stores pointer | LinuxProcessState | no clear_child_tid | | Y | |
+| 218 | set_tid_address | P | stores pointer | LinuxProcessState | clear and wake at retirement | | Y | |
 | 228 | clock_gettime | I | realtime/monotonic | RTC + monotonic_ns | other clock ids EINVAL | runtime | Y | |
 | 231 | exit_group | I | process exit | | | | Y | |
 | 232 | epoll_wait | P | collect_ready + timeout | epoll | pwait mask ignored | | Y | |

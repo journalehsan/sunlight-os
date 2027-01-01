@@ -1,5 +1,7 @@
 # Helios dynamic ELF diagnostic
 
+[HELIOS-STACK-01A](../architecture/HELIOS-STACK-01A.md) · Pinned glibc uses thread clone fallback, a private mutex and an untimed match-all wait on completion. Dependency reopening and executable-stack policy remain independent.
+
 [HELIOS-STACK-01](../architecture/HELIOS-STACK-01.md) · Alpha now sizes demand-backed ELF stacks after selecting AT_BASE and the application auxiliary vector. GNU startup retains aligned RSP and zero initial RDX. The interpreter still owns runtime TLS and subsequent library opens.
 
 For the current bound spawn path see [GNU PIE](../architecture/GEEKBENCH-01.md)

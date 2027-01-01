@@ -1,6 +1,6 @@
 # Helios Linux compatibility
 
-[HELIOS-STACK-01](../architecture/HELIOS-STACK-01.md) · Alpha Linux main stacks now use the same guarded demand mechanism as native images. The fixed 2 MiB limit is queryable. Runtime worker stacks remain runtime-owned, with glibc join qualification still open.
+[HELIOS-STACK-01](../architecture/HELIOS-STACK-01.md) · Alpha Linux main stacks now use the same guarded demand mechanism as native images. The fixed 2 MiB limit is queryable. See [HELIOS-STACK-01A](../architecture/HELIOS-STACK-01A.md) for runtime-managed worker stacks, glibc join, the guard fallback and the precise futex subset.
 
 [Bound GNU PIE](../architecture/GEEKBENCH-01.md) adds an explicit
 spawn profile alongside the static baseline. [Large inputs](../architecture/GEEKBENCH-01B.md)
@@ -19,8 +19,9 @@ PIE launcher and worker on Linux. It distinguishes SunApp admission, ELF
 personality, interpreter policy and the process ABI from the static and
 authenticated musl paths.
 
-Helios is the bounded in-kernel Linux personality for static x86_64 Linux
-ELF executables. It is a compatibility tier, not a Linux userspace or POSIX
+Helios is the bounded in-kernel Linux personality for x86_64 Linux
+ELF executables. The historical static tier below predates the separately
+qualified GNU PIE and pthread paths. It is a compatibility tier, not a Linux userspace or POSIX
 rewrite of SunlightOS.
 
 ## Static Linux baseline (this phase)

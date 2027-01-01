@@ -1,5 +1,7 @@
 # T2: bounded, fallible thread creation
 
+[HELIOS-STACK-01A](../architecture/HELIOS-STACK-01A.md) · Routed workers reserve again after VFS retention. A later sibling exit leaves an already delivered request eligible only under the exact identity and barrier checks. Capacity and rollback limits are unchanged.
+
 Status: **PARTIAL pending the explicit native race proofs below**. Native and
 Linux thread admission, construction and publication are implemented. The
 allocation/exhaustion, T1 and compatibility gates pass on the final implementation,
