@@ -5,6 +5,15 @@ without UAC prompts and without a capability broker. This complements
 [`FILESYSTEM_SECURITY.md`](./FILESYSTEM_SECURITY.md), which describes the overall
 write policy.
 
+## Startup prerequisites
+
+Use the [installed boot dependency matrix](../architecture/BOOT-STORAGE-01.md)
+when choosing startup dependencies. A registered VFS endpoint can precede
+root construction. Require an inherited namespace and successful admission
+of the intended storage. An enabled After edge can check endpoint presence
+without proving a usable volume. Keep required state unavailable on failure
+and report the dependency through the existing service lifecycle.
+
 ## The model in one sentence
 
 The kernel identifies a process by its **kernel-assigned name** and lets a

@@ -1,5 +1,11 @@
 # Boot fstab and read-only block inventory
 
+[Installed boot contract](../architecture/BOOT-STORAGE-01.md) separates the
+immutable boot policy, Ring 3 root construction and the runtime storagectl
+pass. A failure opening the configuration precedes parsing and device
+resolution. In protected builds init withholds ordinary service launches
+unless the required handoff and fstab child succeed.
+
 This extends the existing mount configuration and storage IPC. It adds no
 filesystem, installer, partition editor, formatting, USB protocol changes or
 replacement VFS. QEMU results do not constitute physical USB validation.

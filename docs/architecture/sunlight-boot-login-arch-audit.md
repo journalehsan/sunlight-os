@@ -1,5 +1,10 @@
 # SUNLIGHT-BOOT-LOGIN-ARCH-AUDIT
 
+[Installed storage admission](BOOT-STORAGE-01.md) traces the later installed
+candidate. The early TTY frame can appear before storage admission. Require
+the root handshake, successful fstab child and a usable account session
+before counting a successful installed boot.
+
 Boot, login, TTY and desktop ownership in SunlightOS
 
 **Source snapshot:** December 25, 2026, HEAD `2347715ad` plus the existing working-tree changes. Line references describe that checkout. This is a source audit of ordinary startup, not a boot trace, installed-image verification or historical reconstruction. No build or guest run was performed.

@@ -1,5 +1,10 @@
 # Kernel and user-space ownership
 
+[Installed boot](BOOT-STORAGE-01.md) maps kernel transport readiness to
+Ring 3 mount publication. Init owns the required-storage admission decision.
+The isolated close fixture runs before user tasks and has no production
+readiness authority.
+
 [VFS authorization](VFS-AUTH-01.md) maps scheduler credentials, descriptor
 tables, retained directory authority, Ring 3 permission checks and request
 settlement. Storage administration requires UID 0 and explicit StorageAdmin.

@@ -1,5 +1,10 @@
 # Runtime storage registration and privileged mounts
 
+[Boot storage readiness](../architecture/BOOT-STORAGE-01.md) distinguishes
+PCI discovery, registration, completed reads and a leased, published volume.
+Inventory can outlive a failed partition probe. Check the exact attachment
+and a successful ordinary operation before claiming filesystem availability.
+
 [Explicit synchronization](../architecture/STORAGE-ERROR-01A.md) follows
 the separate MINIX teardown and lease release barriers. Failed settlement
 retains exclusion even after controller work drains.

@@ -1,5 +1,13 @@
 # Copied VFS file channel
 
+## First request after boot
+
+[Installed boot qualification](../architecture/BOOT-STORAGE-01.md) documents
+the first copied OPEN deadline. The scheduler tick at publication must
+exclude isolated boot work. Run the lifecycle fixture before spawning
+init. Retain the five-second queue budget and the separate ownership rules
+for dispatched mutations and final CLOSE.
+
 ## Mount identity
 
 [Mount lifecycle](../architecture/VFS-MOUNT-ID-01.md) keeps the packed
