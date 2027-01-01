@@ -322,6 +322,9 @@ pub fn account_uid(key: &str) -> Option<u32> {
 /// Returns `true` when the caller is permitted to *reach* the key at all; the
 /// per-key ACL is still consulted afterwards for the read/write decision.
 pub fn namespace_allows(caller: &Caller, key: &str) -> bool {
+    if key.starts_with("private-object:") {
+        return *caller == Caller::Service(KV_SERVICE);
+    }
     match classify(key) {
         Namespace::Account(uid) => {
             caller.is_root()
@@ -341,6 +344,9 @@ pub fn namespace_allows(caller: &Caller, key: &str) -> bool {
 /// Public namespaces are writable only by Root/Service/TLS; accounts only by
 /// their user (or an authorised broker); the vault only by Root/Service/broker.
 pub fn namespace_allows_write(caller: &Caller, key: &str) -> bool {
+    if key.starts_with("private-object:") {
+        return *caller == Caller::Service(KV_SERVICE);
+    }
     match classify(key) {
         Namespace::AccountBroker => is_account_broker(caller),
         Namespace::Public => caller.is_privileged() || caller.is_tls_service(),
@@ -554,5 +560,26 @@ mod tests {
             &Caller::Service(TLS_SERVICE),
             "tls.ca.roots"
         ));
+    }
+}
+
+#[test]
+fn private_objects_require_the_kv_owner() {
+    for caller in [
+        Caller::Unknown,
+        Caller::User(1000),
+        Caller::Root,
+        Caller::Service(TLS_SERVICE),
+        Caller::Service(KV_SERVICE),
+    ] {
+        let authorized = caller == Caller::Service(KV_SERVICE);
+        assert_eq!(
+            namespace_allows(&caller, "private-object:1000:test"),
+            authorized
+        );
+        assert_eq!(
+            namespace_allows_write(&caller, "private-object:1000:test"),
+            authorized
+        );
     }
 }

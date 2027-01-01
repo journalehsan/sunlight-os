@@ -1725,6 +1725,10 @@ pub extern "C" fn _start(_argc: u64, _argv: *const *const u8, _envp: *const *con
         let mut stats_page: Option<*mut u8> = None;
 
         match msg.label {
+            #[cfg(feature = "persistent-state")]
+            sunlight_ipc::PRIVATE_OBJECT => {
+                reply = private_object(&msg).unwrap_or_else(|| IpcMsg::with_label(KV_ERROR));
+            }
             KV_PUT => {
                 let key = unpack_kv_key(&msg);
                 let val = unpack_kv_value(&msg);
@@ -2045,4 +2049,38 @@ fn finish_reply(ep: sunlight_ipc::EndpointId, reply: IpcMsg, msg: &mut IpcMsg) {
 fn panic(_info: &core::panic::PanicInfo) -> ! {
     debug_log("[SUNLIGHT-KV] PANIC\n");
     loop {}
+}
+
+/// Serialize read, create-if-absent and compare/exchange in the existing KV loop.
+/// Never export a key or accept identity in the request payload.
+#[cfg(feature = "persistent-state")]
+fn private_object(msg: &IpcMsg) -> Option<IpcMsg> {
+    if msg.word_count != 4
+        || msg.cap_count != 0
+        || !matches!(unsafe { LOG_BACKEND }, LogBackend::State)
+    {
+        return None;
+    }
+    let (uid, [a, b, c, d]) = sunlight_ipc::private_object_owner(msg.badge)?;
+    let [object, op, expected, new] = msg.words[..4].try_into().ok()?;
+    if !(1..=4).contains(&object) || op > 2 {
+        return None;
+    }
+    let key = alloc::format!("private-object:{uid}:{a:016x}{b:016x}{c:016x}{d:016x}:{object}");
+    let owner = Caller::Service(sunlight_kv::acl::KV_SERVICE);
+    let old = match do_get_caller(&key, &owner) {
+        Ok(value) => Some(u64::from_le_bytes(value.try_into().ok()?)),
+        Err(sunlight_kv::KvError::NotFound) => None,
+        Err(_) => return None,
+    };
+    let change = (op == 1 && old.is_none()) || (op == 2 && old == Some(expected));
+    if change && old != Some(new) {
+        do_put_caller(&key, &new.to_le_bytes(), &owner).ok()?;
+    }
+    let mut reply = IpcMsg::with_label(sunlight_ipc::PRIVATE_RESULT);
+    reply.word_count = 3;
+    reply.words[0] = old.is_some() as u64;
+    reply.words[1] = old.unwrap_or_default();
+    reply.words[2] = change as u64;
+    Some(reply)
 }

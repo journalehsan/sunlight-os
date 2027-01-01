@@ -553,6 +553,18 @@ pub struct CallerCredentials {
     pub service_identity: u64,
 }
 
+/// Register-only private state RPC. Object, operation, expected and new value.
+pub const PRIVATE_OBJECT: u64 = 0x4b0c;
+pub const PRIVATE_RESULT: u64 = 0x4b0d;
+
+/// Only the embedded KV owner may resolve its pending managed caller.
+pub fn private_object_owner(pid: u64) -> Option<(u32, [u64; 4])> {
+    let (uid, reply) = unsafe {
+        raw_syscall(SunlightSyscall::KvGetCallerCredentials, pid, PRIVATE_OBJECT, 0, 0, 0, 0, 0)
+    };
+    Some((u32::try_from(uid).ok()?, reply.words[..4].try_into().ok()?))
+}
+
 /// Resolve the kernel-authenticated credentials of `caller_pid`.
 ///
 /// Restricted to the trusted sunlight-kv daemon: an arbitrary process cannot

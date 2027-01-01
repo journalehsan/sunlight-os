@@ -672,7 +672,7 @@ pub extern "C" fn syscall_dispatch(frame: &mut SyscallFrame, user_rsp: u64) -> u
         let current = sched.current_process_index_on(entry_cpu);
         let index = current.unwrap_or(0);
         let process = &sched.processes[index];
-        let restricted = process.computation.as_ref().is_some_and(|profile| !profile.permits(num));
+        let restricted = process.computation.as_ref().is_some_and(|profile| !profile.permits(process, num, frame.rdi, frame.rsi, frame.rdx));
         let diagnostic_manager = process.trusted_service_manager && !sched.active_manager(process);
         linux_compat = process.is_linux_compat();
         #[cfg(all(debug_assertions, feature = "fastlane_measurement_test"))]
@@ -1114,7 +1114,7 @@ pub extern "C" fn syscall_dispatch(frame: &mut SyscallFrame, user_rsp: u64) -> u
         _ if restricted => (-13i64) as u64,
         _ if denied => u64::MAX,
         n if !linux_compat && n == ::sunlight_ipc::SunlightSyscall::SealComputation as u64 => {
-            crate::process::computation::seal([frame.rdi, frame.rsi, frame.rdx, frame.r10], frame.r8)
+            crate::process::computation::seal([frame.rdi, frame.rsi, frame.rdx, frame.r10], frame.r8, frame.r9)
         }
         1 => ipc_call(frame, entry_cpu),
         2 => ipc_reply(frame),
@@ -6879,6 +6879,20 @@ fn sys_kv_get_caller_credentials(frame: &mut SyscallFrame) -> u64 {
     }) else {
         return u64::MAX;
     };
+    if frame.rsi == ::sunlight_ipc::PRIVATE_OBJECT {
+        let Some(crate::process::computation::Computation::Managed { package, .. }) = target.computation else {
+            return u64::MAX;
+        };
+        if !sched.current_process().ipc_reply_target.is_some_and(|reply| {
+            reply.call.pid == target_pid && crate::ipc::reply_target_is_live(reply, &sched)
+        }) || !target.account_membership.is_some_and(|session| {
+            crate::capability::CAP_BROKER.lock().session_allocation_live(session, crate::timekeeping::global_ticks())
+        }) {
+            return u64::MAX;
+        }
+        [frame.r8, frame.r9, frame.r10, frame.r12] = package;
+        return target.uid as u64;
+    }
     frame.r8 = target.pid as u64;
     // Generation is unique even when a PID or address space is reused.
     frame.r9 = target.address_space.identity().generation;
