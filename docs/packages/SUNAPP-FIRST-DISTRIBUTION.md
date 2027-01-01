@@ -7,6 +7,10 @@ and storage qualification gate has passed.
 
 ## Scope and placement
 
+For a proprietary compatibility audit with unresolved packaging rights,
+see [GEEKBENCH-00](../architecture/GEEKBENCH-00.md). Its manifest design
+documents launch constraints only. No package is approved for publication.
+
 - Distribute every newly ported third-party application as an independent
   SunApp bundle through the official repository. This applies to native,
   Helios, and Chronos applications, including command-line applications.

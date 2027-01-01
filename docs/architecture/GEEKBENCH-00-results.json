@@ -1,0 +1,263 @@
+{
+  "milestone": "GEEKBENCH-00",
+  "date": "2027-01-01",
+  "source": "53105b63e7f5cf9926bd2430869136179d2d0370",
+  "admissions": {
+    "compatibility_audit": "PARTIAL",
+    "arch_bare_metal": "BLOCKED",
+    "arch_matched_vm": "NOT_RUN",
+    "local_sunapp": "BLOCKED",
+    "native_startup": "BLOCKED",
+    "native_help_version": "NOT_RUN",
+    "native_single_core": "NOT_RUN",
+    "native_multi_core": "NOT_RUN",
+    "public_submission": "not attempted",
+    "windows": "Future milestone only"
+  },
+  "gates": [
+    {
+      "gate": "Official acquisition",
+      "status": "PASS",
+      "scope": "Official CDN and local verification"
+    },
+    {
+      "gate": "Version and identity",
+      "status": "PASS",
+      "scope": "Banner and five hashes"
+    },
+    {
+      "gate": "License and packaging review",
+      "status": "PASS",
+      "scope": "Restrictions recorded, no distribution"
+    },
+    {
+      "gate": "ELF inventory",
+      "status": "PASS",
+      "scope": "Three metadata reports"
+    },
+    {
+      "gate": "Runtime graph",
+      "status": "PARTIAL",
+      "scope": "CLI observed, no workload or submission"
+    },
+    {
+      "gate": "Syscall matrix",
+      "status": "PASS",
+      "scope": "All 47 observed diagnostic calls only"
+    },
+    {
+      "gate": "Dynamic linker readiness audit",
+      "status": "PASS",
+      "scope": "Hosted rejection and release policy traced"
+    },
+    {
+      "gate": "CPU and SIMD",
+      "status": "PARTIAL",
+      "scope": "No guest feature or extended-state qualification"
+    },
+    {
+      "gate": "Threading and scheduler",
+      "status": "PARTIAL",
+      "scope": "Diagnostic paths only"
+    },
+    {
+      "gate": "System information",
+      "status": "PARTIAL",
+      "scope": "Linux inputs observed, native parity absent"
+    },
+    {
+      "gate": "Arch command line",
+      "status": "PARTIAL",
+      "scope": "Linux diagnostics PASS, mixed OS identity"
+    },
+    {
+      "gate": "Arch CPU baseline",
+      "status": "BLOCKED",
+      "scope": "No authorized score workflow or verified bare metal"
+    },
+    {
+      "gate": "Matched VM method",
+      "status": "PASS",
+      "scope": "Design only, Arch VM NOT_RUN"
+    },
+    {
+      "gate": "Local bundle design",
+      "status": "PASS",
+      "scope": "Format and launch constraints identified, packaging blocked"
+    },
+    {
+      "gate": "Initial native execution",
+      "status": "BLOCKED",
+      "scope": "Stopped at preflight, guest execution NOT_RUN"
+    },
+    {
+      "gate": "Roadmap",
+      "status": "PASS",
+      "scope": "Dependencies below"
+    },
+    {
+      "gate": "Regression preservation",
+      "status": "PASS",
+      "scope": "34 Linux ABI and 14 ELF tests, no runtime changes"
+    }
+  ],
+  "benchmark": {
+    "version": "6.7.3",
+    "platform": "Linux x86_64",
+    "release_date": null,
+    "official_index": "https://www.geekbench.com/legacy/",
+    "archive": "https://geekbench-cdn.b-cdn.net/Geekbench-6.7.3-Linux.tar.gz",
+    "archive_bytes": 228095555,
+    "archive_sha256": "9b50bfa3e99007f3ebb1fa3e58732204b88834f24af528ab69c363052b5f4b52",
+    "regular_file_bytes": 500138085,
+    "files_sha256": {
+      "geekbench6": "45f90232d35be2b2d45cec5cc5c216614ec0f0b76a19c7932256025c3010a9ac",
+      "geekbench.plar": "f80a728ac542392ec84d97f9e7b926b285fe8cd8c1a89c2de007e765569834c9",
+      "geekbench_avx2": "2ec201c05559383855fead14f05554f1d8f005535ea6f1c1a9f7fd3bd03f2525",
+      "geekbench_x86_64": "769e0a6f9201bbf4dbe6dbb12eb7ff1beaceac0800d8c80025a2e73d5757f97a",
+      "geekbench-workload.plar": "41dfde1c9ea9b682e986608ba0bb7ad9e12ecbe5b957b76b978928b3415cede5"
+    },
+    "license": "https://www.primatelabs.com/legal/eula-v6.html",
+    "authorization": "Linux CLI diagnostics only",
+    "redistribution": false
+  },
+  "diagnostics": {
+    "host": "container-other, Manjaro packages, Ubuntu 24.04 LTS os-release, Linux 7.2.4-1-cachyos",
+    "entry": "geekbench6",
+    "worker_observed_under_strace": "geekbench_avx2",
+    "tracer": "strace 7.4",
+    "pre_exec_ptrace_denial_exit": 1,
+    "commands": [
+      {
+        "option": "--help",
+        "exit": 0,
+        "traced_exit": 0,
+        "traced_processes": 2,
+        "traced_tasks": 3,
+        "syscall_types": 44,
+        "entries": 2757
+      },
+      {
+        "option": "--sysinfo",
+        "exit": 0,
+        "traced_exit": 0,
+        "traced_processes": 2,
+        "traced_tasks": 2,
+        "syscall_types": 33,
+        "entries": 867
+      }
+    ],
+    "syscalls": {
+      "file": "geekbench-00-evidence/syscalls.tsv",
+      "unique": 47,
+      "PARTIAL": 25,
+      "MISSING": 12,
+      "UNVERIFIED": 10
+    },
+    "cpu_workload_observed": false,
+    "reporting_observed": false
+  },
+  "native": {
+    "guest_execution": "NOT_RUN",
+    "last_native_stage": null,
+    "exit": null,
+    "preflight": "No authorized package or eligible running guest. User terminal path excluded. System entry lacks HLNX01.",
+    "hosted_only": "Linux personality, DynamicImage InvalidSegment for all three ELFs",
+    "other_blockers": [
+      "No release GNU interpreter binding",
+      "Worker sizes exceed 4431872-byte executable snapshot",
+      "Process clone, worker PIE exec and wait4 unsupported"
+    ],
+    "historical_vm": "geekbench-00-evidence/excluded-version.json",
+    "corrections": []
+  },
+  "performance": {
+    "blocked_reason": "Diagnostics only. Current edition requires automatic upload. No verified bare-metal Arch or matched VM.",
+    "completed_runs": [],
+    "failed_runs": [],
+    "relative_percent": null,
+    "configuration_template": {
+      "os": null,
+      "kernel": null,
+      "compatibility_runtime": null,
+      "library_hashes": null,
+      "version": "6.7.3",
+      "launcher_sha256": "45f90232d35be2b2d45cec5cc5c216614ec0f0b76a19c7932256025c3010a9ac",
+      "worker_sha256": null,
+      "hardware": {
+        "cpu": null,
+        "microcode": null,
+        "cores": null,
+        "affinity": null,
+        "power": null,
+        "memory_bytes": null
+      },
+      "virtualization": {
+        "identity": null,
+        "qemu": null,
+        "acceleration": null,
+        "model": null,
+        "features": null,
+        "topology": null,
+        "memory_bytes": null,
+        "storage": null,
+        "network": null
+      },
+      "run_fields": {
+        "status": null,
+        "single_core": null,
+        "multi_core": null,
+        "workloads": {},
+        "wall_seconds": null,
+        "cpu_seconds": null,
+        "cpu_percent": null,
+        "peak_rss_bytes": null,
+        "peak_processes": null,
+        "peak_threads": null,
+        "sampling_ms": null,
+        "thermal": null,
+        "background_load": null,
+        "result_url": null
+      },
+      "valid_run_count": 0,
+      "summary_per_score": {
+        "min": null,
+        "median": null,
+        "max": null,
+        "range_percent": null
+      },
+      "limitations": []
+    }
+  },
+  "tests": {
+    "target": "x86_64-unknown-linux-gnu",
+    "linux_abi_passed": 34,
+    "elf_passed": 14,
+    "failed": 0,
+    "native_regressions": "NOT_RUN"
+  },
+  "preserved": {
+    "PASS": [
+      "Installed Desktop boot",
+      "First-request Desktop shutdown",
+      "Warm restart",
+      "Mount identity scalability",
+      "Storage contract"
+    ],
+    "CLOSED": [
+      "Final-close",
+      "Resource accounting 15/15"
+    ],
+    "BLOCKED": [
+      "Storage-error",
+      "Native cancellation",
+      "Authorization",
+      "MINIX-04"
+    ]
+  },
+  "next": "GEEKBENCH-01 — trusted GNU PIE startup",
+  "evidence": {
+    "manifest": "geekbench-00-evidence/SHA256SUMS",
+    "sha256": "97ffb6690925c0522ce7e956db73ed82ee2aeb1b0903362d242af14af41389f8"
+  }
+}

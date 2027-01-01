@@ -2,6 +2,11 @@
 See the [runtime linkage audit](runtime-linkage-audit.md) for how Helios uses
 Linux libc and how native C and C++ reach SunlightOS services.
 
+[GEEKBENCH-00](../architecture/GEEKBENCH-00.md) traces an unchanged GNU
+PIE launcher and worker on Linux. It distinguishes SunApp admission, ELF
+personality, interpreter policy and the process ABI from the static and
+authenticated musl paths.
+
 Helios is the bounded in-kernel Linux personality for static x86_64 Linux
 ELF executables. It is a compatibility tier, not a Linux userspace or POSIX
 rewrite of SunlightOS.
