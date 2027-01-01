@@ -1,0 +1,18 @@
+{
+  "expected": null,
+  "installed": {
+    "version": "0.3.12458-alpha.3",
+    "revision": "39dc922a4b878f4d51f5eb2bbb2ef31d86d49f32",
+    "dirty": true,
+    "profile": "alpha-ssh",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "794cc3d6f04128e3d85824d418f69419560c7b0cd7735c8765b7c45e4855c3b4",
+      "boot/sunlight-resources.bin": "815f07bb25c960b5748cdf9420a67e2b7d9cb53de9d431da11a1e87bd9903172"
+    },
+    "home": "966353ea-2dde-4302-8dd8-046ffbbc8b2c",
+    "id": "b962966ad3b4ac0adcc9bfaed3083d3d5f9bc343078546aff859c65420ab0fab"
+  },
+  "generation": 9,
+  "running": null,
+  "staging_error": "[Errno 2] No such file or directory: '../staging.json'"
+}

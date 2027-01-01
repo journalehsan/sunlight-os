@@ -152,3 +152,12 @@ buffers and adds no daemon. Native runtime memory and timing were not measured.
    Verify integrity and publisher authenticity before delegating the same
    authorized installation request. Keep OS image update and recovery on the
    established base lifecycle.
+
+## Local GNU PIE inspection
+
+Use [this format-1 manifest](../../tools/helios-dynamic-elf/gnu/Manifest.toml)
+for a terminal GNU x86-64 PIE. The runtime type remains helios. The explicit
+abi value gnu-x86_64 selects a header check in place of HLNX01 for this
+profile only. Inspection and local installation do not authenticate later
+library opens or change the repository ABI filter. See the [runtime pin
+and qualification limits](../architecture/GEEKBENCH-01.md).

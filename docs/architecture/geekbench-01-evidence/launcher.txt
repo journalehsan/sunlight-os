@@ -1,0 +1,8 @@
+personality=Linux dynamic=Ok(()) marker=false
+SegmentPlan=56 bytes
+geekbench6 role=GNU size=3484424 cap_ok=true result=Ok(()) count=2 mapped=4997120 span=Some(7094272)
+geekbench6: OK
+geekbench.plar: OK
+geekbench_avx2: OK
+geekbench_x86_64: OK
+geekbench-workload.plar: OK

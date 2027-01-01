@@ -1,0 +1,583 @@
+[DEV-RESOURCES] 815f07bb25c960b5748cdf9420a67e2b7d9cb53de9d431da11a1e87bd9903172
+[SCHED] process_reaped pid=41216 name='mm0-thread' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=41216 frames=0 pts=0 swap=0 ipc_entries_cleared=0
+[SCHED] process_reaped pid=41217 name='mm0-thread' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=41217 frames=0 pts=0 swap=0 ipc_entries_cleared=0
+[SCHED] process_reaped pid=41218 name='mm0-thread' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=41218 frames=0 pts=0 swap=0 ipc_entries_cleared=0
+[SCHED] process_reaped pid=41219 name='mm0-thread' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=41219 frames=0 pts=0 swap=0 ipc_entries_cleared=0
+[SCHED] process_reaped pid=41220 name='mm0-thread' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=41220 frames=0 pts=0 swap=0 ipc_entries_cleared=0
+[SCHED] process_reaped pid=41221 name='mm0-thread' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=41221 frames=0 pts=0 swap=0 ipc_entries_cleared=0
+[SCHED] process_reaped pid=41222 name='mm0-thread' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=41222 frames=0 pts=0 swap=0 ipc_entries_cleared=0
+[SCHED] process_reaped pid=41223 name='mm0-thread' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=41223 frames=0 pts=0 swap=0 ipc_entries_cleared=0
+[SCHED] process_reaped pid=41224 name='mm0-thread' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=41224 frames=0 pts=0 swap=0 ipc_entries_cleared=0
+[SCHED] process_reaped pid=41225 name='mm0-thread' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=41225 frames=0 pts=0 swap=0 ipc_entries_cleared=0
+[SCHED] process_reaped pid=41226 name='mm0-thread' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=41226 frames=0 pts=0 swap=0 ipc_entries_cleared=0
+[SCHED] process_reaped pid=41227 name='mm0-thread' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=41227 frames=0 pts=0 swap=0 ipc_entries_cleared=0
+[SCHED] process_reaped pid=45312 name='mm0-thread' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=45312 frames=0 pts=0 swap=0 ipc_entries_cleared=0
+[SCHED] process_reaped pid=45313 name='mm0-thread' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=45313 frames=0 pts=0 swap=0 ipc_entries_cleared=0
+[SCHED] process_reaped pid=45314 name='mm0-thread' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=45314 frames=0 pts=0 swap=0 ipc_entries_cleared=0
+[SCHED] process_reaped pid=45315 name='mm0-thread' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=45315 frames=0 pts=0 swap=0 ipc_entries_cleared=0
+[SCHED] process_reaped pid=45316 name='mm0-thread' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=45316 frames=0 pts=0 swap=0 ipc_entries_cleared=0
+[SCHED] process_reaped pid=45317 name='mm0-thread' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=45317 frames=0 pts=0 swap=0 ipc_entries_cleared=0
+[SCHED] process_reaped pid=45318 name='mm0-thread' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=45318 frames=0 pts=0 swap=0 ipc_entries_cleared=0
+[SCHED] process_reaped pid=45319 name='mm0-thread' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=45319 frames=0 pts=0 swap=0 ipc_entries_cleared=0
+[SCHED] process_reaped pid=45320 name='mm0-thread' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=45320 frames=0 pts=0 swap=0 ipc_entries_cleared=0
+[SCHED] process_reaped pid=45321 name='mm0-thread' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=45321 frames=0 pts=0 swap=0 ipc_entries_cleared=0
+[SCHED] process_reaped pid=45322 name='mm0-thread' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=45322 frames=0 pts=0 swap=0 ipc_entries_cleared=0
+[SCHED] process_reaped pid=45323 name='mm0-thread' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=45323 frames=0 pts=0 swap=0 ipc_entries_cleared=0
+[SCHED] process_reaped pid=49408 name='mm0-thread' user_frames=0 page_tables=0 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=49408 frames=0 pts=0 swap=0 ipc_entries_cleared=0
+[SCHED] process_reaped pid=40961 name='mm0-owner' user_frames=1 page_tables=4 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=40961 frames=1 pts=4 swap=0 ipc_entries_cleared=0
+[SCHED] process_mark_finished pid=48879 name='kill-test' reason=self-test(SIGKILL-live) code=137 (external)
+[SCHED] process_reaped pid=48879 name='kill-test' user_frames=0 page_tables=1 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=48879 frames=0 pts=1 swap=0 ipc_entries_cleared=0
+[DEV-RESOURCES] ticks=541 fds=9 pending=0 replies=0 deferred=0 sessions=0 receipts=0 grants=0
+[DEV-MEM] ticks=541 used=194420736 private=5939200 shared=0 pt=290816 fs=0 graphics=0 tasks=3 users=3 heap=250680 reusable=16526536 ramfs=0 unknown=0
+[EXEC] Stack: argc=2 envc=0 auxv=2 rsp=0x7fffffffef90
+[EXEC] Loaded ELF entry=0x405a10, stack=0x7fffffffef90
+[SCHED] process_mark_finished pid=5 name='storagectl' reason=exit code=0
+[SCHED] process_reaped pid=5 name='storagectl' user_frames=24 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=5 frames=24 pts=8 swap=0 ipc_entries_cleared=0
+[EXEC] Stack: argc=0 envc=7 auxv=2 rsp=0x7fffffffef10
+[EXEC] Loaded ELF entry=0x400000, stack=0x7fffffffef10
+[EXEC] Stack: argc=0 envc=7 auxv=2 rsp=0x7fffffffef10
+[EXEC] Loaded ELF entry=0x400630, stack=0x7fffffffef10
+[EXEC] Stack: argc=0 envc=7 auxv=2 rsp=0x7fffffffef10
+[EXEC] Loaded ELF entry=0x400400, stack=0x7fffffffef10
+[EXEC] Stack: argc=0 envc=7 auxv=2 rsp=0x7fffffffef10
+[EXEC] Loaded ELF entry=0x4093b0, stack=0x7fffffffef10
+[EXEC] Stack: argc=0 envc=7 auxv=2 rsp=0x7fffffffef10
+[EXEC] Loaded ELF entry=0x400000, stack=0x7fffffffef10
+[SCHED] process_mark_finished pid=10 name='sunlight-swapd' reason=exit code=0
+[SCHED] process_reaped pid=10 name='sunlight-swapd' user_frames=7 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=10 frames=7 pts=8 swap=0 ipc_entries_cleared=0
+[EXEC] Stack: argc=0 envc=7 auxv=2 rsp=0x7fffffffef10
+[EXEC] Loaded ELF entry=0x401750, stack=0x7fffffffef10
+[EXEC] Stack: argc=0 envc=7 auxv=2 rsp=0x7fffffffef10
+[EXEC] Loaded ELF entry=0x40e0a0, stack=0x7fffffffef10
+[EXEC] Stack: argc=0 envc=7 auxv=2 rsp=0x7fffffffef10
+[EXEC] Loaded ELF entry=0x402d30, stack=0x7fffffffef10
+[EXEC] Stack: argc=0 envc=7 auxv=2 rsp=0x7fffffffef10
+[EXEC] Loaded ELF entry=0x400020, stack=0x7fffffffef10
+[EXEC] Stack: argc=0 envc=7 auxv=2 rsp=0x7fffffffef10
+[EXEC] Loaded ELF entry=0x400f50, stack=0x7fffffffef10
+[EXEC] Stack: argc=0 envc=7 auxv=2 rsp=0x7fffffffef10
+[EXEC] Loaded ELF entry=0x4012c0, stack=0x7fffffffef10
+[EXEC] Stack: argc=0 envc=7 auxv=2 rsp=0x7fffffffef10
+[EXEC] Loaded ELF entry=0x400b50, stack=0x7fffffffef10
+[EXEC] Stack: argc=0 envc=7 auxv=2 rsp=0x7fffffffef10
+[EXEC] Loaded ELF entry=0x400450, stack=0x7fffffffef10
+[EXEC] Stack: argc=0 envc=7 auxv=2 rsp=0x7fffffffef10
+[EXEC] Loaded ELF entry=0x401000, stack=0x7fffffffef10
+[EXEC] Stack: argc=0 envc=7 auxv=2 rsp=0x7fffffffef10
+[EXEC] Loaded ELF entry=0x401740, stack=0x7fffffffef10
+[EXEC] Stack: argc=0 envc=7 auxv=2 rsp=0x7fffffffef10
+[EXEC] Loaded ELF entry=0x402690, stack=0x7fffffffef10
+[EXEC] Stack: argc=0 envc=7 auxv=2 rsp=0x7fffffffef10
+[EXEC] Loaded ELF entry=0x41da00, stack=0x7fffffffef10
+[EXEC] Stack: argc=0 envc=7 auxv=2 rsp=0x7fffffffef10
+[EXEC] Loaded ELF entry=0x4042b0, stack=0x7fffffffef10
+[EXEC] Stack: argc=0 envc=7 auxv=2 rsp=0x7fffffffef10
+[EXEC] Loaded ELF entry=0x4030f0, stack=0x7fffffffef10
+[EXEC] Stack: argc=0 envc=7 auxv=2 rsp=0x7fffffffef10
+[EXEC] Loaded ELF entry=0x400470, stack=0x7fffffffef10
+[EXEC] Stack: argc=0 envc=7 auxv=2 rsp=0x7fffffffef10
+[EXEC] Loaded ELF entry=0x4000c0, stack=0x7fffffffef10
+[EXEC] Stack: argc=0 envc=7 auxv=2 rsp=0x7fffffffef10
+[EXEC] Loaded ELF entry=0x4016e0, stack=0x7fffffffef10
+[EXEC] Stack: argc=0 envc=7 auxv=2 rsp=0x7fffffffef10
+[EXEC] Loaded ELF entry=0x407ea0, stack=0x7fffffffef10
+[EXEC] Stack: argc=0 envc=7 auxv=2 rsp=0x7fffffffef10
+[EXEC] Loaded ELF entry=0x40f7d0, stack=0x7fffffffef10
+[EXEC] Stack: argc=0 envc=7 auxv=2 rsp=0x7fffffffef10
+[EXEC] Loaded ELF entry=0x400940, stack=0x7fffffffef10
+[EXEC] Stack: argc=0 envc=7 auxv=2 rsp=0x7fffffffef10
+[EXEC] Loaded ELF entry=0x400000, stack=0x7fffffffef10
+[EXEC] Stack: argc=0 envc=7 auxv=2 rsp=0x7fffffffef10
+[EXEC] Loaded ELF entry=0x400000, stack=0x7fffffffef10
+[EXEC] Stack: argc=0 envc=7 auxv=2 rsp=0x7fffffffef10
+[EXEC] Loaded ELF entry=0x400410, stack=0x7fffffffef10
+[EXEC] Stack: argc=0 envc=7 auxv=2 rsp=0x7fffffffef10
+[EXEC] Loaded ELF entry=0x400090, stack=0x7fffffffef10
+[EXEC] Stack: argc=0 envc=7 auxv=2 rsp=0x7fffffffef10
+[EXEC] Loaded ELF entry=0x400000, stack=0x7fffffffef10
+[EXEC] Stack: argc=0 envc=7 auxv=2 rsp=0x7fffffffef10
+[EXEC] Loaded ELF entry=0x403de0, stack=0x7fffffffef10
+[EXEC] Stack: argc=0 envc=7 auxv=2 rsp=0x7fffffffef10
+[EXEC] Loaded ELF entry=0x40c9a0, stack=0x7fffffffef10
+[EXEC] Stack: argc=0 envc=7 auxv=2 rsp=0x7fffffffef10
+[EXEC] Loaded ELF entry=0x400000, stack=0x7fffffffef10
+[EXEC] Stack: argc=0 envc=7 auxv=2 rsp=0x7fffffffef10
+[EXEC] Loaded ELF entry=0x42cd60, stack=0x7fffffffef10
+[DEV-RESOURCES] ticks=641 fds=108 pending=2 replies=1 deferred=0 sessions=0 receipts=0 grants=0
+[DEV-MEM] ticks=641 used=257077248 private=67280896 shared=8192 pt=1597440 fs=0 graphics=0 tasks=37 users=37 heap=4600080 reusable=12177136 ramfs=0 unknown=0
+[EXEC] Stack: argc=0 envc=7 auxv=2 rsp=0x7fffffffef10
+[EXEC] Loaded ELF entry=0x413d10, stack=0x7fffffffef10
+[EXEC] Stack: argc=0 envc=7 auxv=2 rsp=0x7fffffffef10
+[EXEC] Loaded ELF entry=0x408920, stack=0x7fffffffef10
+[EXEC] Stack: argc=7 envc=7 auxv=2 rsp=0x7fffffffee40
+[EXEC] Loaded ELF entry=0x42ab61, stack=0x7fffffffee40
+[SCHED] process_mark_finished pid=44 name='sshl' reason=exit code=0
+[SCHED] process_reaped pid=44 name='sshl' user_frames=413 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=44 frames=413 pts=10 swap=0 ipc_entries_cleared=0
+[DEV-RESOURCES] ticks=741 fds=114 pending=1 replies=0 deferred=1 sessions=0 receipts=0 grants=0
+[DEV-MEM] ticks=741 used=262086656 private=72220672 shared=8192 pt=1667072 fs=0 graphics=0 tasks=40 users=40 heap=4758256 reusable=12018960 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=841 fds=114 pending=2 replies=0 deferred=2 sessions=0 receipts=0 grants=0
+[DEV-MEM] ticks=841 used=262086656 private=72220672 shared=8192 pt=1667072 fs=0 graphics=0 tasks=40 users=40 heap=4759968 reusable=12017248 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=941 fds=114 pending=1 replies=0 deferred=1 sessions=0 receipts=0 grants=0
+[DEV-MEM] ticks=941 used=262086656 private=72220672 shared=8192 pt=1667072 fs=0 graphics=0 tasks=40 users=40 heap=4760160 reusable=12017056 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=1041 fds=114 pending=1 replies=0 deferred=1 sessions=0 receipts=0 grants=0
+[DEV-MEM] ticks=1041 used=262086656 private=72220672 shared=8192 pt=1667072 fs=0 graphics=0 tasks=40 users=40 heap=4760160 reusable=12017056 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=1141 fds=114 pending=1 replies=0 deferred=1 sessions=0 receipts=0 grants=0
+[DEV-MEM] ticks=1141 used=262086656 private=72220672 shared=8192 pt=1667072 fs=0 graphics=0 tasks=40 users=40 heap=4760160 reusable=12017056 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=1241 fds=114 pending=1 replies=0 deferred=1 sessions=0 receipts=0 grants=0
+[DEV-MEM] ticks=1241 used=262086656 private=72220672 shared=8192 pt=1667072 fs=0 graphics=0 tasks=40 users=40 heap=4760160 reusable=12017056 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=1341 fds=114 pending=1 replies=0 deferred=1 sessions=0 receipts=0 grants=0
+[DEV-MEM] ticks=1341 used=262086656 private=72220672 shared=8192 pt=1667072 fs=0 graphics=0 tasks=40 users=40 heap=4760160 reusable=12017056 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=1441 fds=114 pending=1 replies=0 deferred=1 sessions=0 receipts=0 grants=0
+[DEV-MEM] ticks=1441 used=262086656 private=72220672 shared=8192 pt=1667072 fs=0 graphics=0 tasks=40 users=40 heap=4760160 reusable=12017056 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=1541 fds=114 pending=1 replies=0 deferred=1 sessions=0 receipts=0 grants=0
+[DEV-MEM] ticks=1541 used=262086656 private=72220672 shared=8192 pt=1667072 fs=0 graphics=0 tasks=40 users=40 heap=4760160 reusable=12017056 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=1641 fds=114 pending=1 replies=0 deferred=1 sessions=0 receipts=0 grants=0
+[DEV-MEM] ticks=1641 used=262086656 private=72220672 shared=8192 pt=1667072 fs=0 graphics=0 tasks=40 users=40 heap=4760160 reusable=12017056 ramfs=0 unknown=0
+[EXEC] Stack: argc=7 envc=7 auxv=2 rsp=0x7fffffffee40
+[EXEC] Loaded ELF entry=0x42ab61, stack=0x7fffffffee40
+[DEV-RESOURCES] ticks=1741 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=1741 used=263839744 private=73916416 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4794344 reusable=11982872 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=1841 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=1841 used=263839744 private=73916416 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4794344 reusable=11982872 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=1941 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=1941 used=263839744 private=73916416 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4794344 reusable=11982872 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=2041 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=2041 used=263839744 private=73916416 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4794344 reusable=11982872 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=2141 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=2141 used=263839744 private=73916416 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4794344 reusable=11982872 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=2241 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=2241 used=263839744 private=73916416 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4794344 reusable=11982872 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=2341 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=2341 used=263839744 private=73916416 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4794344 reusable=11982872 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=2441 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=2441 used=263839744 private=73916416 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4794344 reusable=11982872 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=2541 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=2541 used=263839744 private=73916416 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4794344 reusable=11982872 ramfs=0 unknown=0
+[EXEC] Stack: argc=1 envc=17 auxv=2 rsp=0x7fffffffedc0
+[EXEC] Loaded ELF entry=0x400e40, stack=0x7fffffffedc0
+[SCHED] process_mark_finished pid=46 name='cpufeat' reason=exit code=0
+[SCHED] process_reaped pid=46 name='cpufeat' user_frames=7 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=46 frames=7 pts=8 swap=0 ipc_entries_cleared=0
+[DEV-RESOURCES] ticks=2641 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=2641 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4804584 reusable=11972632 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=2741 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=2741 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4804584 reusable=11972632 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=2841 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=2841 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4804584 reusable=11972632 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=2941 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=2941 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4804584 reusable=11972632 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=3041 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=3041 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4804584 reusable=11972632 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=3141 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=3141 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4804584 reusable=11972632 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=3241 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=3241 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4804584 reusable=11972632 ramfs=0 unknown=0
+[EXEC] Stack: argc=3 envc=17 auxv=2 rsp=0x7fffffffed90
+[EXEC] Loaded ELF entry=0x41f970, stack=0x7fffffffed90
+[SCHED] process_mark_finished pid=47 name='sunpkg' reason=exit code=0
+[SCHED] process_reaped pid=47 name='sunpkg' user_frames=164 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=47 frames=164 pts=8 swap=0 ipc_entries_cleared=0
+[DEV-RESOURCES] ticks=3341 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=3341 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4804584 reusable=11972632 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=3442 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=3442 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4804584 reusable=11972632 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=3542 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=3542 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4804584 reusable=11972632 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=3642 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=3642 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4804584 reusable=11972632 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=3742 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=3742 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4804584 reusable=11972632 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=3842 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=3842 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4804584 reusable=11972632 ramfs=0 unknown=0
+[EXEC] Stack: argc=4 envc=17 auxv=2 rsp=0x7fffffffed80
+[EXEC] Loaded ELF entry=0x41f970, stack=0x7fffffffed80
+[DEV-RESOURCES] ticks=3942 fds=120 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=3942 used=264822784 private=74858496 shared=16384 pt=1757184 fs=0 graphics=0 tasks=42 users=42 heap=4848336 reusable=11928880 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=4042 fds=122 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=4042 used=264839168 private=74874880 shared=16384 pt=1757184 fs=0 graphics=0 tasks=42 users=42 heap=4848304 reusable=11928912 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=4142 fds=122 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=4142 used=264839168 private=74874880 shared=16384 pt=1757184 fs=0 graphics=0 tasks=42 users=42 heap=4848304 reusable=11928912 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=4242 fds=122 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=4242 used=264839168 private=74874880 shared=16384 pt=1757184 fs=0 graphics=0 tasks=42 users=42 heap=4848304 reusable=11928912 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=4342 fds=122 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=4342 used=264839168 private=74874880 shared=16384 pt=1757184 fs=0 graphics=0 tasks=42 users=42 heap=4848304 reusable=11928912 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=4442 fds=122 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=4442 used=264839168 private=74874880 shared=16384 pt=1757184 fs=0 graphics=0 tasks=42 users=42 heap=4848304 reusable=11928912 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=4542 fds=121 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=4542 used=264839168 private=74874880 shared=16384 pt=1757184 fs=0 graphics=0 tasks=42 users=42 heap=4848304 reusable=11928912 ramfs=0 unknown=0
+[SCHED] process_mark_finished pid=48 name='sunpkg' reason=exit code=0
+[SCHED] process_reaped pid=48 name='sunpkg' user_frames=232 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=48 frames=232 pts=10 swap=0 ipc_entries_cleared=0
+[DEV-RESOURCES] ticks=4642 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=4642 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4808672 reusable=11968544 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=4742 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=4742 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4808672 reusable=11968544 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=4843 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=4843 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4808672 reusable=11968544 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=4943 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=4943 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4808672 reusable=11968544 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=5043 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=5043 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4808672 reusable=11968544 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=5143 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=5143 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4808672 reusable=11968544 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=5243 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=5243 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4808672 reusable=11968544 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=5343 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=5343 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4808672 reusable=11968544 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=5443 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=5443 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4808672 reusable=11968544 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=5543 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=5543 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4808672 reusable=11968544 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=5643 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=5643 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4808672 reusable=11968544 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=5743 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=5743 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4808672 reusable=11968544 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=5843 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=5843 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4808672 reusable=11968544 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=5943 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=5943 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4808672 reusable=11968544 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=6043 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=6043 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4808672 reusable=11968544 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=6143 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=6143 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4808672 reusable=11968544 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=6243 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=6243 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4808672 reusable=11968544 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=6343 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=6343 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4808672 reusable=11968544 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=6443 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=6443 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4808672 reusable=11968544 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=6543 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=6543 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4808672 reusable=11968544 ramfs=0 unknown=0
+[EXEC] snapshot=856744 loader_capacity=856744 path=/home/user/Applications/GnuStart.sunapp/Program/static
+[EXEC] Stack: argc=1 envc=17 auxv=13 rsp=0x7fffffffece0
+[EXEC] Loaded ELF entry=0x402ec0, stack=0x7fffffffece0
+[SCHED] process_mark_finished pid=49 name='static' reason=exit code=127
+[SCHED] process_reaped pid=49 name='static' user_frames=739 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=49 frames=739 pts=10 swap=0 ipc_entries_cleared=0
+[DEV-RESOURCES] ticks=6643 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=6643 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4812760 reusable=11964456 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=6743 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=6743 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4812760 reusable=11964456 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=6843 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=6843 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4812760 reusable=11964456 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=6943 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=6943 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4812760 reusable=11964456 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=7043 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=7043 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4812760 reusable=11964456 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=7143 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=7143 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4812760 reusable=11964456 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=7243 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=7243 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4812760 reusable=11964456 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=7343 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=7343 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4812760 reusable=11964456 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=7443 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=7443 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4812760 reusable=11964456 ramfs=0 unknown=0
+[EXEC] snapshot=13592 loader_capacity=13592 path=/home/user/Applications/GnuStart.sunapp/Program/entry
+[EXEC] snapshot=263152 loader_capacity=263152 path=/home/user/Applications/GnuStart.sunapp/Program/ld-linux-x86-64.so.2
+[GNU] authenticated interpreter path=/home/user/Applications/GnuStart.sunapp/Program/ld-linux-x86-64.so.2
+[HELIOS-HANDOFF] pid=50 AT_BASE=0x80000000 AT_PHDR=0x20000040 AT_PHNUM=12 AT_ENTRY=0x20001000 interpreter_entry=0x80021860
+[EXEC] Stack: argc=1 envc=17 auxv=14 rsp=0x7fffffffeca0
+[EXEC] Loaded ELF entry=0x80021860, stack=0x7fffffffeca0
+[SCHED] process_mark_finished pid=50 name='entry' reason=exit code=0
+[SCHED] process_reaped pid=50 name='entry' user_frames=583 page_tables=12 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=50 frames=583 pts=12 swap=0 ipc_entries_cleared=0
+[DEV-RESOURCES] ticks=7543 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=7543 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4812760 reusable=11964456 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=7643 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=7643 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4812760 reusable=11964456 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=7743 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=7743 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4812760 reusable=11964456 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=7843 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=7843 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4812760 reusable=11964456 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=7943 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=7943 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4812760 reusable=11964456 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=8043 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=8043 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4812760 reusable=11964456 ramfs=0 unknown=0
+[EXEC] snapshot=15968 loader_capacity=15968 path=/home/user/Applications/GnuStart.sunapp/Program/hello
+[EXEC] snapshot=263152 loader_capacity=263152 path=/home/user/Applications/GnuStart.sunapp/Program/ld-linux-x86-64.so.2
+[GNU] authenticated interpreter path=/home/user/Applications/GnuStart.sunapp/Program/ld-linux-x86-64.so.2
+[HELIOS-HANDOFF] pid=51 AT_BASE=0x80000000 AT_PHDR=0x20000040 AT_PHNUM=15 AT_ENTRY=0x20001060 interpreter_entry=0x80021860
+[EXEC] Stack: argc=1 envc=17 auxv=14 rsp=0x7fffffffeca0
+[EXEC] Loaded ELF entry=0x80021860, stack=0x7fffffffeca0
+[VFS-D2A] committed pid=51 base=0x1000002000 span=2240512 bytes=2215072 offset=0 prot=0x1
+[DEV-RESOURCES] ticks=8143 fds=121 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=8143 used=269111296 private=78553088 shared=16384 pt=1769472 fs=0 graphics=0 tasks=42 users=42 heap=4859816 reusable=11917400 ramfs=0 unknown=0
+[VFS-D2A] committed pid=51 base=0x1000026000 span=1552384 bytes=1552384 offset=147456 prot=0x5
+[VFS-D2A] committed pid=51 base=0x10001a1000 span=483328 bytes=483328 offset=1699840 prot=0x1
+[VFS-D2A] committed pid=51 base=0x1000217000 span=24576 bytes=24576 offset=2179072 prot=0x3
+[SCHED] process_mark_finished pid=51 name='hello' reason=exit code=0
+[SCHED] process_reaped pid=51 name='hello' user_frames=1167 page_tables=15 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=51 frames=1167 pts=15 swap=0 ipc_entries_cleared=0
+[DEV-RESOURCES] ticks=8243 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=8243 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=8343 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=8343 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=8443 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=8443 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=8543 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=8543 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=8643 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=8643 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=8743 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=8743 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=8843 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=8843 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[EXEC] snapshot=2100832 loader_capacity=2100832 path=/home/user/Applications/GnuStart.sunapp/Program/aligned
+[EXEC] snapshot=263152 loader_capacity=263152 path=/home/user/Applications/GnuStart.sunapp/Program/ld-linux-x86-64.so.2
+[GNU] authenticated interpreter path=/home/user/Applications/GnuStart.sunapp/Program/ld-linux-x86-64.so.2
+[HELIOS-HANDOFF] pid=52 AT_BASE=0x80000000 AT_PHDR=0x20000040 AT_PHNUM=13 AT_ENTRY=0x20000630 interpreter_entry=0x80021860
+[EXEC] Stack: argc=1 envc=17 auxv=14 rsp=0x7fffffffeca0
+[EXEC] Loaded ELF entry=0x80021860, stack=0x7fffffffeca0
+[DEV-RESOURCES] ticks=8943 fds=121 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=8943 used=267452416 private=76304384 shared=16384 pt=1773568 fs=0 graphics=0 tasks=42 users=42 heap=4873424 reusable=11903792 ramfs=0 unknown=0
+[VFS-D2A] committed pid=52 base=0x1000002000 span=2240512 bytes=2215072 offset=0 prot=0x1
+[VFS-D2A] committed pid=52 base=0x1000026000 span=1552384 bytes=1552384 offset=147456 prot=0x5
+[VFS-D2A] committed pid=52 base=0x10001a1000 span=483328 bytes=483328 offset=1699840 prot=0x1
+[VFS-D2A] committed pid=52 base=0x1000217000 span=24576 bytes=24576 offset=2179072 prot=0x3
+[SCHED] process_mark_finished pid=52 name='aligned' reason=exit code=0
+[SCHED] process_reaped pid=52 name='aligned' user_frames=1165 page_tables=17 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=52 frames=1165 pts=17 swap=0 ipc_entries_cleared=0
+[DEV-RESOURCES] ticks=9043 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=9043 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=9143 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=9143 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=9243 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=9243 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[EXEC] snapshot=16008 loader_capacity=16008 path=/home/user/Applications/GnuStart.sunapp/Program/shared
+[EXEC] snapshot=263152 loader_capacity=263152 path=/home/user/Applications/GnuStart.sunapp/Program/ld-linux-x86-64.so.2
+[GNU] authenticated interpreter path=/home/user/Applications/GnuStart.sunapp/Program/ld-linux-x86-64.so.2
+[HELIOS-HANDOFF] pid=53 AT_BASE=0x80000000 AT_PHDR=0x20000040 AT_PHNUM=15 AT_ENTRY=0x20001080 interpreter_entry=0x80021860
+[EXEC] Stack: argc=1 envc=17 auxv=14 rsp=0x7fffffffeca0
+[EXEC] Loaded ELF entry=0x80021860, stack=0x7fffffffeca0
+[VFS-D2A] committed pid=53 base=0x1000002000 span=20480 bytes=15144 offset=0 prot=0x1
+[VFS-D2A] committed pid=53 base=0x1000003000 span=4096 bytes=4096 offset=4096 prot=0x5
+[VFS-D2A] committed pid=53 base=0x1000004000 span=4096 bytes=4096 offset=8192 prot=0x1
+[VFS-D2A] committed pid=53 base=0x1000005000 span=8192 bytes=6952 offset=8192 prot=0x3
+[VFS-D2A] committed pid=53 base=0x1000007000 span=2240512 bytes=2215072 offset=0 prot=0x1
+[DEV-RESOURCES] ticks=9343 fds=121 pending=0 replies=0 deferred=0 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=9343 used=268783616 private=78573568 shared=16384 pt=1769472 fs=0 graphics=0 tasks=42 users=42 heap=4872496 reusable=11904720 ramfs=0 unknown=0
+[VFS-D2A] committed pid=53 base=0x100002b000 span=1552384 bytes=1552384 offset=147456 prot=0x5
+[VFS-D2A] committed pid=53 base=0x10001a6000 span=483328 bytes=483328 offset=1699840 prot=0x1
+[VFS-D2A] committed pid=53 base=0x100021c000 span=24576 bytes=24576 offset=2179072 prot=0x3
+[SCHED] process_mark_finished pid=53 name='shared' reason=exit code=0
+[SCHED] process_reaped pid=53 name='shared' user_frames=1173 page_tables=15 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=53 frames=1173 pts=15 swap=0 ipc_entries_cleared=0
+[DEV-RESOURCES] ticks=9443 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=9443 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=9543 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=9543 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[EXEC] snapshot=16072 loader_capacity=16072 path=/home/user/Applications/GnuStart.sunapp/Program/tls
+[EXEC] snapshot=263152 loader_capacity=263152 path=/home/user/Applications/GnuStart.sunapp/Program/ld-linux-x86-64.so.2
+[GNU] authenticated interpreter path=/home/user/Applications/GnuStart.sunapp/Program/ld-linux-x86-64.so.2
+[HELIOS-HANDOFF] pid=54 AT_BASE=0x80000000 AT_PHDR=0x20000040 AT_PHNUM=16 AT_ENTRY=0x20001070 interpreter_entry=0x80021860
+[EXEC] Stack: argc=1 envc=17 auxv=14 rsp=0x7fffffffeca0
+[EXEC] Loaded ELF entry=0x80021860, stack=0x7fffffffeca0
+[DEV-RESOURCES] ticks=9643 fds=121 pending=0 replies=0 deferred=0 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=9643 used=266579968 private=76312576 shared=16384 pt=1765376 fs=0 graphics=0 tasks=42 users=42 heap=4873328 reusable=11903888 ramfs=0 unknown=0
+[VFS-D2A] committed pid=54 base=0x1000002000 span=2240512 bytes=2215072 offset=0 prot=0x1
+[DEV-RESOURCES] ticks=9743 fds=121 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=9743 used=270069760 private=78553088 shared=16384 pt=1769472 fs=0 graphics=0 tasks=42 users=42 heap=4872080 reusable=11905136 ramfs=0 unknown=0
+[VFS-D2A] committed pid=54 base=0x1000026000 span=1552384 bytes=1552384 offset=147456 prot=0x5
+[VFS-D2A] committed pid=54 base=0x10001a1000 span=483328 bytes=483328 offset=1699840 prot=0x1
+[VFS-D2A] committed pid=54 base=0x1000217000 span=24576 bytes=24576 offset=2179072 prot=0x3
+[SCHED] process_mark_finished pid=54 name='tls' reason=exit code=0
+[SCHED] process_reaped pid=54 name='tls' user_frames=1167 page_tables=15 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=54 frames=1167 pts=15 swap=0 ipc_entries_cleared=0
+[DEV-RESOURCES] ticks=9843 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=9843 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=9943 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=9943 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[EXEC] snapshot=16000 loader_capacity=16000 path=/home/user/Applications/GnuStart.sunapp/Program/bss
+[EXEC] snapshot=263152 loader_capacity=263152 path=/home/user/Applications/GnuStart.sunapp/Program/ld-linux-x86-64.so.2
+[GNU] authenticated interpreter path=/home/user/Applications/GnuStart.sunapp/Program/ld-linux-x86-64.so.2
+[HELIOS-HANDOFF] pid=55 AT_BASE=0x80000000 AT_PHDR=0x20000040 AT_PHNUM=15 AT_ENTRY=0x20001090 interpreter_entry=0x80021860
+[EXEC] Stack: argc=1 envc=17 auxv=14 rsp=0x7fffffffeca0
+[EXEC] Loaded ELF entry=0x80021860, stack=0x7fffffffeca0
+[DEV-RESOURCES] ticks=10043 fds=121 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=10043 used=275841024 private=84701184 shared=16384 pt=1781760 fs=0 graphics=0 tasks=42 users=42 heap=4873424 reusable=11903792 ramfs=0 unknown=0
+[VFS-D2A] committed pid=55 base=0x1000002000 span=2240512 bytes=2215072 offset=0 prot=0x1
+[VFS-D2A] committed pid=55 base=0x1000026000 span=1552384 bytes=1552384 offset=147456 prot=0x5
+[VFS-D2A] committed pid=55 base=0x10001a1000 span=483328 bytes=483328 offset=1699840 prot=0x1
+[VFS-D2A] committed pid=55 base=0x1000217000 span=24576 bytes=24576 offset=2179072 prot=0x3
+[DEV-RESOURCES] ticks=10143 fds=120 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=10143 used=276942848 private=86949888 shared=16384 pt=1785856 fs=0 graphics=0 tasks=42 users=42 heap=4865288 reusable=11911928 ramfs=0 unknown=0
+[SCHED] process_mark_finished pid=55 name='bss' reason=exit code=0
+[SCHED] process_reaped pid=55 name='bss' user_frames=3215 page_tables=19 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=55 frames=3215 pts=19 swap=0 ipc_entries_cleared=0
+[DEV-RESOURCES] ticks=10243 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=10243 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=10343 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=10343 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=10443 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=10443 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=10543 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=10543 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=10643 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=10643 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=10743 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=10743 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=10843 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=10843 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=10943 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=10943 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=11043 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=11043 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=11143 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=11143 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=11243 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=11243 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=11343 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=11343 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=11443 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=11443 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=11543 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=11543 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=11643 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=11643 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=11743 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=11743 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=11843 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=11843 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=11943 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=11943 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=12043 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=12043 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=12143 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=12143 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=12243 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=12243 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=12343 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=12343 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=12443 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=12443 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=12543 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=12543 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[EXEC] snapshot=16120 loader_capacity=16120 path=/home/user/Applications/GnuStart.sunapp/Program/args
+[EXEC] snapshot=263152 loader_capacity=263152 path=/home/user/Applications/GnuStart.sunapp/Program/ld-linux-x86-64.so.2
+[GNU] authenticated interpreter path=/home/user/Applications/GnuStart.sunapp/Program/ld-linux-x86-64.so.2
+[HELIOS-HANDOFF] pid=56 AT_BASE=0x80000000 AT_PHDR=0x20000040 AT_PHNUM=15 AT_ENTRY=0x20001190 interpreter_entry=0x80021860
+[EXEC] Stack: argc=2 envc=18 auxv=14 rsp=0x7fffffffec80
+[EXEC] Loaded ELF entry=0x80021860, stack=0x7fffffffec80
+[VFS-D2A] committed pid=56 base=0x1000002000 span=2240512 bytes=2215072 offset=0 prot=0x1
+[DEV-RESOURCES] ticks=12643 fds=121 pending=1 replies=0 deferred=1 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=12643 used=269131776 private=78553088 shared=16384 pt=1769472 fs=0 graphics=0 tasks=42 users=42 heap=4872120 reusable=11905096 ramfs=0 unknown=0
+[VFS-D2A] committed pid=56 base=0x1000026000 span=1552384 bytes=1552384 offset=147456 prot=0x5
+[VFS-D2A] committed pid=56 base=0x10001a1000 span=483328 bytes=483328 offset=1699840 prot=0x1
+[VFS-D2A] committed pid=56 base=0x1000217000 span=24576 bytes=24576 offset=2179072 prot=0x3
+[SCHED] process_mark_finished pid=56 name='args' reason=exit code=0
+[SCHED] process_reaped pid=56 name='args' user_frames=1167 page_tables=15 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=56 frames=1167 pts=15 swap=0 ipc_entries_cleared=0
+[DEV-RESOURCES] ticks=12743 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=12743 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=12843 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=12843 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=12943 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=12943 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=13043 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=13043 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=13143 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=13143 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=13243 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=13243 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=13343 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=13343 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=13443 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=13443 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=13543 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=13543 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=13643 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=13643 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=13743 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=13743 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=13843 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=13843 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=13943 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=13943 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[EXEC] Stack: argc=3 envc=18 auxv=2 rsp=0x7fffffffed90
+[EXEC] Loaded ELF entry=0x41f970, stack=0x7fffffffed90
+[SCHED] process_mark_finished pid=57 name='sunpkg' reason=exit code=0
+[SCHED] process_reaped pid=57 name='sunpkg' user_frames=229 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=57 frames=229 pts=10 swap=0 ipc_entries_cleared=0
+[DEV-RESOURCES] ticks=14043 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=14043 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=14143 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=14143 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=14243 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=14243 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=14343 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=14343 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=14443 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=14443 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=14543 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=14543 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=14643 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=14643 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=14743 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=14743 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=14843 fds=117 pending=2 replies=0 deferred=2 sessions=1 receipts=0 grants=0
+[DEV-MEM] ticks=14843 used=263847936 private=73924608 shared=16384 pt=1716224 fs=0 graphics=0 tasks=41 users=41 heap=4829112 reusable=11948104 ramfs=0 unknown=0
+[SCHED] process_mark_finished pid=45 name='sshl' reason=exit code=0
+[SCHED] process_reaped pid=45 name='sshl' user_frames=415 page_tables=10 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=45 frames=415 pts=10 swap=0 ipc_entries_cleared=0
+[DEV-RESOURCES] ticks=14943 fds=114 pending=1 replies=0 deferred=1 sessions=0 receipts=0 grants=0
+[DEV-MEM] ticks=14943 used=262086656 private=72220672 shared=8192 pt=1667072 fs=0 graphics=0 tasks=40 users=40 heap=4794928 reusable=11982288 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=15043 fds=114 pending=1 replies=0 deferred=1 sessions=0 receipts=0 grants=0
+[DEV-MEM] ticks=15043 used=262086656 private=72220672 shared=8192 pt=1667072 fs=0 graphics=0 tasks=40 users=40 heap=4794928 reusable=11982288 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=15143 fds=114 pending=1 replies=0 deferred=1 sessions=0 receipts=0 grants=0
+[DEV-MEM] ticks=15143 used=262086656 private=72220672 shared=8192 pt=1667072 fs=0 graphics=0 tasks=40 users=40 heap=4794928 reusable=11982288 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=15243 fds=114 pending=1 replies=0 deferred=1 sessions=0 receipts=0 grants=0
+[DEV-MEM] ticks=15243 used=262086656 private=72220672 shared=8192 pt=1667072 fs=0 graphics=0 tasks=40 users=40 heap=4794928 reusable=11982288 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=15343 fds=114 pending=1 replies=0 deferred=1 sessions=0 receipts=0 grants=0
+[DEV-MEM] ticks=15343 used=262086656 private=72220672 shared=8192 pt=1667072 fs=0 graphics=0 tasks=40 users=40 heap=4794928 reusable=11982288 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=15443 fds=114 pending=1 replies=0 deferred=1 sessions=0 receipts=0 grants=0
+[DEV-MEM] ticks=15443 used=262086656 private=72220672 shared=8192 pt=1667072 fs=0 graphics=0 tasks=40 users=40 heap=4794928 reusable=11982288 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=15543 fds=114 pending=1 replies=0 deferred=1 sessions=0 receipts=0 grants=0
+[DEV-MEM] ticks=15543 used=262086656 private=72220672 shared=8192 pt=1667072 fs=0 graphics=0 tasks=40 users=40 heap=4794928 reusable=11982288 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=15643 fds=114 pending=1 replies=0 deferred=1 sessions=0 receipts=0 grants=0
+[DEV-MEM] ticks=15643 used=262086656 private=72220672 shared=8192 pt=1667072 fs=0 graphics=0 tasks=40 users=40 heap=4794928 reusable=11982288 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=15743 fds=114 pending=1 replies=0 deferred=1 sessions=0 receipts=0 grants=0
+[DEV-MEM] ticks=15743 used=262086656 private=72220672 shared=8192 pt=1667072 fs=0 graphics=0 tasks=40 users=40 heap=4794928 reusable=11982288 ramfs=0 unknown=0
+[DEV-RESOURCES] ticks=15843 fds=114 pending=1 replies=0 deferred=1 sessions=0 receipts=0 grants=0
+[DEV-MEM] ticks=15843 used=262086656 private=72220672 shared=8192 pt=1667072 fs=0 graphics=0 tasks=40 users=40 heap=4794928 reusable=11982288 ramfs=0 unknown=0
+[VFS-SHUTDOWN] before descriptions=0 refs=0
+[VFS-SHUTDOWN] before parent=2 status=Active committed=Some(2) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] before parent=1 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] synchronized lease=1
+[VFS-SHUTDOWN] released lease=1
+[VFS-SHUTDOWN] synchronized lease=2
+[VFS-SHUTDOWN] released lease=2
+[VFS-SHUTDOWN] service settlement complete
+[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-S5 parent=2 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] pre-S5 parent=1 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before ACPI S5

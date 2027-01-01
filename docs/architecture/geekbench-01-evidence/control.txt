@@ -1,0 +1,28 @@
+Script started on 2027-01-01 17:15:04+03:30 [COMMAND="./tools/vm/dev.sh ssh" TERM="xterm-256color" TTY="/dev/pts/4" COLUMNS="80" LINES="24"]
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+Welcome to SunlightOS
+Type commands at the prompt below.
+
+user@sunlight:~$ sunpkg inspect /Applications/Btop.sunapp
+Name: "btop"
+ID: org.sunlight.helios.btop
+Version: "1.4.5"
+Architecture: x86_64
+Runtime: helios
+Kind: "terminal"
+Entry: "Program/btop"
+Scope: source
+Bundle: "/Applications/Btop.sunapp"
+
+user@sunlight:~$ /Applications/Btop.sunapp/Program/btop --version
+btop version: 1.4.5
+Compiled with: c++ (15.2.0)
+Configured with: make STATIC=true GPU_SUPPORT=false RSMI_STATIC=
+
+user@sunlight:~$ exit
+exit
+Connection to 127.0.0.1 closed.
+
+Script done on 2027-01-01 17:15:19+03:30 [COMMAND_EXIT_CODE="0"]

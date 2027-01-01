@@ -1,0 +1,231 @@
+{
+  "milestone": "GEEKBENCH-01",
+  "date": "2027-01-01",
+  "verdict": "PARTIAL",
+  "baseline": "73b88c62a",
+  "candidate": "f4eac3d4b5cc18da336cdc999731d6f3055a6ff8",
+  "vm": {
+    "machine": {
+      "memory": 4096,
+      "cpu": 2,
+      "firmware": "uefi",
+      "gpu": "virtio",
+      "network": "user",
+      "resolution": "1280x800",
+      "size": 16,
+      "profile": "alpha",
+      "accel": "tcg",
+      "uuid": "027e2ea7-2a55-44ae-a3a2-34141f9a19cc",
+      "ssh_port": 22953
+    },
+    "installation": "8e5d2848-c29e-48b4-85e2-861406ec1b15",
+    "generation": 11,
+    "build": {
+      "version": "0.3.12458-alpha.3",
+      "revision": "f4eac3d4b5cc18da336cdc999731d6f3055a6ff8",
+      "dirty": false,
+      "profile": "alpha-ssh",
+      "sha256": {
+        "boot/sunlight-kernel.elf": "302b61d06643a938b0cbd620f70afe90d4ca7198de97c502a8d018c6ddd0e465",
+        "boot/sunlight-resources.bin": "815f07bb25c960b5748cdf9420a67e2b7d9cb53de9d431da11a1e87bd9903172"
+      },
+      "home": "966353ea-2dde-4302-8dd8-046ffbbc8b2c",
+      "id": "4c3801fc2d5a7d8fae801d90a716c1357e0cbbd51f621abbbcf181297a85f36d"
+    },
+    "verified": true,
+    "final_state": "stopped"
+  },
+  "gates": {
+    "audit": "PASS",
+    "standard_linux_elf": "PARTIAL",
+    "preserve_existing_authorization": "PASS",
+    "gnu_pie_spawn": "PASS",
+    "alignment_2MiB": "PASS",
+    "gnu_interpreter_binding_and_startup": "PASS",
+    "initial_state_tested_profile": "PASS",
+    "large_acquisition": "BLOCKED",
+    "bounded_memory": "PARTIAL",
+    "fixture_provenance": "PASS",
+    "arch_baseline": "PARTIAL",
+    "verified_arch": "NOT_RUN",
+    "mixed_linux": "PASS",
+    "native_fixture_execution": "PASS",
+    "native_app_entry": "PASS",
+    "output_and_exit": "PASS",
+    "repeated_settlement": "PARTIAL",
+    "native_regressions": "PARTIAL",
+    "user_sunapp_runtime": "PARTIAL"
+  },
+  "hosted": {
+    "linux_abi": 34,
+    "elf": 18,
+    "sunexec": 16,
+    "sunpkg": 17,
+    "vfs_server": 123,
+    "fd": 25,
+    "registration": 166,
+    "resolver": 8,
+    "ignored": 6,
+    "failed": 0
+  },
+  "host": {
+    "tests": 11,
+    "peak_rss_KiB": 1916,
+    "matched": false
+  },
+  "native": {
+    "generation10": {
+      "static_exit": 127,
+      "dynamic_successes": 7
+    },
+    "generation11": {
+      "fixture": {
+        "static": {
+          "status": "PASS",
+          "first_pid": 46,
+          "launched": 1,
+          "repeat": 0,
+          "reaped": 1,
+          "exit_status": 0,
+          "user_frames_per_reap": 739,
+          "page_tables_per_reap": 10
+        },
+        "entry": {
+          "status": "PASS",
+          "first_pid": 48,
+          "launched": 1,
+          "repeat": 0,
+          "reaped": 1,
+          "exit_status": 0,
+          "user_frames_per_reap": 583,
+          "page_tables_per_reap": 12
+        },
+        "hello": {
+          "status": "PASS",
+          "first_pid": 49,
+          "launched": 21,
+          "repeat": 20,
+          "reaped": 21,
+          "exit_status": 0,
+          "user_frames_per_reap": 1167,
+          "page_tables_per_reap": 15
+        },
+        "aligned": {
+          "status": "PASS",
+          "first_pid": 50,
+          "launched": 21,
+          "repeat": 20,
+          "reaped": 21,
+          "exit_status": 0,
+          "user_frames_per_reap": 1165,
+          "page_tables_per_reap": 17
+        },
+        "shared": {
+          "status": "PASS",
+          "first_pid": 51,
+          "launched": 11,
+          "repeat": 10,
+          "reaped": 11,
+          "exit_status": 0,
+          "user_frames_per_reap": 1173,
+          "page_tables_per_reap": 15
+        },
+        "tls": {
+          "status": "PASS",
+          "first_pid": 52,
+          "launched": 11,
+          "repeat": 10,
+          "reaped": 11,
+          "exit_status": 0,
+          "user_frames_per_reap": 1167,
+          "page_tables_per_reap": 15
+        },
+        "args": {
+          "status": "PASS",
+          "first_pid": 54,
+          "launched": 1,
+          "repeat": 0,
+          "reaped": 1,
+          "exit_status": 0,
+          "user_frames_per_reap": 1167,
+          "page_tables_per_reap": 15
+        },
+        "bss": {
+          "status": "PASS",
+          "first_pid": 53,
+          "launched": 1,
+          "repeat": 0,
+          "reaped": 1,
+          "exit_status": 0,
+          "user_frames_per_reap": 3215,
+          "page_tables_per_reap": 19
+        },
+        "below": {
+          "status": "PASS",
+          "first_pid": 56,
+          "launched": 6,
+          "repeat": 5,
+          "reaped": 6,
+          "exit_status": 0,
+          "user_frames_per_reap": 2241,
+          "page_tables_per_reap": 17
+        }
+      },
+      "stdout_matches": 74,
+      "repeat_successes": 65,
+      "above": {
+        "file_bytes": 4447864,
+        "stage": "OPEN_EXECUTABLE",
+        "errno": 12,
+        "published": false
+      },
+      "worker_scale": "NOT_RUN",
+      "authenticated_interpreters": 73,
+      "mixed_batch_seconds": 117.051475,
+      "size_batch_seconds": 11.341968
+    }
+  },
+  "memory": {
+    "snapshot_limit": 4431872,
+    "window_bytes": 16777216,
+    "modeled_peak_temporary_payload_bound": 8863744,
+    "peak_sampled_used": 278802432,
+    "peak_sampled_heap": 9307608,
+    "peak_app_rss": null,
+    "per_launch_vfs_references": null,
+    "pre_shutdown_references": 0,
+    "post_size_heap_delta": 4088
+  },
+  "geekbench": {
+    "files_verified": 5,
+    "deepest": "hosted launcher ELF plan including PHDR and RELRO",
+    "diagnostic_readiness": "BLOCKED",
+    "native_startup": "BLOCKED",
+    "native_help": "BLOCKED",
+    "native_sysinfo": "BLOCKED",
+    "native_attempts": 0,
+    "cpu_benchmark": "NOT_RUN",
+    "public_submission": false
+  },
+  "preserved": {
+    "installed_desktop": "PASS",
+    "first_shutdown": "PASS",
+    "warm_restart": "PASS",
+    "mount_identity": "PASS",
+    "storage_contract": "PASS",
+    "final_close": "CLOSED",
+    "resource_accounting": "CLOSED 15/15",
+    "storage_error": "BLOCKED",
+    "native_cancellation": "BLOCKED",
+    "authorization": "BLOCKED",
+    "minix04": "BLOCKED"
+  },
+  "next": [
+    "GEEKBENCH-01A",
+    "LINUX-PROCESS-01",
+    "HELIOS-SIMD-01",
+    "LINUX-SYSINFO-01",
+    "GEEKBENCH-02"
+  ],
+  "checksums": "geekbench-01-evidence/SHA256SUMS"
+}

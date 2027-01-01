@@ -1,0 +1,17 @@
+GnuStart.sunapp/Manifest.toml: OK
+GnuStart.sunapp/Program/ALIGNED: OK
+GnuStart.sunapp/Program/ARGS: OK
+GnuStart.sunapp/Program/BSS: OK
+GnuStart.sunapp/Program/ENTRY: OK
+GnuStart.sunapp/Program/HELLO: OK
+GnuStart.sunapp/Program/ld-linux-x86-64.so.2: OK
+GnuStart.sunapp/Program/libanswer.so: OK
+GnuStart.sunapp/Program/libc.so.6: OK
+GnuStart.sunapp/Program/SHARED: OK
+GnuStart.sunapp/Program/STATIC: OK
+GnuStart.sunapp/Program/TLS: OK
+GnuSize.sunapp/Manifest.toml: OK
+GnuSize.sunapp/Program/ABOVE: OK
+GnuSize.sunapp/Program/BELOW: OK
+GnuSize.sunapp/Program/ld-linux-x86-64.so.2: OK
+GnuSize.sunapp/Program/libc.so.6: OK

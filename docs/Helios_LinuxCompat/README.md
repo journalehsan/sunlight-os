@@ -180,3 +180,9 @@ tools/test.sh helios-proven-tier1
 tools/test.sh helios-note-regression
 tools/test.sh helios-static-runtime
 ```
+
+[GEEKBENCH-01](../architecture/GEEKBENCH-01.md) records installed guest
+execution of ordinary GNU/Linux fixtures through authenticated spawn.
+It covers a pinned glibc interpreter, dynamic TLS, private DSOs, aligned PIE
+and static RELRO. Linux execve of dynamic images, process clone and wait4
+remain outside that result.

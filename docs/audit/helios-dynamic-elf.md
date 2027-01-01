@@ -94,3 +94,13 @@ Observed on both two-vCPU TCG and KVM: PIE reached spawn and returned
 spawn, printed the expected line, exited zero and returned `Ok(0)` from
 waitpid. The scheduler logged 517 user frames and eight page-table frames
 reclaimed for the child on each replay.
+
+## Later release path
+
+This historical diagnostic predates authenticated musl and GNU spawn.
+[GEEKBENCH-01](../architecture/GEEKBENCH-01.md) documents the release
+mapping windows, exact sibling binding and native results. Dynamic images
+retain page congruence and require a bias aligned to every PT_LOAD through
+2 MiB. Mapping still uses 4 KiB pages. The static Linux loader also allows
+validated GNU RELRO to become read-only. Native ELF stays on its existing
+mapping path.

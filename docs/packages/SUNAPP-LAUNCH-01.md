@@ -68,3 +68,12 @@ catalog service and native State Storage integration.
 | Dynamic Start Menu catalog refresh | **BLOCKED** | No authenticated catalog service endpoint is wired into Vortex |
 | Persistent per-user Dock pins and ordering | **BLOCKED** | Existing shell still owns a fixed default pin array; State Storage preference integration is pending |
 | Native screenshots and performance measurements | **NOT_RUN** | Protected DevVM was not modified for this slice |
+
+## GNU startup profile
+
+[GEEKBENCH-01](../architecture/GEEKBENCH-01.md) adds an explicit terminal
+Helios profile for unmarked GNU PIE headers. SunExec retains its system
+bundle, owner, mode and executable checks. The kernel checks the acquired
+image and exact interpreter independently. A user-installed executable can
+run through the shell's ordinary executable path. User bundles still cannot
+use the system-only Terminal console activation contract.
