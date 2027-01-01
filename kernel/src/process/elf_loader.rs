@@ -234,6 +234,8 @@ impl BoundInterpreter {
         pmm: &mut PhysicalMemoryManager,
         hhdm: VirtAddr,
     ) -> Result<Handoff, ElfError> {
+        use crate::arch::x86_64::interrupts::now_ns;
+        let started = now_ns();
         let app = if self.gnu {
             sunlight_elf::gnu::application(bytes)?
         } else {
@@ -258,10 +260,16 @@ impl BoundInterpreter {
         ld.program_headers(&ld_plans)?;
         let app_relro = app.relro(&app_plans, PIE_BASE)?;
         let ld_relro = ld.relro(&ld_plans, INTERP_BASE)?;
+        let planned = now_ns();
         map_image_with_relro(&app_plans, bytes, process, pmm, hhdm, app_relro)
             .ok_or(ElfError::InvalidSegment)?;
         map_image_with_relro(&ld_plans, &self.bytes, process, pmm, hhdm, ld_relro)
             .ok_or(ElfError::InvalidSegment)?;
+        crate::serial_println!(
+            "[EXEC] pid={} plan_ns={} map_ns={} free_pages={} heap={}",
+            process.pid, planned.saturating_sub(started), now_ns().saturating_sub(planned),
+            pmm.free_page_count(), crate::memory::heap::heap_stats().allocated
+        );
         Ok(Handoff {
             header: app.header,
             phdr,

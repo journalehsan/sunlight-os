@@ -77,6 +77,8 @@ pub(crate) struct Source {
     pub(crate) path: String,
     pub(crate) authority: (AdmissionIdentity, Receipt),
     pub(crate) application: Option<(String, Input)>,
+    #[cfg(not(test))]
+    started_ns: u64,
     token: u64,
     bytes: Input,
     size: usize,
@@ -91,6 +93,8 @@ impl Source {
             path,
             authority,
             application: None,
+            #[cfg(not(test))]
+            started_ns: crate::arch::x86_64::interrupts::now_ns(),
             token: 0,
             bytes: Input::default(),
             size: 0,
@@ -102,6 +106,10 @@ impl Source {
 
     pub(crate) fn select_interpreter(&mut self, path: String, application: Input) {
         self.application = Some((core::mem::replace(&mut self.path, path), application));
+        #[cfg(not(test))]
+        {
+            self.started_ns = crate::arch::x86_64::interrupts::now_ns();
+        }
         self.token = 0;
         self.size = 0;
     }
@@ -195,6 +203,14 @@ impl Source {
             }
             self.bytes.extend_from_slice(&reply.payload);
         }
+        #[cfg(not(test))]
+        crate::serial_println!(
+            "[EXEC] acquired={} elapsed_ns={} heap={} path={}",
+            self.size,
+            crate::arch::x86_64::interrupts::now_ns().saturating_sub(self.started_ns),
+            crate::memory::heap::heap_stats().allocated,
+            self.path
+        );
         Ok(Some(core::mem::take(&mut self.bytes)))
     }
 }
