@@ -351,10 +351,27 @@ impl PhysicalMemoryManager {
         owner_pid: u32,
         class: PhysicalMemoryClass,
     ) -> Option<PhysAddr> {
-        if count == 0 {
+        // Preserve the historical search range for existing device callers.
+        self.alloc_run(count, owner_pid, class, unsafe { TOTAL_FRAMES })
+    }
+
+    /// CPU-only direct-map storage may use any tracked usable frame. A count
+    /// of managed pages is not an address limit on discontiguous memory maps.
+    #[cfg(any(test, feature = "vfs_c2e_candidate"))]
+    pub(crate) fn alloc_staging_frames(&mut self, count: usize) -> Option<PhysAddr> {
+        self.alloc_run(count, PMM_OWNER_KERNEL, PhysicalMemoryClass::OtherAccounted, MAX_FRAMES)
+    }
+
+    fn alloc_run(
+        &mut self,
+        count: usize,
+        owner_pid: u32,
+        class: PhysicalMemoryClass,
+        total: usize,
+    ) -> Option<PhysAddr> {
+        if count == 0 || count > self.free_page_count() {
             return None;
         }
-        let total = unsafe { TOTAL_FRAMES };
         let mut start = 0;
         'search: while start < total {
             let end = start + count;
@@ -712,19 +729,20 @@ mod backing_tests {
         let _guard = accounting::TEST_COUNTERS.lock().unwrap();
         let mut pmm = PhysicalMemoryManager::new();
         let entry = Entry {
-            base: 0,
+            base: (32 * FRAME_SIZE) as u64,
             length: (8 * FRAME_SIZE) as u64,
             type_: limine::memmap::MEMMAP_USABLE,
         };
         unsafe {
             pmm.init(&[&entry], KernelReservedSpan { phys_start: 0, phys_end: 0, frame_count: 0 });
         }
-        let prefix = pmm.alloc_frames(3).unwrap();
+        let prefix = pmm.alloc_staging_frames(3).unwrap();
+        assert_eq!(prefix.as_u64(), (32 * FRAME_SIZE) as u64);
         pmm.free_frame(prefix);
         pmm.free_frame(prefix + FRAME_SIZE as u64);
-        assert!(pmm.alloc_frames(6).is_none());
+        assert!(pmm.alloc_staging_frames(6).is_none());
         assert_eq!(pmm.free_page_count(), 7);
-        let run = pmm.alloc_frames(5).unwrap();
+        let run = pmm.alloc_staging_frames(5).unwrap();
         assert_eq!(run, prefix + (3 * FRAME_SIZE) as u64);
         for index in 2..8 {
             pmm.free_frame(prefix + (index * FRAME_SIZE) as u64);

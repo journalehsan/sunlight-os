@@ -33,7 +33,7 @@ impl Input {
         if pmm.free_page_count() < 2 * pages + 1024 {
             return Err(Error::Capacity);
         }
-        let phys = pmm.alloc_frames(pages).ok_or(Error::Capacity)?;
+        let phys = pmm.alloc_staging_frames(pages).ok_or(Error::Capacity)?;
         self.run = Some(Run {
             phys,
             base: (offset + phys.as_u64()) as usize,
