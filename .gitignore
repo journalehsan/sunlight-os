@@ -32,3 +32,5 @@ kernel/src/ipc/mod.rs.backup
 
 /.sunterm-02-vm/
 /.vfs-lifecycle-01.*/
+
+/vm-prism-core-02/
