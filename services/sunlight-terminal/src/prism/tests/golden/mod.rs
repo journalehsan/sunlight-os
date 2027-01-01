@@ -22,3 +22,9 @@ fn files() -> impl Iterator<Item = Object> {
 fn names(rows: Vec<Object>) -> Vec<String> {
     rows.iter().map(ToString::to_string).collect()
 }
+mod pipeline_foreach_forms;
+mod pipeline_format_cmdlets;
+mod pipeline_redirect;
+mod pipeline_select_expand;
+mod pipeline_where_block;
+mod script_block_parse;

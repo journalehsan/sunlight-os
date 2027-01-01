@@ -14,3 +14,19 @@ fn status() {
         )
     }
 }
+
+#[test]
+fn redirect_status() {
+    for code in [42, 7] {
+        assert_eq!(
+            Fixture::new().session(
+                &[
+                    "child; echo x > f; $?; $LASTEXITCODE",
+                    &format!("exit {code}")
+                ],
+                DriveAccess::ReadWrite
+            ),
+            ("True\n23\n".into(), code)
+        );
+    }
+}

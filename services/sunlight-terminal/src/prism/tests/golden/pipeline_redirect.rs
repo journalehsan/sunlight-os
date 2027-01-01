@@ -1,0 +1,48 @@
+use super::*;
+#[test]
+fn files_and_empty() {
+    let f = Fixture::new();
+    f.run(&["ni d -ItemType Directory"]);
+    assert_eq!(f.run(&["cd d; echo old>x; echo 'a>b'>x; echo c>>x; echo d | Out-File -FilePath x -Encoding utf8 -Append; cat x","ls | Where-Object { $false } > empty; Test-Path empty; (Get-Item empty).Length"]),"a>b\nc\nd\nTrue\n0\n");
+}
+#[test]
+fn denial() {
+    for (stage, cmd) in [
+        ("> x", "Out-File"),
+        (">> x", "Out-File"),
+        ("| Out-File x", "Out-File"),
+        ("| Tee-Object -FilePath x", "Tee-Object"),
+    ] {
+        let f = Fixture::new();
+        let out = f
+            .session(
+                &[&format!("echo bad {stage}; $?; Test-Path x")],
+                DriveAccess::ReadOnly,
+            )
+            .0;
+        assert!(
+            out.contains(&format!(
+                "{cmd}: The file 'x' cannot be written: Access denied.\n"
+            )),
+            "{out}"
+        );
+        assert!(out.ends_with("False\nFalse\n"));
+    }
+}
+#[test]
+fn tee() {
+    let f = Fixture::new();
+    assert_eq!(f.run(&["pwd | Tee-Object -FilePath x | Tee-Object -Variable saved | Select-Object -ExpandProperty Path; cat x"]),"/\n/\n");
+    let vars = core::cell::RefCell::new(BTreeMap::new());
+    let input = files().collect::<Vec<_>>();
+    assert_eq!(
+        pipeline::capture(&vars, "saved", Box::new(input.clone().into_iter())).collect::<Vec<_>>(),
+        input
+    );
+    assert_eq!(vars.borrow()["saved"], input);
+}
+#[test]
+fn end_to_end() {
+    let f = Fixture::new();
+    assert_eq!(f.run(&[&format!("Set-Content big '{}'; Set-Content small x","a".repeat(1001)),"Get-ChildItem | Where-Object { $_.Length -gt 1000 } | ForEach-Object { $_.Name.ToUpper() } | Out-File names.txt","$?; cat names.txt"]),"True\nBIG\n");
+}
