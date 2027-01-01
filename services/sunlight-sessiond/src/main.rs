@@ -1394,6 +1394,7 @@ fn drain_shutdown_applications(state: &ServiceState, msg: IpcMsg) -> IpcMsg {
         return error(SessionMsg::ERR_STALE);
     }
     let Some(display) = nameserver_lookup("display_server") else {
+        write_log("[SHUTDOWN] display_drain_lookup_failed");
         return error(SessionMsg::ERR_INVALID_STATE);
     };
     let request = IpcMsg::with_label(SgpMsg::SESSION_DRAIN_APPLICATIONS).word(0, msg.words[2]);
@@ -1401,7 +1402,23 @@ fn drain_shutdown_applications(state: &ServiceState, msg: IpcMsg) -> IpcMsg {
         Ok(reply) if reply.label == SgpMsg::REPLY && reply.word_count == 1 => {
             IpcMsg::with_label(SessionMsg::REPLY).word(0, reply.words[0])
         }
-        _ => error(SessionMsg::ERR_INVALID_STATE),
+        result => {
+            use core::fmt::Write;
+            let mut line = heapless::String::<128>::new();
+            let cause = match result {
+                Ok(_) => "invalid_reply",
+                Err(sunlight_ipc::IpcCallError::Timeout) => "deadline",
+                Err(_) => "transport",
+            };
+            let _ = write!(
+                line,
+                "[SHUTDOWN] display_drain_error at_ms={} intent={} cause={cause}",
+                sunlight_ipc::monotonic_millis(),
+                msg.words[2]
+            );
+            write_log(&line);
+            error(SessionMsg::ERR_INVALID_STATE)
+        }
     }
 }
 
