@@ -282,6 +282,10 @@ impl Runtime {
             }
             // Reserve delivery bookkeeping before consuming the single-send
             // record. Copy failure does not authorize retain retransmission.
+            let clear = !remote.callers.iter().flatten().any(CallerDelivery::pending);
+            for call in self.spawns.iter_mut().flatten() {
+                call.note_delivery(registration, id, clear);
+            }
             remote.delivered = Some(id);
             return Ok(remote.unsent[slot].take());
         }

@@ -735,3 +735,52 @@ fn spawn_vfs_policy_and_lease_settlement_release_private_pid() {
     assert_eq!(sched.pending_children.pids().count(), 0);
     assert!(service.metadata(parent.registration, receipt).is_err());
 }
+
+#[test]
+fn delivered_worker_survives_sibling_retirement_without_consuming_its_barrier() {
+    sibling_retirement(true);
+}
+
+#[test]
+fn metadata_withdrawal_alone_is_not_sibling_exit() {
+    sibling_retirement(false);
+}
+
+fn sibling_retirement(exit: bool) {
+    let (mut runtime, mut sched, caps, parent, unused) = fixture();
+    drop(sched.pending_children.cancel(unused.ticket, Some(unused)).unwrap());
+    sched.pending_children.reclaimed(unused.ticket);
+    let mut sibling = None;
+    for pid in [11, 12] {
+        let worker = reserve_in_image(&mut sched, pid, parent.caller.address_space_generation);
+        let claim = runtime.stage_spawn_from(1, 1, worker, &mut sched, &caps, false, false, true)
+            .unwrap();
+        let request = pull(&mut runtime, &sched, &caps, claim);
+        assert!(runtime.authorize_derivation(claim.registration, &request, &sched).is_ok());
+        if let Some(previous) = sibling {
+            if !exit {
+                runtime.retire_caller_profile(previous);
+                assert!(runtime.authorize_derivation(claim.registration, &request, &sched).is_err());
+                return;
+            }
+            runtime.retire_process(previous);
+            assert!(runtime.authorize_derivation(claim.registration, &request, &sched).is_ok());
+        }
+        let reply = reply_for(&request, |_, _| {}, false);
+        assert!(send(&mut runtime, &sched, &caps, claim, reply));
+        assert!(matches!(runtime.wait_spawn_inner(1, claim, &mut sched, true),
+            Ok(Some(Terminal::Retained(_)))));
+        assert_eq!(runtime.publish_spawn(1, claim, &mut sched, &caps, |_| Ok(()),
+            |sched, identity, _| {
+                sched.pending_children.eligible(identity, true).unwrap();
+                let worker = sched.pending_children.transfer(identity, true).unwrap();
+                sched.pending_children.published(identity.ticket);
+                if sibling.is_none() {
+                    sibling = Some(process_identity(&worker));
+                }
+                worker.pid
+            }), Ok(pid));
+    }
+    assert!(matches!(runtime.next_control(parent.registration).unwrap(),
+        Some(Frame::CallerRetired { caller, .. }) if Some(caller) == sibling));
+}

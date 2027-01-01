@@ -76,12 +76,31 @@ pub(super) struct Call {
     detached: bool,
     ordinary_admission: bool,
     worker: bool,
+    delivered_clear: bool,
     #[cfg(all(not(test), feature = "vfs_c2e_candidate"))]
     worker_launch: Option<worker::Launch>,
     #[cfg(not(test))]
     owner: Option<crate::process::pending::Child>,
     #[cfg(all(not(test), feature = "vfs_c1a_candidate"))]
     ordinary: Option<alloc::boxed::Box<ordinary::Launch>>,
+}
+
+impl Call {
+    pub(super) fn note_delivery(&mut self, registration: Registration, id: u64, clear: bool) {
+        if self.worker && self.claim.registration == registration && self.claim.request_id == id {
+            self.delivered_clear = clear;
+        }
+    }
+
+    // NEXT already delivered this retain before the sibling retired. The
+    // creator, source owner and child are never independent of this request.
+    pub(super) fn independent_sibling(&self, retired: Caller) -> bool {
+        self.worker && self.delivered_clear && !self.detached
+            && retired.address_space_generation == self.child.caller.address_space_generation
+            && retired != self.parent.caller
+            && retired != self.child.caller
+            && parent(retired) != self.launch.parent
+    }
 }
 
 fn caller(child: Identity) -> Caller {
@@ -366,6 +385,7 @@ impl Runtime {
             detached: false,
             ordinary_admission,
             worker,
+            delivered_clear: false,
             #[cfg(all(not(test), feature = "vfs_c2e_candidate"))]
             worker_launch: None,
             #[cfg(not(test))]

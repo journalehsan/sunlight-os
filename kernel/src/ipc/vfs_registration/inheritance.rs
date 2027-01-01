@@ -125,12 +125,30 @@ impl Runtime {
             .flatten()
             .find(|r| r.registration == registration && !r.retired)
             .ok_or(IpcError::InvalidCapability)?;
-        if remote.delivered != Some(request_id)
-            || (!detached_reply && remote.callers.iter().flatten().any(CallerDelivery::pending))
-        {
+        if remote.delivered != Some(request_id) {
             return Err(IpcError::InvalidCapability);
         }
         let spawn = self.spawn_request(registration, request_id);
+        if !detached_reply {
+            for barrier in remote.callers.iter().flatten().filter(|c| c.pending()) {
+                if !barrier.retired || !barrier.file_retired
+                    || !spawn.is_some_and(|call| call.independent_sibling(barrier.caller))
+                {
+                    return Err(IpcError::InvalidCapability);
+                }
+                #[cfg(all(devvm_apps, not(test)))]
+                {
+                    use core::sync::atomic::{AtomicU64, Ordering};
+                    static BUDGET: AtomicU64 = AtomicU64::new(32);
+                    if BUDGET.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| n.checked_sub(1)).is_ok() {
+                        crate::serial_println!(
+                            "[DEV-WORKER] delivered={} child={} retiring={}",
+                            request_id, scope.caller.pid, barrier.caller.pid
+                        );
+                    }
+                }
+            }
+        }
         if spawn.is_some_and(|call| !self.spawn_live(call, sched)) {
             return Err(IpcError::InvalidCapability);
         }
