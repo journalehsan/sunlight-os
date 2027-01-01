@@ -17903,10 +17903,12 @@ fn sys_powerctl(frame: &mut SyscallFrame) -> u64 {
         }
         1 | 3 => {
             match REQUEST.submit(command == 1) {
-                Ok(true) => crate::serial_println!(
-                    "[SHUTDOWN] guest_requested at_ms={} reboot={}",
-                    crate::timekeeping::monotonic_ms(), command == 1
-                ),
+                Ok(true) => {
+                    crate::serial_println!(
+                        "[SHUTDOWN] guest_requested at_ms={} reboot={}",
+                        crate::timekeeping::monotonic_ms(), command == 1
+                    );
+                }
                 Ok(false) => {}
                 Err(()) => return (-16i64) as u64,
             }
