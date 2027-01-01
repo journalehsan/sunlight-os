@@ -1,0 +1,34 @@
+verified generation 6
+{
+  "schema": 1,
+  "layout": 1,
+  "installation_uuid": "1431a452-6a67-413b-bf3d-4af52f511d4c",
+  "installed_at": "2026-12-31T18:15:42.765949+00:00",
+  "profile": "alpha",
+  "build_iso_sha256": null,
+  "sha256": {
+    "boot/sunlight-kernel.elf": "a16682fcdf25985967474af8160b81e6f4691b82edfd1acd25c0ce3b4def344f",
+    "EFI/BOOT/BOOTX64.EFI": "f089fce8536f9a85fa1c2e5b4dff9a772c4137b8a1161b3515ee8f3299edddaf",
+    "boot/limine/limine-bios.sys": "2ffe34d4bf8e6f3baf91f37912ff8aa914d73ef10a407fc3093f5f37bfda1b1d",
+    "boot/sunlight-resources.bin": "dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff",
+    "boot/limine/limine.conf": "afef8585784e40dd6622ca0a8dab3892e02db4fc910d63b1f4b32201b652b834"
+  },
+  "bootloader": "Limine g5ed5674",
+  "build": {
+    "version": "0.3.12458-alpha.3",
+    "revision": "129f9cc2e0cc5448227f93035593597bf6619d4d",
+    "dirty": false,
+    "profile": "alpha-minix",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "a16682fcdf25985967474af8160b81e6f4691b82edfd1acd25c0ce3b4def344f",
+      "boot/sunlight-resources.bin": "dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff"
+    },
+    "id": "e149f67ea92104c34f97cae2fe0c6d2934d5bb9370d225e95f1d783875347195"
+  },
+  "generation": 6
+}
+a16682fcdf25985967474af8160b81e6f4691b82edfd1acd25c0ce3b4def344f  ../staging.elf
+dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff  ../staging.resources
+ddf8078a3769fc3210bab8b3bd6f3e336d5339e5c928a2d43d5bf23ceb5a638b  disk.qcow2
+4d88b7ba8a030bb4d22f920ffb881238d9e9618c2c9b8045a2c23adee8102fbc  ../media/guard.raw
+7ab0906a13fbe494357124f283b74c26424cc5af69d880bdeb6db79b75745815  ../media/test.raw

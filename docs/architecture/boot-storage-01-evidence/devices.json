@@ -1,0 +1,66 @@
+{
+  "minix": {
+    "os": {
+      "file": "disk.qcow2",
+      "ro": false,
+      "cache": {
+        "no-flush": false,
+        "direct": true,
+        "writeback": false
+      },
+      "drv": "qcow2"
+    },
+    "guard": {
+      "file": "../media/guard.raw",
+      "ro": true,
+      "cache": {
+        "no-flush": false,
+        "direct": true,
+        "writeback": true
+      },
+      "drv": "raw"
+    },
+    "test": {
+      "file": "../media/test.raw",
+      "ro": false,
+      "cache": {
+        "no-flush": false,
+        "direct": true,
+        "writeback": true
+      },
+      "drv": "raw"
+    }
+  },
+  "fat": {
+    "os": {
+      "file": "disk.qcow2",
+      "ro": false,
+      "cache": {
+        "no-flush": false,
+        "direct": true,
+        "writeback": false
+      },
+      "drv": "qcow2"
+    },
+    "guard": {
+      "file": "../media/guard.raw",
+      "ro": true,
+      "cache": {
+        "no-flush": false,
+        "direct": true,
+        "writeback": true
+      },
+      "drv": "raw"
+    },
+    "test": {
+      "file": "../media/fat.raw",
+      "ro": false,
+      "cache": {
+        "no-flush": false,
+        "direct": true,
+        "writeback": true
+      },
+      "drv": "raw"
+    }
+  }
+}

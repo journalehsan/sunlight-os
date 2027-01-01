@@ -1,0 +1,15 @@
+[BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+[DEV-BUILD] 0.3.12458-alpha.3 a16682fcdf25985967474af8160b81e6f4691b82edfd1acd25c0ce3b4def344f profile=alpha-minix
+[DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+[MOUNT-ID] tmpfs=10000 ms=1970 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+[VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+[VFS-RPC] root stat result caller=1 status=0x0
+[VFS-LIFECYCLE] fixture start_ns=9030168952 end_ns=14792986831 scheduler_tick=902
+[VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+[SE] admit 1 1 0 5 52
+[VFS-LIFECYCLE] first OPEN expired start=902 now=1479 dispatched=false
+[FSTAB] cannot open /etc/fstab
+[FSTAB] cannot open /etc/fstab
+[FSTAB] REQUIRED FAILURE: inspect storagectl diagnostics
+[init] required storage failed; ordinary service admission stopped
+[TIME-CHECKPOINT] elapsed_target_secs=60 cpu=0 monotonic_ns=60000000000 global_ticks=6000 realtime_utc_unix=1798766408 realtime_base_unix=1798766348 realtime_base_ticks=0 last_update_owner=boot-rtc

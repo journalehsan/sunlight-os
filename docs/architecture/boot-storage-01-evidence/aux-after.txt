@@ -1,0 +1,26 @@
+93beaa261add13c4c217f9e2496db962bf3671eb3ee16d40ef1f89384135dbfb  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.bootstorage/media/fat.raw
+{
+   "partitiontable": {
+      "label": "gpt",
+      "id": "8DFB2DEC-ECB0-4523-8609-D8A97D2882FC",
+      "device": "/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.bootstorage/media/fat.raw",
+      "unit": "sectors",
+      "firstlba": 2048,
+      "lastlba": 131078,
+      "sectorsize": 512,
+      "partitions": [
+         {
+            "node": "/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.bootstorage/media/fat.raw1",
+            "start": 2048,
+            "size": 129024,
+            "type": "C12A7328-F81F-11D2-BA4B-00A0C93EC93B",
+            "uuid": "6B2415AF-29BE-4CC1-82F1-1429296FB033"
+         }
+      ]
+   }
+}
+09e48d56421c310a579e41d9a2203c744c6f77370008f65630a435cb4a09c233  /home/ehsantor/Projects/sunlightos-kernel/target/boot-storage01/aux-after.img
+fsck.fat 4.2 (2021-01-31)
+/home/ehsantor/Projects/sunlightos-kernel/target/boot-storage01/aux-after.img: 2 files, 2/127006 clusters
+mount-id-fixture
+122a73e6e64ab6f16eced9cb6a906134cd67f41d298e49d717a99ba9b685e9fb  -

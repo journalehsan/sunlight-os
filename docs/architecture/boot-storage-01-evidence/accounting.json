@@ -1,0 +1,402 @@
+{
+  "desktop": {
+    "boots": 30,
+    "ack_errno": {
+      "0": 1646,
+      "9": 55
+    },
+    "ebadf_context_20_lines": {
+      "after_storagectl_reap": 52,
+      "other": 3
+    },
+    "first_close": {
+      "fstab_close_ebadf": 23
+    },
+    "inventory_rows_refs_stat_files_detached_closes": {
+      "0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 120
+    },
+    "released_heap": {
+      "192166": 30
+    },
+    "last_reported_vfs_bytes": {
+      "ready": {
+        "188555": 30
+      },
+      "fstab": {
+        "188555": 7,
+        "188715": 23
+      },
+      "eligible": {
+        "188774": 30
+      },
+      "shell": {
+        "188774": 13,
+        "188614": 16,
+        "188678": 1
+      },
+      "desktop": {
+        "194258": 10
+      },
+      "shutdown": {
+        "194059": 30
+      }
+    }
+  },
+  "visible": {
+    "boots": 30,
+    "ack_errno": {
+      "9": 51,
+      "0": 1440
+    },
+    "ebadf_context_20_lines": {
+      "after_storagectl_reap": 51
+    },
+    "first_close": {
+      "fstab_close_ebadf": 23
+    },
+    "inventory_rows_refs_stat_files_detached_closes": {
+      "0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 120
+    },
+    "released_heap": {
+      "192166": 30
+    },
+    "last_reported_vfs_bytes": {
+      "ready": {
+        "188555": 30
+      },
+      "fstab": {
+        "188715": 23,
+        "188555": 7
+      },
+      "eligible": {
+        "188774": 30
+      },
+      "shell": {
+        "188614": 16,
+        "188774": 14
+      },
+      "desktop": {
+        "194258": 29,
+        "194098": 1
+      },
+      "shutdown": {
+        "194059": 30
+      }
+    }
+  },
+  "endurance": {
+    "boots": 1,
+    "ack_errno": {
+      "0": 149,
+      "9": 61
+    },
+    "ebadf_context_20_lines": {
+      "after_storagectl_reap": 60,
+      "other": 1
+    },
+    "first_close": {},
+    "inventory_rows_refs_stat_files_detached_closes": {
+      "0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 311,
+      "1 refs=1 stat_slots=0 file_slots=1 detached=0 closes=0": 67,
+      "1 refs=1 stat_slots=1 file_slots=0 detached=0 closes=0": 57,
+      "1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0": 1
+    },
+    "released_heap": {
+      "192166": 62
+    },
+    "last_reported_vfs_bytes": {
+      "ready": {
+        "188555": 1
+      },
+      "fstab": {
+        "188555": 1
+      },
+      "eligible": {
+        "188774": 1
+      },
+      "shell": {
+        "188614": 1
+      },
+      "desktop": {},
+      "shutdown": {
+        "192166": 1
+      }
+    }
+  },
+  "warm": {
+    "boots": 11,
+    "ack_errno": {
+      "9": 21,
+      "0": 221
+    },
+    "ebadf_context_20_lines": {
+      "after_storagectl_reap": 21
+    },
+    "first_close": {
+      "fstab_close_ebadf": 10
+    },
+    "inventory_rows_refs_stat_files_detached_closes": {
+      "0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 44
+    },
+    "released_heap": {
+      "192166": 11
+    },
+    "last_reported_vfs_bytes": {
+      "ready": {
+        "188555": 11
+      },
+      "fstab": {
+        "188715": 10,
+        "188555": 1
+      },
+      "eligible": {
+        "188774": 11
+      },
+      "shell": {
+        "188614": 8,
+        "188774": 3
+      },
+      "desktop": {},
+      "shutdown": {
+        "192166": 1
+      }
+    }
+  },
+  "ring": {
+    "boots": 1,
+    "ack_errno": {
+      "9": 2,
+      "0": 20
+    },
+    "ebadf_context_20_lines": {
+      "after_storagectl_reap": 2
+    },
+    "first_close": {
+      "fstab_close_ebadf": 1
+    },
+    "inventory_rows_refs_stat_files_detached_closes": {
+      "0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 4
+    },
+    "released_heap": {
+      "192166": 1
+    },
+    "last_reported_vfs_bytes": {
+      "ready": {
+        "188555": 1
+      },
+      "fstab": {
+        "188715": 1
+      },
+      "eligible": {
+        "188774": 1
+      },
+      "shell": {
+        "188614": 1
+      },
+      "desktop": {},
+      "shutdown": {
+        "192166": 1
+      }
+    }
+  },
+  "ring-repeat": {
+    "boots": 1,
+    "ack_errno": {
+      "9": 2,
+      "0": 20
+    },
+    "ebadf_context_20_lines": {
+      "after_storagectl_reap": 2
+    },
+    "first_close": {
+      "fstab_close_ebadf": 1
+    },
+    "inventory_rows_refs_stat_files_detached_closes": {
+      "0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 4
+    },
+    "released_heap": {
+      "192166": 1
+    },
+    "last_reported_vfs_bytes": {
+      "ready": {
+        "188555": 1
+      },
+      "fstab": {
+        "188715": 1
+      },
+      "eligible": {
+        "188774": 1
+      },
+      "shell": {
+        "188774": 1
+      },
+      "desktop": {},
+      "shutdown": {
+        "192166": 1
+      }
+    }
+  },
+  "extra": {
+    "boots": 1,
+    "ack_errno": {
+      "0": 21,
+      "9": 1
+    },
+    "ebadf_context_20_lines": {
+      "after_storagectl_reap": 1
+    },
+    "first_close": {},
+    "inventory_rows_refs_stat_files_detached_closes": {
+      "0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 4
+    },
+    "released_heap": {
+      "192166": 1
+    },
+    "last_reported_vfs_bytes": {
+      "ready": {
+        "188555": 1
+      },
+      "fstab": {
+        "188555": 1
+      },
+      "eligible": {
+        "188774": 1
+      },
+      "shell": {
+        "188774": 1
+      },
+      "desktop": {},
+      "shutdown": {
+        "192166": 1
+      }
+    }
+  },
+  "fat": {
+    "boots": 1,
+    "ack_errno": {
+      "9": 2,
+      "0": 20
+    },
+    "ebadf_context_20_lines": {
+      "after_storagectl_reap": 1,
+      "other": 1
+    },
+    "first_close": {
+      "fstab_close_ebadf": 1
+    },
+    "inventory_rows_refs_stat_files_detached_closes": {
+      "0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 3
+    },
+    "released_heap": {},
+    "last_reported_vfs_bytes": {
+      "ready": {
+        "188555": 1
+      },
+      "fstab": {
+        "188715": 1
+      },
+      "eligible": {
+        "188774": 1
+      },
+      "shell": {
+        "188614": 1
+      },
+      "desktop": {},
+      "shutdown": {
+        "192166": 1
+      }
+    }
+  },
+  "control": {
+    "boots": 1,
+    "ack_errno": {
+      "9": 2,
+      "0": 38
+    },
+    "ebadf_context_20_lines": {
+      "after_storagectl_reap": 2
+    },
+    "first_close": {
+      "fstab_close_ebadf": 1
+    },
+    "inventory_rows_refs_stat_files_detached_closes": {
+      "0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 4
+    },
+    "released_heap": {
+      "192166": 1
+    },
+    "last_reported_vfs_bytes": {
+      "ready": {
+        "188555": 1
+      },
+      "fstab": {
+        "188715": 1
+      },
+      "eligible": {
+        "188774": 1
+      },
+      "shell": {
+        "188614": 1
+      },
+      "desktop": {},
+      "shutdown": {
+        "194059": 1
+      }
+    }
+  },
+  "required-present": {
+    "boots": 1,
+    "ack_errno": {
+      "0": 50,
+      "9": 1
+    },
+    "ebadf_context_20_lines": {
+      "other": 1
+    },
+    "first_close": {},
+    "inventory_rows_refs_stat_files_detached_closes": {
+      "0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 2
+    },
+    "released_heap": {},
+    "last_reported_vfs_bytes": {
+      "ready": {
+        "188555": 1
+      },
+      "fstab": {
+        "192075": 1
+      },
+      "eligible": {
+        "192294": 1
+      },
+      "shell": {
+        "192134": 1
+      },
+      "desktop": {
+        "194570": 1
+      },
+      "shutdown": {
+        "194059": 1
+      }
+    }
+  },
+  "required-missing": {
+    "boots": 1,
+    "ack_errno": {
+      "0": 1
+    },
+    "ebadf_context_20_lines": {},
+    "first_close": {},
+    "inventory_rows_refs_stat_files_detached_closes": {},
+    "released_heap": {},
+    "last_reported_vfs_bytes": {
+      "ready": {
+        "188555": 1
+      },
+      "fstab": {},
+      "eligible": {},
+      "shell": {},
+      "desktop": {},
+      "shutdown": {}
+    }
+  }
+}

@@ -1,0 +1,2239 @@
+=== b1 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 b9241bd0d534d803303e8ed03b8ac5c140e00b0c3fc47ec44e7b6234ffc3658d profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+378 [TTY]  Login screen ready
+418 [MOUNT-ID] tmpfs=10000 ms=1420 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+423 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+428 [init] VFS namespace ready before service spawn
+13536 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13537 [SE] admit 1 1 0 5 52
+13538 [SE] begin 1 1 0 0
+13549 [FSTAB] apply PASS
+13550 [FSTAB] apply PASS
+13561 [FSTAB] boot apply complete
+14571 [SHUTDOWN] acpi_button at_ms=43810
+14583 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+14584 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+14590 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== b2 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 b9241bd0d534d803303e8ed03b8ac5c140e00b0c3fc47ec44e7b6234ffc3658d profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+378 [TTY]  Login screen ready
+418 [MOUNT-ID] tmpfs=10000 ms=1450 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+422 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+428 [init] VFS namespace ready before service spawn
+13536 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13537 [SE] admit 1 1 0 5 52
+13538 [SE] begin 1 1 0 0
+13549 [FSTAB] apply PASS
+13550 [FSTAB] apply PASS
+13558 [FSTAB] boot apply complete
+14570 [SHUTDOWN] acpi_button at_ms=18950
+14582 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+14583 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+14589 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== d1/1 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 a16682fcdf25985967474af8160b81e6f4691b82edfd1acd25c0ce3b4def344f profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+378 [TTY]  Login screen ready
+418 [MOUNT-ID] tmpfs=10000 ms=1970 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+422 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+428 [init] VFS namespace ready before service spawn
+13536 [VFS-LIFECYCLE] fixture start_ns=9030168952 end_ns=14792986831 scheduler_tick=902
+13537 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13538 [SE] admit 1 1 0 5 52
+13539 [VFS-LIFECYCLE] first OPEN expired start=902 now=1479 dispatched=false
+13540 [FSTAB] cannot open /etc/fstab
+13541 [FSTAB] cannot open /etc/fstab
+13557 [FSTAB] REQUIRED FAILURE: inspect storagectl diagnostics
+13558 [init] required storage failed; ordinary service admission stopped
+=== control/1 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=5854472884 end_ns=9879892045 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1650 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13559 [FSTAB] boot apply complete
+14649 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15235 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+15247 [SHUTDOWN] acpi_button at_ms=27680
+15308 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+15309 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+15315 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== desktop/1 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=7439652888 end_ns=10316962797 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=2180 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13561 [FSTAB] boot apply complete
+14645 [TTY-IPC] shell cap lookup succeeded
+14701 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14725 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14740 [TTY]  exit: storagectl minix 4 check -> 0
+14765 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14780 [TTY]  exit: storagectl minix 4 detach -> 0
+14805 [TTY]  exit: storagectl mounts -> 0
+15199 [VORTEX] session component ready
+15203 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+15227 [SHUTDOWN] acpi_button at_ms=28880
+15290 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+15291 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+15297 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== desktop/2 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=7348901063 end_ns=10849920233 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1910 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13552 [FSTAB] apply PASS
+13553 [FSTAB] apply PASS
+13564 [FSTAB] boot apply complete
+14632 [TTY-IPC] shell cap lookup succeeded
+14701 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14725 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14740 [TTY]  exit: storagectl minix 4 check -> 0
+14765 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14780 [TTY]  exit: storagectl minix 4 detach -> 0
+14805 [TTY]  exit: storagectl mounts -> 0
+15186 [VORTEX] session component ready
+15239 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+15321 [SHUTDOWN] acpi_button at_ms=29960
+15381 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+15382 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+15392 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== desktop/3 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=6290067138 end_ns=9166306154 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1910 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13553 [FSTAB] apply PASS
+13561 [FSTAB] boot apply complete
+14632 [TTY-IPC] shell cap lookup succeeded
+14701 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14725 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14739 [TTY]  exit: storagectl minix 4 check -> 0
+14764 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14779 [TTY]  exit: storagectl minix 4 detach -> 0
+14804 [TTY]  exit: storagectl mounts -> 0
+15185 [VORTEX] session component ready
+15230 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+15322 [SHUTDOWN] acpi_button at_ms=28260
+15380 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+15381 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+15387 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== desktop/4 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=8367766181 end_ns=10927690124 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=2650 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13525 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13559 [FSTAB] boot apply complete
+14637 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15235 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+15247 [SHUTDOWN] acpi_button at_ms=29760
+15301 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+15302 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+15308 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== desktop/5 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=6218295444 end_ns=9364189552 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1900 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13564 [FSTAB] boot apply complete
+14645 [TTY-IPC] shell cap lookup succeeded
+14701 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14725 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14740 [TTY]  exit: storagectl minix 4 check -> 0
+14765 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14780 [TTY]  exit: storagectl minix 4 detach -> 0
+14805 [TTY]  exit: storagectl mounts -> 0
+15195 [VORTEX] session component ready
+15203 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+15291 [SHUTDOWN] acpi_button at_ms=27450
+15502 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+15503 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+15509 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== desktop/6 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=7731753518 end_ns=10474758055 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=2510 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13525 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13559 [FSTAB] boot apply complete
+14650 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15237 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+15245 [SHUTDOWN] acpi_button at_ms=29280
+15309 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+15310 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+15316 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== desktop/7 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=6808964830 end_ns=9769943423 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=2550 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14654 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15237 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+15245 [SHUTDOWN] acpi_button at_ms=30310
+15314 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+15315 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+15321 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== desktop/8 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=6201636510 end_ns=9041196147 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=2200 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13552 [FSTAB] apply PASS
+13553 [FSTAB] apply PASS
+13564 [FSTAB] boot apply complete
+14629 [TTY-IPC] shell cap lookup succeeded
+14701 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14725 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14740 [TTY]  exit: storagectl minix 4 check -> 0
+14765 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14780 [TTY]  exit: storagectl minix 4 detach -> 0
+14805 [TTY]  exit: storagectl mounts -> 0
+15185 [VORTEX] session component ready
+15233 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+15243 [SHUTDOWN] acpi_button at_ms=28680
+15345 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+15346 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+15352 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== desktop/9 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=6211805167 end_ns=10097250406 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1920 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13559 [FSTAB] boot apply complete
+14633 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15228 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+15245 [SHUTDOWN] acpi_button at_ms=28200
+15313 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+15314 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+15320 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== desktop/10 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=6287799616 end_ns=9485572297 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1910 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13525 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13553 [FSTAB] apply PASS
+13561 [FSTAB] boot apply complete
+14649 [TTY-IPC] shell cap lookup succeeded
+14701 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14725 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14740 [TTY]  exit: storagectl minix 4 check -> 0
+14765 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14780 [TTY]  exit: storagectl minix 4 detach -> 0
+14805 [TTY]  exit: storagectl mounts -> 0
+15186 [VORTEX] session component ready
+15234 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+15244 [SHUTDOWN] acpi_button at_ms=27600
+15328 [SHUTDOWN] application_drain_refused at_ms=27870
+16868 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=28620 pid=47
+16971 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=28660 pid=47
+19887 [SHUTDOWN] acpi_button at_ms=60730
+19944 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+19945 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+19951 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== desktop/11 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=5718950387 end_ns=7852044409 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1590 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14632 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15228 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+15265 [SHUTDOWN] acpi_button at_ms=25550
+16382 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=25800 pid=47
+16450 [SHUTDOWN] application_drain_refused at_ms=25810
+16537 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=25830 pid=47
+18525 [SHUTDOWN] acpi_button at_ms=27070
+18592 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18593 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18599 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== desktop/12 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=5550777168 end_ns=8278763057 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1580 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13525 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14647 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15186 [VORTEX] session component ready
+15236 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+15926 [SHUTDOWN] acpi_button at_ms=25970
+16315 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=26010 pid=47
+16377 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=26020 pid=47
+18173 [SHUTDOWN] application_drain_refused at_ms=26300
+18538 [SHUTDOWN] acpi_button at_ms=27470
+18595 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18596 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18602 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== desktop/13 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=5756018672 end_ns=7848174099 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1590 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13525 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14634 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15229 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+15253 [SHUTDOWN] acpi_button at_ms=25550
+16162 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=25740 pid=47
+16259 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+16260 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+16266 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== desktop/14 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=5554288614 end_ns=8190279738 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1620 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14630 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15237 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+15255 [SHUTDOWN] acpi_button at_ms=25940
+16070 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=26100 pid=47
+16135 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+16136 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+16142 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== desktop/15 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=5161907104 end_ns=7472340227 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=2120 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13559 [FSTAB] boot apply complete
+14637 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15238 [SHUTDOWN] acpi_button at_ms=25310
+15243 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+15301 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+15302 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+15308 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== desktop/16 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=4981909589 end_ns=7527035411 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1590 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13525 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14630 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15228 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+15324 [SHUTDOWN] acpi_button at_ms=25220
+16098 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=25350 pid=47
+16213 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+16214 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+16220 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== desktop/17 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=4993837353 end_ns=7185053228 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=2120 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13525 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14633 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15230 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+16529 [SHUTDOWN] acpi_button at_ms=25480
+16856 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=25510 pid=47
+16980 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=25520 pid=47
+18307 [SHUTDOWN] application_drain_refused at_ms=25800
+18594 [SHUTDOWN] acpi_button at_ms=26980
+18659 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18660 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18666 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== desktop/18 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=4902434010 end_ns=7104479225 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=2070 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14633 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15186 [VORTEX] session component ready
+15236 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+15252 [SHUTDOWN] acpi_button at_ms=25380
+15867 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=25530 pid=47
+15921 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=25540 pid=47
+18117 [SHUTDOWN] application_drain_refused at_ms=25880
+18390 [SHUTDOWN] acpi_button at_ms=26380
+18449 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18450 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18456 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== desktop/19 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=5543225539 end_ns=7624947105 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1600 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13559 [FSTAB] boot apply complete
+14646 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15237 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+15506 [SHUTDOWN] acpi_button at_ms=25320
+16393 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=25450 pid=47
+16575 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+16576 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+16582 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== desktop/20 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=5345516793 end_ns=8009688796 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1590 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14630 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15200 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+15204 [VORTEX] session component ready
+15879 [SHUTDOWN] acpi_button at_ms=25710
+16034 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=25740 pid=47
+16074 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=25750 pid=47
+17590 [SHUTDOWN] application_drain_refused at_ms=26020
+18448 [SHUTDOWN] acpi_button at_ms=26710
+18505 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18506 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18512 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== desktop/21 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=4796038391 end_ns=7171250393 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=2250 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13564 [FSTAB] boot apply complete
+14629 [TTY-IPC] shell cap lookup succeeded
+14701 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14725 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14740 [TTY]  exit: storagectl minix 4 check -> 0
+14765 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14780 [TTY]  exit: storagectl minix 4 detach -> 0
+14805 [TTY]  exit: storagectl mounts -> 0
+15185 [VORTEX] session component ready
+15235 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+15279 [SHUTDOWN] acpi_button at_ms=25560
+16634 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=25740 pid=47
+16703 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+16704 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+16710 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== desktop/22 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=4436492184 end_ns=7299120383 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1630 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14649 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15237 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+15255 [SHUTDOWN] acpi_button at_ms=25070
+16264 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=25340 pid=47
+16266 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=25340 pid=47
+17371 [SHUTDOWN] application_drain_refused at_ms=25570
+18539 [SHUTDOWN] acpi_button at_ms=26570
+18598 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18599 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18605 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== desktop/23 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=5324874305 end_ns=7840096004 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1670 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14649 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15237 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+15507 [SHUTDOWN] acpi_button at_ms=25750
+16336 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=25870 pid=47
+16414 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+16415 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+16421 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== desktop/24 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=5107337120 end_ns=7260390982 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=2050 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14633 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15237 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+16211 [SHUTDOWN] acpi_button at_ms=25560
+16320 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=25610 pid=47
+16381 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+16382 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+16388 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== desktop/25 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=4473164765 end_ns=7003283921 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1980 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14646 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15232 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+15405 [SHUTDOWN] acpi_button at_ms=25090
+16086 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=25180 pid=47
+16130 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=25180 pid=47
+17804 [SHUTDOWN] application_drain_refused at_ms=25450
+18448 [SHUTDOWN] acpi_button at_ms=26110
+18506 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18507 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18513 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== desktop/26 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=5310397923 end_ns=7930739132 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1600 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14629 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15225 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+15267 [SHUTDOWN] acpi_button at_ms=25650
+16391 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=25820 pid=47
+16675 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+16676 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+16682 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== desktop/27 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=5731658889 end_ns=8165196424 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1580 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13525 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14634 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15237 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+15819 [SHUTDOWN] acpi_button at_ms=25890
+16250 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=25950 pid=47
+16258 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=25950 pid=47
+18185 [SHUTDOWN] application_drain_refused at_ms=26240
+18525 [SHUTDOWN] acpi_button at_ms=27400
+18582 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18583 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18589 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== desktop/28 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=5282234136 end_ns=7944140707 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1590 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14642 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15237 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+15507 [SHUTDOWN] acpi_button at_ms=25660
+15958 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=25710 pid=47
+16321 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+16322 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+16328 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== desktop/29 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=5042998294 end_ns=7346133413 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1920 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14648 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15225 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+16609 [SHUTDOWN] acpi_button at_ms=25510
+16720 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=25520 pid=47
+16722 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=25520 pid=47
+18307 [SHUTDOWN] application_drain_refused at_ms=25790
+18383 [SHUTDOWN] acpi_button at_ms=26010
+18448 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18449 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18455 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== desktop/30 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=5142034369 end_ns=7388792152 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=2080 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14635 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15237 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+15253 [SHUTDOWN] acpi_button at_ms=25690
+15816 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=25870 pid=47
+15958 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+15959 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+15965 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== visible/1 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=5504241882 end_ns=7608819061 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1580 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14630 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15186 [VORTEX] session component ready
+15236 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+15439 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=25400 pid=47
+15717 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=25440 pid=47
+18299 [SHUTDOWN] acpi_button at_ms=25790
+18437 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18438 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18444 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== visible/2 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=5334415293 end_ns=8084463810 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1650 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13525 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14649 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15204 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+17536 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=26370 pid=47
+17742 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=26390 pid=47
+18382 [SHUTDOWN] acpi_button at_ms=26860
+18440 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18441 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18447 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== visible/3 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=5266814649 end_ns=7416111693 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1630 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13552 [FSTAB] apply PASS
+13553 [FSTAB] apply PASS
+13564 [FSTAB] boot apply complete
+14633 [TTY-IPC] shell cap lookup succeeded
+14701 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14725 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14740 [TTY]  exit: storagectl minix 4 check -> 0
+14765 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14780 [TTY]  exit: storagectl minix 4 detach -> 0
+14805 [TTY]  exit: storagectl mounts -> 0
+15186 [VORTEX] session component ready
+15236 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+16447 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=25380 pid=47
+16451 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=25380 pid=47
+18301 [SHUTDOWN] acpi_button at_ms=25680
+18358 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18359 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18365 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== visible/4 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=4959592351 end_ns=7584999923 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=2260 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14649 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14740 [TTY]  exit: storagectl minix 4 check -> 0
+14765 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14780 [TTY]  exit: storagectl minix 4 detach -> 0
+14805 [TTY]  exit: storagectl mounts -> 0
+15199 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+15204 [VORTEX] session component ready
+17121 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=26150 pid=47
+17123 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=26150 pid=47
+18304 [SHUTDOWN] acpi_button at_ms=26480
+18439 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18440 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18446 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== visible/5 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=8017933129 end_ns=10077952391 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=2050 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14642 [TTY-IPC] shell cap lookup succeeded
+14699 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15223 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+16295 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=28320 pid=47
+16386 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=28340 pid=47
+18302 [SHUTDOWN] acpi_button at_ms=28790
+18439 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18440 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18446 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== visible/6 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=5129734962 end_ns=7279398551 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=2120 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14630 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15207 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+15619 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=25620 pid=47
+15640 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=25620 pid=47
+18302 [SHUTDOWN] acpi_button at_ms=26080
+18432 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18433 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18439 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== visible/7 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=4656728326 end_ns=6938495132 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=2200 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13564 [FSTAB] boot apply complete
+14632 [TTY-IPC] shell cap lookup succeeded
+14701 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14725 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14740 [TTY]  exit: storagectl minix 4 check -> 0
+14765 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14780 [TTY]  exit: storagectl minix 4 detach -> 0
+14805 [TTY]  exit: storagectl mounts -> 0
+15199 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+15203 [VORTEX] session component ready
+16753 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=25380 pid=47
+16761 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=25380 pid=47
+18301 [SHUTDOWN] acpi_button at_ms=25750
+18378 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18379 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18385 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== visible/8 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=3856413927 end_ns=5853250814 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=2180 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14637 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15237 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+16852 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=24230 pid=47
+17127 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=24260 pid=47
+18375 [SHUTDOWN] acpi_button at_ms=24710
+18439 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18440 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18446 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== visible/9 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=3879460175 end_ns=5915039342 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1580 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14634 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15204 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+15914 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=23690 pid=47
+15936 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=23690 pid=47
+18302 [SHUTDOWN] acpi_button at_ms=24100
+18441 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18442 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18448 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== visible/10 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=4999422943 end_ns=7530941864 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=2240 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14633 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15230 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+16332 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=26050 pid=47
+16368 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=26060 pid=47
+18302 [SHUTDOWN] acpi_button at_ms=26420
+18439 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18440 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18446 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== visible/11 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=6148707003 end_ns=8942632480 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=2120 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13525 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13552 [FSTAB] apply PASS
+13553 [FSTAB] apply PASS
+13561 [FSTAB] boot apply complete
+14648 [TTY-IPC] shell cap lookup succeeded
+14701 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14725 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14740 [TTY]  exit: storagectl minix 4 check -> 0
+14765 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14780 [TTY]  exit: storagectl minix 4 detach -> 0
+14805 [TTY]  exit: storagectl mounts -> 0
+15186 [VORTEX] session component ready
+15236 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+17829 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=27640 pid=47
+17957 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=27660 pid=47
+18301 [SHUTDOWN] acpi_button at_ms=27750
+18440 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18441 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18447 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== visible/12 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=7026431733 end_ns=9797661407 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=2050 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13525 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13552 [FSTAB] apply PASS
+13553 [FSTAB] apply PASS
+13561 [FSTAB] boot apply complete
+14632 [TTY-IPC] shell cap lookup succeeded
+14701 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14725 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14740 [TTY]  exit: storagectl minix 4 check -> 0
+14765 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14780 [TTY]  exit: storagectl minix 4 detach -> 0
+14805 [TTY]  exit: storagectl mounts -> 0
+15186 [VORTEX] session component ready
+15236 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+16035 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=28360 pid=47
+16053 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=28360 pid=47
+17258 [SHUTDOWN] acpi_button at_ms=28520
+18174 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18175 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18181 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== visible/13 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=6390392318 end_ns=9042116210 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=2070 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13525 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13559 [FSTAB] boot apply complete
+14633 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15204 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+16002 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=27440 pid=47
+16114 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=27460 pid=47
+18171 [SHUTDOWN] acpi_button at_ms=27820
+18359 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18360 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18366 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== visible/14 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=6007111240 end_ns=8640337712 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=2060 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13552 [FSTAB] apply PASS
+13553 [FSTAB] apply PASS
+13564 [FSTAB] boot apply complete
+14636 [TTY-IPC] shell cap lookup succeeded
+14701 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14725 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14740 [TTY]  exit: storagectl minix 4 check -> 0
+14765 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14780 [TTY]  exit: storagectl minix 4 detach -> 0
+14805 [TTY]  exit: storagectl mounts -> 0
+15186 [VORTEX] session component ready
+15224 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+15613 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=27100 pid=47
+15615 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=27100 pid=47
+17656 [SHUTDOWN] acpi_button at_ms=27400
+18368 [SHUTDOWN] application_drain_refused at_ms=27730
+18447 [SHUTDOWN] acpi_button at_ms=28230
+18507 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18508 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18514 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== visible/15 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=5949698272 end_ns=8610609126 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=2000 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13525 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13552 [FSTAB] apply PASS
+13553 [FSTAB] apply PASS
+13561 [FSTAB] boot apply complete
+14632 [TTY-IPC] shell cap lookup succeeded
+14701 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14725 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14740 [TTY]  exit: storagectl minix 4 check -> 0
+14765 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14780 [TTY]  exit: storagectl minix 4 detach -> 0
+14805 [TTY]  exit: storagectl mounts -> 0
+15186 [VORTEX] session component ready
+15222 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+16033 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=27020 pid=47
+16075 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=27030 pid=47
+18216 [SHUTDOWN] acpi_button at_ms=27290
+18294 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18295 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18301 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== visible/16 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=7048376404 end_ns=10211652753 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=2270 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14641 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15209 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+16090 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=29020 pid=47
+16092 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=29020 pid=47
+17039 [SHUTDOWN] acpi_button at_ms=29210
+18307 [SHUTDOWN] application_drain_refused at_ms=29490
+18391 [SHUTDOWN] acpi_button at_ms=29990
+18505 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18506 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18512 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== visible/17 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=7295261442 end_ns=10249737024 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=2260 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13525 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14649 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15225 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+15324 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=28990 pid=47
+15402 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=29020 pid=47
+16563 [SHUTDOWN] acpi_button at_ms=29230
+18307 [SHUTDOWN] application_drain_refused at_ms=29590
+18391 [SHUTDOWN] acpi_button at_ms=30090
+18448 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18449 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18455 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== visible/18 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=4662035949 end_ns=6730376949 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1590 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13525 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14643 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15237 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+15556 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=24500 pid=47
+15564 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=24500 pid=47
+18156 [SHUTDOWN] acpi_button at_ms=24920
+18402 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18403 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18409 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== visible/19 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=4200442446 end_ns=6294615027 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1580 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14646 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15237 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+16246 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=24090 pid=47
+16335 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=24110 pid=47
+18302 [SHUTDOWN] acpi_button at_ms=24490
+18359 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18360 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18366 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== visible/20 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=4753973536 end_ns=7003227685 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1600 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13525 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14631 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15237 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+18297 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=25060 pid=47
+18299 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=25080 pid=47
+18351 [SHUTDOWN] acpi_button at_ms=25220
+18442 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18443 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18449 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== visible/21 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=4514286765 end_ns=7165712463 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1590 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14630 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15237 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+16880 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=24870 pid=47
+16906 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=24880 pid=47
+18382 [SHUTDOWN] acpi_button at_ms=25370
+18439 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18440 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18446 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== visible/22 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=4384661353 end_ns=7020456350 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1620 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13525 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13552 [FSTAB] apply PASS
+13553 [FSTAB] apply PASS
+13561 [FSTAB] boot apply complete
+14645 [TTY-IPC] shell cap lookup succeeded
+14701 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14725 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14739 [TTY]  exit: storagectl minix 4 check -> 0
+14764 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14779 [TTY]  exit: storagectl minix 4 detach -> 0
+14804 [TTY]  exit: storagectl mounts -> 0
+15185 [VORTEX] session component ready
+15220 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+16152 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=24960 pid=47
+16236 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=24980 pid=47
+18300 [SHUTDOWN] acpi_button at_ms=25340
+18439 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18440 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18446 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== visible/23 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=5445319020 end_ns=8099685982 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1610 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14645 [TTY-IPC] shell cap lookup succeeded
+14699 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15237 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+16568 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=26100 pid=47
+16648 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=26110 pid=47
+17683 [SHUTDOWN] acpi_button at_ms=26340
+18359 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18360 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18366 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== visible/24 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=4639482896 end_ns=7155758984 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1990 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13525 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14633 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14738 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15237 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+16532 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=25350 pid=47
+16536 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=25350 pid=47
+18302 [SHUTDOWN] acpi_button at_ms=25770
+18441 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18442 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18448 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== visible/25 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=4993331492 end_ns=7232375393 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1980 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14637 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15223 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+17162 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=25520 pid=47
+17208 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=25520 pid=47
+18377 [SHUTDOWN] acpi_button at_ms=25940
+18441 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18442 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18448 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== visible/26 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=4933905515 end_ns=7120113296 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=2100 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13559 [FSTAB] boot apply complete
+14644 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15186 [VORTEX] session component ready
+15236 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+16025 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=25520 pid=47
+16067 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=25530 pid=47
+18299 [SHUTDOWN] acpi_button at_ms=25910
+18440 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18441 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18447 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== visible/27 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=5257507092 end_ns=7879896621 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1600 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13525 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13559 [FSTAB] boot apply complete
+14641 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15237 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+16728 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=25630 pid=47
+17234 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=25710 pid=47
+18374 [SHUTDOWN] acpi_button at_ms=26070
+18441 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18442 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18448 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== visible/28 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=5158725991 end_ns=7290630831 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=2070 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13525 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14637 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15237 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+16219 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=25610 pid=47
+16419 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=25640 pid=47
+18302 [SHUTDOWN] acpi_button at_ms=26050
+18439 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18440 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18446 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== visible/29 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=5193621897 end_ns=7373831194 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=2070 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14630 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15237 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+16376 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=25620 pid=47
+16690 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=25670 pid=47
+18382 [SHUTDOWN] acpi_button at_ms=26140
+18441 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18442 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18448 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== visible/30 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=5072005190 end_ns=7274386797 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=2190 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14638 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+15187 [VORTEX] session component ready
+15232 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+16670 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=25690 pid=47
+16684 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=25700 pid=47
+18331 [SHUTDOWN] acpi_button at_ms=26120
+18441 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18442 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18448 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== endurance/1 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=4635800061 end_ns=6941753512 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=2190 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13564 [FSTAB] boot apply complete
+14648 [TTY-IPC] shell cap lookup succeeded
+14701 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+17274 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+17288 [TTY]  exit: storagectl minix 4 contract -> 0
+17361 [TTY]  exit: storagectl minix 4 overlap -> 0
+17378 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+17390 [TTY]  exit: storagectl minix 4 check -> 0
+17414 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+17429 [TTY]  exit: storagectl minix 4 detach -> 0
+17454 [TTY]  exit: storagectl mounts -> 0
+17485 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+17558 [TTY]  exit: storagectl minix 4 overlap -> 0
+17575 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+17589 [TTY]  exit: storagectl minix 4 check -> 0
+17611 [MINIX-CENSUS] post-release id=80027 shutdown=false global_handles=4 heap=192166
+17626 [TTY]  exit: storagectl minix 4 detach -> 0
+17651 [TTY]  exit: storagectl mounts -> 0
+17682 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+17755 [TTY]  exit: storagectl minix 4 overlap -> 0
+17772 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+...
+28586 [MINIX-CENSUS] post-release id=80475 shutdown=false global_handles=4 heap=192166
+28601 [TTY]  exit: storagectl minix 4 detach -> 0
+28626 [TTY]  exit: storagectl mounts -> 0
+28657 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+28723 [TTY]  exit: storagectl minix 4 overlap -> 0
+28739 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+28752 [TTY]  exit: storagectl minix 4 check -> 0
+28774 [MINIX-CENSUS] post-release id=80483 shutdown=false global_handles=4 heap=192166
+28789 [TTY]  exit: storagectl minix 4 detach -> 0
+28814 [TTY]  exit: storagectl mounts -> 0
+28842 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+28911 [TTY]  exit: storagectl minix 4 overlap -> 0
+28927 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+28940 [TTY]  exit: storagectl minix 4 check -> 0
+28962 [MINIX-CENSUS] post-release id=80491 shutdown=false global_handles=4 heap=192166
+28977 [TTY]  exit: storagectl minix 4 detach -> 0
+29002 [TTY]  exit: storagectl mounts -> 0
+29033 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+29099 [TTY]  exit: storagectl minix 4 overlap -> 0
+29115 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+29128 [TTY]  exit: storagectl minix 4 check -> 0
+29150 [MINIX-CENSUS] post-release id=80499 shutdown=false global_handles=4 heap=192166
+29165 [TTY]  exit: storagectl minix 4 detach -> 0
+29190 [TTY]  exit: storagectl mounts -> 0
+29221 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+29287 [TTY]  exit: storagectl minix 4 overlap -> 0
+29303 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+29316 [TTY]  exit: storagectl minix 4 check -> 0
+29338 [MINIX-CENSUS] post-release id=80507 shutdown=false global_handles=4 heap=192166
+29353 [TTY]  exit: storagectl minix 4 detach -> 0
+29378 [TTY]  exit: storagectl mounts -> 0
+29380 [SHUTDOWN] acpi_button at_ms=924760
+29392 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+29393 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+29399 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== warm/1 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=3770827000 end_ns=5710086501 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1470 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13525 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14646 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+14808 [SYSCALL] reboot requested
+14917 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+14918 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+14920 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+14935 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+28211 [VFS-LIFECYCLE] fixture start_ns=4440725491 end_ns=6554378670 scheduler_tick=0
+28212 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+28289 [TTY]  Login screen ready
+28329 [MOUNT-ID] tmpfs=10000 ms=1620 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+28333 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+28339 [init] VFS namespace ready before service spawn
+28347 [SE] admit 1 1 0 5 52
+28348 [SE] begin 1 1 0 0
+...
+146843 [FSTAB] boot apply complete
+147914 [TTY-IPC] shell cap lookup succeeded
+147983 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+148007 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+148022 [TTY]  exit: storagectl minix 4 check -> 0
+148047 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+148062 [TTY]  exit: storagectl minix 4 detach -> 0
+148087 [TTY]  exit: storagectl mounts -> 0
+148089 [SYSCALL] reboot requested
+148198 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+148199 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+148201 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+148216 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+161492 [VFS-LIFECYCLE] fixture start_ns=5426591858 end_ns=8102360383 scheduler_tick=0
+161493 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+161570 [TTY]  Login screen ready
+161610 [MOUNT-ID] tmpfs=10000 ms=2530 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+161615 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+161620 [init] VFS namespace ready before service spawn
+161628 [SE] admit 1 1 0 5 52
+161629 [SE] begin 1 1 0 0
+161640 [FSTAB] apply PASS
+161641 [FSTAB] apply PASS
+161654 [FSTAB] boot apply complete
+162719 [TTY-IPC] shell cap lookup succeeded
+162791 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+162815 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+162830 [TTY]  exit: storagectl minix 4 check -> 0
+162854 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+162869 [TTY]  exit: storagectl minix 4 detach -> 0
+162895 [TTY]  exit: storagectl mounts -> 0
+162897 [SHUTDOWN] acpi_button at_ms=24460
+162909 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+162910 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+162916 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== ring/1 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=5498384911 end_ns=7050004235 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1950 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13525 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14633 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+14808 [SHUTDOWN] acpi_button at_ms=23120
+14820 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+14821 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+14827 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== ring-repeat/1 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=4432774820 end_ns=5818778751 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=2220 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14637 [TTY-IPC] shell cap lookup succeeded
+14702 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14726 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14741 [TTY]  exit: storagectl minix 4 check -> 0
+14766 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14781 [TTY]  exit: storagectl minix 4 detach -> 0
+14806 [TTY]  exit: storagectl mounts -> 0
+14808 [SHUTDOWN] acpi_button at_ms=22200
+14820 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+14821 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+14827 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== extra/1 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=5715510565 end_ns=10097476268 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=2080 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13524 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13564 [FSTAB] boot apply complete
+14644 [TTY-IPC] shell cap lookup succeeded
+14701 [TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+14725 [MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+14740 [TTY]  exit: storagectl minix 4 check -> 0
+14765 [MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+14780 [TTY]  exit: storagectl minix 4 detach -> 0
+14805 [TTY]  exit: storagectl mounts -> 0
+14807 [SHUTDOWN] acpi_button at_ms=26400
+14819 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+14820 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+14826 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== fat/1 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195 profile=alpha-minix
+111 [DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=6447623389 end_ns=8746302249 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1850 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13525 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] apply PASS
+13551 [FSTAB] apply PASS
+13562 [FSTAB] boot apply complete
+14633 [TTY-IPC] shell cap lookup succeeded
+14699 [TTY]  exit: storagectl mount 4 /mnt/fat -> 0
+14726 [TTY]  exit: storagectl mounts -> 0
+14793 [TTY]  exit: storagectl unmount 9223372041149823123 -> 0
+14818 [TTY]  exit: storagectl mounts -> 0
+14820 [SHUTDOWN] acpi_button at_ms=26820
+14832 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+14833 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+14839 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== required-present/1 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 a32f1749380889b1cfdfe9e0abf6c20846285684b43478277c20bc1f9a567871 profile=alpha-minix
+111 [DEV-RESOURCES] 9ddc2f8bfd1ee6379395fa64a003407260afd9fad9607f5b010666a1314135d8
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=5904370408 end_ns=8588299937 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1990 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13525 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13567 [FSTAB] mounted PARTUUID=6B2415AF-29BE-4CC1-82F1-1429296FB033 /mnt/fat runtime=4
+13568 [FSTAB] mounted PARTUUID=6B2415AF-29BE-4CC1-82F1-1429296FB033 /mnt/fat runtime=4
+13571 [FSTAB] optional missing PARTUUID=33322DA4-9377-4AEF-A40A-660C2230977D /mnt/b
+13572 [FSTAB] optional missing PARTUUID=33322DA4-9377-4AEF-A40A-660C2230977D /mnt/b
+13575 [FSTAB] apply PASS
+13576 [FSTAB] apply PASS
+13587 [FSTAB] boot apply complete
+14657 [TTY-IPC] shell cap lookup succeeded
+14716 [TTY]  exit: storagectl mounts -> 0
+15134 [VORTEX] session component ready
+15184 [DISPLAY] [SESSION] activated — Desktop owns framebuffer
+16397 launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=19900 pid=45
+16593 launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=19920 pid=45
+18249 [SHUTDOWN] acpi_button at_ms=20320
+18392 [VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+18393 [VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+18399 [ACPI] Writing S5 0x2000 to PM1a_CNT 0x604
+=== required-missing/1 ===
+108 [BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+109 [DEV-BUILD] 0.3.12458-alpha.3 a32f1749380889b1cfdfe9e0abf6c20846285684b43478277c20bc1f9a567871 profile=alpha-minix
+111 [DEV-RESOURCES] 9ddc2f8bfd1ee6379395fa64a003407260afd9fad9607f5b010666a1314135d8
+126 [VFS-C2J1A] retained parent=3 queue=0x10cd000 bounce=0x10d1000 bytes=20480 bindings=1 aggregate_bytes=20480
+13402 [VFS-LIFECYCLE] fixture start_ns=5955873697 end_ns=8081838022 scheduler_tick=0
+13403 [VFS-LIFECYCLE] isolated channel saturation=200 description_fail=200 transfer_fail=200 queued_release=200 no_frame=12800 copyout=13000 stale_ack=13000 retire_files=100 settled=0 reserve_bytes=26112
+13480 [TTY]  Login screen ready
+13520 [MOUNT-ID] tmpfs=10000 ms=1680 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+13525 [VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+13530 [init] VFS namespace ready before service spawn
+13538 [SE] admit 1 1 0 5 52
+13539 [SE] begin 1 1 0 0
+13550 [FSTAB] REQUIRED FAILURE PARTUUID=6B2415AF-29BE-4CC1-82F1-1429296FB033 /mnt/fat: Missing
+13553 [FSTAB] REQUIRED FAILURE PARTUUID=6B2415AF-29BE-4CC1-82F1-1429296FB033 /mnt/fat: Missing
+13556 [FSTAB] optional missing PARTUUID=33322DA4-9377-4AEF-A40A-660C2230977D /mnt/b
+13557 [FSTAB] optional missing PARTUUID=33322DA4-9377-4AEF-A40A-660C2230977D /mnt/b
+13570 [FSTAB] REQUIRED FAILURE: inspect storagectl diagnostics
+13571 [init] required storage failed; ordinary service admission stopped

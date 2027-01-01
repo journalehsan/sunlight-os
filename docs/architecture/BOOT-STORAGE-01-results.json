@@ -1,0 +1,431 @@
+{
+  "milestone": "BOOT-STORAGE-01",
+  "candidate": {
+    "version": "0.3.12458-alpha.3",
+    "revision": "e6e6e0549cd876ab068f34888fdc28afe1ba75b8",
+    "dirty": false,
+    "profile": "alpha-minix",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "46abb2f3e2a4d68b09f0f9ed428fcf5203da0f245e1103b7436e3f018b50b195",
+      "boot/sunlight-resources.bin": "dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff"
+    },
+    "id": "7d9455ff1dd659006c1216cf2e72ba41c5c712ab48eed80f5048f5999a51f9c9"
+  },
+  "generation": 7,
+  "vm": {
+    "memory": 4096,
+    "cpu": 2,
+    "firmware": "bios",
+    "gpu": "std",
+    "network": "none",
+    "resolution": "auto",
+    "size": 4,
+    "profile": "alpha",
+    "accel": "tcg",
+    "uuid": "33322da4-9377-4aef-a40a-660c2230977d"
+  },
+  "installation_uuid": "1431a452-6a67-413b-bf3d-4af52f511d4c",
+  "diagnostic": {
+    "version": "0.3.12458-alpha.3",
+    "revision": "129f9cc2e0cc5448227f93035593597bf6619d4d",
+    "dirty": false,
+    "profile": "alpha-minix",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "a16682fcdf25985967474af8160b81e6f4691b82edfd1acd25c0ce3b4def344f",
+      "boot/sunlight-resources.bin": "dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff"
+    },
+    "id": "e149f67ea92104c34f97cae2fe0c6d2934d5bb9370d225e95f1d783875347195"
+  },
+  "supplementary": {
+    "version": "0.3.12458-alpha.3",
+    "revision": "e6e6e0549cd876ab068f34888fdc28afe1ba75b8",
+    "dirty": false,
+    "profile": "alpha-minix",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "a32f1749380889b1cfdfe9e0abf6c20846285684b43478277c20bc1f9a567871",
+      "boot/sunlight-resources.bin": "9ddc2f8bfd1ee6379395fa64a003407260afd9fad9607f5b010666a1314135d8"
+    },
+    "id": "89338d901909716e30f166c8cb2115448b9011eb18e78cf9ca7b9fa2080180aa"
+  },
+  "evidence": "boot-storage-01-evidence/SHA256SUMS",
+  "ledger": "boot-storage-01-evidence/ledger.json",
+  "attempts": {
+    "installed_cold": 72,
+    "by_generation": {
+      "5": 2,
+      "6": 1,
+      "7": 67,
+      "8": 2
+    },
+    "warm_resets": 10,
+    "total_including_resets": 82,
+    "pre_guest_bind_failure": 1,
+    "guest_s5": 70,
+    "acceptance_attempts": 30,
+    "longest_consecutive_visible_acceptance": 30,
+    "final_candidate_guest_s5": 67,
+    "activation_only_sequence": 30,
+    "host_collection_errors": [
+      "ring/1"
+    ],
+    "first_power_request_success_visible": 27,
+    "refused_first_drain": [
+      "desktop/10",
+      "desktop/11",
+      "desktop/12",
+      "desktop/17",
+      "desktop/18",
+      "desktop/20",
+      "desktop/22",
+      "desktop/25",
+      "desktop/27",
+      "desktop/29",
+      "visible/14",
+      "visible/16",
+      "visible/17"
+    ],
+    "required_failure": [
+      "d1/1",
+      "required-missing/1"
+    ]
+  },
+  "finding": {
+    "scope": "SUNLIGHT_VFS_LIFECYCLE_TEST=1",
+    "published_tick": 902,
+    "expiry_tick": 1479,
+    "budget_ticks": 500,
+    "dispatched": false,
+    "fixture_elapsed_ns": 5762817879,
+    "fix": "Execute isolated workload before init creation"
+  },
+  "hosted": {
+    "target": "x86_64-unknown-linux-gnu",
+    "prior_retained": 1059,
+    "registration": 168,
+    "comparable": 1060,
+    "sunlightd": 34,
+    "persistent_boot_mount": 3,
+    "timekeeper": 4,
+    "total_rust": 1101,
+    "diagnostic": 26,
+    "mount_cycles": 100000
+  },
+  "latency_ms": {
+    "first": {
+      "min": 7229,
+      "median": 7480.0,
+      "p95": 10080,
+      "max": 10387
+    },
+    "kernel": {
+      "min": 7229,
+      "median": 7505.5,
+      "p95": 10105,
+      "max": 10412
+    },
+    "storage": {
+      "min": 11260,
+      "median": 12641.5,
+      "p95": 17298,
+      "max": 17666
+    },
+    "scheduler": {
+      "min": 13348,
+      "median": 14985.0,
+      "p95": 20057,
+      "max": 20354
+    },
+    "fixture": {
+      "min": 13319,
+      "median": 14970.5,
+      "p95": 20029,
+      "max": 20324
+    },
+    "registered": {
+      "min": 13377,
+      "median": 15028.5,
+      "p95": 20087,
+      "max": 20384
+    },
+    "tty": {
+      "min": 13511,
+      "median": 15174.0,
+      "p95": 20247,
+      "max": 20544
+    },
+    "root": {
+      "min": 15443,
+      "median": 17359.5,
+      "p95": 22694,
+      "max": 22966
+    },
+    "open": {
+      "min": 15471,
+      "median": 17374.0,
+      "p95": 22724,
+      "max": 22996
+    },
+    "fstab": {
+      "min": 15499,
+      "median": 17388.0,
+      "p95": 22724,
+      "max": 23025
+    },
+    "session": {
+      "min": 16382,
+      "median": 18284.0,
+      "p95": 23645,
+      "max": 24000
+    },
+    "shell": {
+      "min": 17459,
+      "median": 19359.5,
+      "p95": 24782,
+      "max": 25154
+    },
+    "component": {
+      "min": 30815,
+      "median": 32722.5,
+      "p95": 38166,
+      "max": 38540
+    },
+    "desktop": {
+      "min": 31383,
+      "median": 33291.0,
+      "p95": 38784,
+      "max": 39030
+    },
+    "kernel_to_scheduler": {
+      "min": 5891,
+      "median": 7414.5,
+      "p95": 10202,
+      "max": 10249
+    },
+    "fixture_guest_ms": {
+      "min": 1996.837,
+      "median": 2399.0215,
+      "p95": 2954.476,
+      "max": 3163.276
+    },
+    "from_first_storage": {
+      "min": 3829,
+      "median": 5087.0,
+      "p95": 7218,
+      "max": 7966
+    },
+    "from_first_root": {
+      "min": 7805,
+      "median": 9805.0,
+      "p95": 12865,
+      "max": 12886
+    },
+    "from_first_fstab": {
+      "min": 7861,
+      "median": 9833.0,
+      "p95": 12895,
+      "max": 12945
+    },
+    "from_first_tty": {
+      "min": 6080,
+      "median": 7617.5,
+      "p95": 10418,
+      "max": 10464
+    },
+    "from_first_session": {
+      "min": 8729,
+      "median": 10734.5,
+      "p95": 13816,
+      "max": 13920
+    },
+    "from_first_desktop": {
+      "min": 23766,
+      "median": 25692.5,
+      "p95": 28950,
+      "max": 28955
+    }
+  },
+  "latency_scope": "30 visible runs, host launch except named intervals and guest fixture",
+  "warm_seconds": {
+    "min": 19.040829694000422,
+    "median": 20.396561713001574,
+    "max": 23.472795969995786
+  },
+  "accounting": {
+    "boots": 30,
+    "ack_errno": {
+      "9": 51,
+      "0": 1440
+    },
+    "ebadf_context_20_lines": {
+      "after_storagectl_reap": 51
+    },
+    "first_close": {
+      "fstab_close_ebadf": 23
+    },
+    "inventory_rows_refs_stat_files_detached_closes": {
+      "0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0": 120
+    },
+    "released_heap": {
+      "192166": 30
+    },
+    "last_reported_vfs_bytes": {
+      "ready": {
+        "188555": 30
+      },
+      "fstab": {
+        "188715": 23,
+        "188555": 7
+      },
+      "eligible": {
+        "188774": 30
+      },
+      "shell": {
+        "188614": 16,
+        "188774": 14
+      },
+      "desktop": {
+        "194258": 29,
+        "194098": 1
+      },
+      "shutdown": {
+        "194059": 30
+      }
+    }
+  },
+  "endurance": {
+    "seconds": 910.2704973979999,
+    "rounds": 62,
+    "cpu_percent_one_core": 38.71486893702397,
+    "writes": 1000,
+    "file_syncs": 1000,
+    "released_heap": 192166
+  },
+  "integrity": {
+    "inodes": 14,
+    "data_zones": 14,
+    "indirect_zones": 0,
+    "zero_link": 0,
+    "repair": false,
+    "physical_durability": false
+  },
+  "gates": [
+    {
+      "gate": "Existing boot architecture audit",
+      "status": "PASS",
+      "scope": "Installed BIOS path and feature boundaries"
+    },
+    {
+      "gate": "Boot dependency matrix",
+      "status": "PASS",
+      "scope": "Readiness owners, failure and timeout behavior"
+    },
+    {
+      "gate": "Historical startup failure analysis",
+      "status": "PASS",
+      "scope": "Reproduced signature and expiry. Historical clocks unavailable"
+    },
+    {
+      "gate": "Storage readiness contract",
+      "status": "PASS",
+      "scope": "Tested legacy VirtIO parents, completed reads and settled leases"
+    },
+    {
+      "gate": "VFS readiness contract",
+      "status": "PASS",
+      "scope": "Root reply and copied first OPEN dispatch"
+    },
+    {
+      "gate": "fstab startup contract",
+      "status": "PASS",
+      "scope": "Configuration read and separate configured FAT controls"
+    },
+    {
+      "gate": "Serial capture investigation",
+      "status": "PASS",
+      "scope": "File and ring observations, one host collection failure retained"
+    },
+    {
+      "gate": "Confirmed defect correction",
+      "status": "PASS",
+      "scope": "Lifecycle fixture precedes init. No timeout change"
+    },
+    {
+      "gate": "Clean-source candidate provenance",
+      "status": "PASS",
+      "scope": "Generation 7, clean staged pair, installed and running match"
+    },
+    {
+      "gate": "Installed cold boot reliability",
+      "status": "PASS",
+      "scope": "30 consecutive visible Desktop starts with storage checks and S5"
+    },
+    {
+      "gate": "Supported warm reboot",
+      "status": "PASS",
+      "scope": "10 guest ACPI resets after explicit withdrawal"
+    },
+    {
+      "gate": "Desktop startup",
+      "status": "PASS",
+      "scope": "30 visible boots. First-request shutdown separately limited"
+    },
+    {
+      "gate": "Server startup",
+      "status": "NOT_RUN",
+      "scope": "No verified installed Server profile"
+    },
+    {
+      "gate": "Post-boot storage regression",
+      "status": "PASS",
+      "scope": "Manual MINIX, FAT32 guest and ESP inspection, tmpfs"
+    },
+    {
+      "gate": "Resource accounting regression",
+      "status": "PASS",
+      "scope": "Bounded reserves and stable released heap"
+    },
+    {
+      "gate": "Final-close regression",
+      "status": "PASS",
+      "scope": "Hosted regressions, EBADF observations, zero residual duties"
+    },
+    {
+      "gate": "Mount identity regression",
+      "status": "PASS",
+      "scope": "100000 hosted cycles and native protected registry checks"
+    },
+    {
+      "gate": "Focused post-boot endurance",
+      "status": "PASS",
+      "scope": "62 cycles in 910.27 seconds"
+    },
+    {
+      "gate": "Independent offline integrity",
+      "status": "PASS",
+      "scope": "Stopped host images, ESP, FAT and Linux MINIX readback"
+    }
+  ],
+  "gate_counts": {
+    "PASS": 18,
+    "NOT_RUN": 1
+  },
+  "admissions": {
+    "installed_boot": "PASS",
+    "scope": "Qualified networkless installed alpha-minix Desktop fixture only",
+    "first_request_shutdown": "PARTIAL",
+    "fstab": "resolved for reproduced expiry",
+    "desktop": "PASS",
+    "server": "NOT_RUN",
+    "mount_identity": "PASS",
+    "final_close": "CLOSED",
+    "resource_accounting": "CLOSED",
+    "storage_contract": "PASS",
+    "virtio_audit": "PASS",
+    "storage_error": "BLOCKED",
+    "native_cancellation": "BLOCKED",
+    "authorization": "BLOCKED",
+    "minix_04": "BLOCKED",
+    "minix": "experimental",
+    "installer_changed": false
+  }
+}

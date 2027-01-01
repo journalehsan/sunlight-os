@@ -1,0 +1,9 @@
+set -eu
+image="$SUNLIGHT_VM_DIR/media/fat.raw"
+sha256sum "$image"
+sfdisk --json "$image"
+dd if="$image" of="$1" bs=512 skip=2048 count=129024 status=none
+sha256sum "$1"
+fsck.fat -n "$1"
+mtype -i "$1" ::/KEEP.TXT
+mtype -i "$1" ::/KEEP.TXT | sha256sum

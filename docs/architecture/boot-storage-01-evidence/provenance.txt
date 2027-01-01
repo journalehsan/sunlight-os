@@ -1,0 +1,66 @@
+rustc 1.98.0-nightly (8954863c8 2026-06-05)
+binary: rustc
+commit-hash: 8954863c81df429ebf96ea38a16c76f209995833
+commit-date: 2026-06-05
+host: x86_64-unknown-linux-gnu
+release: 1.98.0-nightly
+LLVM version: 22.1.6
+cargo 1.98.0-nightly (0b1123a48 2026-06-01)
+QEMU emulator version 11.2.0
+Copyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers
+qemu-img version 11.2.0
+Copyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  475G  297G  173G  64% /home/ehsantor/Projects/sunlightos-kernel
+e6e6e0549 fix(vfs): run isolated close qualification before admitting user deadlines
+129f9cc2e test(vfs): trace fixture duration and first open expiry in lifecycle builds
+3d161e92d docs(prism): record M4 hosted results and blocked installed gates
+57fc2133e fix(prism): publish adaptive table rows between pipeline pulls
+257155363 fix(prism): preserve literal types and snapshot listings before file creation
+b2a9332ee feat(prism): expose M2 presentation through Format-Table and Format-List
+c20f3c834 feat(prism): route Out-File, Tee and stdout redirection through broker write grants
+0947ef665 feat(prism): expand selected property values through the M3 lookup path
+cde09f05a feat(prism): stream Where filter scripts and ForEach process and member forms
+7a6b699da feat(prism): scan balanced blocks and evaluate bounded item expressions
+6a4ee0bc1 test(prism): specify M4 block, output and formatting contracts
+c75bcf9c8 docs(vfs): record mount identity lifecycle and installed qualification
+64f5f40af75672c89389b4e1046df7c58724074bb6e60b0b403778372e9cb740  target/mid02/names
+800af1f19bf96870d69bc8fba1d9b13fd355a3eb69b2a342b874ea6ce0adc231  /home/ehsantor/Projects/sunlightos-kernel/target/boot-storage01/names
+2e5e81e5a7a7e8d0a1e0cd1a90f6a02069cd4ccc6c5c44750f90c2cfed20f7ee  /home/ehsantor/Projects/sunlightos-kernel/target/boot-storage01/core
+397999ccfded6f40db4978d1b7efbd35352ed6712688533e39dc2ea3d248c4b3  /home/ehsantor/Projects/sunlightos-kernel/target/boot-storage01/reg
+6841c8e4a3777c84f1b7097f10433deaae1bf650dac0592f719215704b3446ac  /home/ehsantor/Projects/sunlightos-kernel/target/boot-storage01/fd
+3e9e3e9368129b7145285b44ca93ce575a11d438a2253e7f36b3770db9b07a0c  /home/ehsantor/Projects/sunlightos-kernel/target/boot-storage01/drivers
+4e2290f5fcace77faeb125f0a3254a04ba97147887c2f907ba16e89889bd2071  /home/ehsantor/Projects/sunlightos-kernel/target/boot-storage01/trace0
+57695a4911300e7044b875f03c6a27a83a7354dce7a0ed0ee1d95cd1f361ff33  /home/ehsantor/Projects/sunlightos-kernel/target/boot-storage01/trace1
+ae09999df8f36d6035d5993baee28743e768b6ac9f8c7e7d5f585b8c4c0d526e  /home/ehsantor/Projects/sunlightos-kernel/target/boot-storage01/uac
+6b4a7e85e20b489be858604385f9118b7183e2baf7e01b1291d15667fa9ea6c4  /home/ehsantor/Projects/sunlightos-kernel/target/boot-storage01/caps
+a59acef19a0d8e1b172169b60656fb7d34fb3fa057f2a88a7e17dac248530227  /home/ehsantor/Projects/sunlightos-kernel/target/boot-storage01/sunlightd
+6841f9f886ae7770d3b10977ada0cd666744701c3e0cfa27c4ca13471707068f  /home/ehsantor/Projects/sunlightos-kernel/target/boot-storage01/bootmount
+bb15d045cfca1811795ebaabbb95f1058a39430346cbc36aec7430472d51fa07  /home/ehsantor/Projects/sunlightos-kernel/target/boot-storage01/diag
+c4df5f01999a1abb7e2057d1e9a262ce8bd2d73ee9011b9d0f45f0be1e48a0f5  /home/ehsantor/Projects/sunlightos-kernel/target/boot-storage01/clock.log
+c4410e20d19796fb423732eb259dc6c1b80f463b464f08b02f6e7e038024cec9  /home/ehsantor/Projects/sunlightos-kernel/target/boot-storage01/diagnostic.build
+bd78077bf9935c88cde69570dd3b61231bdea8706f0d9b99a0a083b9c07f64e2  /home/ehsantor/Projects/sunlightos-kernel/target/boot-storage01/final.build
+c792d3f1adda76375b0346d526fbd03f009c67d79095ae74a93e65265acb407e  Cargo.lock
+973e644b5e87baf1e58d608c00ab077d5519c93e8c793244189e87529131b8b0  rust-toolchain.toml
+185727c35b0d99ffb5332b5ef9f5cf5b7cea2b5e4376467f791f7b9d8571e854  .cargo/config.toml
+164de3db30b9e3efd5e749e5111302429b2f5de66578bb5d1364b008a9e83c57  tools/alpha-release.sh
+SUNLIGHT_VM_DIR=/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.bootstorage
+SUNLIGHT_DEV_HOME=# source    target    type    options (exactly four fields)
+SUNLIGHT_MINIX_INSTALLATION=1431a452-6a67-413b-bf3d-4af52f511d4c
+SUNLIGHT_MINIX_RW=1
+SUNLIGHT_VFS_LIFECYCLE_TEST=1
+SUNLIGHT_STORAGE_TRACE=1
+SUNLIGHT_VFS_MOUNT_ID_TEST=1
+# source    target    type    options (exactly four fields)
+/dev/sda1   /boot     bootfs  defaults
+/dev/ram0   /         tmpfs   defaults
+# Runtime FAT32 example (GPT only; pre-existing root-owned empty target):
+# PARTUUID=12345678-1234-5678-9abc-123456789abc /mnt fat32 rw,nofail
+
+PARTUUID=87F4AE80-8AA5-4F51-894F-8EA307C48902 /mnt/minix-test minix3 rw,noauto,user-data=0
+
+adler2 v2.0.1
+ahash v0.8.12
+arrayref v0.3.9
+arrayvec v0.7.8
+base64 v0.22.1

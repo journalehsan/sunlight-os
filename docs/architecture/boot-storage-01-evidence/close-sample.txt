@@ -1,0 +1,25 @@
+[ELF] PT_LOAD off=250f8 vaddr=4240f8 filesz=10 memsz=10 prot=ReadWrite
+[ELF] PT_LOAD off=26000 vaddr=425000 filesz=0 memsz=4069 prot=ReadWrite
+[EXEC] Stack: argc=4 envc=17 auxv=2 rsp=0x7fffffffeda0
+[EXEC] Loaded ELF entry=0x413360, stack=0x7fffffffeda0
+[SCHED] process_slot_reused idx=39 pid=144 (reused reaped slot)
+[SCHED] CREATED process #156 'storagectl' idx=39 burst_score=256 (reused reaped slot)
+[EXEC] storagectl fg pid=144
+[VFS-C1E5] ordinary mount inventory reached runtime owner
+[VFS-ACCT] storage=0 heap=193237->193237 names=214 sessions=0/0 files=0/0 mounts=3 budget=2684354554
+[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[MINIX] begin mount=9223372041149823251 source=4
+[VFS-ACCT] file=0 heap=193237->193406 names=214 sessions=0/0 files=1/1 mounts=3 budget=2684354554
+[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644
+[MINIX] result=Ok(())
+[SCHED] process_exit_begin reason=exit
+[SCHED] FINISHED process pid=144 name='storagectl'
+[NATIVE-GROUP] terminal pid=144 incarnation=193 vm=304 code=0 reason=exit
+[SCHED] process_mark_finished pid=144 name='storagectl' reason=exit code=0
+[SCHED] terminating pid=144 name='storagectl' reason=exit
+[VFS-ACCT] retain=0 heap=193406->193237 names=214 sessions=0/0 files=0/0 mounts=3 budget=2684354554
+[LC-A] ack id=6329 token=92 errno=9 compensation=false ticks=1
+[SCHED] process_reaped pid=144 name='storagectl' user_frames=46 page_tables=8 swap_blocks=0 ipc_cleared=0
+[SCHED] process_resource_cleanup_summary pid=144 frames=46 pts=8 swap=0 ipc_entries_cleared=0
+[SCHED] ipc_entries_reaped_for_process pid=144 cleared_msgs=0
+[SYSCALL] mmap(0x0, 0x40000) -> 0x1001bc0000

@@ -1,0 +1,23 @@
+[FSTAB] mounted PARTUUID=6B2415AF-29BE-4CC1-82F1-1429296FB033 /mnt/fat runtime=4
+[FSTAB] mounted PARTUUID=6B2415AF-29BE-4CC1-82F1-1429296FB033 /mnt/fat runtime=4
+[FSTAB] optional missing PARTUUID=33322DA4-9377-4AEF-A40A-660C2230977D /mnt/b
+[FSTAB] optional missing PARTUUID=33322DA4-9377-4AEF-A40A-660C2230977D /mnt/b
+[FSTAB] apply PASS
+[FSTAB] apply PASS
+[FSTAB] boot apply complete
+[TTY]  cmd: storagectl mounts -> mount=9223372041149823123 device=4 protected=0 /mnt/fat\n
+[TTY]  exit: storagectl mounts -> 0
+[TTY]  cmd: cat /mnt/fat/keep.txt -> mount-id-fixture\n
+[TTY]  exit: cat /mnt/fat/keep.txt -> 0
+[TTY]  cmd: exit -> exit
+launch[0] source=unknown Vortex Shell phase=window_visible_on_screen timestamp_ms=19900 pid=45
+launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=19920 pid=45
+[VFS-SHUTDOWN] before descriptions=0 refs=0
+[VFS-SHUTDOWN] before parent=3 status=Active committed=Some(1) active_lease=true pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=true retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] synchronized lease=1
+[VFS-SHUTDOWN] released lease=1
+[VFS-SHUTDOWN] service settlement complete
+[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604

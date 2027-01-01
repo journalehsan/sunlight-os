@@ -1,0 +1,17 @@
+[TTY]  cmd: storagectl mount 4 /mnt/fat -> <empty>
+[TTY]  exit: storagectl mount 4 /mnt/fat -> 0
+[TTY]  cmd: storagectl mounts -> mount=9223372041149823123 device=4 protected=0 /mnt/fat\n
+[TTY]  exit: storagectl mounts -> 0
+[TTY]  cmd: cat /mnt/fat/keep.txt -> mount-id-fixture\n
+[TTY]  exit: cat /mnt/fat/keep.txt -> 0
+[TTY]  cmd: storagectl unmount 9223372041149823123 -> <empty>
+[TTY]  exit: storagectl unmount 9223372041149823123 -> 0
+[TTY]  cmd: storagectl mounts -> <empty>
+[TTY]  exit: storagectl mounts -> 0
+[VFS-SHUTDOWN] before descriptions=0 refs=0
+[VFS-SHUTDOWN] before parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] service settlement complete
+[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604

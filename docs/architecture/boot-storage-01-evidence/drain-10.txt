@@ -1,0 +1,27 @@
+[VORTEX] session component ready
+[DISPLAY] [SESSION] activated — Desktop owns framebuffer
+[SHUTDOWN] acpi_button at_ms=27600
+[SHUTDOWN] host_received at_ms=27600
+[SHUTDOWN] session_drain_begin at_ms=27620
+[SHUTDOWN] application_drain_refused at_ms=27870
+launch[0] source=unknown Vortex Shell phase=on_ready_start timestamp_ms=28090 pid=47
+[VORTEX] on_ready: force shell chrome repaint
+launch[0] source=unknown Vortex Shell phase=on_ready_done timestamp_ms=28660 pid=47
+[SHUTDOWN] acpi_button at_ms=60730
+[SHUTDOWN] host_received at_ms=60730
+[SHUTDOWN] session_drain_begin at_ms=60730
+[SHUTDOWN] application_close at_ms=60960 owners=[]
+[SHUTDOWN] applications_settled at_ms=60960
+[SHUTDOWN] session_logout_requested at_ms=60980
+[SHUTDOWN] session_settled at_ms=61080
+[SHUTDOWN] kernel_entry at_ms=61080
+[VFS-SHUTDOWN] before descriptions=0 refs=0
+[VFS-SHUTDOWN] before parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[SHUTDOWN] storage_dispatch at_ms=61080
+[VFS-SHUTDOWN] service settlement complete
+[SHUTDOWN] kernel_entry at_ms=61080
+[SHUTDOWN] storage_reply at_ms=61080 errno=0
+[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+[SHUTDOWN] acpi_s5 at_ms=61080

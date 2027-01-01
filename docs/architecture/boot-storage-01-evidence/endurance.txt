@@ -1,0 +1,134 @@
+[MINIX] writer=1 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+[MINIX] writer=0 writes=500 verified=500 sync=500 chmod=100 dirsync=102
+[MINIX] paired child=45 ms=5820
+[MINIX-CENSUS] post-release id=80019 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80019 Some(Diagnostics { fenced: false, barriers: [1004, 1228, 16, 11, 0, 8, 1, 1205, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80027 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80027 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80035 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80035 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80043 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80043 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80051 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80051 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80059 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80059 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80067 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80067 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80075 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80075 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80083 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80083 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80091 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80091 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80099 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80099 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80107 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80107 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80115 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80115 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80123 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80123 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80131 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80131 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80139 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80139 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80147 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80147 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80155 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80155 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80163 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80163 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80171 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80171 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80179 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80179 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80187 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80187 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80195 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80195 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80203 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80203 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80211 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80211 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80219 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80219 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80227 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80227 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80235 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80235 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80243 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80243 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80251 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80251 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80259 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80259 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80267 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80267 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80275 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80275 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80283 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80283 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80291 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80291 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80299 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80299 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80307 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80307 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80315 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80315 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80323 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80323 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80331 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80331 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80339 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80339 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80347 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80347 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80355 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80355 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80363 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80363 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80371 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80371 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80379 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80379 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80387 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80387 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80395 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80395 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80403 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80403 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80411 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80411 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80419 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80419 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80427 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80427 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80435 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80435 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80443 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80443 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80451 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80451 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80459 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80459 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80467 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80467 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80475 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80475 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80483 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80483 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80491 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80491 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80499 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80499 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[MINIX-CENSUS] post-release id=80507 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] after barrier id=80507 Some(Diagnostics { fenced: false, barriers: [4, 20, 8, 7, 0, 4, 1, 1, 1, 0], orphan_reclaim_barriers: 3, orphans: 0, staged: 0, staged_payload_bytes: 0 })
+[VFS-SHUTDOWN] before descriptions=0 refs=0
+[VFS-SHUTDOWN] before parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] service settlement complete
+[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+[ACPI] Writing S5 0x2000 to PM1a_CNT 0x604

@@ -1,0 +1,23 @@
+set -eu
+d="$SUNLIGHT_VM_DIR/dev"
+t="$PWD/target/boot-storage01"
+cd "$d"
+# Only a refused request in the running desktop campaign. Never send a
+# second event until the previous request has settled back to idle.
+for ((n=11; n<=30; n++)); do
+    f="$t/desktop/$n"
+    until test -f "$f/serial"; do
+        if test -f "$f/version.json" && test -S qmp.sock &&
+           grep -q 'application_drain_refused' serial.log &&
+           grep -q 'Vortex Shell phase=on_ready_done' serial.log &&
+           test "$(grep -c 'acpi_button at_ms=' serial.log)" = 1; then
+            date -u >> "$f/retry"
+            printf '%s\n' '{"execute":"qmp_capabilities"}' '{"execute":"system_powerdown"}' |
+                socat - UNIX-CONNECT:qmp.sock >> "$f/retry"
+            break
+        fi
+        sleep 1
+    done
+    until test -f "$f/serial"; do sleep 1; done
+    test -f "$f/pass" || exit 1
+done

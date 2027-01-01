@@ -1,0 +1,8 @@
+
+running 4 tests
+test timekeeping::tests::calibrated_progression_matches_elapsed_time ... ok
+test timekeeping::tests::duplicate_callbacks_and_aps_cannot_multiply_global_time ... ok
+test timekeeping::tests::many_small_steps_equal_one_large_step ... ok
+test timekeeping::tests::uncalibrated_fallback_counts_only_bsp_interrupts ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
