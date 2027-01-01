@@ -1,0 +1,25 @@
+[BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+[DEV-BUILD] 0.3.12458-alpha.3 b9241bd0d534d803303e8ed03b8ac5c140e00b0c3fc47ec44e7b6234ffc3658d profile=alpha-minix
+[DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+[MOUNT-ID] tmpfs=10000 ms=3870 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+[VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+[TTY]  cmd: storagectl mount 4 /mnt/minix-test -> <empty>
+[TTY]  exit: storagectl mount 4 /mnt/minix-test -> 0
+[TTY]  cmd: storagectl minix 4 check -> [MINIX] begin mount=9223372041149823123 source=4\n[MINIX] verified keep bytes=18 uid=0 gid=0 mode=100644\n[MINIX] result=Ok(())\n
+[TTY]  exit: storagectl minix 4 check -> 0
+[TTY]  cmd: storagectl minix 4 detach -> [MINIX] begin mount=9223372041149823123 source=4\n[MINIX] result=Ok(())\n
+[TTY]  exit: storagectl minix 4 detach -> 0
+[TTY]  cmd: shutdown -> Requesting orderly shutdown
+[SHUTDOWN] guest_requested at_ms=72080
+[SHUTDOWN] guest_received at_ms=72130
+[SHUTDOWN] kernel_entry at_ms=72130
+[VFS-SHUTDOWN] before descriptions=0 refs=0
+[VFS-SHUTDOWN] before parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[SHUTDOWN] storage_dispatch at_ms=72130
+[VFS-SHUTDOWN] service settlement complete
+[SHUTDOWN] kernel_entry at_ms=72130
+[SHUTDOWN] storage_reply at_ms=72130 errno=0
+[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+[SHUTDOWN] acpi_s5 at_ms=72140

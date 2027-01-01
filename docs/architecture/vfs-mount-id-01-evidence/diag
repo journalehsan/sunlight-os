@@ -1,0 +1,31 @@
+test_persistent_copy_requires_distinct_census_and_readback (test_settlement.CopyTests.test_persistent_copy_requires_distinct_census_and_readback) ... ok
+test_changed_cache_is_not_equivalent (test_settlement.EnduranceTests.test_changed_cache_is_not_equivalent) ... ok
+test_missing_barrier_or_short_interval (test_settlement.EnduranceTests.test_missing_barrier_or_short_interval) ... ok
+test_writeback_with_direct_io_and_flush (test_settlement.EnduranceTests.test_writeback_with_direct_io_and_flush) ... ok
+test_detached (test_settlement.LifecycleTests.test_detached) ... ok
+test_disabled (test_settlement.LifecycleTests.test_disabled) ... ok
+test_duplicate_or_missing (test_settlement.LifecycleTests.test_duplicate_or_missing) ... ok
+test_error (test_settlement.LifecycleTests.test_error) ... ok
+test_extended_mount_budget (test_settlement.LifecycleTests.test_extended_mount_budget) ... ok
+test_generation_and_identity (test_settlement.LifecycleTests.test_generation_and_identity) ... ok
+test_interleaved_replies_match_exact_request (test_settlement.LifecycleTests.test_interleaved_replies_match_exact_request) ... ok
+test_mount_workload_requires_all_checkpoints (test_settlement.LifecycleTests.test_mount_workload_requires_all_checkpoints) ... ok
+test_receipt_order (test_settlement.LifecycleTests.test_receipt_order) ... ok
+test_retirement_classification (test_settlement.LifecycleTests.test_retirement_classification) ... ok
+test_series_limit (test_settlement.LifecycleTests.test_series_limit) ... ok
+test_unsettled (test_settlement.LifecycleTests.test_unsettled) ... ok
+test_clean_explicit_pair (test_settlement.StorageControlTests.test_clean_explicit_pair) ... ok
+test_no_credit_for_missing_or_failed_completion (test_settlement.StorageControlTests.test_no_credit_for_missing_or_failed_completion) ... ok
+test_mismatched_custody_and_reply (test_settlement.StorageErrorTests.test_mismatched_custody_and_reply) ... ok
+test_missing_and_duplicate (test_settlement.StorageErrorTests.test_missing_and_duplicate) ... ok
+test_mount_error_requires_one_terminal_reply_and_retained_exclusion (test_settlement.StorageErrorTests.test_mount_error_requires_one_terminal_reply_and_retained_exclusion) ... ok
+test_partial_needs_two_complete_pairs_before_second_sector_failure (test_settlement.StorageErrorTests.test_partial_needs_two_complete_pairs_before_second_sector_failure) ... ok
+test_terminal_failure (test_settlement.StorageErrorTests.test_terminal_failure) ... ok
+test_missing_or_duplicate (test_settlement.StorageTests.test_missing_or_duplicate) ... ok
+test_unrelated_or_ambiguous (test_settlement.StorageTests.test_unrelated_or_ambiguous) ... ok
+test_write_and_explicit_flush (test_settlement.StorageTests.test_write_and_explicit_flush) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 0.008s
+
+OK

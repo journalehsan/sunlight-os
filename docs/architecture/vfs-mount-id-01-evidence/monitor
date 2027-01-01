@@ -1,0 +1,247 @@
+2027-01-01T03:41:29+03:30
+100
+2234092 8623 1548
+101538.94
+[MINIX] mountids=25 mount=9223372041149827323 ms=6290
+[MINIX-CENSUS] post-release id=84235 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[MINIX] begin mount=9223372041149827347 source=4
+2027-01-01T03:42:29+03:30
+100
+2234092 15598 2962
+101598.97
+[MINIX] mountids=225 mount=9223372041149828923 ms=66250
+[MINIX-CENSUS] post-release id=85835 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+2027-01-01T03:43:29+03:30
+100
+2234092 22583 4414
+101659.02
+[MINIX] mountids=400 mount=9223372041149830323 ms=122470
+[MINIX-CENSUS] post-release id=87331 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[LC-A] ack id=38852 token=6764 errno=0 compensation=false ticks=0
+2027-01-01T03:44:29+03:30
+100
+2234092 29585 5870
+101719.08
+[MINIX] mountids=600 mount=9223372041149831923 ms=185750
+[MINIX-CENSUS] post-release id=88859 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[LC-A] ack id=52543 token=9247 errno=0 compensation=false ticks=0
+2027-01-01T03:45:29+03:30
+100
+2234092 36588 7314
+101779.12
+[MINIX] mountids=775 mount=9223372041149833323 ms=241320
+[MINIX-CENSUS] post-release id=90379 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[LC-A] ack id=66249 token=11730 errno=0 compensation=false ticks=0
+2027-01-01T03:46:29+03:30
+100
+2234092 43588 8729
+101839.17
+[MINIX] mountids=975 mount=9223372041149834923 ms=305440
+[MINIX-CENSUS] post-release id=91883 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[LC-A] ack id=79756 token=14182 errno=0 compensation=false ticks=0
+2027-01-01T03:47:29+03:30
+100
+2234092 50577 10149
+101899.24
+[MINIX] mountids=1150 mount=9223372041149836323 ms=361480
+[MINIX-CENSUS] post-release id=93395 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[LC-A] ack id=93359 token=16640 errno=0 compensation=false ticks=0
+2027-01-01T03:48:29+03:30
+100
+2234092 57571 11584
+101959.30
+[MINIX] mountids=1350 mount=9223372041149837923 ms=425270
+[MINIX-CENSUS] post-release id=94907 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[MINIX] child=1508 rename unlink truncate busy replacement passed ms=150
+2027-01-01T03:49:29+03:30
+100
+2234092 64554 13049
+102019.37
+[MINIX] mountids=1550 mount=9223372041149839523 ms=488470
+[MINIX-CENSUS] post-release id=96427 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=1 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[VFS-RPC] root stat parked caller=1698 request=3443 epoch=1
+2027-01-01T03:50:29+03:30
+100
+2234092 71522 14489
+102079.43
+[MINIX] mountids=1725 mount=9223372041149840923 ms=545690
+[MINIX-CENSUS] post-release id=97923 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[VFS-RPC] root stat reply validated=true errno=0 bytes=80
+2027-01-01T03:51:29+03:30
+100
+2234092 78466 15893
+102139.48
+[MINIX] mountids=1925 mount=9223372041149842523 ms=606440
+[MINIX-CENSUS] post-release id=99499 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[LC-A] ack id=148356 token=26598 errno=0 compensation=false ticks=0
+2027-01-01T03:52:29+03:30
+100
+2234092 85411 17298
+102199.53
+[MINIX] mountids=2125 mount=9223372041149844123 ms=667240
+[MINIX-CENSUS] post-release id=101107 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[SCHED] ipc_entries_reaped_for_process pid=2283 cleared_msgs=0
+2027-01-01T03:53:29+03:30
+100
+2234092 92340 18745
+102259.59
+[MINIX] mountids=2325 mount=9223372041149845723 ms=725200
+[MINIX-CENSUS] post-release id=102755 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[MINIX] begin mount=9223372041149845867 source=4
+2027-01-01T03:54:30+03:30
+100
+2234092 99272 20153
+102319.65
+[MINIX] mountids=2525 mount=9223372041149847323 ms=785160
+[MINIX-CENSUS] post-release id=104379 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[MINIX-CENSUS] inventory=false owner_fds=1212027-01-01T03:55:30+03:30
+100
+2234092 106202 21575
+102379.71
+[MINIX] mountids=2725 mount=9223372041149848923 ms=846770
+[MINIX-CENSUS] post-release id=105939 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[VFS-ACCT] storage=0 heap=193181->193181 names=214 sessions=0/0 files=0/0 mounts=3 budget=2684354554
+2027-01-01T03:56:30+03:30
+100
+2234092 113126 22981
+102439.77
+[MINIX] mountids=2950 mount=9223372041149850723 ms=911390
+[MINIX-CENSUS] post-release id=107619 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[VFS-RPC] root stat parked caller=3097 request=6338 epoch=1
+2027-01-01T03:57:30+03:30
+100
+2234092 120058 24402
+102499.84
+[MINIX] mountids=3150 mount=9223372041149852323 ms=970010
+[MINIX-CENSUS] post-release id=109259 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[MINIX-CENSUS] inventory=false owner_fds=118 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+2027-01-01T03:58:30+03:30
+100
+2234092 126956 25836
+102559.90
+[MINIX] mountids=3350 mount=9223372041149853923 ms=1029290
+[MINIX-CENSUS] post-release id=110891 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[VFS-C2J1A-NATIVE] acquired parent=3 source=4 start=2048 blocks=16384 lease=3862 epoch=1
+2027-01-01T03:59:30+03:30
+100
+2234092 133888 27248
+102619.97
+[MINIX] mountids=3550 mount=9223372041149855523 ms=1086810
+[MINIX-CENSUS] post-release id=112579 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[LC-A] ack id=265996 token=47910 errno=0 compensation=false ticks=1
+2027-01-01T04:00:30+03:30
+100
+2234092 140881 28653
+102680.04
+[MINIX] mountids=3750 mount=9223372041149857123 ms=1147330
+[MINIX-CENSUS] post-release id=114147 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[MINIX] begin mount=9223372041149857259 source=4
+2027-01-01T04:01:30+03:30
+100
+2234092 147879 30098
+102740.12
+[MINIX] mountids=3950 mount=9223372041149858723 ms=1210810
+[MINIX-CENSUS] post-release id=115667 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[LC-A] ack id=293775 token=52945 errno=0 compensation=false ticks=0
+2027-01-01T04:02:30+03:30
+100
+2234092 154857 31543
+102800.21
+[MINIX] mountids=4125 mount=9223372041149860123 ms=1266370
+[MINIX-CENSUS] post-release id=117195 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[MINIX] begin mount=9223372041149860307 source=4
+2027-01-01T04:03:30+03:30
+100
+2234092 161803 32989
+102860.29
+[MINIX] mountids=4325 mount=9223372041149861723 ms=1330330
+[MINIX-CENSUS] post-release id=118699 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[MINIX] begin mount=9223372041149861811 source=4
+2027-01-01T04:04:30+03:30
+100
+2234092 168784 34427
+102920.37
+[MINIX] mountids=4500 mount=9223372041149863123 ms=1387500
+[MINIX-CENSUS] post-release id=120171 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[MINIX] child=4666 rename unlink truncate busy replacement passed ms=110
+2027-01-01T04:05:30+03:30
+100
+2234092 175757 35850
+102980.46
+[MINIX] mountids=4700 mount=9223372041149864723 ms=1452690
+[MINIX-CENSUS] post-release id=121651 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[VFS-RPC] root stat reply validated=true errno=0 bytes=80
+2027-01-01T04:06:30+03:30
+100
+2234092 182730 37285
+103040.54
+[MINIX] mountids=4875 mount=9223372041149866123 ms=1514250
+[MINIX-CENSUS] post-release id=123027 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[MINIX] begin mount=9223372041149866139 source=4
+2027-01-01T04:07:31+03:30
+100
+2234092 189752 38712
+103100.63
+[MINIX] mountids=5050 mount=9223372041149867523 ms=1575270
+[MINIX-CENSUS] post-release id=124411 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[LC-A] ack id=372328 token=67201 errno=0 compensation=false ticks=0
+2027-01-01T04:08:31+03:30
+100
+2234092 196757 40180
+103160.72
+[MINIX] mountids=5200 mount=9223372041149868723 ms=1630780
+[MINIX-CENSUS] post-release id=125715 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[MINIX-CENSUS] inventory=true owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+2027-01-01T04:09:31+03:30
+100
+2234092 203696 41603
+103220.82
+[MINIX] mountids=5375 mount=9223372041149870123 ms=1689220
+[MINIX-CENSUS] post-release id=127155 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[LC-A] ack id=397073 token=71672 errno=0 compensation=false ticks=0
+2027-01-01T04:10:31+03:30
+100
+2234092 210728 43034
+103280.93
+[MINIX] mountids=5550 mount=9223372041149871523 ms=1751000
+[MINIX-CENSUS] post-release id=128531 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[LC-A] ack id=409400 token=73912 errno=0 compensation=false ticks=0
+2027-01-01T04:11:31+03:30
+100
+2234092 216288 44112
+103341.07
+[MINIX] mountids=5680 mount=9223372041149872563 ms=1800030
+[MINIX-CENSUS] post-release id=129451 shutdown=false global_handles=4 heap=192166
+[MINIX-CENSUS] inventory=false owner_fds=117 worker_fds=0 ipc_calls=0 ipc_reply_waits=5 service_rows=0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+[TTY]  exit: storagectl minix 4 mountlong -> 0

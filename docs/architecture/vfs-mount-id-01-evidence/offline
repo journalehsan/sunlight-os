@@ -1,0 +1,23 @@
+set -eu
+t=$PWD/target/mid02
+w=$t/$1
+mkdir "$w"
+export PYTHONPATH=$PWD/tools
+(
+cd "$SUNLIGHT_VM_DIR/dev"
+flock -n running.lock qemu-img check disk.qcow2
+sha256sum disk.qcow2 ../media/*.raw
+python3 -c 'import vm_install as v,sys,json
+w=v.Path(sys.argv[1])
+r=v.Path("installation.json").read_bytes()
+v.layout(w,4<<30,json.loads(r))
+v.extract(w/"esp",v.ESP_START,v.ESP_SECTORS)
+v.verify_esp(w/"esp",r)
+print("GPT, manifest and five ESP files verified",r.decode())' "$w"
+fsck.fat -n "$w/esp"
+sfdisk --verify ../media/test.raw
+sfdisk --json ../media/test.raw
+dd if=../media/test.raw of="$w.img" bs=512 skip=2048 count=16384 status=none
+sha256sum "$w.img"
+)
+bash tools/minix/verify.sh "$w.img" "$2"

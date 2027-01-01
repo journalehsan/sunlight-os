@@ -1,0 +1,80 @@
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  475G  288G  182G  62% /home/ehsantor/Projects/sunlightos-kernel
+{
+  "memory": 4096,
+  "cpu": 2,
+  "firmware": "bios",
+  "gpu": "std",
+  "network": "none",
+  "resolution": "auto",
+  "size": 4,
+  "profile": "alpha",
+  "accel": "tcg",
+  "uuid": "33322da4-9377-4aef-a40a-660c2230977d"
+}
+image: /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.mountid/dev/disk.qcow2
+file format: qcow2
+virtual size: 4 GiB (4294967296 bytes)
+disk size: 196 KiB
+cluster_size: 65536
+backing file: /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-contract/dev/disk.qcow2
+backing file format: qcow2
+Format specific information:
+    compat: 1.1
+    compression type: zlib
+    lazy refcounts: false
+    refcount bits: 16
+    corrupt: false
+    extended l2: false
+Child node '/file':
+    filename: /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.mountid/dev/disk.qcow2
+    protocol type: file
+    file length: 192 KiB (197120 bytes)
+    disk size: 196 KiB
+
+image: /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-contract/dev/disk.qcow2
+file format: qcow2
+virtual size: 4 GiB (4294967296 bytes)
+disk size: 236 MiB
+cluster_size: 65536
+backing file: /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.accounting/dev/disk.qcow2
+backing file format: qcow2
+Snapshot list:
+ID      TAG               VM_SIZE                DATE        VM_CLOCK     ICOUNT
+1       dev-previous          0 B 2026-12-31 23:40:16  0000:00:00.000          0
+Format specific information:
+    compat: 1.1
+    compression type: zlib
+    lazy refcounts: false
+    refcount bits: 16
+    corrupt: false
+    extended l2: false
+Child node '/file':
+    filename: /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-contract/dev/disk.qcow2
+    protocol type: file
+    file length: 236 MiB (247988224 bytes)
+    disk size: 236 MiB
+
+image: /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.accounting/dev/disk.qcow2
+file format: qcow2
+virtual size: 4 GiB (4294967296 bytes)
+disk size: 709 MiB
+cluster_size: 65536
+Snapshot list:
+ID      TAG               VM_SIZE                DATE        VM_CLOCK     ICOUNT
+1       dev-previous          0 B 2026-12-31 21:49:34  0000:00:00.000          0
+2       dev-previous-g1       0 B 2026-12-31 21:52:44  0000:00:00.000          0
+Format specific information:
+    compat: 1.1
+    compression type: zlib
+    lazy refcounts: false
+    refcount bits: 16
+    corrupt: false
+    extended l2: false
+Child node '/file':
+    filename: /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.accounting/dev/disk.qcow2
+    protocol type: file
+    file length: 709 MiB (743374848 bytes)
+    disk size: 709 MiB
+2b21162d5ed9904642051f1b1856b25f8354c7d7b8e97794b19c9169c97131b5  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.storage-contract/dev/disk.qcow2
+c3115ec434bcb4bc6d5fcb1316ebf1b2f5a03c600b6aba8238596229212f6eb8  .vfs-lifecycle-01.accounting/dev/disk.qcow2

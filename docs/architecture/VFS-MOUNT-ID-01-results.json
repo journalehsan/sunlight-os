@@ -1,0 +1,199 @@
+{
+  "milestone": "VFS-MOUNT-ID-01",
+  "candidate": {
+    "version": "0.3.12458-alpha.3",
+    "revision": "81db7a614ec0724de8b675abbb37849197754846",
+    "dirty": false,
+    "profile": "alpha-minix",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "b9241bd0d534d803303e8ed03b8ac5c140e00b0c3fc47ec44e7b6234ffc3658d",
+      "boot/sunlight-resources.bin": "dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff"
+    },
+    "id": "40e5ec4aad385bed85487e7b817e0c214bb187ecc734239528ef1e990d32ba1d"
+  },
+  "generation": 5,
+  "vm": "33322da4-9377-4aef-a40a-660c2230977d",
+  "installation": "1431a452-6a67-413b-bf3d-4af52f511d4c",
+  "design": {
+    "local_id_bits": 32,
+    "slot_stride": 8,
+    "protected_here": 2,
+    "active_max": 8,
+    "initial_vacant_budget": 3221225471,
+    "terminal_error": "TooManyOpenFiles",
+    "private_handle_bytes": 8,
+    "registry_bytes": 26136,
+    "original_registry_bytes": 26088,
+    "row_bytes": 3256,
+    "cursor_bytes_total": 64
+  },
+  "hosted": {
+    "rust_pass": 1059,
+    "distinct": 1058,
+    "diagnostics_pass": 26,
+    "tmpfs_cycles": 100000,
+    "capacity_installs": 7,
+    "peak": 8,
+    "final": 2,
+    "final_handles": 0,
+    "max_local_id_tested": 4294967295,
+    "timing_ns_percentiles": [
+      50,
+      95,
+      99
+    ],
+    "timing_samples_per_build": 400,
+    "original_ns": {
+      "selection": [
+        22,
+        24,
+        40
+      ],
+      "publication": [
+        1322,
+        1341,
+        1401
+      ],
+      "lookup": [
+        21,
+        22,
+        23
+      ],
+      "retirement": [
+        28,
+        30,
+        54
+      ]
+    },
+    "candidate_ns": {
+      "selection": [
+        21,
+        23,
+        23
+      ],
+      "publication": [
+        1307,
+        1390,
+        1447
+      ],
+      "lookup": [
+        22,
+        23,
+        24
+      ],
+      "retirement": [
+        27,
+        29,
+        30
+      ]
+    }
+  },
+  "single_boot": {
+    "runtime_installs": 16188,
+    "runtime_retired": 16188,
+    "allocated_including_protected": 16190,
+    "peak": 8,
+    "final": 2,
+    "tmpfs_cycles": 10000,
+    "tmpfs_ms": 1470,
+    "tmpfs_busy": 10000,
+    "tmpfs_capacity_installs": 7,
+    "tmpfs_heap_bytes": [
+      171403,
+      171441,
+      171403
+    ],
+    "minix_initial": 1,
+    "minix_focused_remounts": 500,
+    "minix_trace": {
+      "releases": 6181,
+      "last_id": 129459,
+      "remaining": 3221209283,
+      "pairs": 5780,
+      "busy": 11560,
+      "descriptor_checks": 57800,
+      "released_heap": {
+        "192166": 6181
+      },
+      "backend_bytes": {
+        "1071": 5780,
+        "1015": 401
+      },
+      "focused_ms": 39720,
+      "endurance_ms": 1800030,
+      "endurance_remounts": 5680,
+      "generation": 5,
+      "build": "40e5ec4aad385bed85487e7b817e0c214bb187ecc734239528ef1e990d32ba1d",
+      "serial_sha256": "a9af42bfce9637b99f8b5206d78b78b3274b6e0faf9a71061d0068f526898a7d"
+    },
+    "idle_host_core_percent": 28.6,
+    "endurance_host_core_percent": 138.9,
+    "close_ack_errno": {
+      "0": 82629,
+      "9": 2
+    },
+    "settled": {
+      "test_handles": 0,
+      "test_inode_refs": 0,
+      "descriptions": 0,
+      "service_refs": 0,
+      "pending_blocks": 0,
+      "pending_flush": false,
+      "cleanup_obligations": 0,
+      "retained_data_bytes": 0,
+      "dma_reserve_bytes": 20480
+    }
+  },
+  "separate_fat32_boot": {
+    "remounts": 200,
+    "ms": 8880,
+    "settled": 201,
+    "busy": 200,
+    "released_heap_bytes": 192166,
+    "writes": false
+  },
+  "integrity": {
+    "qcow2": "PASS",
+    "system_fat": "PASS",
+    "minix": "PASS",
+    "allocated_inodes": 14,
+    "data_zones": 14,
+    "zero_link": 0,
+    "cold_readback": "PASS",
+    "startup_stalls": 4,
+    "icount_no_entry": 1,
+    "boot_reliability": "unqualified",
+    "power_loss": "NOT_RUN"
+  },
+  "mandatory_gates": {
+    "Existing identity architecture audit": "PASS",
+    "Architecture alternatives": "PASS",
+    "Selected identity representation": "PASS",
+    "Active capacity policy": "PASS",
+    "Cumulative scalability": "PASS",
+    "Registry capacity reclamation": "PASS",
+    "Identity lifetime contract": "PASS",
+    "ABI and IPC compatibility": "PASS",
+    "Shared filesystem integration": "PASS",
+    "Resource accounting regression": "PASS",
+    "Final-close regression": "PASS",
+    "Existing authorization preservation": "PASS",
+    "Native single-boot scalability": "PASS",
+    "Focused endurance": "PASS",
+    "Independent offline integrity": "PASS"
+  },
+  "admissions": {
+    "mount_identity_scalability": "PASS",
+    "previous_384_ceiling": "resolved",
+    "final_close": "CLOSED",
+    "resource_accounting": "CLOSED 15/15",
+    "storage_contract": "PASS 14/14",
+    "virtio_audit": "PASS",
+    "storage_error": "BLOCKED 10/14",
+    "native_cancellation": "BLOCKED",
+    "authorization": "BLOCKED",
+    "MINIX-04": "BLOCKED"
+  },
+  "evidence": "vfs-mount-id-01-evidence/SHA256SUMS",
+  "inventory_sha256": "5328e346e794dcd5c81eeb026b4bedaa0f4363102975fb62a1c7e14e04b5874d"
+}

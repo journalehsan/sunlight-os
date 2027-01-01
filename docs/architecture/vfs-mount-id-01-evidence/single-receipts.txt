@@ -1,0 +1,14 @@
+[BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+[DEV-BUILD] 0.3.12458-alpha.3 b9241bd0d534d803303e8ed03b8ac5c140e00b0c3fc47ec44e7b6234ffc3658d profile=alpha-minix
+[DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+[MOUNT-ID] tmpfs=10000 ms=4130 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+[VFS-RPC] authenticated kernel registration snapshot OK transport=copy
+[VFS-RPC] authenticated registration status OK transport=copy
+[VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+[SE] admit 1 1 0 5 52
+[FSTAB] cannot open /etc/fstab
+[FSTAB] cannot open /etc/fstab
+[FSTAB] REQUIRED FAILURE: inspect storagectl diagnostics
+[init] required storage failed; ordinary service admission stopped
+6434b711d9e98cfd3df18900098c46888c99aeb9081e197e20df541b91f4a5ea  /home/ehsantor/Projects/sunlightos-kernel/target/mid02/single.serial
+7ab0906a13fbe494357124f283b74c26424cc5af69d880bdeb6db79b75745815  /home/ehsantor/Projects/sunlightos-kernel/target/mid02/main.raw

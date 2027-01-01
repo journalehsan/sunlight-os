@@ -1,0 +1,33 @@
+[BOOT-SOURCE] media=0 installation=1431a452-6a67-413b-bf3d-4af52f511d4c
+[DEV-BUILD] 0.3.12458-alpha.3 b9241bd0d534d803303e8ed03b8ac5c140e00b0c3fc47ec44e7b6234ffc3658d profile=alpha-minix
+[DEV-RESOURCES] dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff
+[MOUNT-ID] tmpfs=10000 ms=1960 busy=10000 peak=8 full=refused reclaimed=1 retired=10007 heap=171403/171441/171403 handles=0
+[VFS-ACCT] ready=0 heap=0->188555 names=155 sessions=0/0 files=0/0 mounts=2 budget=3221215464
+[TTY]  cmd: storagectl mount 4 /mnt/fat -> <empty>
+[TTY]  exit: storagectl mount 4 /mnt/fat -> 0
+[TTY]  cmd: storagectl mounts -> mount=9223372041149823123 device=4 protected=0 /mnt/fat\n
+[TTY]  exit: storagectl mounts -> 0
+[MOUNT-ID] fat=25 mount=9223372041149823323 ms=1100
+[MOUNT-ID] fat=50 mount=9223372041149823523 ms=2190
+[MOUNT-ID] fat=75 mount=9223372041149823723 ms=3360
+[MOUNT-ID] fat=100 mount=9223372041149823923 ms=4450
+[MOUNT-ID] fat=125 mount=9223372041149824123 ms=5520
+[MOUNT-ID] fat=150 mount=9223372041149824323 ms=6600
+[MOUNT-ID] fat=175 mount=9223372041149824523 ms=7740
+[MOUNT-ID] fat=200 mount=9223372041149824723 ms=8880
+[TTY]  cmd: storagectl minix 4 fatcycles -> [MOUNT-ID] fat=25 mount=9223372041149823323 ms=1100\n[MOUNT-ID] fat=50 mount=9223372041149823523 ms=2190\n[MOUNT-ID] fat=75 mount=9223372041149823723 ms=3360\n[MOUNT-ID] fat=100 mount=9223372041149823923 ms=4450\
+[TTY]  exit: storagectl minix 4 fatcycles -> 0
+[TTY]  cmd: storagectl mounts -> <empty>
+[TTY]  exit: storagectl mounts -> 0
+[TTY]  cmd: shutdown -> Requesting orderly shutdown
+[VFS-SHUTDOWN] before descriptions=0 refs=0
+[VFS-SHUTDOWN] before parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] service settlement complete
+[VFS-SHUTDOWN] pre-S5 descriptions=0 refs=0
+[VFS-SHUTDOWN] pre-S5 parent=3 status=Vacant committed=None active_lease=false pending_blocks=0 transport_pending=false mapping_users=Some(0) flush_pending=false retained_data=0 unresolved=false retained_dma=20480 reclaimed_dma=0
+[VFS-SHUTDOWN] settlement confirmed before ACPI S5
+    201 0 refs=0 stat_slots=0 file_slots=0 detached=0 closes=0
+    200 1 refs=1 stat_slots=0 file_slots=0 detached=0 closes=0
+heap 192478 to 192166 samples 200
+settled 201 inconsistent 0
+472970565ea8d51b4c44ca3d98a2af0ffb2442ea68df29d04246a1f1b79eb03d  /home/ehsantor/Projects/sunlightos-kernel/target/mid02/fat.serial

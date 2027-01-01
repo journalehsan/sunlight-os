@@ -1,5 +1,19 @@
 # Copied VFS file channel
 
+## Mount identity
+
+[Mount lifecycle](../architecture/VFS-MOUNT-ID-01.md) keeps the packed
+64-bit filesystem handle inside Ring 3. File operations continue to use
+the registration, authenticated caller and service token. StorageCtl
+inventory and withdrawal use a distinct u64 with the service bit, 31-bit
+epoch and nonzero 32-bit local ID. Validate the entire word with
+`local_mount_id` before selecting a backend. Never use a device ID,
+preparation cookie, slot or inode alone as a mount reference.
+The raw compatibility OPEN route still rejects unrepresentable handles.
+No wire version changed.
+
+## Related qualification
+
 [VFS-AUTH-01](../architecture/VFS-AUTH-01.md) traces issuer, table owner,
 service token and registration separately. Path operations carry captured
 credentials. Descriptor-only operations use existing reference authority.

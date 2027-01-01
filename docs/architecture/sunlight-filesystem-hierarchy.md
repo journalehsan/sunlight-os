@@ -1,5 +1,10 @@
 # SunlightOS installed filesystem hierarchy
 
+Runtime mountpoints follow the [VFS mount identity contract](VFS-MOUNT-ID-01.md).
+The installation manifest and fstab identify sources and targets.
+The service assigns an independent identity on each publication.
+A reused target does not restore an old mount reference.
+
 This contract applies to the installed namespace. Repository crates and host
 build directories do not determine runtime paths. The primary reference is
 [OpenBSD hier(7)](https://man.openbsd.org/hier.7); the desktop discussion uses

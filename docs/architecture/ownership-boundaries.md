@@ -28,8 +28,10 @@ Native device and post-barrier cancellation timing remain open.
 copied publications, Ring 3 tokens, mount pins and controller obligations.
 Sessiond requests runtime creation and retirement. VFS owns the tuple
 capacity and tmpfs names. Home settings directories stay in the namespace
-after logout. Mount incarnation exhaustion requires a fresh registry.
-VFS-MOUNT-ID-01 tracks safe long-running scalability.
+after logout. [Mount identity](VFS-MOUNT-ID-01.md)
+keeps the eight active slots in the Ring 3 owner. Its per-slot cursor
+survives retirement. Exhaustion is terminal for that slot in this registry.
+Only the copied service binds a local mount ID to its registration epoch.
 
 [VFS-LIFECYCLE-01B](VFS-LIFECYCLE-01B.md) makes persistent CLOSE receipt
 refusal terminal for the copied service. Ring 3 exits and the kernel

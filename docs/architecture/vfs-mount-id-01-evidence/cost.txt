@@ -1,0 +1,21 @@
+old
+running 1 test
+registry=26088 row=3256 handle=4 tags=16
+selection ns p50=22 p95=24 p99=40
+publication ns p50=1322 p95=1341 p99=1401
+lookup ns p50=21 p95=22 p99=23
+retirement ns p50=28 p95=30 p99=54
+test vfs::storage_tests::mount_registry_cost_sample ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 164 filtered out; finished in 0.00s
+
+final
+running 1 test
+registry=26136 row=3256 handle=8 tags=64
+selection ns p50=21 p95=23 p99=23
+publication ns p50=1307 p95=1390 p99=1447
+lookup ns p50=22 p95=23 p99=24
+retirement ns p50=27 p95=29 p99=30
+test vfs::storage_tests::mount_registry_cost_sample ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 165 filtered out; finished in 0.00s

@@ -1,0 +1,21 @@
+81db7a614ec0724de8b675abbb37849197754846
+rustc 1.98.0-nightly (8954863c8 2026-06-05)
+cargo 1.98.0-nightly (0b1123a48 2026-06-01)
+SUNLIGHT_VM_DIR=/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.mountid
+SUNLIGHT_DEV_HOME=# source    target    type    options (exactly four fields)
+SUNLIGHT_MINIX_INSTALLATION=1431a452-6a67-413b-bf3d-4af52f511d4c
+SUNLIGHT_MINIX_RW=1
+SUNLIGHT_VFS_LIFECYCLE_TEST=1
+SUNLIGHT_STORAGE_TRACE=1
+SUNLIGHT_VFS_MOUNT_ID_TEST=1
+Building clean revision 81db7a614ec0724de8b675abbb37849197754846
+    Finished `release` profile [optimized] target(s) in 0.72s
+    Finished `release` profile [optimized] target(s) in 0.09s
+    Finished `release` profile [optimized] target(s) in 5.46s
+    Finished `release` profile [optimized] target(s) in 0.16s
+    Finished `release` profile [optimized] target(s) in 0.13s
+Release features: --features boot_resources --features demand_main_stack --features alpha_display --features alpha_top --features alpha_font --features alpha_icons --features alpha_prompt
+Document features: --features native_document_viewer
+    Finished `release` profile [optimized] target(s) in 4m 57s
+b9241bd0d534d803303e8ed03b8ac5c140e00b0c3fc47ec44e7b6234ffc3658d  /home/ehsantor/Projects/sunlightos-kernel/target/tmpbril3a4b/staging.elf
+dec97e6a1a130060e0eef852e59fcbdbe3afdf884c1c6ffacc8e6aa91e473dff  /home/ehsantor/Projects/sunlightos-kernel/target/tmpbril3a4b/staging.resources

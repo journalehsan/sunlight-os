@@ -1,5 +1,17 @@
 # Userspace VFS migration
 
+## Mount registry
+
+[Mount identity and retirement](../architecture/VFS-MOUNT-ID-01.md)
+defines the current lifecycle. The mounted service owns a single eight-row
+array. Each installation consumes the next tag for one vacant slot.
+Identity validation precedes backend access. Successful retirement frees
+the row, path and backend. Open pins prevent removal. A failed barrier
+or quarantined device cannot establish clean retirement. Volatile tmpfs
+withdrawal has no persistent sync requirement. Filesystem adapters must
+preserve slot and incarnation for anchored objects and the full local
+ID for mounted lookup. No persistent format stores these boot-local tags.
+
 ## Resource ownership
 
 Use the [ownership and measurement matrix](../architecture/VFS-ACCOUNTING-01.md)

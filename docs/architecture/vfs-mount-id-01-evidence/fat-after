@@ -1,0 +1,10 @@
+/home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.mountid/media/fat.raw:
+No errors detected.
+Header version: 1.0
+Using 1 out of 128 partitions.
+A total of 7 free sectors is available in 1 segment.
+fsck.fat 4.2 (2021-01-31)
+/home/ehsantor/Projects/sunlightos-kernel/target/mid02/fat/final.fat: 2 files, 2/127006 clusters
+93beaa261add13c4c217f9e2496db962bf3671eb3ee16d40ef1f89384135dbfb  /home/ehsantor/Projects/sunlightos-kernel/.vfs-lifecycle-01.mountid/media/fat.raw
+09e48d56421c310a579e41d9a2203c744c6f77370008f65630a435cb4a09c233  /home/ehsantor/Projects/sunlightos-kernel/target/mid02/fat/final.fat
+122a73e6e64ab6f16eced9cb6a906134cd67f41d298e49d717a99ba9b685e9fb  /home/ehsantor/Projects/sunlightos-kernel/target/mid02/fat/final.txt
