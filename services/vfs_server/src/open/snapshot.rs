@@ -109,3 +109,25 @@ impl Drop for Mapping {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn exact_executable_cap_and_slot_recovery() {
+        let live = Arc::new(AtomicBool::new(false));
+        assert!(matches!(
+            Snapshot::allocate(MAX_EXECUTABLE_BYTES + 1, &live),
+            Err(FsError::NoMemory)
+        ));
+        let image = Snapshot::allocate(MAX_EXECUTABLE_BYTES, &live).unwrap();
+        assert_eq!(image.as_slice().len(), MAX_EXECUTABLE_BYTES);
+        assert!(matches!(Snapshot::allocate(1, &live), Err(FsError::NoMemory)));
+        drop(image);
+        let next = Snapshot::allocate(1, &live).unwrap();
+        assert_eq!(next.as_slice(), &[0]);
+        drop(next);
+        assert!(!live.load(Ordering::Acquire));
+    }
+}

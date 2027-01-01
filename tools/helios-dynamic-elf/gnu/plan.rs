@@ -1,0 +1,48 @@
+// SPDX-License-Identifier: MIT
+use sunlight_elf::{gnu, DynamicImage, SegmentPlan};
+
+fn main() {
+    println!("SegmentPlan={} bytes", std::mem::size_of::<SegmentPlan>());
+    for path in std::env::args().skip(1) {
+        let bytes = std::fs::read(&path).unwrap();
+        let size = bytes.len();
+        let mut plans = Vec::new();
+        let mut emit = |p: &SegmentPlan| plans.push(*p);
+        let role;
+        let result = if path.ends_with("/static") {
+            role = "static";
+            let header = sunlight_elf::parse_elf_header(&bytes).unwrap();
+            sunlight_elf::plan_segments(&bytes, &header, 4096, 1 << 32, &mut emit)
+        } else {
+            let (img, base) = if path.ends_with(gnu::SIBLING) {
+                role = "ld";
+                assert_eq!(size, gnu::SIZE);
+                (
+                    DynamicImage::parse_bundle_image(&bytes).unwrap(),
+                    0x80000000,
+                )
+            } else {
+                role = "GNU";
+                (gnu::application(&bytes).unwrap(), 0x20000000)
+            };
+            img.plan((base, base + 0x1000000), base, &mut emit)
+                .and_then(|_| img.program_headers(&plans))
+                .and_then(|_| img.relro(&plans, base))
+                .map(|_| ())
+        };
+        let mapped: usize = plans.iter().map(|p| p.page_count * 4096).sum();
+        let span = plans.last().zip(plans.first()).map(|(last, first)| {
+            last.vaddr_page_start - first.vaddr_page_start + last.page_count as u64 * 4096
+        });
+        println!("{path} role={role} size={size} cap_ok={} result={result:?} count={} mapped={mapped} span={span:?}",size<=1082*4096,plans.len());
+        assert!(plans.len() <= 8);
+        assert!(plans.windows(2).all(
+            |p| p[0].vaddr_page_start + p[0].page_count as u64 * 4096 <= p[1].vaddr_page_start
+        ));
+        if size < 16 * 1024 * 1024 {
+            result.unwrap();
+        } else {
+            assert_eq!(result, Err(sunlight_elf::ElfError::SegmentOutOfRange));
+        }
+    }
+}

@@ -1,0 +1,17 @@
+[bundle]
+format = 1
+
+[application]
+id = "org.sunlight.helios.gnustart"
+name = "GNU Startup"
+version = "1.0.0"
+kind = "terminal"
+
+[runtime]
+type = "helios"
+abi = "gnu-x86_64"
+
+[entry]
+executable = "Program/hello"
+working_directory = "Program"
+arguments = []

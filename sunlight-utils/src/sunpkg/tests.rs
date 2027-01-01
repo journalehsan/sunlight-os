@@ -334,3 +334,27 @@ fn update_commands_require_explicit_scope_and_exact_ids() {
     }
     assert!(parse(&["outdated"]).is_err());
 }
+
+#[test]
+fn gnu_pie_inspection_requires_explicit_profile_and_matching_header() {
+    let source = include_str!("../../../tools/helios-dynamic-elf/gnu/Manifest.toml");
+    let mut pie = [0; 64];
+    pie[..7].copy_from_slice(b"\x7fELF\x02\x01\x01");
+    pie[16..24].copy_from_slice(&[3, 0, 62, 0, 1, 0, 0, 0]);
+    pie[52..56].copy_from_slice(&[64, 0, 56, 0]);
+    let inspect = |manifest: &str, header: &[u8]| {
+        let fixture = Fixture {
+            nodes: &[("/Test.sunapp", FT_DIR, 1000)],
+            files: &[
+                ("/Test.sunapp/Manifest.toml", manifest.as_bytes()),
+                ("/Test.sunapp/Program/hello", header),
+            ],
+            ..Fixture::default()
+        };
+        package(&fixture, "/Test.sunapp", &mut [0; MANIFEST_LIMIT + 1], Some(1000)).is_ok()
+    };
+    assert!(inspect(source, &pie));
+    assert!(!inspect(&source.replace("abi = \"gnu-x86_64\"", ""), &pie));
+    pie[16] = 2;
+    assert!(!inspect(source, &pie));
+}
