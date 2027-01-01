@@ -15,6 +15,7 @@ cc=(gcc -march=x86-64 -O2 -Wl,-z,noexecstack -fPIE -pie -Wl,-rpath,'$ORIGIN')
 bash tools/build_native_c.sh
 python3 tools/native-c/cc.py -O2 -DTHREADS "$src/stack.c" -o "$p/native"
 python3 tools/native-c/cc.py -O2 "$src/stack.c" -o "$p/local"
+python3 tools/native-c/cc.py -O2 "$src/overlap.c" -o "$p/overlap"
 gcc -O2 "$src/measure.c" -o "$out/measure"
 (cd "$out" && sha256sum Stack.sunapp/{Manifest.toml,Program/*} >stack.sha256)
 cd "$p"
