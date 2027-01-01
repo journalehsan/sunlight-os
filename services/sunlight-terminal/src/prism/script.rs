@@ -120,14 +120,9 @@ impl Expr {
                 } else {
                     x.eval(row)?
                 };
-                member(&v, key, *call)?.ok_or_else(|| {
-                    Object::error(
-                        "InvalidArgument",
-                        "PropertyNotFound",
-                        key,
-                        &format!("The property '{key}' cannot be found on this object."),
-                    )
-                })?
+                // As in the M3 filter, absent fields on heterogeneous input
+                // (e.g. Length on a directory) are not a predicate error.
+                member(&v, key, *call)?.unwrap_or(Value::Null)
             }
             Self::Binary(op, l, r) => {
                 let a = l.eval(row)?;
@@ -137,20 +132,17 @@ impl Expr {
                     "+" => Value::String(format!("{a}{}", r.eval(row)?)),
                     _ => {
                         let b = r.eval(row)?;
-                        let ord = if a == Value::Null || b == Value::Null {
-                            (a != Value::Null).cmp(&(b != Value::Null))
+                        if a == Value::Null || b == Value::Null {
+                            Value::Bool(match op.as_str() {
+                                "-eq" | "-ge" | "-le" => a == b,
+                                "-ne" => a != b,
+                                _ => false,
+                            })
                         } else {
-                            pipeline::compare(&a, &b.to_string())?
-                        };
-                        Value::Bool(match op.as_str() {
-                            "-eq" => ord.is_eq(),
-                            "-ne" => ord.is_ne(),
-                            "-gt" => ord.is_gt(),
-                            "-lt" => ord.is_lt(),
-                            "-ge" => ord.is_ge(),
-                            "-le" => ord.is_le(),
-                            _ => unreachable!(),
-                        })
+                            let right = b.to_string();
+                            let test = pipeline::comparison(op[1..].into(), &right)?;
+                            Value::Bool(test(&a)?)
+                        }
                     }
                 }
             }
@@ -260,7 +252,7 @@ impl<'a> Parser<'a> {
             let prec = match op.as_str() {
                 "-or" => 1,
                 "-and" => 2,
-                "-eq" | "-ne" | "-gt" | "-ge" | "-lt" | "-le" => 3,
+                s if s.strip_prefix('-').is_some_and(pipeline::predicate) => 3,
                 "+" => 4,
                 _ => {
                     return Err(invalid(

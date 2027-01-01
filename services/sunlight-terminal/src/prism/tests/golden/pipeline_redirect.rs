@@ -61,3 +61,29 @@ fn raw_console_bytes() {
     f.run(&["echo naïve > out; echo سلام >> out"]);
     assert_eq!(ns.read("/out").unwrap(), "naïve\r\nسلام\r\n".as_bytes());
 }
+
+#[test]
+fn listing_excludes_new_destination_and_handles_directories() {
+    let f = Fixture::new();
+    f.run(&["ni tmp -ItemType Directory", "Set-Content abc value"]);
+    let expected = f.run(&["ls"]);
+    f.run(&["ls > out"]);
+    let ns = Namespace::open(f.0.to_str().unwrap(), DriveAccess::ReadWrite).unwrap();
+    assert_eq!(
+        ns.read("/out").unwrap(),
+        expected.replace('\n', "\r\n").as_bytes()
+    );
+    assert_eq!(f.run(&["ls | Where-Object { $_.Length -gt 1000 } | ForEach-Object { $_.Name.ToUpper() } > names.txt; $?; (Get-Item names.txt).Length"]),"True\n0\n");
+}
+
+#[test]
+fn reject_stderr_and_substitutions() {
+    let f = Fixture::new();
+    for line in ["echo bad 2>x", "echo bad > $(pwd)", "echo bad > x | child"] {
+        assert!(
+            f.run(&[line, "$?; Test-Path x"])
+                .ends_with("False\nFalse\n"),
+            "{line}"
+        );
+    }
+}

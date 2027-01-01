@@ -25,7 +25,7 @@ fn convert(value: &str, ty: &str) -> Object {
     )
 }
 
-pub(in crate::prism) fn compare(left: &Value, right: &str) -> Result<Ordering> {
+fn compare(left: &Value, right: &str) -> Result<Ordering> {
     macro_rules! numeric {
         ($n:expr,$ty:literal) => {{
             $n.cmp(&right.parse().map_err(|_| convert(right, $ty))?)
@@ -82,56 +82,7 @@ pub(super) fn where_object<'a>(
         return Err(invalid(&op, "Unknown comparison operator."));
     }
     let right = p.require("Value")?;
-    let regex = if matches!(op.as_str(), "match" | "notmatch" | "like" | "notlike") {
-        let pattern = if op.ends_with("like") {
-            let escaped = regex::escape(right)
-                .replace(r"\*", ".*")
-                .replace(r"\?", ".");
-            format!(r"\A{escaped}\z")
-        } else {
-            right.into()
-        };
-        Some(
-            regex::RegexBuilder::new(&pattern)
-                .case_insensitive(true)
-                .size_limit(1024 * 1024)
-                .build()
-                .map_err(|_| invalid(right, "Invalid pattern."))?,
-        )
-    } else {
-        None
-    };
-    let test = move |left: &Value| -> Result<bool> {
-        if let Some(re) = &regex {
-            let Value::String(s) = left else {
-                return Err(convert(right, "String"));
-            };
-            return Ok(re.is_match(s) != op.starts_with("not"));
-        }
-        if op.ends_with("contains") {
-            let values = if let Value::Array(a) = left {
-                a.as_slice()
-            } else {
-                core::slice::from_ref(left)
-            };
-            for v in values {
-                if compare(v, right)?.is_eq() {
-                    return Ok(op == "contains");
-                }
-            }
-            return Ok(op == "notcontains");
-        }
-        let ord = compare(left, right)?;
-        Ok(match op.as_str() {
-            "eq" => ord.is_eq(),
-            "ne" => ord.is_ne(),
-            "gt" => ord.is_gt(),
-            "ge" => ord.is_ge(),
-            "lt" => ord.is_lt(),
-            "le" => ord.is_le(),
-            _ => unreachable!(),
-        })
-    };
+    let test = comparison(op, right)?;
     Ok(Box::new(input.filter(move |row| {
         row.get(key).is_some_and(|v| {
             test(v).unwrap_or_else(|e| {
@@ -147,6 +98,7 @@ pub(super) fn wrap(value: Value) -> Option<Object> {
         Value::Null => None,
         Value::Object(row) => Some(*row),
         Value::String(_) => Some(Object::new("StringValue", [("Value", value)])),
+        Value::Bool(_) => Some(Object::new("Bool", [("Value", value)])),
         _ => Some(Object::new("ScalarValue", [("Value", value)])),
     }
 }
@@ -229,4 +181,61 @@ pub(super) fn each<'a>(
         .into_iter()
         .filter_map(wrap)
     })))
+}
+
+pub(in crate::prism) fn comparison<'a>(
+    op: String,
+    right: &'a str,
+) -> Result<impl Fn(&Value) -> Result<bool> + 'a> {
+    let regex = if matches!(op.as_str(), "match" | "notmatch" | "like" | "notlike") {
+        let pattern = if op.ends_with("like") {
+            let escaped = regex::escape(right)
+                .replace(r"\*", ".*")
+                .replace(r"\?", ".");
+            format!(r"\A{escaped}\z")
+        } else {
+            right.into()
+        };
+        Some(
+            regex::RegexBuilder::new(&pattern)
+                .case_insensitive(true)
+                .size_limit(1024 * 1024)
+                .build()
+                .map_err(|_| invalid(right, "Invalid pattern."))?,
+        )
+    } else {
+        None
+    };
+    let test = move |left: &Value| -> Result<bool> {
+        if let Some(re) = &regex {
+            let Value::String(s) = left else {
+                return Err(convert(right, "String"));
+            };
+            return Ok(re.is_match(s) != op.starts_with("not"));
+        }
+        if op.ends_with("contains") {
+            let values = if let Value::Array(a) = left {
+                a.as_slice()
+            } else {
+                core::slice::from_ref(left)
+            };
+            for v in values {
+                if compare(v, right)?.is_eq() {
+                    return Ok(op == "contains");
+                }
+            }
+            return Ok(op == "notcontains");
+        }
+        let ord = compare(left, right)?;
+        Ok(match op.as_str() {
+            "eq" => ord.is_eq(),
+            "ne" => ord.is_ne(),
+            "gt" => ord.is_gt(),
+            "ge" => ord.is_ge(),
+            "lt" => ord.is_lt(),
+            "le" => ord.is_le(),
+            _ => unreachable!(),
+        })
+    };
+    Ok(test)
 }

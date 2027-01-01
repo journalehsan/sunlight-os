@@ -258,7 +258,9 @@ fn run_with(api: &mut impl ConsoleApi, colors: &Palette, ns: Namespace) -> u8 {
         let mut bad_variable = None;
         let mut stages: Vec<Vec<String>> = commands
             .into_iter()
-            .map(|cmd| {
+            .enumerate()
+            .map(|(index, cmd)| {
+                let single = index == 0 && cmd.argv.len() == 1;
                 cmd.argv
                     .into_iter()
                     .map(|w| {
@@ -268,6 +270,9 @@ fn run_with(api: &mut impl ConsoleApi, colors: &Palette, ns: Namespace) -> u8 {
                                 use sunshell::parser::Quote;
                                 if matches!(p.quote, Quote::Unquoted | Quote::Double) {
                                     if let Some(value) = script::constant(&p.text) {
+                                        if single && p.quote == Quote::Unquoted {
+                                            return p.text;
+                                        }
                                         return value.to_string();
                                     }
                                     if p.text.eq_ignore_ascii_case("$Error.Count") {

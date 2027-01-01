@@ -62,3 +62,18 @@ fn streaming() {
     assert_eq!(names(rows.take(2).collect()), ["b", "a"]);
     assert_eq!(pulls, 2);
 }
+
+#[test]
+fn m3_predicates_and_short_circuit() {
+    for expr in [
+        "$_ -like 'A*'",
+        "$_ -match '^a'",
+        "$_ -contains 'abc'",
+        "$true -or $_.Bad()",
+    ] {
+        assert_eq!(
+            Fixture::new().run(&[&format!("echo abc | Where-Object {{ {expr} }}")]),
+            "abc\n"
+        );
+    }
+}

@@ -131,23 +131,27 @@ pub(super) fn file<'a>(
     };
     let mut started = false;
     Ok(Box::new(core::iter::from_fn(move || {
-        if !started {
-            started = true;
-            file.write("");
-        }
         for row in rows.by_ref() {
+            // Let a lazy directory source snapshot names before creating
+            // the destination. Authority has already been checked at bind.
+            let pass = tee.then(|| row.clone());
             if !file.failed {
-                let text = file.view.push(row.clone());
-                if !text.is_empty() {
-                    file.write(&text)
+                let text = file.view.push(row);
+                if !started || !text.is_empty() {
+                    file.write(&text);
+                    started = true;
                 }
             }
-            if tee {
-                return Some(row);
+            if pass.is_some() {
+                return pass;
             }
             if file.failed {
                 break;
             }
+        }
+        if !started {
+            started = true;
+            file.write("");
         }
         file.flush();
         None

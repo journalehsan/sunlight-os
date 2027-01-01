@@ -9,7 +9,7 @@ use super::{
 };
 use alloc::{boxed::Box, vec};
 use core::cell::{Cell, RefCell};
-pub(super) use filter::{compare, predicate};
+pub(super) use filter::{comparison, predicate};
 
 type Result<T> = core::result::Result<T, Object>;
 pub(super) type Source<'a> = Box<dyn Iterator<Item = Result<Object>> + 'a>;
@@ -160,19 +160,23 @@ pub(super) fn execute(
     let host = &Host::new(api, errors);
     let first = &stages[0];
     let name = commands::resolve(&first[0]).unwrap_or(&first[0]);
+    let literal = script::constant(name);
     let start = usize::from(!processor(name));
-    let (params, initial) =
-        if start == 0 || name.eq_ignore_ascii_case("$Error") || name.eq_ignore_ascii_case("echo") {
-            (None, Action::Continue)
-        } else {
-            match bind(name, &first[1..]) {
-                Ok((p, a)) => (Some(p), a),
-                Err(e) => {
-                    host.report(name, Action::Stop, e);
-                    return false;
-                }
+    let (params, initial) = if literal.is_some()
+        || start == 0
+        || name.eq_ignore_ascii_case("$Error")
+        || name.eq_ignore_ascii_case("echo")
+    {
+        (None, Action::Continue)
+    } else {
+        match bind(name, &first[1..]) {
+            Ok((p, a)) => (Some(p), a),
+            Err(e) => {
+                host.report(name, Action::Stop, e);
+                return false;
             }
-        };
+        }
+    };
     // Bind the entire chain before allowing a source to mutate the namespace.
     let slot = RefCell::new(None::<Source>);
     let source = core::iter::from_fn(|| loop {
@@ -248,6 +252,9 @@ pub(super) fn execute(
             !host.stopped.get()
         })
         .map(|v| Box::new(v.into_iter().map(Ok)) as Source),
+        None if literal.is_some() => {
+            Ok(Box::new(literal.and_then(filter::wrap).into_iter().map(Ok)))
+        }
         None if name.eq_ignore_ascii_case("$Error") => {
             Ok(Box::new(host.errors.borrow().to_vec().into_iter().map(Ok)))
         }
