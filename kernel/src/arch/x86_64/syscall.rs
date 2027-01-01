@@ -5280,6 +5280,14 @@ extern "C" fn sys_exec(frame: &mut SyscallFrame) -> u64 {
             u64::MAX
         };
     }
+    #[cfg(feature = "vfs_c2e_candidate")]
+    let Ok(replacement) = crate::process::computation::replacement(
+        sched.current_process().computation, path_str, bytes,
+    ) else {
+        return u64::MAX;
+    };
+    #[cfg(not(feature = "vfs_c2e_candidate"))]
+    let replacement = None;
     let mut pmm = crate::PMM.lock();
     let hhdm = crate::HHDM_REQ.response().expect("no hhdm").offset;
 
@@ -5340,7 +5348,7 @@ extern "C" fn sys_exec(frame: &mut SyscallFrame) -> u64 {
             // Cache the installed command for this PID, not its old launcher.
             // Do this only after success: a failed exec retains its identity.
             process.name = ::sunlight_ipc::telemetry::executable_name(path_str.as_bytes());
-            process.computation = None;
+            process.computation = replacement;
             process.sunapp_key = ::sunlight_ipc::sunapp_install::bundle_key(path_str);
             let cloexec_handles = process.fd_table.take_cloexec_handles();
             for handle in cloexec_handles.into_iter().flatten() {

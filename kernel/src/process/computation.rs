@@ -1,11 +1,19 @@
 //! Native, single-task computation profile. A measurement is never a service grant.
 use super::Process;
 
+#[derive(Clone, Copy)]
 pub(crate) enum Computation {
     #[cfg_attr(not(feature = "vfs_c2e_candidate"), allow(dead_code))]
     Initializing {
         slot: usize,
         started_ns: u64,
+    },
+    Handoff {
+        slot: usize,
+        started_ns: u64,
+        package: [u64; 4],
+        broker: u64,
+        replaced: bool,
     },
     Managed {
         package: [u64; 4],
@@ -27,6 +35,13 @@ impl Computation {
     ) -> bool {
         match self {
             Self::Initializing { .. } => true,
+            Self::Handoff {
+                replaced: false, ..
+            } => matches!(number, 21 | 31 | 157),
+            Self::Handoff { replaced: true, .. } => {
+                matches!(number, 33 | 50 | 52 | 64 | 157)
+                    || number == sunlight_ipc::SunlightSyscall::SealComputation as u64
+            }
             Self::Managed { broker, .. } => match number {
                 21 | 33 | 157 => true,
                 88 => arg == 1,
@@ -118,9 +133,18 @@ pub(crate) fn seal(package: [u64; 4], requested: u64, broker: u64) -> u64 {
         return u64::MAX;
     };
     let p: &Process = &sched.processes[index];
-    let Some(Computation::Initializing { slot, started_ns }) = p.computation else {
-        return u64::MAX;
+    let (slot, started_ns, worker) = match p.computation {
+        Some(Computation::Initializing { slot, started_ns }) => (slot, started_ns, false),
+        Some(Computation::Handoff {
+            slot,
+            started_ns,
+            package: expected,
+            broker: token,
+            replaced: true,
+        }) if package == expected && token == broker => (slot, started_ns, true),
+        _ => return u64::MAX,
     };
+    let original_slot = slot;
     let vm = p.address_space.identity();
     let managed = slot >= MANAGED;
     let slot = if managed { slot - MANAGED + 2 } else { slot };
@@ -142,7 +166,7 @@ pub(crate) fn seal(package: [u64; 4], requested: u64, broker: u64) -> u64 {
             return u64::MAX;
         }
     }
-    if requested != slot as u64
+    if requested != (slot as u64 | ((worker as u64) << 63))
         || package == [0; 4]
         || !p.native_group_owner()
         || p.uid == 0
@@ -156,6 +180,29 @@ pub(crate) fn seal(package: [u64; 4], requested: u64, broker: u64) -> u64 {
             .any(|other| other.pid != p.pid && other.address_space.identity() == vm)
     {
         return u64::MAX;
+    }
+    if managed {
+        // Only the three explicitly delegated streams may cross exec.
+        if (0..256).any(|fd| p.fd_table.get(fd).is_some() != (fd < 3)) {
+            return u64::MAX;
+        }
+        if !worker {
+            let pid = p.pid;
+            crate::serial_println!(
+                "[COMPUTE-INIT] pid={} vm={} present={:?}",
+                pid,
+                vm.generation,
+                resident(p)
+            );
+            sched.processes[index].computation = Some(Computation::Handoff {
+                slot: original_slot,
+                started_ns,
+                package,
+                broker,
+                replaced: false,
+            });
+            return pid as u64;
+        }
     }
     let elapsed = crate::arch::x86_64::interrupts::now_ns().saturating_sub(started_ns);
     let pid = p.pid;
@@ -177,4 +224,31 @@ pub(crate) fn seal(package: [u64; 4], requested: u64, broker: u64) -> u64 {
         Computation::Sealed { package }
     });
     pid as u64
+}
+
+/// Re-authenticate the copied executable before committing the replacement.
+/// No ordinary exec can manufacture or inherit a measured worker profile.
+#[cfg(feature = "vfs_c2e_candidate")]
+pub(crate) fn replacement(
+    profile: Option<Computation>,
+    path: &str,
+    bytes: &[u8],
+) -> Result<Option<Computation>, ()> {
+    match profile {
+        Some(Computation::Handoff {
+            slot,
+            started_ns,
+            package,
+            broker,
+            replaced: false,
+        }) if measure(path, bytes)? == Some(slot) => Ok(Some(Computation::Handoff {
+            slot,
+            started_ns,
+            package,
+            broker,
+            replaced: true,
+        })),
+        Some(Computation::Handoff { .. }) => Err(()),
+        _ => Ok(None),
+    }
 }

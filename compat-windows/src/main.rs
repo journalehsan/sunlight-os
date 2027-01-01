@@ -94,6 +94,13 @@ pub unsafe extern "C" fn _start(argc: u64, argv: *const *const u8) -> ! {
         Failure::Usage.exit()
     }
     #[cfg(feature = "process-fixtures")]
+    if argc >= 4 && args[1] == "--measured-worker" {
+        match managed::worker(&args[..argc as usize]) {
+            Err(error) => error.exit(),
+            Ok(never) => match never {},
+        }
+    }
+    #[cfg(feature = "process-fixtures")]
     if argc >= 4 && args[2] == "--prism" && args[3] == "kernel32.dll" {
         match loader::compute(args[0], args[1], &args[4..argc as usize]) {
             Err(error) => error.exit(),

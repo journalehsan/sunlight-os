@@ -13,15 +13,67 @@ struct Instance<'a> {
     args: &'a [&'a str],
 }
 
-pub fn launch(
-    index: usize,
-    [a, b, c, d]: [u64; 4],
-    entry: usize,
-    args: &[&str],
-) -> Result<core::convert::Infallible, Failure> {
+type Outcome = Result<core::convert::Infallible, Failure>;
+
+pub fn handoff(elf: &str, index: usize, [a, b, c, d]: [u64; 4], args: &[&str]) -> Outcome {
+    let kv = ipc::nameserver_lookup("sunlight-kv").ok_or(Failure::Open)?;
+    let seal = ipc::SunlightSyscall::SealComputation as u64;
+    let slot = alloc::format!("{index}");
+    let token = alloc::format!("{}", kv.0);
+    let mut argv = alloc::vec![
+        elf.as_bytes(),
+        b"--measured-worker",
+        slot.as_bytes(),
+        token.as_bytes()
+    ];
+    argv.extend(args.iter().map(|arg| arg.as_bytes()));
+    let pid = libc::getpid();
+    if unsafe { sys::syscall6(seal, a, b, c, d, index as u64, kv.0) } != pid {
+        return Err(Failure::Unsupported);
+    }
+    // Only exec, yield and exit remain. A busy staging window can reject
+    // acquisition. Each retry starts a fresh authenticated native exec.
+    for _ in 0..32 {
+        let _ = libc::exec(elf.as_bytes(), &argv);
+        ipc::process_yield();
+    }
+    libc::exit(77)
+}
+
+pub fn worker(argv: &[&str]) -> Outcome {
+    use sunlight_libc::mman::*;
+    let index: usize = argv[2].parse().map_err(|_| Failure::Usage)?;
+    let kv = CapabilityToken(argv[3].parse().map_err(|_| Failure::Usage)?);
+    let args = &argv[4..];
+    let package = compat_windows::computation::PACKAGES
+        .get(index)
+        .filter(|p| p.managed())
+        .ok_or(Failure::Unsupported)?;
+    // The initializer compared every input byte against this exact image.
+    // Reconstruct from the remeasured ELF, never reopen a mutable PE.
+    let image = package.image();
+    let [a, b, c, d] = package
+        .verify(package.manifest, &image)
+        .ok_or(Failure::Parse)?;
+    let entry = 0x140001000usize;
+    let raw = unsafe {
+        sys::syscall6(
+            sys::SYS_MMAP,
+            entry as u64,
+            4096,
+            (PROT_READ | PROT_WRITE) as u64,
+            (MAP_PRIVATE | MAP_ANONYMOUS) as u64 | 0x100000,
+            u64::MAX,
+            0,
+        )
+    };
+    if raw != entry as u64 {
+        return Err(Failure::Base);
+    }
+    unsafe { core::ptr::copy_nonoverlapping(image[512..].as_ptr(), entry as *mut u8, 21) };
+    crate::loader::protect(entry, PROT_READ | PROT_EXEC)?;
     let mut cwd = [0; libc::MAX_PATH];
     let n = libc::getcwd(&mut cwd).map_err(|_| Failure::Open)?;
-    let kv = ipc::nameserver_lookup("sunlight-kv").ok_or(Failure::Open)?;
     let instance = Instance {
         kv,
         cwd: core::str::from_utf8(&cwd[..n]).map_err(|_| Failure::Parse)?,
@@ -29,7 +81,7 @@ pub fn launch(
     };
     let pid = libc::getpid();
     let seal = ipc::SunlightSyscall::SealComputation as u64;
-    if unsafe { sys::syscall6(seal, a, b, c, d, index as u64, kv.0) } != pid {
+    if unsafe { sys::syscall6(seal, a, b, c, d, index as u64 | (1 << 63), kv.0) } != pid {
         return Err(Failure::Unsupported);
     }
     for (number, fd, len) in [

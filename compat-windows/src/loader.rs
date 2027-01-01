@@ -6,7 +6,7 @@ const THREAD_SPAWN: u64 = 22;
 const MAP_FIXED_NOREPLACE: u64 = 0x100000;
 const STACK: usize = 65536;
 
-fn protect(addr: usize, flags: u32) -> Result<(), Failure> {
+pub(crate) fn protect(addr: usize, flags: u32) -> Result<(), Failure> {
     let result = unsafe { sys::syscall3(sys::SYS_MPROTECT, addr as u64, 4096, flags as u64) };
     if result != 0 {
         return Err(Failure::Protect);
@@ -105,6 +105,9 @@ pub fn compute(elf: &str, pe: &str, args: &[&str]) -> Result<core::convert::Infa
         let [a, b, c, d] = package
             .verify(&manifest[..n], &file[..len])
             .ok_or(Failure::Parse)?;
+        if package.managed() {
+            return crate::managed::handoff(elf, index, [a, b, c, d], args);
+        }
         // Exact fixture layout, one code page. No guest pointers, imports or writable data.
         let entry = 0x140001000usize;
         let raw = unsafe {
@@ -125,17 +128,10 @@ pub fn compute(elf: &str, pe: &str, args: &[&str]) -> Result<core::convert::Infa
             core::ptr::copy_nonoverlapping(
                 file[512..].as_ptr(),
                 entry as *mut u8,
-                if package.managed() {
-                    21
-                } else {
-                    fixture::CODE.len()
-                },
+                fixture::CODE.len(),
             )
         };
         protect(entry, PROT_READ | PROT_EXEC)?;
-        if package.managed() {
-            return crate::managed::launch(index, [a, b, c, d], entry, args);
-        }
         let pid = libc::getpid();
         let seal = SealComputation as u64;
         if unsafe { sys::syscall6(seal, a, b, c, d, index as u64, 0) } != pid {
