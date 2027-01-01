@@ -8024,6 +8024,9 @@ fn sys_open(frame: &mut SyscallFrame) -> u64 {
         Ok(bytes) => bytes,
         Err(error) => return error,
     };
+    if !crate::process::computation::authorize_path(&path_bytes) {
+        return ERR_EACCES;
+    }
     let raw = match core::str::from_utf8(&path_bytes) {
         Ok(s) => s,
         Err(_) => return service_errno_raw(22, current_is_linux()),
@@ -10270,6 +10273,9 @@ fn service_namespace_mutation(
     };
     let read = |(dirfd, ptr)| {
         let bytes = read_file_path(ptr)?;
+        if !crate::process::computation::authorize_path(&bytes) {
+            return Err(ERR_EACCES);
+        }
         let path = core::str::from_utf8(&bytes).map_err(|_| error(22))?;
         if path.is_empty() {
             return Err(error(2));
@@ -13602,6 +13608,9 @@ fn sys_readdir(frame: &mut SyscallFrame, _offset: usize, extended: bool) -> u64 
         Err(crate::memory::user::UserMemoryError::StringTooLong) if extended => return ERR_ERANGE,
         Err(error) => return user_memory_failure(error),
     };
+    if !crate::process::computation::authorize_path(&path_bytes) {
+        return ERR_EACCES;
+    }
     let _path = match core::str::from_utf8(&path_bytes) {
         Ok(s) => s,
         Err(_) => return if extended { ERR_EINVAL } else { u64::MAX },
@@ -13652,6 +13661,9 @@ fn sys_stat_path(frame: &mut SyscallFrame, record_size: usize) -> u64 {
         Ok(bytes) => bytes,
         Err(error) => return error,
     };
+    if !crate::process::computation::authorize_path(&path_bytes) {
+        return ERR_EACCES;
+    }
     let path = match core::str::from_utf8(&path_bytes) {
         Ok(s) => s,
         Err(_) => return ERR_EINVAL,

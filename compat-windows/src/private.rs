@@ -97,3 +97,46 @@ mod tests {
         assert!(!check_snapshot(&r, 53, 2));
     }
 }
+
+/// Resolve a candidate name. The kernel reconstructs the scope independently
+/// from the sealed process. Bundle and Home selectors carry no file grant.
+pub fn file_path(
+    scope: sunlight_ipc::application_files::Scope,
+    name: &str,
+) -> Option<alloc::string::String> {
+    let path = Path::default().resolve(name).ok()?;
+    let mut result = scope.root(match path.root() {
+        Root::Data => false,
+        Root::Temp => true,
+        _ => return None,
+    });
+    if !path.relative().is_empty() {
+        result.push('/');
+        result.push_str(path.relative());
+    }
+    (result.len() < 256 && scope.contains(&result)).then_some(result)
+}
+
+#[test]
+fn scoped_files() {
+    let scope = sunlight_ipc::application_files::Scope {
+        uid: 1000,
+        package: [4; 4],
+        pid: 31,
+    };
+    assert_eq!(
+        file_path(scope, "%APPDATA%/Config/x"),
+        file_path(scope, "D:/Config/x")
+    );
+    assert_eq!(file_path(scope, "%TEMP%/文"), file_path(scope, "T:/文"));
+    for denied in [
+        "D:/../x",
+        "H:/x",
+        "C:/Program/x",
+        "x",
+        "T:/con",
+        "%USERPROFILE%/a",
+    ] {
+        assert!(file_path(scope, denied).is_none());
+    }
+}

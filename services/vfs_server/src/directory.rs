@@ -267,6 +267,32 @@ impl<Device: BlockDevice> DirectoryPair<Device> {
         };
         let paths = core::str::from_utf8(request.payload).map_err(|_| FsError::InvalidPath)?;
         let mut fs = fs.lock();
+        // State synthesizes 0700 /users/<uid> on FAT. Its parent belongs to
+        // root. Provision only the authenticated user's missing container
+        // when they create an application directory on the protected volume.
+        if request.op == api::MKDIR && paths.starts_with("/state/users/") {
+            let parent = alloc::format!("/state/users/{}", caller.uid);
+            if let Some((base, leaf)) = paths.rsplit_once('/') {
+                if base == parent && leaf.len() == 64 && leaf.bytes().all(|b| b.is_ascii_hexdigit()) {
+                    if !fs.is_trusted_state_path(paths)
+                        || fs.handle_path(self.root, &mut [0; 1]) != Ok(1)
+                        || anchors != (None, None)
+                    {
+                        return Err(FsError::PermissionDenied);
+                    }
+                    authorize(&mut fs, paths, FsOperation::Mkdir)?;
+                    match fs.stat(base) {
+                        Ok(stat) if stat.file_type == FileType::Directory && stat.uid == caller.uid => {}
+                        Ok(_) => return Err(FsError::PermissionDenied),
+                        Err(FsError::NotFound) => {
+                            fs.mkdir(base, caller.uid, caller.gid, 0o700)?;
+                            fs.sync_dir(base)?;
+                        }
+                        Err(error) => return Err(error),
+                    }
+                }
+            }
+        }
         let (anchor, target_anchor) = anchors;
         let guarded = request.op == api::GUARDED_MUTATION;
         let cwd = if guarded {

@@ -5,6 +5,8 @@ extern crate alloc;
 mod loader;
 #[cfg(feature = "process-fixtures")]
 mod managed;
+#[cfg(feature = "process-fixtures")]
+mod managed_files;
 mod trampoline;
 use compat_windows::{fixture, pe};
 use sunlight_libc as libc;

@@ -43,7 +43,16 @@ impl Computation {
                     || number == sunlight_ipc::SunlightSyscall::SealComputation as u64
             }
             Self::Managed { broker, .. } => match number {
-                21 | 33 | 157 => true,
+                21 | 33 | 35 | 157 => true,
+                // Only the copied VFS paths checked by authorize_path. No
+                // inherited nonstandard slots, dup, IPC transfer or threads.
+                40 => arg != 0 && token & 0x20000 != 0 && token & !0x202c3 == 0,
+                60..=62 | 65 | 66 | 198 => true,
+                41 | 153 => (3..256).contains(&arg),
+                42 | 43 if (3..256).contains(&arg) && (1..=4096).contains(&count) => p
+                    .fd_table
+                    .get(arg as i32)
+                    .is_some_and(|fd| fd.handle.is_service()),
                 88 => arg == 1,
                 1 => arg == sunlight_ipc::PRIVATE_OBJECT && token == *broker && count == 4,
                 42 | 43 if (1..=4096).contains(&count) => {
@@ -204,6 +213,13 @@ pub(crate) fn seal(package: [u64; 4], requested: u64, broker: u64) -> u64 {
             return pid as u64;
         }
     }
+    let stack = stack_present(p);
+    crate::serial_println!(
+        "[COMPUTE-STACK] pid={} reserved={} present={:?}",
+        p.pid,
+        super::layout::USER_STACK_SIZE,
+        stack
+    );
     let elapsed = crate::arch::x86_64::interrupts::now_ns().saturating_sub(started_ns);
     let pid = p.pid;
     crate::serial_println!(
@@ -251,4 +267,38 @@ pub(crate) fn replacement(
         Some(Computation::Handoff { .. }) => Err(()),
         _ => Ok(None),
     }
+}
+
+/// Match the exact bytes that will be submitted, including both rename
+/// operands. Only the installed FAT State and volatile tmpfs are qualified.
+pub(crate) fn authorize_path(bytes: &[u8]) -> bool {
+    let scope = crate::sched::with_scheduler(|s| {
+        let p = s.current_process();
+        match p.computation {
+            Some(Computation::Managed { package, .. }) => {
+                Some(sunlight_ipc::application_files::Scope {
+                    uid: p.uid,
+                    package,
+                    pid: p.pid as u64,
+                })
+            }
+            _ => None,
+        }
+    });
+    scope.is_none_or(|scope| core::str::from_utf8(bytes).is_ok_and(|path| scope.contains(path)))
+}
+
+/// Count present translations in the native main stack, excluding guards.
+fn stack_present(p: &Process) -> Option<usize> {
+    use super::layout::{USER_STACK_SIZE, USER_STACK_TOP};
+    use x86_64::{structures::paging::Page, VirtAddr};
+    let offset = VirtAddr::new(crate::HHDM_REQ.response()?.offset);
+    let pages = (1..=USER_STACK_SIZE / 4096)
+        .filter(|i| {
+            let page = Page::containing_address(VirtAddr::new(USER_STACK_TOP - i * 4096));
+            // SAFETY: seal holds the scheduler lock on the sole VM owner.
+            unsafe { p.address_space.lookup_phys(page, offset).is_some() }
+        })
+        .count();
+    Some(pages * 4096)
 }

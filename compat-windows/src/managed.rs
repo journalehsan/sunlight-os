@@ -9,6 +9,7 @@ use sunlight_libc::{self as libc, sys};
 
 struct Instance<'a> {
     kv: CapabilityToken,
+    package: [u64; 4],
     cwd: &'a str,
     args: &'a [&'a str],
 }
@@ -76,6 +77,7 @@ pub fn worker(argv: &[&str]) -> Outcome {
     let n = libc::getcwd(&mut cwd).map_err(|_| Failure::Open)?;
     let instance = Instance {
         kv,
+        package: [a, b, c, d],
         cwd: core::str::from_utf8(&cwd[..n]).map_err(|_| Failure::Parse)?,
         args,
     };
@@ -118,7 +120,7 @@ extern "win64" fn callback(instance: &Instance, marker: u8) -> u32 {
     }
 }
 
-fn now() -> u64 {
+pub(crate) fn now() -> u64 {
     let mut ts = [0u64; 2];
     if unsafe { sys::syscall2(sys::SYS_CLOCK_GETTIME, 1, ts.as_mut_ptr() as u64) } != 0 {
         libc::exit(82)
@@ -165,12 +167,16 @@ impl Instance<'_> {
             return Err(85);
         }
         let created = self.initialize(1, value)?;
-        let mut scratch = Scratch::default();
-        if scratch.replace("%TEMP%/marker.bin", Some(value.to_le_bytes())) != Ok(None)
-            || scratch.replace("T:/marker.bin", None) != Ok(Some(value.to_le_bytes()))
-        {
+        let scope = ipc::application_files::Scope {
+            uid: libc::getuid() as u32,
+            package: self.package,
+            pid,
+        };
+        if !matches!(libc::stat(b"/home/user"), Err(libc::Errno::Access)) {
             return Err(86);
         }
+        let (file_new, setup, io) =
+            crate::managed_files::exercise(scope, marker, self.args == ["files"])?;
         let storage = now();
         let fresh = self.initialize(2, value)?;
         self.operation(3, 1, 0, 1)?;
@@ -209,7 +215,7 @@ impl Instance<'_> {
             ["binary"] => libc::write_all(libc::STDOUT, b"a\0\xffb").map_err(|_| 92u32)?,
             _ => {}
         }
-        let line=alloc::format!("PE {pid} ok {marker} data_new={created} reg_new={fresh} ns={},{},{} cwd={} args={:?} ✓\n",storage-start,registry-storage,console-registry,self.cwd,self.args);
+        let line=alloc::format!("PE {pid} ok {marker} data_new={created} reg_new={fresh} file_new={file_new} fs_ns={setup},{io} ns={},{},{} cwd={} args={:?} ✓\n",storage-start,registry-storage,console-registry,self.cwd,self.args);
         libc::write_all(libc::STDOUT, line.as_bytes()).map_err(|_| 93u32)
     }
 }

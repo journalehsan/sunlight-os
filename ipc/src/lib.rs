@@ -6,6 +6,7 @@ pub mod fastlane_operation;
 mod fastlane_operation_ipc;
 
 pub mod application;
+pub mod application_files;
 pub mod sunapp_catalog;
 pub mod cpu_accounting;
 pub mod display_metrics;
