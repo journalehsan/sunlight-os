@@ -1417,7 +1417,13 @@ fn drain_shutdown_applications(state: &ServiceState, msg: IpcMsg) -> IpcMsg {
                 msg.words[2]
             );
             write_log(&line);
-            error(SessionMsg::ERR_INVALID_STATE)
+            // Display snapshots owners once. Repeating the same intent polls
+            // that snapshot without reissuing application close events.
+            if matches!(result, Err(sunlight_ipc::IpcCallError::Timeout)) {
+                error(SessionMsg::ERR_BUSY)
+            } else {
+                error(SessionMsg::ERR_INVALID_STATE)
+            }
         }
     }
 }

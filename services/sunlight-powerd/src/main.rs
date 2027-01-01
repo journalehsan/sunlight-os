@@ -378,28 +378,50 @@ fn settle_desktop() -> bool {
             .word(0, summary.words[0])
             .word(1, summary.words[1])
     };
-    let drain = |intent| call(request(SessionMsg::SESSION_DRAIN_APPLICATIONS).word(2, intent));
+    use sunlight_powerd::{classify, Drain};
+    let drain = |intent| {
+        classify(ipc_call_timeout(
+            endpoint,
+            request(SessionMsg::SESSION_DRAIN_APPLICATIONS).word(2, intent),
+            500,
+        ))
+    };
+    let cancel = || {
+        if drain(0) != Drain::Settled {
+            trace_shutdown("drain_cancel_unconfirmed");
+        }
+    };
     let deadline = sunlight_ipc::monotonic_millis().saturating_add(5_000);
     if state(&summary) != Some(SessionState::Stopping) {
         trace_shutdown("session_drain_begin");
+        let mut pending = false;
         loop {
+            if sunlight_ipc::monotonic_millis() >= deadline {
+                cancel();
+                trace_shutdown(if pending {
+                    "application_drain_timed_out"
+                } else {
+                    "drain_reply_timed_out"
+                });
+                return false;
+            }
             match drain(1) {
-                Some(reply) if reply.label == SessionMsg::REPLY && reply.word_count == 1 => {
-                    if reply.words[0] == 0 {
-                        trace_shutdown("applications_settled");
-                        break;
+                Drain::Settled => {
+                    if sunlight_ipc::monotonic_millis() >= deadline {
+                        cancel();
+                        trace_shutdown("drain_reply_timed_out");
+                        return false;
                     }
+                    trace_shutdown("applications_settled");
+                    break;
                 }
-                _ => {
-                    let _ = drain(0);
+                Drain::Pending => pending = true,
+                Drain::Deadline => trace_shutdown("drain_poll_deadline"),
+                Drain::Refused => {
+                    cancel();
                     trace_shutdown("application_drain_refused");
                     return false;
                 }
-            }
-            if sunlight_ipc::monotonic_millis() >= deadline {
-                let _ = drain(0);
-                trace_shutdown("application_drain_timed_out");
-                return false;
             }
             let _ = sleep_for_ns(100_000_000);
         }
@@ -408,7 +430,7 @@ fn settle_desktop() -> bool {
         && !call(request(SessionMsg::SESSION_LOGOUT).word(2, SessionAction::Logout as u64))
             .is_some_and(|reply| reply.label == SessionMsg::REPLY)
     {
-        let _ = drain(0);
+        cancel();
         return false;
     }
     trace_shutdown("session_logout_requested");
