@@ -28,6 +28,7 @@ pub(super) enum Operation<'a> {
     ChildCwd,
     Entries(&'a mut Vec<String>),
     Read(&'a mut Vec<u8>),
+    CheckWrite,
     Write(&'a [u8], WriteMode),
     Mkdir,
     Remove(bool),
@@ -116,6 +117,7 @@ impl Broker {
                     [("Path", Value::String(g.child_cwd(p)?))],
                 ))
             }
+            CheckWrite => {}
             Write(bytes, mode) => g.write(p, bytes, mode)?,
             Mkdir => g.mkdir(p)?,
             Remove(force) => g.remove(p, force)?,

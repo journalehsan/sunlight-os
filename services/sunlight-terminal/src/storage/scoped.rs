@@ -151,6 +151,11 @@ impl Namespace {
         self.complete(path, Operation::Read(&mut bytes))?;
         Ok(bytes)
     }
+    /// Check authority before starting a pipeline source. Each actual write
+    /// still validates the handle and resolves the target independently.
+    pub fn check_write(&self, path: &str) -> Result<()> {
+        self.complete(path, Operation::CheckWrite)
+    }
     pub fn write(&self, path: &str, bytes: &[u8], mode: WriteMode) -> Result<()> {
         self.complete(path, Operation::Write(bytes, mode))
     }

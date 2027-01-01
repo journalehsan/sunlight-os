@@ -77,7 +77,10 @@ use crate::scoped::Namespace;
 use alloc::string::ToString;
 use object::{PipelineObject, PropertyValue};
 fn output(api: &mut impl ConsoleApi, text: &str) {
-    api.write_console_w(&text.replace("\r\n", "\n").replace('\n', "\r\n"));
+    api.write_console_w(&console_bytes(text));
+}
+fn console_bytes(text: &str) -> String {
+    text.replace("\r\n", "\n").replace('\n', "\r\n")
 }
 // Split only top-level statement separators. SunShell retains quote
 // provenance and parses each complete pipeline.
@@ -157,6 +160,7 @@ pub fn run(
 }
 fn run_with(api: &mut impl ConsoleApi, colors: &Palette, ns: Namespace) -> u8 {
     let mut errors = Vec::<PipelineObject>::new();
+    let variables = pipeline::Variables::default();
     let mut success = true;
     let mut last = 0;
     let mut status = 0;
@@ -211,13 +215,34 @@ fn run_with(api: &mut impl ConsoleApi, colors: &Palette, ns: Namespace) -> u8 {
             success = false;
             continue;
         };
-        let commands = match ast {
+        let mut commands = match ast {
             AstNode::Command(c) => alloc::vec![c],
             AstNode::Pipeline(v) => v,
         };
-        if commands.len() > 64
+        use sunshell::parser::{RedirectMode, Redirection};
+        let mut redirect = None;
+        if let Some(last) = commands.last_mut() {
+            if let [Redirection::Open {
+                fd: 1,
+                mode: mode @ (RedirectMode::Truncate | RedirectMode::Append),
+                path,
+            }] = last.redirections.as_slice()
+            {
+                if path
+                    .parts
+                    .iter()
+                    .all(|p| p.substitution.is_none() && p.arithmetic.is_none())
+                {
+                    redirect = Some((*mode, path.clone()));
+                    last.redirections.clear();
+                }
+            }
+        }
+        if commands.is_empty()
+            || commands.len() > 64
             || commands.iter().any(|cmd| {
-                !cmd.redirections.is_empty()
+                cmd.argv.is_empty()
+                    || !cmd.redirections.is_empty()
                     || cmd
                         .argv
                         .iter()
@@ -231,7 +256,7 @@ fn run_with(api: &mut impl ConsoleApi, colors: &Palette, ns: Namespace) -> u8 {
             continue;
         }
         let mut bad_variable = None;
-        let stages: Vec<Vec<String>> = commands
+        let mut stages: Vec<Vec<String>> = commands
             .into_iter()
             .map(|cmd| {
                 cmd.argv
@@ -267,6 +292,24 @@ fn run_with(api: &mut impl ConsoleApi, colors: &Palette, ns: Namespace) -> u8 {
                     .collect()
             })
             .collect();
+        let redirected = redirect.is_some();
+        if let Some((mode, path)) = redirect {
+            let mut target = String::new();
+            for part in path.parts {
+                use sunshell::parser::Quote;
+                if matches!(part.quote, Quote::Double | Quote::Unquoted)
+                    && part.text.starts_with('$')
+                {
+                    bad_variable = Some(script::unknown(&part.text));
+                }
+                target.push_str(&part.text);
+            }
+            let mut stage = alloc::vec!["Out-File".into(), format!("-FilePath:{target}")];
+            if mode == RedirectMode::Append {
+                stage.push("-Append".into())
+            }
+            stages.push(stage);
+        }
         if let Some(error) = bad_variable {
             pipeline::argument_error(api, &mut errors, error);
             success = false;
@@ -290,7 +333,16 @@ fn run_with(api: &mut impl ConsoleApi, colors: &Palette, ns: Namespace) -> u8 {
             || stages.len() > 1
             || name.eq_ignore_ascii_case("$Error")
         {
-            success = pipeline::execute(api, &ns, &mut cwd, &stages, prop, &mut errors);
+            success = pipeline::execute(
+                api,
+                &ns,
+                &mut cwd,
+                &stages,
+                prop,
+                &mut errors,
+                &variables,
+                redirected,
+            );
             continue;
         }
         if prop.is_some() {

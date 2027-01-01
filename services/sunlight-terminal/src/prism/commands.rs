@@ -7,6 +7,8 @@ use crate::scoped::Failure;
 use alloc::{format, string::String, vec, vec::Vec};
 type Result<T> = core::result::Result<T, Object>;
 const COMMANDS: &[(&str, &str, &str)] = &[
+    ("Out-File", "FilePath Encoding", "Append"),
+    ("Tee-Object", "FilePath Variable", ""),
     ("Sort-Object", "Property", "Descending Unique CaseSensitive"),
     (
         "Select-Object",
@@ -65,7 +67,7 @@ pub fn resolve(name: &str) -> Option<&'static str> {
 pub(super) fn invalid(target: &str, msg: &str) -> Object {
     Object::error("InvalidArgument", "ParameterBinding", target, msg)
 }
-fn error(path: &str, f: Failure) -> Object {
+pub(super) fn error(path: &str, f: Failure) -> Object {
     let (category, id, msg) = match f {
         Failure::Missing => {
             return Object::error(
@@ -174,7 +176,13 @@ impl<'a> Params<'a> {
         let mut slots = values.split_whitespace().filter(|n| {
             matches!(
                 *n,
-                "Property" | "Operator" | "Path" | "Value" | "Destination" | "ChildPath"
+                "FilePath"
+                    | "Property"
+                    | "Operator"
+                    | "Path"
+                    | "Value"
+                    | "Destination"
+                    | "ChildPath"
             )
         });
         for v in positional {
@@ -234,7 +242,7 @@ fn missing(name: &str) -> Object {
         ),
     )
 }
-fn normalize(cwd: &str, path: &str) -> Result<String> {
+pub(super) fn normalize(cwd: &str, path: &str) -> Result<String> {
     if path.is_empty() || path.contains(char::is_control) {
         return Err(invalid(path, "Invalid path."));
     }

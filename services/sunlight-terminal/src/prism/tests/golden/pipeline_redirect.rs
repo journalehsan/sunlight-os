@@ -46,3 +46,18 @@ fn end_to_end() {
     let f = Fixture::new();
     assert_eq!(f.run(&[&format!("Set-Content big '{}'; Set-Content small x","a".repeat(1001)),"Get-ChildItem | Where-Object { $_.Length -gt 1000 } | ForEach-Object { $_.Name.ToUpper() } | Out-File names.txt","$?; cat names.txt"]),"True\nBIG\n");
 }
+
+#[test]
+fn denial_precedes_source_and_inherits_action() {
+    let f = Fixture::new();
+    let out=f.session(&["Get-Item missing -ErrorAction SilentlyContinue > x; $?; $Error.Count; $Error | ForEach-Object -Process FullyQualifiedErrorId"],DriveAccess::ReadOnly).0;
+    assert_eq!(out, "False\n1\nAccessDenied\n");
+}
+
+#[test]
+fn raw_console_bytes() {
+    let f = Fixture::new();
+    let ns = Namespace::open(f.0.to_str().unwrap(), DriveAccess::ReadWrite).unwrap();
+    f.run(&["echo naïve > out; echo سلام >> out"]);
+    assert_eq!(ns.read("/out").unwrap(), "naïve\r\nسلام\r\n".as_bytes());
+}

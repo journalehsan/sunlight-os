@@ -1,3 +1,5 @@
+mod output;
+use output::Presentation;
 mod aggregate;
 mod filter;
 use super::{
@@ -42,7 +44,13 @@ fn process<'a>(
 fn processor(cmd: &str) -> bool {
     matches!(
         cmd,
-        "Where-Object" | "ForEach-Object" | "Sort-Object" | "Select-Object" | "Measure-Object"
+        "Out-File"
+            | "Tee-Object"
+            | "Where-Object"
+            | "ForEach-Object"
+            | "Sort-Object"
+            | "Select-Object"
+            | "Measure-Object"
     )
 }
 
@@ -144,6 +152,8 @@ pub(super) fn execute(
     stages: &[Vec<String>],
     property: Option<&str>,
     errors: &mut Vec<Object>,
+    variables: &Variables,
+    redirected: bool,
 ) -> bool {
     let host = &Host::new(api, errors);
     let first = &stages[0];
@@ -176,17 +186,50 @@ pub(super) fn execute(
     let mut rows: Stream = Box::new(source);
     let mut last = name;
     let mut action = initial;
-    for stage in &stages[start..] {
+    let width = host.api.borrow().columns();
+    let mut streaming = false;
+    for (index, stage) in stages.iter().enumerate().skip(start) {
         let cmd = commands::resolve(&stage[0]).unwrap_or(&stage[0]);
         last = cmd;
         let result = bind(cmd, &stage[1..]).and_then(|(p, a)| {
+            let a = if redirected && index + 1 == stages.len() {
+                action
+            } else {
+                a
+            };
             action = a;
-            process(cmd, p, rows, move |e| host.report(cmd, a, e))
+            let report = move |e| host.report(cmd, a, e);
+            if cmd == "Tee-Object" {
+                if let Some(key) = p.get("Variable") {
+                    if p.has("FilePath") || key.is_empty() {
+                        return Err(invalid(key, "Expected a variable name or file path."));
+                    }
+                    return Ok(capture(variables, key, rows));
+                }
+            }
+            if matches!(cmd, "Tee-Object" | "Out-File") {
+                return output::file(
+                    ns,
+                    cwd,
+                    p,
+                    rows,
+                    cmd == "Tee-Object",
+                    Presentation::new(width, streaming),
+                    report,
+                );
+            }
+            streaming = matches!(cmd, "Where-Object" | "ForEach-Object");
+            process(cmd, p, rows, report)
         });
         match result {
             Ok(stream) => rows = host.guard(stream),
             Err(e) => {
-                host.report(cmd, Action::Stop, e);
+                let policy = if e.get("CategoryInfo") == Some(&Value::from("PermissionDenied")) {
+                    action
+                } else {
+                    Action::Stop
+                };
+                host.report(cmd, policy, e);
                 return false;
             }
         }
@@ -219,10 +262,7 @@ pub(super) fn execute(
             }
         }
     }
-    let streaming = matches!(last, "Where-Object" | "ForEach-Object");
-    let mut table = Vec::new();
-    let width = host.api.borrow().columns();
-    let mut stream_type = None;
+    let mut view = Presentation::new(width, streaming);
     for row in rows {
         if let Some(key) = property {
             let mut errors = Vec::new();
@@ -233,33 +273,26 @@ pub(super) fn execute(
             if v != Value::Null {
                 output(*host.api.borrow_mut(), &format!("{v}\n"))
             }
-        } else if matches!(
-            row.type_name.as_ref(),
-            "String" | "StringValue" | "PathInfo" | "Bool" | "ScalarValue"
-        ) {
-            if let Some(v) = row.get("Value").or_else(|| row.get("Path")) {
-                output(*host.api.borrow_mut(), &format!("{v}\n"))
-            }
-        } else if streaming {
-            let header = stream_type.as_ref() != Some(&row.type_name);
-            output(
-                *host.api.borrow_mut(),
-                &format::stream_row(&row, width, header),
-            );
-            stream_type = Some(row.type_name);
         } else {
-            table.push(row)
+            let text = view.push(row);
+            if !text.is_empty() {
+                output(*host.api.borrow_mut(), &text)
+            }
         }
     }
-    if stream_type.is_some() {
-        output(*host.api.borrow_mut(), "\n")
-    }
-    if !table.is_empty() {
-        output(*host.api.borrow_mut(), &format::table(&table, width))
+    let text = view.finish();
+    if !text.is_empty() {
+        output(*host.api.borrow_mut(), &text)
     }
     host.ok.get()
 }
 
 pub(super) fn argument_error(api: &mut impl ConsoleApi, errors: &mut Vec<Object>, error: Object) {
     Host::new(api, errors).report("Prism", Action::Stop, error)
+}
+
+pub(super) type Variables = RefCell<BTreeMap<String, Vec<Object>>>;
+pub(super) fn capture<'a>(vars: &'a Variables, name: &'a str, input: Stream<'a>) -> Stream<'a> {
+    vars.borrow_mut().insert(name.into(), Vec::new());
+    Box::new(input.inspect(move |row| vars.borrow_mut().get_mut(name).unwrap().push(row.clone())))
 }
