@@ -18,6 +18,8 @@ pub struct Metadata<'a> {
     pub gnu_pie: bool,
     pub entry: &'a str,
     pub loader: Option<&'a str>,
+    /// Validated managed PE dependency list. Legacy fixtures have none.
+    pub windows_libraries: Option<&'a str>,
     pub icon: Option<&'a str>,
 }
 
@@ -68,12 +70,13 @@ pub fn metadata(source: &[u8]) -> Result<Metadata<'_>, &'static str> {
     }
     let executable = entry.as_bytes();
     let mut loader = None;
+    let mut windows_libraries = None;
     let runtime = match string_field(source, b"runtime", b"type")? {
         Some("windows") => {
             let path =
                 string_field(source, b"runtime", b"loader")?.ok_or("missing runtime.loader")?;
-            if kind != "terminal"
-                || path != "Program/windows-loader"
+            windows_libraries = windows_profile(source, kind)?;
+            if path != "Program/windows-loader"
                 || !valid_bundle_relative(executable)
                 || !entry.starts_with("Program/")
                 || !entry.ends_with(".exe")
@@ -107,11 +110,53 @@ pub fn metadata(source: &[u8]) -> Result<Metadata<'_>, &'static str> {
         version,
         kind,
         runtime,
-        gnu_pie: runtime == RuntimeKind::Helios && super::gnu_profile(source).map_err(|_| "invalid ABI")?,
+        gnu_pie: runtime == RuntimeKind::Helios
+            && super::gnu_profile(source).map_err(|_| "invalid ABI")?,
         entry,
         loader,
+        windows_libraries,
         icon,
     })
+}
+
+fn windows_profile<'a>(source: &'a [u8], kind: &str) -> Result<Option<&'a str>, &'static str> {
+    let get = |key| string_field(source, b"runtime", key);
+    let profile = (
+        get(b"format")?,
+        get(b"architecture")?,
+        get(b"subsystem")?,
+        get(b"environment")?,
+        get(b"permissions")?,
+        get(b"libraries")?,
+    );
+    if profile == (None, None, None, None, None, None) && kind == "terminal" {
+        return Ok(None);
+    }
+    let (
+        Some("pe"),
+        Some("x86_64"),
+        Some(subsystem),
+        Some("private"),
+        Some("bundle-read"),
+        Some(libraries),
+    ) = profile
+    else {
+        return Err("unsupported Windows runtime profile");
+    };
+    if !matches!((kind, subsystem), ("terminal", "console") | ("gui", "gui"))
+        || libraries.len() > super::MAX_ARG_LEN
+        || libraries.split(',').any(|dll| {
+            !dll.ends_with(".dll")
+                || dll.starts_with('.')
+                || !dll
+                    .bytes()
+                    .all(|c| c.is_ascii_alphanumeric() || b"._-".contains(&c))
+        })
+        || field(source, b"entry", b"arguments")?.is_some_and(|args| args != b"[]")
+    {
+        return Err("invalid Windows subsystem, dependencies or arguments");
+    }
+    Ok(Some(libraries))
 }
 
 fn field<'a>(
@@ -191,6 +236,27 @@ mod tests {
             .unwrap()
             .unwrap();
         assert_eq!(&path[..len], b"/tmp/test.sunapp/Program/hello.exe");
+    }
+
+    #[test]
+    fn managed_windows_profile() {
+        let source = include_str!("../../../fixtures/windows/SevenZip.sunapp/Manifest.toml");
+        let app = metadata(source.as_bytes()).unwrap();
+        assert_eq!(app.windows_libraries.unwrap().split(',').count(), 5);
+        assert_eq!(app.kind, "terminal");
+        let gui = source.replace("terminal", "gui").replace("console", "gui");
+        assert_eq!(metadata(gui.as_bytes()).unwrap().kind, "gui");
+        for (from, to) in [
+            ("console", "gui"),
+            ("x86_64", "arm64"),
+            ("private", "inherit"),
+            ("bundle-read", "home"),
+            ("kernel32.dll", "../kernel32.dll"),
+            ("libraries =", "unknown ="),
+            ("format = \"pe\"", "format = \"elf\""),
+        ] {
+            assert!(metadata(source.replace(from, to).as_bytes()).is_err());
+        }
     }
 
     #[test]

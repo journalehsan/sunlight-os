@@ -304,6 +304,12 @@ static APPLICATION_REGISTRY: &[ApplicationRegistryEntry] = &[
         aliases: &[],
         executable: b"/Applications/Btop.sunapp",
     },
+    ApplicationRegistryEntry {
+        canonical_id: "7za",
+        display_name: "7-Zip Extra",
+        aliases: &[],
+        executable: b"/Applications/SevenZip.sunapp",
+    },
     #[cfg(feature = "helios-wayland-sunapp-test")]
     ApplicationRegistryEntry {
         canonical_id: "sunlight-canvas",
@@ -741,6 +747,19 @@ pub fn launch_with_environment(
     }
 }
 
+/// Identify catalog commands that require a loader and a payload argument.
+/// The launcher reads the manifest again and performs admission.
+pub fn managed_windows_command(command: &[u8]) -> bool {
+    let Some(bundle) = map_app_id(command).filter(|path| is_bundle_path(path)) else {
+        return false;
+    };
+    let Ok((manifest, n)) = read_bundle_manifest(bundle) else {
+        return false;
+    };
+    bundle_inspection::metadata(&manifest[..n])
+        .is_ok_and(|app| app.kind == "terminal" && app.windows_libraries.is_some())
+}
+
 pub fn registered_application_available(app_id: &[u8]) -> bool {
     if !is_strict_identifier(app_id) {
         return false;
@@ -797,7 +816,10 @@ fn launch_windows_bundle(
     let metadata = bundle_inspection::metadata(&manifest[..len]).ok()?;
     let loader = metadata.loader?;
     Some((|| {
-        if !request.args.is_empty() {
+        if metadata.kind != "terminal" {
+            return Err(LaunchError::UnsupportedRuntime);
+        }
+        if metadata.windows_libraries.is_none() && !request.args.is_empty() {
             return Err(LaunchError::InvalidCommand);
         }
         let mut path = [0; MAX_PATH];
@@ -813,9 +835,55 @@ fn launch_windows_bundle(
         if !is_executable(elf) || !libc::stat(pe).is_ok_and(|s| s.file_type == libc::FT_FILE) {
             return Err(LaunchError::MissingEntry);
         }
+        let mut argv: [&[u8]; MAX_ARGS] = [&[]; MAX_ARGS];
+        argv[..2].copy_from_slice(&[elf, pe]);
+        let (argc, env) = if let Some(libraries) = metadata.windows_libraries {
+            if !bundle.strip_prefix(b"/Applications/").is_some_and(|name| {
+                is_strict_identifier(name) && !name.starts_with(b".") && name.ends_with(b".sunapp")
+            }) || metadata.entry.matches('/').count() != 1
+            {
+                return Err(LaunchError::InvalidBundle);
+            }
+            for relative in [
+                b"".as_slice(),
+                b"Manifest.toml",
+                b"Program",
+                loader.as_bytes(),
+                metadata.entry.as_bytes(),
+            ] {
+                let mut buf = [0; MAX_PATH];
+                let item = if relative.is_empty() {
+                    bundle
+                } else {
+                    let n =
+                        join_path(&mut buf, bundle, relative).ok_or(LaunchError::InvalidBundle)?;
+                    &buf[..n]
+                };
+                let stat = libc::stat(item).map_err(|_| LaunchError::MissingEntry)?;
+                if stat.uid != 0 || stat.mode & 0o022 != 0 {
+                    return Err(LaunchError::PermissionDenied);
+                }
+            }
+            let n = 4 + request.args.len();
+            if n > MAX_ARGS {
+                return Err(LaunchError::TooManyArgs);
+            }
+            if request
+                .args
+                .iter()
+                .any(|arg| arg.len() > MAX_ARG_LEN || arg.contains(&0))
+            {
+                return Err(LaunchError::InvalidCommand);
+            }
+            argv[2] = b"--prism";
+            argv[3] = libraries.as_bytes();
+            argv[4..n].copy_from_slice(request.args);
+            (n, Some(&[][..]))
+        } else {
+            (2, environment)
+        };
         launch_trace::log_phase_now(request.trace, metadata.id, "spawn_entered", None);
-        let pid =
-            spawn_environment(elf, &[elf, pe], environment).map_err(LaunchError::SpawnFailed)?;
+        let pid = spawn_environment(elf, &argv[..argc], env).map_err(LaunchError::SpawnFailed)?;
         Ok(LaunchResult {
             foreground: true,
             pid,

@@ -1,0 +1,22 @@
+[bundle]
+format = 1
+
+[application]
+id = "org.7-zip.7za"
+name = "7-Zip Extra"
+version = "26.07"
+kind = "terminal"
+
+[runtime]
+type = "windows"
+loader = "Program/windows-loader"
+format = "pe"
+architecture = "x86_64"
+subsystem = "console"
+libraries = "advapi32.dll,kernel32.dll,msvcrt.dll,oleaut32.dll,user32.dll"
+environment = "private"
+permissions = "bundle-read"
+
+[entry]
+executable = "Program/7za.exe"
+arguments = []

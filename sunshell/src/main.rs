@@ -822,6 +822,8 @@ mod sunlight {
                 "uptime" => self.cmd_uptime(),
                 "tzctl" => self.cmd_tzctl(&args),
                 "localectl" => self.cmd_localectl(&args),
+                "help" if args.len() == 1 && sunlight_libc::sun_exec::managed_windows_command(args[0].as_bytes()) =>
+                    b"Installed Windows console application (Prism). Only dependency inspection is available. Run sun-exec --catalog for installed applications.\n",
                 "help" => b"Builtins: cd, pwd, useradd, userdel, passwd, groups, chmod, chown, env, export, unset, sysfetch, prompt, hostnamectl, uptime, tzctl, localectl, =<expr> (calc), help, shutdown, reboot\n",
                 "clear" => b"\x1B[2J\x1B[H",  // Clear screen + home cursor (0,0)
                 "exit" => b"exit\n",
@@ -1462,7 +1464,8 @@ mod sunlight {
         fn run_external(&mut self, cmd: &str, args: &[&str]) -> &'static [u8] {
             use sunlight_libc as ulibc;
 
-            if is_gui_launch_command(cmd) {
+            let managed = ulibc::sun_exec::managed_windows_command(cmd.as_bytes());
+            if managed || is_gui_launch_command(cmd) {
                 let environment = match self.env.export_blob() {
                     Ok(blob) => blob,
                     Err(message) => {
@@ -1490,7 +1493,7 @@ mod sunlight {
                         source: LaunchSource::Shell,
                         command: cmd.as_bytes(),
                         args: &argv[..args.len().min(ulibc::MAX_ARGS - 1)],
-                        require_display: true,
+                        require_display: !managed,
                     },
                     Some(&environment),
                 ) {
