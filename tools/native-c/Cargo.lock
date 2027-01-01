@@ -7,20 +7,25 @@ name = "libm"
 version = "0.2.16"
 
 [[package]]
+name = "sunlight-elf"
+version = "0.3.12458-alpha.3"
+
+[[package]]
 name = "sunlight-ipc"
-version = "0.3.11061-alpha.3"
+version = "0.3.12458-alpha.3"
 
 [[package]]
 name = "sunlight-libc"
-version = "0.3.11061-alpha.3"
+version = "0.3.12458-alpha.3"
 dependencies = [
  "libm",
+ "sunlight-elf",
  "sunlight-ipc",
 ]
 
 [[package]]
 name = "sunlight-native-c"
-version = "0.3.11061-alpha.3"
+version = "0.3.12458-alpha.3"
 dependencies = [
  "sunlight-ipc",
  "sunlight-libc",
