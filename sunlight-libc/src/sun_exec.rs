@@ -1045,10 +1045,13 @@ fn validate_helios_entry(
     if !is_executable(executable) {
         return Err(LaunchError::PermissionDenied);
     }
+    let gnu = gnu_profile(manifest)?;
     let fd = libc::open_with_flags(executable, libc::O_NOFOLLOW)
         .map_err(|_| LaunchError::MissingEntry)?;
-    let mut ident = [0; 16];
-    let count = libc::read(fd, &mut ident);
+    let mut header = [0; 64];
+    let len = if gnu { 64 } else { 16 };
+    let count = libc::read(fd, &mut header[..len]);
+    let ident = &header[..16];
     let _ = libc::close(fd);
     let mut helios_ident = &ident[9..15] == b"HLNX01";
     if cfg!(feature = "helios-dynamic-elf-shared-fixture")
@@ -1061,7 +1064,10 @@ fn validate_helios_entry(
     {
         helios_ident = true;
     }
-    if count != Ok(ident.len()) || &ident[..5] != b"\x7fELF\x02" || !helios_ident {
+    if gnu {
+        helios_ident = sunlight_elf::gnu::pie_header(&header);
+    }
+    if count != Ok(len) || &ident[..5] != b"\x7fELF\x02" || !helios_ident {
         return Err(LaunchError::UnsupportedRuntime);
     }
     Ok((
@@ -1073,6 +1079,14 @@ fn validate_helios_entry(
     ))
 }
 
+fn gnu_profile(manifest: &[u8]) -> Result<bool, LaunchError> {
+    match bundle_inspection::string_field(manifest, b"runtime", b"abi") {
+        Ok(None) => Ok(false),
+        Ok(Some("gnu-x86_64")) => Ok(true),
+        _ => Err(LaunchError::UnsupportedRuntime),
+    }
+}
+
 fn parse_helios_entry(manifest: &[u8]) -> Result<(&[u8], HeliosKind), LaunchError> {
     let manifest = manifest.split(|byte| *byte == 0).next().unwrap_or_default();
     let entry = toml_value(manifest, b"entry", b"executable").ok_or(LaunchError::MissingEntry)?;
@@ -1081,7 +1095,8 @@ fn parse_helios_entry(manifest: &[u8]) -> Result<(&[u8], HeliosKind), LaunchErro
         Some(b"gui") => HeliosKind::Gui,
         _ => return Err(LaunchError::InvalidBundle),
     };
-    if toml_value(manifest, b"bundle", b"format") != Some(b"1")
+    if (gnu_profile(manifest)? && !matches!(kind, HeliosKind::Terminal))
+        || toml_value(manifest, b"bundle", b"format") != Some(b"1")
         || toml_value(manifest, b"runtime", b"type") != Some(b"helios")
         || !toml_value(manifest, b"application", b"id").is_some_and(valid_app_id)
         || !entry
@@ -1840,6 +1855,22 @@ mod tests {
             assert_eq!(map_app_id(alias.as_bytes()), Some(path));
         }
         assert_eq!(map_app_id(b"/tmp/sunlight-files"), None);
+    }
+
+    #[test]
+    fn explicit_gnu_profile_is_terminal_only_and_unambiguous() {
+        let manifest = include_str!("../../Git.sunapp/Manifest.toml");
+        let gnu = manifest.replace("[runtime]", "[runtime]\nabi = \"gnu-x86_64\"");
+        let inspect = super::bundle_inspection::metadata;
+        assert!(!inspect(manifest.as_bytes()).unwrap().gnu_pie);
+        assert!(inspect(gnu.as_bytes()).unwrap().gnu_pie);
+        for bad in [
+            gnu.replace("terminal", "gui"),
+            gnu.replace("gnu-x86_64", "unknown"),
+            gnu.replace("[runtime]", "[runtime]\nabi = \"gnu-x86_64\""),
+        ] {
+            assert!(inspect(bad.as_bytes()).is_err());
+        }
     }
 
     #[test]

@@ -548,7 +548,16 @@ fn package<'a>(
             }
             "x86 (DOS guest)"
         } else {
-            elf_architecture(&header[..read], meta.runtime)?
+            if meta.runtime == RuntimeKind::Helios
+                && meta.gnu_pie
+            {
+                if !sunlight_elf::gnu::pie_header(&header[..read]) {
+                    return Err("expected x86_64 GNU PIE header");
+                }
+                "x86_64 (GNU PIE header)"
+            } else {
+                elf_architecture(&header[..read], meta.runtime)?
+            }
         }
     } else {
         "x86_64 (native base image reference)"
