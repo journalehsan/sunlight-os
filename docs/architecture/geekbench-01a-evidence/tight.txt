@@ -1,0 +1,24 @@
+Script started on 2027-01-01 18:14:02+03:30 [COMMAND="./tools/vm/dev.sh ssh" TERM="xterm-256color" TTY="/dev/pts/4" COLUMNS="80" LINES="24"]
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+Welcome to SunlightOS
+Type commands at the prompt below.
+
+sh -c 'cd /home/user/Applications/GnuLarge.sunapp/Program; ./worker; ./five; ./large; ./worker; ./bigshared'
+sshl: spawn failed (Failed)
+GNU startup OK
+sshl: spawn failed (Failed)
+sshl: spawn failed (Failed)
+GNU startup OK
+
+sh -c 'cd /home/user/Applications/GnuLarge.sunapp/Program; ./medium; ./large; ./five'
+GNU startup OK
+sshl: spawn failed (Failed)
+GNU startup OK
+
+user@sunlight:~$ exit
+exit
+Connection to 127.0.0.1 closed.
+
+Script done on 2027-01-01 18:15:16+03:30 [COMMAND_EXIT_CODE="0"]

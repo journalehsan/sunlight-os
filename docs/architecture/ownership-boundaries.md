@@ -1,5 +1,11 @@
 # Kernel and user-space ownership
 
+[Executable backing](GEEKBENCH-01A.md) keeps execute permission, locked
+capture and snapshot lifetime in Ring 3 VFS. The kernel authenticates
+each copied reply, owns bounded staging and constructs private images.
+The GNU interpreter remains responsible for later library selection.
+A retained mmap description alone does not seal a dependency graph.
+
 [Orderly power transitions](SHUTDOWN-LIFECYCLE-01.md) keep Desktop drain
 policy in powerd, generation checks in sessiond and window ownership in
 Display. The kernel retains the claimed transition across the existing

@@ -1,5 +1,11 @@
 # VFS-C2K8D bounded executable acquisition
 
+[Current contract](../architecture/GEEKBENCH-01A.md) supersedes the
+historical capacity below. The single VFS capture and 4 KiB copied reads
+remain. The wire ceiling is 96 MiB. Kernel staging over 1 MiB uses
+fallible physical runs. A successful service capture can still encounter
+kernel Capacity, in which case the same CLOSE obligation applies.
+
 **PARTIAL.** A single-pass Ring-3 snapshot fixes the reproduced FAT OPEN
 timeout for the original 717,672-byte Compatbench ELF. The unchanged
 five-second deadline remained in force throughout the replays. See the

@@ -1,0 +1,42 @@
+Script started on 2027-01-01 18:11:03+03:30 [COMMAND="./tools/vm/dev.sh ssh" TERM="xterm-256color" TTY="/dev/pts/4" COLUMNS="80" LINES="24"]
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+Welcome to SunlightOS
+Type commands at the prompt below.
+
+sh -c 'cd /home/user/Applications/GnuStart.sunapp/Program; ./hello; ./aligned; ./shared; ./tls'
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+
+user@sunlight:~$ /home/user/Applications/GnuSize.sunapp/Program/below
+GNU startup OK
+
+sh -c 'cd /home/user/Applications/GnuSize.sunapp/Program; for i in 1 2 3 4 5; do ./below; done'
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+
+sh -c 'cd /home/user/Applications/GnuSize.sunapp/Program; for i in 1 2 3 4 5; do ./below; done'
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+
+sh -c 'cd /home/user/Applications/GnuLarge.sunapp/Program; ./five; ./medium; ./large; ./worker; ./bigshared'
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+
+user@sunlight:~$ exit
+exit
+Connection to 127.0.0.1 closed.
+
+Script done on 2027-01-01 18:13:26+03:30 [COMMAND_EXIT_CODE="0"]

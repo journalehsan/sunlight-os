@@ -1,0 +1,58 @@
+{
+   "partitiontable": {
+      "label": "gpt",
+      "id": "D2D1AC51-E4AF-4A63-AE52-44D53D2AA8CD",
+      "device": "/home/ehsantor/Projects/sunlightos-kernel/.sunterm-02-vm/dev/home.raw",
+      "unit": "sectors",
+      "firstlba": 2048,
+      "lastlba": 524254,
+      "sectorsize": 512,
+      "partitions": [
+         {
+            "node": "/home/ehsantor/Projects/sunlightos-kernel/.sunterm-02-vm/dev/home.raw1",
+            "start": 2048,
+            "size": 520192,
+            "type": "C12A7328-F81F-11D2-BA4B-00A0C93EC93B",
+            "uuid": "966353EA-2DDE-4302-8DD8-046FFBBC8B2C"
+         }
+      ]
+   }
+}
+fsck.fat 4.2 (2021-01-31)
+Free cluster summary uninitialized (should be 18218)
+target/gnu01/home-partition: 111 files, 111316/129534 clusters
+Home fsck 0
+fsck.fat 4.2 (2021-01-31)
+There are differences between boot sector and its backup.
+This is mostly harmless. Differences: (offset:original/backup)
+  510:00/55, 511:00/aa
+  Not automatically fixing this.
+Free cluster summary uninitialized (should be 129012)
+/home/ehsantor/Projects/sunlightos-kernel/.sunterm-02-vm/ssh/state.raw: 7 files, 10/129022 clusters
+State fsck 0
+7ee4007161035259051571f9f1bb45c3ec0b84ab79ef8ea8180a4648c1713edd  target/gnu01/check-run14/GnuLarge.sunapp/Manifest.toml
+914893293b30fe39da59e36288e31d7e61611895cd1085629954a45bbca71ab3  target/gnu01/check-run14/GnuLarge.sunapp/Program/bigshared
+d55c56e24b38a1672165479ce7d05ba87b314f704775cea4483d5721cabf5c12  target/gnu01/check-run14/GnuLarge.sunapp/Program/five
+6b2c0ef5148531e6358e79b510f292d31e07bcbcfc7d72948c20c9f37fd08e22  target/gnu01/check-run14/GnuLarge.sunapp/Program/large
+2dcb0d5e2c3809af1b4dc9ed311d67d6d6541ace2519b36434797d2f20c14cb5  target/gnu01/check-run14/GnuLarge.sunapp/Program/ld-linux-x86-64.so.2
+c5a661edebd8763c290b852856cf51c386b1acdb279c18441c049016e953e780  target/gnu01/check-run14/GnuLarge.sunapp/Program/libbiganswer.so
+79e49ff45c40ad03f95b220a70eb80acf61f04b230711f8a94cec2db0dfe7b13  target/gnu01/check-run14/GnuLarge.sunapp/Program/libc.so.6
+3c538849d491b061e0e0653b12984463397696a12088c9ee7f01b8a91c000ea2  target/gnu01/check-run14/GnuLarge.sunapp/Program/medium
+33ad372a3fb96735521c81172a913842c7ca7760d7174175539b301d829de68c  target/gnu01/check-run14/GnuLarge.sunapp/Program/worker
+eeddd9f6a5265bccc46087d3a365ad0be6e7135433fa9e618174d50a0d55c144  target/gnu01/check-run14/GnuSize.sunapp/Manifest.toml
+2590b9328a420ff7836b31331c773b5bf5b28079ae74b13750ac4578ca0321f5  target/gnu01/check-run14/GnuSize.sunapp/Program/ABOVE
+af0cc4aae4e1e371d7ae0da7aba1d06293306641e8eb3ac1ee3ed0a8f815855a  target/gnu01/check-run14/GnuSize.sunapp/Program/BELOW
+2dcb0d5e2c3809af1b4dc9ed311d67d6d6541ace2519b36434797d2f20c14cb5  target/gnu01/check-run14/GnuSize.sunapp/Program/ld-linux-x86-64.so.2
+79e49ff45c40ad03f95b220a70eb80acf61f04b230711f8a94cec2db0dfe7b13  target/gnu01/check-run14/GnuSize.sunapp/Program/libc.so.6
+0a5dec1d061d5a6c7318e001ba5dfca1e78ad645cb2e8e5656437d92169b4311  target/gnu01/check-run14/GnuStart.sunapp/Manifest.toml
+915dfa914b092bfaecc8a54d1f55bd39b59ea151c554272a338291a0f7d6b544  target/gnu01/check-run14/GnuStart.sunapp/Program/ALIGNED
+601e7f93d755c95ea2e173028ceda71f0b75da09163d57796dc40b483538524b  target/gnu01/check-run14/GnuStart.sunapp/Program/ARGS
+969eca79ffc7c705528c9a473f6ebec259af3ca0685edf0c6972e76395d85c96  target/gnu01/check-run14/GnuStart.sunapp/Program/BSS
+0835d32b65dce37501cec9264c023a095b00987fbcaf5f8d9bc943a499850510  target/gnu01/check-run14/GnuStart.sunapp/Program/ENTRY
+5f2a5cf2538ead5cdebc1048713c22a5cda0b47d4c7af4b5e3dad20a982c3fdc  target/gnu01/check-run14/GnuStart.sunapp/Program/HELLO
+67101b240024861f17db7e611494895540fef6479899e1629cfb9e4510f1dc7f  target/gnu01/check-run14/GnuStart.sunapp/Program/SHARED
+0e3d502e27a5f22312460aadc9e27f60f9c082a65e620c57734ed201f478807f  target/gnu01/check-run14/GnuStart.sunapp/Program/STATIC
+39ad6968232890fb0cf8464d4cc882d1f447aaca883cd356d3e5fb014c127fef  target/gnu01/check-run14/GnuStart.sunapp/Program/TLS
+2dcb0d5e2c3809af1b4dc9ed311d67d6d6541ace2519b36434797d2f20c14cb5  target/gnu01/check-run14/GnuStart.sunapp/Program/ld-linux-x86-64.so.2
+4ba0f42bd188d0d2a086dd249ffe8fd30e652fac396018a1725e2f1c4b876dc7  target/gnu01/check-run14/GnuStart.sunapp/Program/libanswer.so
+79e49ff45c40ad03f95b220a70eb80acf61f04b230711f8a94cec2db0dfe7b13  target/gnu01/check-run14/GnuStart.sunapp/Program/libc.so.6

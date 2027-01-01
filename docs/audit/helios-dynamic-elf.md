@@ -1,5 +1,11 @@
 # Helios dynamic ELF diagnostic
 
+For the current bound spawn path see [GNU PIE](../architecture/GEEKBENCH-01.md)
+and [executable backing](../architecture/GEEKBENCH-01A.md). Bound
+applications now have a checked 128 MiB window with 4 KiB mapping pages.
+The interpreter retains 16 MiB. The following diagnostic describes the
+earlier debug fixture.
+
 This milestone measures the existing policy with three tiny x86-64 Linux
 executables. It does not enable dynamic execution. The fixture has a separate
 debug build feature and uses the normal SunApp GUI manifest and

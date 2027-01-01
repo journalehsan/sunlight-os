@@ -1,5 +1,11 @@
 # Helios and native C/C++ runtime linkage audit
 
+[Qualified GNU terminal fixtures](../architecture/GEEKBENCH-01A.md)
+use the authorized Program sibling ld-linux-x86-64.so.2 and a locally
+verified glibc 2.44 closure. The kernel checks the loader digest.
+GNU ld still resolves later objects through ordinary file descriptions.
+Installed readback verifies fixture identity only at observation time.
+
 Helios is the kernel's Linux syscall personality. It does not provide a Linux
 `libc.so` or substitute `sunlight-libc` for musl. The supported static Linux
 programs carry their own runtime. Native SunlightOS programs use separately

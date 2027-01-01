@@ -1,0 +1,180 @@
+Script started on 2027-01-01 18:19:28+03:30 [COMMAND="./tools/vm/dev.sh ssh" TERM="xterm-256color" TTY="/dev/pts/4" COLUMNS="80" LINES="24"]
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+Welcome to SunlightOS
+Type commands at the prompt below.
+
+sh -c 'export PROBE=beta; cd /home/user/Applications/GnuStart.sunapp/Program; ./static; ./entry; ./hello; ./aligned; ./shared; ./tls; ./bss; ./args alpha'
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+
+user@sunlight:~$ /home/user/Applications/GnuSize.sunapp/Program/below
+GNU startup OK
+
+sh -c 'cd /home/user/Applications/GnuSize.sunapp/Program; for i in 1 2 3 4 5; do ./below; done'
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+
+sh -c 'cd /home/user/Applications/GnuLarge.sunapp/Program; /home/user/Applications/GnuSize.sunapp/Program/above; ./five; ./medium; ./large; ./worker; ./bigshared'
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+
+sh -c 'cd /home/user/Applications/GnuLarge.sunapp/Program; for i in 1 2 3 4 5 6 7 8 9 10 11 12; do ./five; ./large; ./worker; ./bigshared; ./five; ./bigshared; cd ../../GnuStart.sunapp/Program; ./hello; ./hello; cd ../../GnuLarge.sunapp/Program; done'
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+GNU startup OK
+
+sh -c 'cpufeat; sunpkg inspect /home/user/Applications/GnuLarge.sunapp; /Applications/Btop.sunapp/Program/btop --version'
+CPU Vendor: AuthenticAMD
+CPU Brand:  QEMU TCG CPU version 2.5+
+
+--- Feature Flags ---
+SSE3: yes
+SSSE3: yes
+SSE4.1: yes
+SSE4.2: yes
+POPCNT: yes
+CMPXCHG16B: yes
+AES-NI: yes
+XSAVE: yes
+OSXSAVE: no
+AVX: yes
+F16C: yes
+FMA: yes
+BMI1: yes
+BMI2: yes
+AVX2: yes
+MOVBE: yes
+XCR0 AVX state: no
+
+--- Microarchitecture Levels ---
+x86-64-v2 capable: no
+x86-64-v3 capable: no
+
+Note: CPU has AVX instructions, but OS has not enabled XCR0 AVX state.
+      v3 requires kernel support for XSAVE/YMM context switching.
+Name: "GNU Large"
+ID: org.sunlight.helios.gnularge
+Version: "1.0.0"
+Architecture: x86_64 (GNU PIE header)
+Runtime: helios
+Kind: "terminal"
+Entry: "Program/five"
+Scope: source
+Bundle: "/home/user/Applications/GnuLarge.sunapp"
+btop version: 1.4.5
+Compiled with: c++ (15.2.0)
+Configured with: make STATIC=true GPU_SUPPORT=false RSMI_STATIC=
+
+user@sunlight:~$ exit
+exit
+Connection to 127.0.0.1 closed.
+
+Script done on 2027-01-01 18:35:00+03:30 [COMMAND_EXIT_CODE="0"]

@@ -1,0 +1,431 @@
+{
+  "milestone": "GEEKBENCH-01A",
+  "baseline": "eb250f1af",
+  "candidate": {
+    "version": "0.3.12458-alpha.3",
+    "revision": "5f84579b4281460a5b80be8a326b3978f1cc1165",
+    "dirty": false,
+    "profile": "alpha-ssh",
+    "sha256": {
+      "boot/sunlight-kernel.elf": "18a9c2ed10848546be74bebfe589e053cceefefdcf397fc790b3ef64befdb848",
+      "boot/sunlight-resources.bin": "815f07bb25c960b5748cdf9420a67e2b7d9cb53de9d431da11a1e87bd9903172"
+    },
+    "home": "966353ea-2dde-4302-8dd8-046ffbbc8b2c",
+    "id": "7acfcda5bfa0da2b2ffa976461a170aa35388d0debc14850b5ac2d84e570fdc9"
+  },
+  "vm": {
+    "machine": "027e2ea7-2a55-44ae-a3a2-34141f9a19cc",
+    "installation": "8e5d2848-c29e-48b4-85e2-861406ec1b15",
+    "generation": 14,
+    "staged_installed_running_match": true,
+    "qemu": "11.2 TCG q35 max",
+    "vcpus": 2,
+    "network": "user with loopback SSH forwarding",
+    "final_state": "stopped",
+    "restored_ram_mib": 4096
+  },
+  "backing": {
+    "policy": "Locked VFS capture and single owned kernel input, contiguous physical frames above 1 MiB",
+    "previous_bytes": 4431872,
+    "maximum_bytes": 100663296,
+    "application_window_bytes": 134217728,
+    "interpreter_window_bytes": 16777216,
+    "reply_bytes": 4096,
+    "temporary_payload_copies": 2,
+    "requires_contiguous_run_for_large_inputs": true
+  },
+  "decisions": {
+    "executable_backing_scalability": "PASS",
+    "previous_ceiling": "RESOLVED",
+    "standard_linux_elf": "PARTIAL",
+    "gnu_pie": "PASS",
+    "large_gnu_execution": "PASS",
+    "runtime_dependency_identity": "PARTIAL",
+    "loader_resource_settlement": "PARTIAL",
+    "historical_4088": "ATTRIBUTED",
+    "native_geekbench_process": "BLOCKED",
+    "help": "BLOCKED",
+    "sysinfo": "BLOCKED",
+    "cpu_benchmark": "NOT_RUN",
+    "public_submission_attempted": false,
+    "linux_process_lifecycle": "future",
+    "avx_ymm": "future"
+  },
+  "qualification": [
+    {
+      "gate": "Executable acquisition architecture audit",
+      "status": "PASS",
+      "scope": "Source and installed trace"
+    },
+    {
+      "gate": "Snapshot ceiling root cause",
+      "status": "PASS",
+      "scope": "Shared admission policy and independent heap and placement limits"
+    },
+    {
+      "gate": "Selected backing architecture",
+      "status": "PASS",
+      "scope": "Single snapshot and bounded owned run"
+    },
+    {
+      "gate": "Immutable executable backing",
+      "status": "PASS",
+      "scope": "Captured application and pinned sibling only"
+    },
+    {
+      "gate": "Runtime dependency identity",
+      "status": "PARTIAL",
+      "scope": "Interpreter authenticated, DSO hashes verified offline only"
+    },
+    {
+      "gate": "Bounded mapping windows",
+      "status": "PASS",
+      "scope": "128 MiB app, 16 MiB interpreter"
+    },
+    {
+      "gate": "Existing executable authorization",
+      "status": "PASS",
+      "scope": "Existing policy and hosted refusal coverage"
+    },
+    {
+      "gate": "Previous snapshot ceiling",
+      "status": "PASS",
+      "scope": "Resolved"
+    },
+    {
+      "gate": "Large GNU PIE native execution",
+      "status": "PASS",
+      "scope": "Unchanged GCC fixture binaries"
+    },
+    {
+      "gate": "Worker-sized fixture native execution",
+      "status": "PASS",
+      "scope": "91,643,512 bytes at 1 and 4 GiB"
+    },
+    {
+      "gate": "Large shared library execution",
+      "status": "PASS",
+      "scope": "Initialized 2 MiB data, status and reap"
+    },
+    {
+      "gate": "Peak loader memory accounting",
+      "status": "PARTIAL",
+      "scope": "Capacity, stage and periodic observations, no per-process RSS"
+    },
+    {
+      "gate": "Historical 4,088-byte discrepancy",
+      "status": "PASS",
+      "scope": "Attributed to reclaim metadata"
+    },
+    {
+      "gate": "Repeated resource settlement",
+      "status": "PASS",
+      "scope": "Matched post-focus snapshots and release records"
+    },
+    {
+      "gate": "Focused endurance",
+      "status": "PASS",
+      "scope": "96/96 over 736.84 seconds on final candidate"
+    },
+    {
+      "gate": "Existing native application regression",
+      "status": "PARTIAL",
+      "scope": "Installed command subset only"
+    },
+    {
+      "gate": "Existing GNU PIE regression",
+      "status": "PASS",
+      "scope": "All earlier positive controls"
+    },
+    {
+      "gate": "Independent integrity verification",
+      "status": "PASS",
+      "scope": "Two read-only inspections, cold boot, no repairs"
+    },
+    {
+      "gate": "Geekbench worker readiness",
+      "status": "PARTIAL",
+      "scope": "Read-only geometry, no execution"
+    },
+    {
+      "gate": "Geekbench diagnostic execution",
+      "status": "BLOCKED",
+      "scope": "No licensed guest deployment or child lifecycle"
+    },
+    {
+      "gate": "Standard Linux ELF admission",
+      "status": "PARTIAL",
+      "scope": "Restricted GNU profile"
+    },
+    {
+      "gate": "Local SunApp runtime",
+      "status": "PARTIAL",
+      "scope": "Offline user bundle, manifest discovery and shell"
+    },
+    {
+      "gate": "Loader resource settlement",
+      "status": "PARTIAL",
+      "scope": "Historical delta attributed, separate first-use residual remains"
+    },
+    {
+      "gate": "Native Geekbench process startup",
+      "status": "BLOCKED",
+      "scope": "Hosted plan only"
+    },
+    {
+      "gate": "Native Geekbench help",
+      "status": "BLOCKED",
+      "scope": "NOT_RUN"
+    },
+    {
+      "gate": "Native Geekbench sysinfo",
+      "status": "BLOCKED",
+      "scope": "NOT_RUN"
+    },
+    {
+      "gate": "Native Geekbench CPU",
+      "status": "NOT_RUN",
+      "scope": "No public submission"
+    }
+  ],
+  "linux": {
+    "reference": "Mixed Ubuntu, Manjaro and CachyOS",
+    "gcc": "16.2.1",
+    "binutils": "2.47",
+    "glibc": "2.44",
+    "passed": 16,
+    "verified_arch": false,
+    "records": [
+      "host.txt",
+      "linux.txt",
+      "headers.txt",
+      "fixtures.sha256"
+    ]
+  },
+  "hosted": {
+    "previous_passed": 407,
+    "final_passed": 408,
+    "ignored": 6,
+    "kernel_overlapping_passed": 259,
+    "records": [
+      "tests14.txt",
+      "kernel-tests14.txt"
+    ]
+  },
+  "boots": {
+    "cold": {
+      "generation": 14,
+      "ram_mib": 4096,
+      "serial": "cold.serial",
+      "fixtures": 6,
+      "exit_zero": 6,
+      "capacity_refusals": 0,
+      "peak_system_used_bytes": 449060864,
+      "peak_sampled_heap_bytes": 5438936,
+      "vfs_heap_high_water_bytes": 243864,
+      "snapshot_allocations": 12,
+      "snapshot_unmaps": 12
+    },
+    "low": {
+      "generation": 13,
+      "ram_mib": 1024,
+      "serial": "low.serial",
+      "fixtures": 20,
+      "exit_zero": 20,
+      "capacity_refusals": 0,
+      "peak_system_used_bytes": 449060864,
+      "peak_sampled_heap_bytes": 5448000,
+      "vfs_heap_high_water_bytes": 243864,
+      "snapshot_allocations": 40,
+      "snapshot_unmaps": 40
+    },
+    "run12": {
+      "generation": 12,
+      "ram_mib": 4096,
+      "serial": "run12.serial",
+      "fixtures": 90,
+      "exit_zero": 90,
+      "capacity_refusals": 0,
+      "peak_system_used_bytes": 449056768,
+      "peak_sampled_heap_bytes": 5684416,
+      "vfs_heap_high_water_bytes": null,
+      "snapshot_allocations": null,
+      "snapshot_unmaps": null
+    },
+    "run13": {
+      "generation": 13,
+      "ram_mib": 4096,
+      "serial": "run13.serial",
+      "fixtures": 122,
+      "exit_zero": 123,
+      "capacity_refusals": 0,
+      "peak_system_used_bytes": 449064960,
+      "peak_sampled_heap_bytes": 5680808,
+      "vfs_heap_high_water_bytes": 246216,
+      "snapshot_allocations": 244,
+      "snapshot_unmaps": 244
+    },
+    "run14": {
+      "generation": 14,
+      "ram_mib": 1024,
+      "serial": "run14.serial",
+      "fixtures": 116,
+      "exit_zero": 117,
+      "capacity_refusals": 0,
+      "peak_system_used_bytes": 449064960,
+      "peak_sampled_heap_bytes": 5682488,
+      "vfs_heap_high_water_bytes": 243864,
+      "snapshot_allocations": 232,
+      "snapshot_unmaps": 232
+    },
+    "tight": {
+      "generation": 13,
+      "ram_mib": 640,
+      "serial": "tight.serial",
+      "fixtures": 4,
+      "exit_zero": 4,
+      "capacity_refusals": 4,
+      "peak_system_used_bytes": 357412864,
+      "peak_sampled_heap_bytes": 5654408,
+      "vfs_heap_high_water_bytes": 243864,
+      "snapshot_allocations": 12,
+      "snapshot_unmaps": 12
+    },
+    "tight14": {
+      "generation": 14,
+      "ram_mib": 640,
+      "serial": "tight14.serial",
+      "fixtures": 6,
+      "exit_zero": 6,
+      "capacity_refusals": 2,
+      "peak_system_used_bytes": 357412864,
+      "peak_sampled_heap_bytes": 5437232,
+      "vfs_heap_high_water_bytes": 243864,
+      "snapshot_allocations": 14,
+      "snapshot_unmaps": 14
+    }
+  },
+  "final_native": {
+    "fixture_successes": 128,
+    "capacity_refusals": 2,
+    "additional_btop_successes": 1,
+    "snapshot_allocations": 258,
+    "snapshot_unmaps": 258,
+    "ram_512_mib": "NOT_RUN",
+    "largest_fixture_bytes": 91643512,
+    "worker_staging_pages_released_per_launch": 22374,
+    "worker_pair_bytes": 183287808,
+    "worker_mapped_bytes": 91648000,
+    "peak_process_rss_bytes": null,
+    "run14_loader_boundary_heap_peak_bytes": 5714856,
+    "stage_statistics": "observations.json",
+    "comparable_speedup": null
+  },
+  "endurance": {
+    "boot": "run14",
+    "seconds": 736.843582,
+    "launches": 96,
+    "output_matches": 96,
+    "exit_zero": 96,
+    "matched_ticks": [
+      13241,
+      93104
+    ],
+    "matched_state": {
+      "used_bytes": 263868416,
+      "private_bytes": 73932800,
+      "heap_bytes": 5359040,
+      "tasks": 41,
+      "fds": 117,
+      "pending": 2,
+      "deferred": 2,
+      "receipts": 0,
+      "grants": 0
+    }
+  },
+  "settlement": {
+    "historical_bytes": 4088,
+    "owner": "Kernel CandidateQueue retained chunk, 170 entries of 24 bytes and 8 byte link",
+    "cold_session_heap_growth_bytes": 564184,
+    "queue_growth_bytes": 543704,
+    "unattributed_heap_bytes": 20480,
+    "unattributed_private_pages": 2
+  },
+  "integrity": {
+    "offline_checks": [
+      "run14",
+      "cold"
+    ],
+    "verified_files_each": 26,
+    "repair": false,
+    "crash_consistency_credit": false
+  },
+  "geekbench": {
+    "version": "6.7.3",
+    "hashes_verified": 5,
+    "deepest_stage": "Read-only hosted ELF planning",
+    "plans": [
+      {
+        "name": "geekbench6",
+        "file_bytes": 3484424,
+        "rounded_bytes": 3485696,
+        "mapped_bytes": 4997120,
+        "span_bytes": 7094272
+      },
+      {
+        "name": "geekbench_x86_64",
+        "file_bytes": 83836672,
+        "rounded_bytes": 83836928,
+        "mapped_bytes": 72585216,
+        "span_bytes": 74682368
+      },
+      {
+        "name": "geekbench_avx2",
+        "file_bytes": 91629552,
+        "rounded_bytes": 91631616,
+        "mapped_bytes": 79306752,
+        "span_bytes": 81403904
+      }
+    ],
+    "guest_execution_attempted": false,
+    "blockers": [
+      "licensed deployment",
+      "runtime closure",
+      "worker executable stack requests",
+      "process lifecycle",
+      "AVX/YMM preservation"
+    ]
+  },
+  "retained": {
+    "passed": [
+      "Installed Desktop boot",
+      "First-request Desktop shutdown",
+      "Warm restart",
+      "Mount identity scalability",
+      "Storage contract"
+    ],
+    "closed": [
+      "Final-close",
+      "Resource accounting 15/15"
+    ],
+    "blocked": [
+      "Storage-error",
+      "Native cancellation",
+      "Authorization",
+      "MINIX-04"
+    ],
+    "minix": "experimental",
+    "installer_defaults_changed": false
+  },
+  "follow_up": [
+    "GEEKBENCH-01B",
+    "LINUX-PROCESS-01",
+    "HELIOS-SIMD-01",
+    "LINUX-SYSINFO-01"
+  ],
+  "evidence": {
+    "manifest": "geekbench-01a-evidence/SHA256SUMS",
+    "files": 77,
+    "manifest_sha256": "2caf47bb25b279f2e5031fa01c32ead88b51dc67a16a4e9c908d76fc3e741261"
+  }
+}
