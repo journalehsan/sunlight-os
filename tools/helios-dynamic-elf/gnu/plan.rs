@@ -12,7 +12,19 @@ fn main() {
         let result = if path.ends_with("/static") {
             role = "static";
             let header = sunlight_elf::parse_elf_header(&bytes).unwrap();
-            sunlight_elf::plan_segments(&bytes, &header, 4096, 1 << 32, &mut emit)
+            sunlight_elf::plan_segments(&bytes, &header, 4096, 1 << 32, &mut emit).unwrap();
+            let image = DynamicImage::parse(&bytes).unwrap();
+            let relro = image.relro(&plans, 0).unwrap().unwrap();
+            println!("static RELRO {relro:x?}");
+            assert!(relro.0 < relro.1);
+            let mut denied = plans.clone();
+            for plan in &mut denied {
+                if plan.prot == sunlight_elf::SegmentProt::ReadWrite {
+                    plan.prot = sunlight_elf::SegmentProt::Read;
+                }
+            }
+            assert!(image.relro(&denied, 0).is_err());
+            Ok(())
         } else {
             let (img, base) = if path.ends_with(gnu::SIBLING) {
                 role = "ld";

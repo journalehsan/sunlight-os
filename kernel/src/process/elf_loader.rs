@@ -78,7 +78,18 @@ pub fn load_elf(
         return None;
     }
 
-    map_image(&plans, elf_bytes, process, pmm, hhdm_offset)?;
+    // Static GNU libc seals its own RELRO after self-relocation. Use the
+    // same read-only transition as dynamic startup, only within a validated
+    // writable load. Native and stamped port mappings are unchanged.
+    if header.osabi == sunlight_elf::ELFOSABI_LINUX
+        && elf_bytes[9..15] != sunlight_elf::HELIOS_LINUX_MARKER
+    {
+        let image = sunlight_elf::DynamicImage::parse(elf_bytes).ok()?;
+        let relro = image.relro(&plans, 0).ok()?;
+        map_image_with_relro(&plans, elf_bytes, process, pmm, hhdm_offset, relro)?;
+    } else {
+        map_image(&plans, elf_bytes, process, pmm, hhdm_offset)?;
+    }
     Some(header.entry)
 }
 
