@@ -364,7 +364,25 @@ impl AddressSpace {
         &self,
         region: MappingRegion,
     ) -> Result<RegionReservation, MappingError> {
-        self.with_ledger_mut(|ledger| ledger.preflight(region))
+        self.with_ledger_mut(|ledger| {
+            #[cfg(devvm_apps)]
+            let before = ledger.storage_usage().2;
+            let result = ledger.preflight(region);
+            #[cfg(devvm_apps)]
+            if region.kind == crate::process::region::MappingKind::SharedMemory
+                && ledger.storage_usage().2 != before
+            {
+                use core::sync::atomic::{AtomicU64, Ordering};
+                static BUDGET: AtomicU64 = AtomicU64::new(32);
+                if BUDGET.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| n.checked_sub(1)).is_ok() {
+                    crate::serial_println!(
+                        "[DEV-SHM] vm={} slots={} previous={}",
+                        self.identity.generation, ledger.storage_usage().2, before
+                    );
+                }
+            }
+            result
+        })
             .and_then(|result| result.map_err(Self::map_ledger_error))
     }
 

@@ -392,20 +392,7 @@ impl RegionLedger {
                 return Err(LedgerError::CapacityExhausted);
             }
         } else {
-            #[cfg(devvm_apps)]
-            let before = self.records.capacity();
             Self::ensure_slots(&mut self.records, self.len + self.pending_len + 1)?;
-            #[cfg(devvm_apps)]
-            if region.kind == MappingKind::SharedMemory && before != self.records.capacity() {
-                use core::sync::atomic::{AtomicU64, Ordering};
-                static BUDGET: AtomicU64 = AtomicU64::new(32);
-                if BUDGET.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| n.checked_sub(1)).is_ok() {
-                    crate::serial_println!(
-                        "[DEV-SHM] slots={} previous={} unit={}",
-                        self.records.capacity(), before, core::mem::size_of::<StoredRegion>()
-                    );
-                }
-            }
         }
         let nonce = self.next_nonce;
         self.next_nonce = self.next_nonce.checked_add(1).unwrap_or(1);
