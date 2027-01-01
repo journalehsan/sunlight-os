@@ -3,14 +3,14 @@ use crate::scoped::WriteMode;
 
 // Shared by the console and file sinks. M2 auto-width tables need the
 // complete group. Scalars and fixed-width streams produce text immediately.
-pub(super) struct Presentation {
+pub(in crate::prism) struct Presentation {
     width: usize,
     streaming: bool,
     previous: Option<alloc::borrow::Cow<'static, str>>,
     table: Vec<Object>,
 }
 impl Presentation {
-    pub(super) fn new(width: usize, streaming: bool) -> Self {
+    pub(in crate::prism) fn new(width: usize, streaming: bool) -> Self {
         Self {
             width,
             streaming,
@@ -68,6 +68,11 @@ struct File<'a> {
     mode: WriteMode,
     report: Box<dyn Fn(Object) + 'a>,
     failed: bool,
+    // Only truncating sinks own their output prefix. Never rewrite a
+    // pre-existing file for -Append, even when column widths change.
+    rewrite: bool,
+    published: String,
+    leading: String,
     view: Presentation,
 }
 impl File<'_> {
@@ -84,7 +89,56 @@ impl File<'_> {
         }
         self.mode = WriteMode::Append;
     }
+    fn publish(&mut self, row: Object) {
+        let text = self.view.push(row);
+        if self.view.streaming || !self.rewrite {
+            if !text.is_empty() {
+                self.write(&text)
+            }
+            return;
+        }
+        // M2 may widen earlier columns when a longer value arrives. Publish
+        // each prefix, appending only the new bytes when geometry is stable.
+        // Leave the final blank line for EOF.
+        if self.view.table.is_empty() {
+            self.write(&text);
+            return;
+        }
+        // Only a heterogeneous stream needs the earlier scalar prefix.
+        // Leave ordinary scalar output unbuffered.
+        if self.published.is_empty() && self.mode == WriteMode::Append {
+            match self
+                .ns
+                .read(&self.path)
+                .and_then(|b| String::from_utf8(b).map_err(|_| crate::scoped::Failure::Io))
+            {
+                Ok(prefix) => self.leading = prefix,
+                Err(f) => {
+                    self.failed = true;
+                    (self.report)(write_error(self.raw, f));
+                    return;
+                }
+            }
+        }
+        self.leading.push_str(&text);
+        let mut next = format::table(&self.view.table, self.view.width);
+        next.pop();
+        if text.is_empty() && next.starts_with(&self.published) {
+            let offset = self.published.len();
+            self.write(&next[offset..]);
+        } else {
+            self.mode = WriteMode::Replace;
+            self.write(&format!("{}{next}", self.leading));
+        }
+        self.published = next;
+    }
     fn flush(&mut self) {
+        if !self.published.is_empty() {
+            self.view.table.clear();
+            self.published.clear();
+            self.write("\n");
+            return;
+        }
         let text = self.view.finish();
         if !text.is_empty() {
             self.write(&text)
@@ -98,7 +152,7 @@ impl Drop for File<'_> {
     }
 }
 
-pub(super) fn file<'a>(
+pub(in crate::prism) fn file<'a>(
     ns: &'a Namespace,
     cwd: &str,
     p: Params<'a>,
@@ -127,6 +181,9 @@ pub(super) fn file<'a>(
         mode,
         view,
         failed: false,
+        rewrite: mode == WriteMode::Replace,
+        published: String::new(),
+        leading: String::new(),
         report: Box::new(report),
     };
     let mut started = false;
@@ -136,11 +193,8 @@ pub(super) fn file<'a>(
             // the destination. Authority has already been checked at bind.
             let pass = tee.then(|| row.clone());
             if !file.failed {
-                let text = file.view.push(row);
-                if !started || !text.is_empty() {
-                    file.write(&text);
-                    started = true;
-                }
+                file.publish(row);
+                started = true;
             }
             if pass.is_some() {
                 return pass;

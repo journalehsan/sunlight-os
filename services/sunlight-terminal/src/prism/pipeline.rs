@@ -1,4 +1,4 @@
-mod output;
+pub(super) mod output;
 use output::Presentation;
 mod aggregate;
 mod filter;

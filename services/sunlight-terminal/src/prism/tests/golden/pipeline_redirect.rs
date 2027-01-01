@@ -87,3 +87,48 @@ fn reject_stderr_and_substitutions() {
         );
     }
 }
+
+#[test]
+fn adaptive_output_visible_between_pulls() {
+    let f = Fixture::new();
+    let ns = Namespace::open(f.0.to_str().unwrap(), DriveAccess::ReadWrite).unwrap();
+    let rows = [
+        Object::item("a", false, 1, 0, false),
+        Object::item("longer", false, 100, 0, false),
+    ];
+    let observed = core::cell::Cell::new(false);
+    let source = rows.clone().into_iter().enumerate().map(|(index, row)| {
+        if index == 1 {
+            let bytes = ns.read("/partial").unwrap();
+            assert!(bytes.windows(1).any(|s| s == b"1") && bytes.windows(2).any(|s| s == b"a "));
+            observed.set(true);
+        }
+        row
+    });
+    let args = [String::from("partial")];
+    let params = commands::Params::parse("Out-File", &args).unwrap();
+    let view = pipeline::output::Presentation::new(112, false);
+    let mut sink = pipeline::output::file(&ns, "/", params, Box::new(source), false, view, |e| {
+        panic!("{e:?}")
+    })
+    .unwrap();
+    assert!(sink.next().is_none());
+    assert!(observed.get());
+    assert_eq!(
+        ns.read("/partial").unwrap(),
+        crate::prism::format::table(&rows, 112)
+            .replace('\n', "\r\n")
+            .as_bytes()
+    );
+}
+
+#[test]
+fn append_preserves_existing_bytes_when_table_widens() {
+    let f = Fixture::new();
+    f.run(&["Set-Content aa short; Set-Content aLongName longer; echo before > out"]);
+    let source = "ls -Filter 'a*'";
+    let expected = format!("before\n{}", f.run(&[source])).replace('\n', "\r\n");
+    f.run(&[&format!("{source} >> out")]);
+    let ns = Namespace::open(f.0.to_str().unwrap(), DriveAccess::ReadWrite).unwrap();
+    assert_eq!(ns.read("/out").unwrap(), expected.as_bytes());
+}
