@@ -49,7 +49,13 @@ pub extern "C" fn _start(argc: u64, argv: *const *const u8) -> ! {
         Ok(None) => {}
     }
     let trace = sun_exec::next_cli_trace(LaunchSource::Unknown);
-    match sun_exec::launch_from_words(trace, LaunchSource::Unknown, &words[..word_count], true) {
+    match sun_exec::launch_cli(sun_exec::LaunchRequest {
+        trace,
+        source: LaunchSource::Unknown,
+        command: words[0],
+        args: &words[1..word_count],
+        require_display: true,
+    }) {
         Ok(result) if result.foreground => {
             ProcessExit::exit(sunlight_libc::waitpid(result.pid).unwrap_or(126) as _);
         }

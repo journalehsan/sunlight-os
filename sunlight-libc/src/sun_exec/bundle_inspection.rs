@@ -20,6 +20,8 @@ pub struct Metadata<'a> {
     pub loader: Option<&'a str>,
     /// Validated managed PE dependency list. Legacy fixtures have none.
     pub windows_libraries: Option<&'a str>,
+    /// Request for the invoking CLI's standard streams. No descriptor grants.
+    pub windows_stdio: bool,
     pub icon: Option<&'a str>,
 }
 
@@ -115,6 +117,10 @@ pub fn metadata(source: &[u8]) -> Result<Metadata<'_>, &'static str> {
         entry,
         loader,
         windows_libraries,
+        windows_stdio: windows_libraries.is_some()
+            && kind == "terminal"
+            && string_field(source, b"runtime", b"permissions")?
+                == Some("bundle-read,private-state,stdio"),
         icon,
     })
 }

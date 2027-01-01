@@ -625,6 +625,20 @@ pub fn launch_with_environment(
     request: LaunchRequest<'_>,
     environment: Option<&[u8]>,
 ) -> Result<LaunchResult, LaunchError> {
+    launch_inner(request, environment, false)
+}
+
+/// The foreground command dispatcher explicitly delegates its three streams.
+/// Desktop launchers and other callers keep their existing TTY defaults.
+pub fn launch_cli(request: LaunchRequest<'_>) -> Result<LaunchResult, LaunchError> {
+    launch_inner(request, None, true)
+}
+
+fn launch_inner(
+    request: LaunchRequest<'_>,
+    environment: Option<&[u8]>,
+    cli: bool,
+) -> Result<LaunchResult, LaunchError> {
     let mut normalized_command = [0u8; MAX_PATH];
     let command = if request.command.first() == Some(&b'/') {
         request.command
@@ -654,7 +668,7 @@ pub fn launch_with_environment(
     }
 
     if is_bundle_path(request.command) {
-        if let Some(result) = launch_windows_bundle(request, environment) {
+        if let Some(result) = launch_windows_bundle(request, environment, cli) {
             return result;
         }
     }
@@ -683,7 +697,7 @@ pub fn launch_with_environment(
             command: resolved.path(),
             ..request
         };
-        return launch_windows_bundle(request, environment)
+        return launch_windows_bundle(request, environment, cli)
             .unwrap_or_else(|| launch_bundle(request, environment));
     }
     launch_trace::log_phase_now(request.trace, resolved.subject(), "app_resolved", None);
@@ -804,6 +818,7 @@ pub const TERMINAL_APP_ARG: &[u8] = b"--terminal-app=";
 fn launch_windows_bundle(
     request: LaunchRequest<'_>,
     environment: Option<&[u8]>,
+    cli: bool,
 ) -> Option<Result<LaunchResult, LaunchError>> {
     let bundle = request.command;
     let (manifest, len) = read_bundle_manifest(bundle).ok()?;
@@ -885,7 +900,21 @@ fn launch_windows_bundle(
             (2, environment)
         };
         launch_trace::log_phase_now(request.trace, metadata.id, "spawn_entered", None);
-        let pid = spawn_environment(elf, &argv[..argc], env).map_err(LaunchError::SpawnFailed)?;
+        // None asks Spawn to create TTY defaults, losing CLI redirections.
+        // Forward only the caller's standard slots, never an arbitrary fd.
+        let pid = if cli && metadata.windows_stdio {
+            libc::spawn_with_stdio_env(
+                elf,
+                &argv[..argc],
+                Some(libc::STDIN),
+                Some(libc::STDOUT),
+                Some(libc::STDERR),
+                &[],
+            )
+        } else {
+            spawn_environment(elf, &argv[..argc], env)
+        }
+        .map_err(LaunchError::SpawnFailed)?;
         Ok(LaunchResult {
             foreground: true,
             pid,
