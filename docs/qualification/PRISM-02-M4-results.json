@@ -1,0 +1,115 @@
+{
+  "milestone": "PRISM-02-M4",
+  "date": "2027-01-01",
+  "status": "blocked",
+  "base": "c75bcf9c8",
+  "tests_first": "6a4ee0bc1",
+  "implementation": "57fc2133e",
+  "procedure": "PRISM-02-M4.md",
+  "gates": {
+    "hosted": true,
+    "baseline_preserved": true,
+    "no_new_ignored": true,
+    "hosted_broker": true,
+    "hosted_one_liner_and_readback": true,
+    "hosted_format_bytes": true,
+    "streaming_where_foreach": true,
+    "immediate_truncating_writes": true,
+    "immediate_adaptive_table_append": false,
+    "console_regression": true,
+    "cargo_deny": true,
+    "release": true,
+    "native_broker": false,
+    "native_output": false,
+    "native_one_liner": false,
+    "native_persistence": false,
+    "normal_shutdown": false
+  },
+  "hosted": {
+    "target": "x86_64-unknown-linux-gnu",
+    "baseline": {"passed": 374, "failed": 0, "ignored": 8},
+    "suite": {"passed": 400, "failed": 0, "ignored": 8},
+    "terminal": {"passed": 96, "failed": 0, "ignored": 3},
+    "golden_directory": {"passed": 51, "failed": 0, "ignored": 0},
+    "golden_filter_including_m2_format": {"passed": 52, "failed": 0, "ignored": 0},
+    "prism_test_separate": {"passed": 2, "failed": 0, "ignored": 0},
+    "console": {"before_after_cmp": 0, "both_match_golden": true, "interrupts": 1, "eof_exit": 42, "profile_exit": 7},
+    "release_console_pressure": {"history": 64, "rss_growth_bytes": 376832, "fresh_resize_allocations": 0},
+    "evidence": [
+      "scoped::tests and prism::tests::capability",
+      "pipeline_redirect::denial_precedes_source_and_inherits_action",
+      "pipeline_redirect::end_to_end",
+      "pipeline_redirect::listing_excludes_new_destination_and_handles_directories",
+      "pipeline_redirect::raw_console_bytes",
+      "pipeline_redirect::adaptive_output_visible_between_pulls",
+      "pipeline_redirect::append_preserves_existing_bytes_when_table_widens",
+      "pipeline_format_cmdlets::files_match_host"
+    ]
+  },
+  "cargo_deny": {
+    "version": "0.22.3",
+    "allow": ["MIT"],
+    "tools/prism-test": true,
+    "isolated_terminal_regex_1.12.4": true,
+    "new_dependencies": 0
+  },
+  "release": {
+    "package": "sunlight-terminal",
+    "target": "x86_64-unknown-none",
+    "features": ["default-fira", "default-symbols"],
+    "sha256": "d39ab9436498070041f11037ce4f7633740ac6a0fdce2383ebf72447ab419904",
+    "deployed": false
+  },
+  "native": {
+    "required": true,
+    "identity": {"state": "running", "generation": 63, "installation_uuid": "38c48f7a-43bb-4dc0-ab08-68c4d3eb546f", "running_payload_freshness": null},
+    "reason": "dev.sh status identifies the preserved GAP-2 guest. No deployment, guest commands, shutdown or disk changes were attempted. The built-in tab alone cannot exercise invalid grant handoffs.",
+    "broker_matrix": {
+      "status": "open",
+      "passed": false,
+      "executed": 0,
+      "required_minimum": 40,
+      "operations": ["read", "write", "create", "rename", "delete"],
+      "contexts": ["full", "read_only", "outside_grant", "absent", "unknown", "stale", "traversal", "symlink"]
+    },
+    "steps": {
+      "installed_identity_verified": {"ran": false, "passed": false},
+      "out_file": {"ran": false, "passed": false},
+      "tee_object": {"ran": false, "passed": false},
+      "truncate_redirect": {"ran": false, "passed": false},
+      "append_redirect": {"ran": false, "passed": false},
+      "one_liner": {"ran": false, "passed": false},
+      "namespace_readback": {"ran": false, "passed": false},
+      "formatter_byte_comparison": {"ran": false, "passed": false},
+      "sync": {"ran": false, "passed": false},
+      "unmount": {"ran": false, "passed": false},
+      "remount": {"ran": false, "passed": false},
+      "powerctl_0": {"ran": false, "passed": false},
+      "unattended_verification": {"ran": false, "passed": false}
+    },
+    "persistence": {"status": "failed", "passed": false, "basis": "Unresolved generation 63 sync failure carried forward. No M4 retest."}
+  },
+  "GAP-2": {
+    "status": "open",
+    "owner": "SUNFS-POSIX-01",
+    "evidence": "vm/dev/serial.log lines 1618-1630 and PRISM-02-M3A-results.json",
+    "powerctl": 0,
+    "state_lease": 1,
+    "open_descriptions": 0,
+    "refs": 0,
+    "sync_passed": false,
+    "settlement_errno": 5,
+    "shutdown_passed": false
+  },
+  "limits": [
+    "Scalars and M3 fixed-width rows stream. Truncating sinks publish each adaptive M2 prefix with potentially quadratic formatting cost. Only adaptive append waits for final widths to avoid rewriting existing bytes. Broker append needs no read.",
+    "Format-List and Format-Table share M2 output. AutoSize and Wrap retain its existing sizing and truncation.",
+    "Tee captures a session array without adding variable lookup. Only UTF-8 output is supported."
+  ],
+  "excluded": {
+    "language": "Functions, if/else, foreach, for, while, switch, other loops, general variables, Invoke-Expression, script files, modules and broader interpretation need language and execution policy beyond the bounded evaluator.",
+    "processes": "Get-Process, Start-Process, jobs, remoting, native process pipes and stderr or 2> redirection require separate process, stream and authority contracts.",
+    "commands": "CSV, JSON and XML converters, ExpandProperty outside Select-Object and other cmdlets exceed the M4 command set.",
+    "platform": "Existing M2 formatting and M3A storage cover this work. Renderer, kernel, manifest, bundle inspection, launch_bundle, SpawnStep, syscall, launcher and PE conversion changes are excluded. M5 was not started."
+  }
+}
