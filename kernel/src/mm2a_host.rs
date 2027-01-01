@@ -740,3 +740,7 @@ mod retirement;
 #[cfg(test)]
 #[path = "process/mmap/read_progress.rs"]
 mod private_mmap_read_progress;
+
+#[cfg(test)]
+#[path = "arch/x86_64/power_request.rs"]
+mod power_request;

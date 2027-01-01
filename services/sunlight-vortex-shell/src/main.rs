@@ -4323,7 +4323,9 @@ impl VortexShell {
             }
             StartMenuAction::Power(PowerAction::Restart) => {
                 debug_log("[VORTEX] start menu: reboot requested\n");
-                libc::power::reboot();
+                if libc::power::request_reboot() != 0 {
+                    debug_log("[VORTEX] start menu: reboot request refused\n");
+                }
             }
             StartMenuAction::Power(PowerAction::Shutdown) => {
                 debug_log("[VORTEX] start menu: shutdown requested\n");

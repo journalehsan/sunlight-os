@@ -18,6 +18,7 @@ pub mod rtc;
 mod rtc_codec;
 pub mod serial;
 pub mod smp;
+mod power_request;
 pub mod syscall;
 pub(crate) mod syscall_stack;
 pub mod userspace;

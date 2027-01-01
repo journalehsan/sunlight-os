@@ -1,13 +1,7 @@
 //! Power management: shutdown / reboot via the kernel's `PowerCtl` syscall.
 //!
-//! See `docs/kernel/ACPI_IMPLEMENTATION.md` for the full ACPI implementation this
-//! wraps. The kernel exposes syscall 80 (`PowerCtl`) with `rdi` = 0 for
-//! shutdown (S5 soft-off) or 1 for reboot; both are handled entirely in
-//! kernel/arch ACPI code and never return on success.
-//!
-//! `sunshell` has its own inline-asm copy of this call (predates this
-//! module); new callers (e.g. the Vortex Shell Start Menu) should use these
-//! helpers instead of duplicating the raw syscall.
+//! Ordinary requests return on admission. Powerd completes the selected
+//! transition after session settlement. Early init can still invoke S5 directly.
 
 use crate::sys::syscall1;
 
@@ -48,11 +42,14 @@ pub fn shutdown() -> ! {
     }
 }
 
-/// Request an ACPI reboot. Does not return on success.
+/// Queue a restart for the same coordinator as orderly shutdown.
+pub fn request_reboot() -> i64 {
+    unsafe { syscall1(SYS_POWERCTL, POWERCTL_REBOOT) as i64 }
+}
+
+/// Compatibility for non-returning callers. Interactive clients use request_reboot.
 pub fn reboot() -> ! {
-    unsafe {
-        syscall1(SYS_POWERCTL, POWERCTL_REBOOT);
-    }
+    let _ = request_reboot();
     loop {
         crate::yield_now();
     }

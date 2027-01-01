@@ -17881,45 +17881,43 @@ fn map_usb_mouse_pages(
 }
 
 /// Syscall: powerctl (80)
-/// Power management: shutdown (0) or reboot (1)
+/// Powerd claims both ordinary transition types. Command 0 also serves early init.
 fn sys_powerctl(frame: &mut SyscallFrame) -> u64 {
-    use core::sync::atomic::{AtomicU8, Ordering};
-    static REQUEST: AtomicU8 = AtomicU8::new(0);
+    use super::power_request::PowerRequest;
+    static REQUEST: PowerRequest = PowerRequest::new();
+    let coordinator = || sched::with_scheduler(|scheduler| {
+        let caller = scheduler.current_process();
+        caller.uid == 0 && caller.name_str() == "powerd"
+    });
     let command = frame.rdi;
     match command {
         2 | 4 => {
-            if !sched::with_scheduler(|scheduler| {
-                let caller = scheduler.current_process();
-                caller.uid == 0 && caller.name_str() == "powerd"
-            }) {
+            if !coordinator() {
                 return (-1i64) as u64;
             }
             if command == 4 {
-                REQUEST.store(0, Ordering::Release);
+                REQUEST.clear();
                 return 0;
             }
-            let host = crate::arch::x86_64::acpi::take_power_button();
-            if REQUEST.load(Ordering::Acquire) == 2 {
-                return 0;
-            }
-            if host || REQUEST.load(Ordering::Acquire) == 1 {
-                REQUEST.store(2, Ordering::Release);
-                close_recovery_admission();
-                if host { 1 } else { 2 }
-            } else {
-                0
-            }
+            REQUEST.take(crate::arch::x86_64::acpi::take_power_button())
         }
-        3 => {
-            if REQUEST.compare_exchange(0, 1, Ordering::AcqRel, Ordering::Acquire).is_ok() {
-                crate::serial_println!(
-                    "[SHUTDOWN] guest_requested at_ms={}", crate::timekeeping::monotonic_ms()
-                );
-                close_recovery_admission();
+        1 | 3 => {
+            match REQUEST.submit(command == 1) {
+                Ok(true) => crate::serial_println!(
+                    "[SHUTDOWN] guest_requested at_ms={} reboot={}",
+                    crate::timekeeping::monotonic_ms(), command == 1
+                ),
+                Ok(false) => {}
+                Err(()) => return (-16i64) as u64,
             }
             0
         }
         0 => {
+            let restart = REQUEST.restarting();
+            if restart && !coordinator() {
+                return (-1i64) as u64;
+            }
+            // Keep supervision available across reversible application refusals.
             close_recovery_admission();
             crate::serial_println!(
                 "[SHUTDOWN] kernel_entry at_ms={}", crate::timekeeping::monotonic_ms()
@@ -17940,8 +17938,13 @@ fn sys_powerctl(frame: &mut SyscallFrame) -> u64 {
                         if completion.errno != 0 {
                             return (-(completion.errno as i64)) as u64;
                         }
-                        if !crate::vfs_n1j_test::shutdown_inventory("pre-S5", true) {
+                        let boundary = if restart { "pre-reset" } else { "pre-S5" };
+                        if !crate::vfs_n1j_test::shutdown_inventory(boundary, true) {
                             return (-5i64) as u64;
+                        }
+                        if restart {
+                            crate::serial_println!("[VFS-SHUTDOWN] settlement confirmed before reset");
+                            crate::arch::x86_64::acpi::reboot();
                         }
                         crate::serial_println!("[VFS-SHUTDOWN] settlement confirmed before ACPI S5");
                         crate::arch::x86_64::acpi::shutdown();
@@ -17953,14 +17956,11 @@ fn sys_powerctl(frame: &mut SyscallFrame) -> u64 {
                 }
                 return result;
             }
+            if restart {
+                crate::arch::x86_64::acpi::reboot();
+            }
             crate::serial_println!("[SYSCALL] shutdown requested");
             crate::arch::x86_64::acpi::shutdown();
-        }
-        1 => {
-            close_recovery_admission();
-            // Reboot
-            crate::serial_println!("[SYSCALL] reboot requested");
-            crate::arch::x86_64::acpi::reboot();
         }
         _ => {
             crate::serial_println!("[SYSCALL] unknown powerctl command: {}", command);

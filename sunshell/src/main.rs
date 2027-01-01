@@ -791,16 +791,9 @@ mod sunlight {
             let args: alloc::vec::Vec<&str> = expanded.iter().map(|s| s.as_str()).collect();
 
             // Handle power commands separately from ordinary output.
-            match cmd {
-                "shutdown" => {
-                    self.cmd_shutdown();
-                    return ([0; MAX_OUT], 0);
-                }
-                "reboot" => {
-                    self.cmd_reboot();
-                    unreachable!();
-                }
-                _ => {}
+            if matches!(cmd, "shutdown" | "reboot") {
+                self.cmd_power(cmd == "reboot");
+                return ([0; MAX_OUT], 0);
             }
 
             let out: &[u8] = match cmd {
@@ -2702,8 +2695,12 @@ mod sunlight {
             b""
         }
 
-        fn cmd_shutdown(&mut self) {
-            debug_log("[TTY]  cmd: shutdown -> Requesting orderly shutdown");
+        fn cmd_power(&mut self, reboot: bool) {
+            debug_log(if reboot {
+                "[TTY]  cmd: reboot -> Requesting orderly reboot"
+            } else {
+                "[TTY]  cmd: shutdown -> Requesting orderly shutdown"
+            });
             let reply = pack_output(b"");
             if let Some(token) = self.key_reply.take() {
                 if sunlight_ipc::ipc_complete_deferred_reply(token, reply).is_err() {
@@ -2713,23 +2710,15 @@ mod sunlight {
             } else {
                 sunlight_ipc::ipc_reply(reply);
             }
-            let result = sunlight_libc::power::request_shutdown();
+            let result = if reboot {
+                sunlight_libc::power::request_reboot()
+            } else {
+                sunlight_libc::power::request_shutdown()
+            };
             if result != 0 {
-                debug_log("[TTY] shutdown request refused");
+                debug_log("[TTY] power request refused");
             }
             self.builtin_status.set(u8::from(result != 0));
-        }
-
-        fn cmd_reboot(&self) -> ! {
-            debug_log("[TTY]  cmd: reboot -> Broadcasting system reboot loop...");
-            unsafe {
-                core::arch::asm!(
-                    "mov rax, 80", // PowerCtl syscall number
-                    "mov rdi, 1",  // 1 = reboot
-                    "syscall",
-                    options(noreturn),
-                );
-            }
         }
 
         fn cmd_z(&mut self, args: &[&str]) -> &[u8] {
