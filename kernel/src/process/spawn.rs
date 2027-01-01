@@ -746,9 +746,19 @@ fn build_exec_image(
     {
         process.fs_base = handoff.as_ref().map_or(0, |image| image.thread_pointer);
     }
-    // SysV-style register convenience on top of the canonical stack layout:
-    // rdi=argc, rsi=argv, rdx=envp. _start can use either.
-    process.set_initial_args(argv.len() as u64, stack.argv_ptr, stack.envp_ptr, 0);
+    // GNU x86-64 startup reserves RDX for the dynamic linker's finalizer.
+    // Kernel entry has no finalizer. envp remains on the canonical stack.
+    // Preserve the register extension for native and marked Helios ports.
+    let gnu_static = process.is_linux_compat()
+        && handoff.is_none()
+        && bytes.get(7) == Some(&sunlight_elf::ELFOSABI_LINUX)
+        && bytes.get(9..15) != Some(sunlight_elf::HELIOS_LINUX_MARKER.as_slice());
+    #[cfg(feature = "vfs_c2e_candidate")]
+    let gnu_entry = gnu_static || interpreter.is_some_and(|ld| ld.gnu);
+    #[cfg(not(feature = "vfs_c2e_candidate"))]
+    let gnu_entry = gnu_static;
+    let rdx = if gnu_entry { 0 } else { stack.envp_ptr };
+    process.set_initial_args(argv.len() as u64, stack.argv_ptr, rdx, 0);
 
     crate::serial_println!(
         "[EXEC] Loaded ELF entry={:#x}, stack={:#x}",
