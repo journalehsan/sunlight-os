@@ -130,7 +130,7 @@ fn inspect(path: &str, libraries: &str) -> Result<u8, Failure> {
 }
 
 fn inspect_bytes(path: &str, libraries: &str, data: &mut [u8]) -> Result<u8, Failure> {
-    use compat_windows::{bridge, preflight::Image};
+    use compat_windows::preflight::Image;
     let len = read_file(path, data)?;
     if len + 1 != data.len() {
         return Err(Failure::Read);
@@ -145,23 +145,8 @@ fn inspect_bytes(path: &str, libraries: &str, data: &mut [u8]) -> Result<u8, Fai
         Failure::Unsupported
     };
     let image = Image::parse(&data[..len]).map_err(error)?;
-    let mut failure = None;
-    image
-        .imports(|module, symbol, _| {
-            if failure.is_some() {
-                return;
-            }
-            if !libraries
-                .split(',')
-                .any(|lib| module.eq_ignore_ascii_case(lib))
-            {
-                failure = Some(alloc::format!("undeclared module {module}"));
-            } else if let Err(reason) = bridge::resolve(module, symbol) {
-                failure = Some(alloc::format!("{reason:?}: {module}!{symbol:?}"));
-            }
-        })
-        .map_err(error)?;
-    Err(error(failure.as_deref().unwrap_or(
-        "managed PE execution requires process confinement",
-    )))
+    match compat_windows::bridge::check_managed(&image, libraries) {
+        Err(reason) => Err(error(&reason)),
+        Ok(never) => match never {},
+    }
 }

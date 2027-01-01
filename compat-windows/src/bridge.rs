@@ -1,6 +1,7 @@
-//! Trusted in-process CRT primitives. Never expose to unconfined guest code.
+//! Trusted in-process Win64 primitives. Never expose to unconfined guest code.
 use crate::preflight::Symbol;
 use core::ptr;
+mod automation;
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Missing {
@@ -10,6 +11,15 @@ pub enum Missing {
 
 /// ASCII case-insensitive DLL basename, case-sensitive export, no host search.
 pub fn resolve(module: &str, symbol: Symbol<'_>) -> Result<*const (), Missing> {
+    if module.eq_ignore_ascii_case("oleaut32.dll") {
+        return automation::resolve(symbol);
+    }
+    if module.eq_ignore_ascii_case("kernel32.dll") {
+        return match symbol {
+            Symbol::Name("CompareFileTime") => Ok(compare_file_time as *const ()),
+            _ => Err(Missing::Export),
+        };
+    }
     if !module.eq_ignore_ascii_case("msvcrt.dll") {
         return Err(Missing::Module);
     }
@@ -20,6 +30,7 @@ pub fn resolve(module: &str, symbol: Symbol<'_>) -> Result<*const (), Missing> {
         Symbol::Name("memcmp") => Ok(compare as *const ()),
         Symbol::Name("strlen") => Ok(length as *const ()),
         Symbol::Name("strcmp") => Ok(compare_bytes as *const ()),
+        Symbol::Name("wcsstr") => Ok(find_wide as *const ()),
         Symbol::Name("wcscmp") => Ok(compare_wide as *const ()),
         _ => Err(Missing::Export),
     }
@@ -78,9 +89,79 @@ unsafe extern "win64" fn compare_wide(a: *const u16, b: *const u16) -> i32 {
     string_compare(a, b)
 }
 
+unsafe extern "win64" fn find_wide(mut text: *const u16, needle: *const u16) -> *const u16 {
+    loop {
+        let mut i = 0;
+        while *needle.add(i) != 0 && *text.add(i) == *needle.add(i) {
+            i += 1;
+        }
+        if *needle.add(i) == 0 {
+            return text;
+        }
+        if *text == 0 {
+            return ptr::null();
+        }
+        text = text.add(1);
+    }
+}
+
+// FILETIME is two little-endian DWORDs with only four-byte alignment.
+unsafe extern "win64" fn compare_file_time(a: *const u32, b: *const u32) -> i32 {
+    let read = |p: *const u32| p.cast::<u64>().read_unaligned();
+    read(a).cmp(&read(b)) as i32
+}
+
+/// Import availability never grants execution. Until there is a restricted
+/// process backend even a fully resolved image cannot yield a launch token.
+pub fn check_managed(
+    image: &crate::preflight::Image<'_>,
+    libraries: &str,
+) -> Result<core::convert::Infallible, alloc::string::String> {
+    let mut failure = None;
+    image.imports(|module, symbol, _| {
+        if failure.is_some() {
+            return;
+        }
+        if !libraries
+            .split(',')
+            .any(|lib| module.eq_ignore_ascii_case(lib))
+        {
+            failure = Some(alloc::format!("undeclared module {module}"));
+        } else if let Err(reason) = resolve(module, symbol) {
+            failure = Some(alloc::format!("{reason:?}: {module}!{symbol:?}"));
+        }
+    })?;
+    Err(failure.unwrap_or_else(|| "managed PE execution requires process confinement".into()))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn wide_and_time_contracts() {
+        unsafe {
+            let text = [1, 1, 2, 0];
+            let p = text.as_ptr();
+            assert_eq!(find_wide(p, [1, 2, 0].as_ptr()), p.add(1));
+            assert_eq!(find_wide(p, [0].as_ptr()), p);
+            assert!(find_wide(p, [2, 2, 0].as_ptr()).is_null());
+            let times = [0, u32::MAX, 0, 0, 0x80000000];
+            let a = times.as_ptr().add(1);
+            let b = a.add(2);
+            assert_eq!(compare_file_time(a, b), -1);
+            assert_eq!(compare_file_time(b, a), 1);
+            assert_eq!(compare_file_time(a, a), 0);
+        }
+    }
+    #[test]
+    fn even_import_free_managed_pe_is_denied() {
+        let bytes = crate::fixture::build();
+        let image = crate::preflight::Image::parse(&bytes).unwrap();
+        assert_eq!(
+            check_managed(&image, "").unwrap_err(),
+            "managed PE execution requires process confinement"
+        );
+    }
     #[test]
     fn exact_resolution() {
         assert_eq!(

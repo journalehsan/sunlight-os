@@ -304,6 +304,14 @@ mod tests {
             }),
             Ok(2)
         );
+        assert_eq!(
+            crate::bridge::check_managed(&img, "other.dll").unwrap_err(),
+            "undeclared module msvcrt.dll"
+        );
+        assert_eq!(
+            crate::bridge::check_managed(&img, "MSVCRT.DLL").unwrap_err(),
+            "Export: msvcrt.dll!Ordinal(7)"
+        );
         let mut out = [0; 8192];
         assert_eq!(img.stage(0x400000, &mut out), Ok(1));
         assert_eq!(quad(&out, 0x1120), 0x400123);

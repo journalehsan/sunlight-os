@@ -10,9 +10,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut rows = Vec::new();
     let count = image.imports(|module, symbol, iat| {
         let status = match bridge::resolve(module, symbol) {
-            Ok(_) => "prism:msvcrt",
-            Err(bridge::Missing::Export) => "missing export",
-            Err(bridge::Missing::Module) => "missing module",
+            Ok(_) => format!(
+                "prism:{}",
+                module.to_ascii_lowercase().trim_end_matches(".dll")
+            ),
+            Err(bridge::Missing::Export) => "missing export".into(),
+            Err(bridge::Missing::Module) => "missing module".into(),
         };
         let name = match symbol {
             Symbol::Name(n) => n.to_owned(),
