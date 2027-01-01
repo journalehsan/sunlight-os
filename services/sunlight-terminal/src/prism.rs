@@ -72,6 +72,7 @@ fn variable(key: &str, fallback: &str) -> String {
 }
 mod commands;
 mod pipeline;
+mod script;
 use crate::scoped::Namespace;
 use alloc::string::ToString;
 use object::{PipelineObject, PropertyValue};
@@ -80,11 +81,17 @@ fn output(api: &mut impl ConsoleApi, text: &str) {
 }
 // Split only top-level statement separators. SunShell retains quote
 // provenance and parses each complete pipeline.
-fn statements(line: &str, pending: &mut String, ready: &mut alloc::collections::VecDeque<String>) {
+fn statements(
+    line: &str,
+    pending: &mut String,
+    ready: &mut alloc::collections::VecDeque<Option<String>>,
+) {
     let mut quote = None;
     let mut escape = false;
     let mut pipe = false;
-    for c in line.chars().chain(['\n']) {
+    let line = format!("{line}\n");
+    let mut chars = line.chars();
+    while let Some(c) = chars.next() {
         if escape {
             escape = false;
             pipe = false
@@ -98,13 +105,31 @@ fn statements(line: &str, pending: &mut String, ready: &mut alloc::collections::
         } else if matches!(c, '\'' | '"') {
             quote = Some(c);
             pipe = false
+        } else if c == '{' {
+            let start = line.len() - chars.as_str().len() - 1;
+            let Some(token) = script::block(&line[start..]) else {
+                pending.clear();
+                ready.push_back(None);
+                return;
+            };
+            // Protect all shell metacharacters, including single quotes.
+            pending.push_str(" '");
+            pending.push_str(&token.replace('\'', "'\\''"));
+            pending.push_str("' ");
+            chars = line[start + token.len()..].chars();
+            pipe = false;
+            continue;
+        } else if c == '(' && chars.as_str().starts_with(')') {
+            chars.next();
+            pending.push_str("'()'");
+            continue;
         } else if matches!(c, ';' | '\n') {
             if pipe && c == '\n' {
                 pending.push(' ');
                 continue;
             }
             if !pending.trim().is_empty() {
-                ready.push_back(core::mem::take(pending))
+                ready.push_back(Some(core::mem::take(pending)))
             }
             pipe = false;
             continue;
@@ -114,7 +139,7 @@ fn statements(line: &str, pending: &mut String, ready: &mut alloc::collections::
         pending.push(c);
     }
     if quote.is_some() || escape {
-        ready.push_back(core::mem::take(pending))
+        ready.push_back(Some(core::mem::take(pending)))
     }
 }
 pub fn run(
@@ -158,7 +183,17 @@ fn run_with(api: &mut impl ConsoleApi, colors: &Palette, ns: Namespace) -> u8 {
             }
             statements(&line, &mut pending, &mut ready);
         }
-        let line = ready.pop_front().unwrap();
+        let Some(line) = ready.pop_front().unwrap() else {
+            pipeline::parse_error(
+                api,
+                &mut errors,
+                "Prism",
+                "Missing closing '}' in statement block.",
+            );
+            status = 2;
+            success = false;
+            continue;
+        };
         let line = line.trim();
         let (source, prop) = line
             .strip_prefix("(")
@@ -195,6 +230,7 @@ fn run_with(api: &mut impl ConsoleApi, colors: &Palette, ns: Namespace) -> u8 {
             success = false;
             continue;
         }
+        let mut bad_variable = None;
         let stages: Vec<Vec<String>> = commands
             .into_iter()
             .map(|cmd| {
@@ -206,6 +242,9 @@ fn run_with(api: &mut impl ConsoleApi, colors: &Palette, ns: Namespace) -> u8 {
                             .map(|p| {
                                 use sunshell::parser::Quote;
                                 if matches!(p.quote, Quote::Unquoted | Quote::Double) {
+                                    if let Some(value) = script::constant(&p.text) {
+                                        return value.to_string();
+                                    }
                                     if p.text.eq_ignore_ascii_case("$Error.Count") {
                                         return errors.len().to_string();
                                     }
@@ -215,6 +254,11 @@ fn run_with(api: &mut impl ConsoleApi, colors: &Palette, ns: Namespace) -> u8 {
                                     if p.text.eq_ignore_ascii_case("$LASTEXITCODE") {
                                         return last.to_string();
                                     }
+                                    if p.text.starts_with('$')
+                                        && !p.text.eq_ignore_ascii_case("$Error")
+                                    {
+                                        bad_variable = Some(script::unknown(&p.text));
+                                    }
                                 }
                                 p.text
                             })
@@ -223,6 +267,20 @@ fn run_with(api: &mut impl ConsoleApi, colors: &Palette, ns: Namespace) -> u8 {
                     .collect()
             })
             .collect();
+        if let Some(error) = bad_variable {
+            pipeline::argument_error(api, &mut errors, error);
+            success = false;
+            status = 2;
+            continue;
+        }
+        if let Some(value) = script::constant(line) {
+            if value != PropertyValue::Null {
+                output(api, &format!("{value}\n"))
+            }
+            success = true;
+            status = 0;
+            continue;
+        }
         let args = &stages[0];
         let Some(name) = args.first() else { continue };
         let rest = args[1..].join(" ");

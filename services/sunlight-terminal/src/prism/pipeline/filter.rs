@@ -25,7 +25,7 @@ fn convert(value: &str, ty: &str) -> Object {
     )
 }
 
-fn compare(left: &Value, right: &str) -> Result<Ordering> {
+pub(in crate::prism) fn compare(left: &Value, right: &str) -> Result<Ordering> {
     macro_rules! numeric {
         ($n:expr,$ty:literal) => {{
             $n.cmp(&right.parse().map_err(|_| convert(right, $ty))?)

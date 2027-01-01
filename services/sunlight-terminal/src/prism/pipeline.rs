@@ -7,7 +7,7 @@ use super::{
 };
 use alloc::{boxed::Box, vec};
 use core::cell::{Cell, RefCell};
-pub(super) use filter::predicate;
+pub(super) use filter::{compare, predicate};
 
 type Result<T> = core::result::Result<T, Object>;
 pub(super) type Source<'a> = Box<dyn Iterator<Item = Result<Object>> + 'a>;
@@ -258,4 +258,8 @@ pub(super) fn execute(
         output(*host.api.borrow_mut(), &format::table(&table, width))
     }
     host.ok.get()
+}
+
+pub(super) fn argument_error(api: &mut impl ConsoleApi, errors: &mut Vec<Object>, error: Object) {
+    Host::new(api, errors).report("Prism", Action::Stop, error)
 }
