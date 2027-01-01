@@ -4971,17 +4971,13 @@ fn sys_linux_clone(frame: &mut SyscallFrame) -> u64 {
 fn sys_linux_futex(frame: &mut SyscallFrame) -> u64 {
     let address = frame.rdi;
     let op = frame.rsi;
+    use sunlight_compat_linux::futex::{decode, Operation};
+    let operation = match decode(op, frame.r10, frame.r9 as u32) {
+        Ok(operation) => operation,
+        Err(errno) => return linux_errno(errno as u64),
+    };
+    #[cfg(all(debug_assertions, feature = "atomic_futex_test"))]
     let command = op & 0x7f;
-    // musl probes priority inheritance with FUTEX_LOCK_PI and returns
-    // the kernel errno directly from pthread_mutexattr_setprotocol.
-    // Report the recognized, unsupported protocol without touching the word.
-    if command == 6 && op & !(0x7f | 0x80) == 0 {
-        return linux_errno(sunlight_compat_linux::abi::EOPNOTSUPP as u64);
-    }
-    // Without PRIVATE we support only threads using this same VM and VA.
-    if op & !(0x7f | 0x80) != 0 || !matches!(command, 0 | 1) {
-        return linux_errno(38);
-    }
     if address & 3 != 0 {
         return linux_errno(22);
     }
@@ -4998,7 +4994,7 @@ fn sys_linux_futex(frame: &mut SyscallFrame) -> u64 {
     if !current.is_linux_compat() || current.is_exiting() {
         return linux_errno(38);
     }
-    if command == 0 && current.futex_return_pending == Some((address, true)) {
+    if operation == Operation::Wait && current.futex_return_pending == Some((address, true)) {
         if current
             .linux_state()
             .and_then(|state| state.futex_wait)
@@ -5015,7 +5011,7 @@ fn sys_linux_futex(frame: &mut SyscallFrame) -> u64 {
         Err(_) => return linux_errno(14),
     };
     let identity = current.address_space.identity();
-    if command == 1 {
+    if operation == Operation::Wake {
         // Linux val is a signed 32-bit int, even on the x86-64 register ABI.
         let limit = frame.rdx as u32 as i32;
         if limit < 0 {
@@ -5025,11 +5021,6 @@ fn sys_linux_futex(frame: &mut SyscallFrame) -> u64 {
         #[cfg(all(debug_assertions, feature = "atomic_futex_test"))]
         crate::sched::t4a_fixture::wake_done(address, woken);
         return woken;
-    }
-    if frame.r10 != 0 {
-        // A timed wait needs Linux relative timespec handling, not a fake
-        // indefinite sleep. No timed wait was in the observed clone path.
-        return linux_errno(38);
     }
     #[cfg(all(debug_assertions, feature = "atomic_futex_test"))]
     crate::sched::t4a_fixture::point(address, command, 1);

@@ -16,6 +16,7 @@ pub mod affinity;
 pub mod clone;
 pub mod credentials;
 pub mod eventfd;
+pub mod futex;
 pub mod iovec;
 pub mod madvise;
 pub mod open_flags;
