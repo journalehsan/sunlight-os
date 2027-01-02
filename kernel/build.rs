@@ -80,6 +80,10 @@ fn main() {
     if let Some(path) = env::var_os("SUNLIGHT_COMPATBENCH_ELF") {
         println!("cargo:rerun-if-changed={}", Path::new(&path).display());
     }
+    // The hosted MM2A library has no embedded userspace payloads.
+    if env::var("TARGET").as_deref() == Ok("x86_64-unknown-linux-gnu") {
+        return;
+    }
     println!("cargo:rerun-if-env-changed=SUNLIGHT_NATIVE_C_MANIFEST");
     if env::var_os("CARGO_FEATURE_NATIVE_C_GUEST").is_some() {
         let manifest = env::var("SUNLIGHT_NATIVE_C_MANIFEST")
