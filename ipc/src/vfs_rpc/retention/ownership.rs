@@ -55,9 +55,11 @@ pub struct Ownership<const N: usize> {
 }
 impl<const N: usize> Ownership<N> {
     #[inline(always)]
-    pub fn new(registration: Registration) -> Result<Self, ProtocolError> {
+    pub const fn new(registration: Registration) -> Result<Self, ProtocolError> {
         // Reuse service registration validation without inventing a scope.
-        super::Table::<(), 0>::new(registration).map_err(|_| ProtocolError::Encoding)?;
+        if !super::valid_registration(registration) {
+            return Err(ProtocolError::Encoding);
+        }
         Ok(Self {
             registration,
             entries: [None; N],

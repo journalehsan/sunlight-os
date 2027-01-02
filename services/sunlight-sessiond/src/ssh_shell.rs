@@ -1,7 +1,9 @@
 use super::*;
 use sunlight_ipc::{accounts, CapabilityToken, PtyMsg, TerminalWinsize};
 
-const LEASE_MS: u64 = 30 * 60 * 1000;
+#[path = "shell_lease.rs"]
+mod lease;
+use lease::{close_reason, LEASE_MS};
 
 struct Pty {
     endpoint: CapabilityToken,
@@ -55,7 +57,12 @@ impl Drop for DevAudio {
                 let _ = kill(pid, 9);
             }
         }
-        runtime_for_owner(self.reference, self.uid, self.gid, sunlight_ipc::VfsMsg::SESSION_RUNTIME_RETIRE);
+        runtime_for_owner(
+            self.reference,
+            self.uid,
+            self.gid,
+            sunlight_ipc::VfsMsg::SESSION_RUNTIME_RETIRE,
+        );
     }
 }
 
@@ -92,7 +99,21 @@ impl Shells {
                 shell.status = sunlight_libc::try_waitpid(shell.pid).ok().flatten();
             }
             let live_owner = session_query_process(shell.owner.pid) == Some(shell.owner);
-            if shell.closed || !live_owner || now >= shell.deadline {
+            if let Some(reason) = close_reason(shell.closed, live_owner, now, shell.deadline) {
+                if shell.stopping.is_none() {
+                    let mut line = heapless::String::<160>::new();
+                    use core::fmt::Write;
+                    let _ = writeln!(
+                        line,
+                        "[SSH2D] stopping pid={} reason={} now={} deadline={} reaped={}",
+                        shell.pid,
+                        reason,
+                        now,
+                        shell.deadline,
+                        shell.status.is_some()
+                    );
+                    write_log(&line);
+                }
                 shell.pty.close();
                 let cutoff = *shell.stopping.get_or_insert(now.saturating_add(1000));
                 if shell.status.is_none()
@@ -227,11 +248,25 @@ impl Shells {
             return None;
         }
         if option_env!("SUNLIGHT_DEV_SESSION_AUDIO") == Some("1")
-            && runtime_for_owner(reference, uid, gid, sunlight_ipc::VfsMsg::SESSION_RUNTIME_CREATE)
+            && runtime_for_owner(
+                reference,
+                uid,
+                gid,
+                sunlight_ipc::VfsMsg::SESSION_RUNTIME_CREATE,
+            )
         {
             shell.audio = Some(DevAudio {
-                reference, uid, gid,
-                process: config_ops::spawn_optional("/sbin/sunlight-pulse", "Pulse", uid, gid, reference).ok(),
+                reference,
+                uid,
+                gid,
+                process: config_ops::spawn_optional(
+                    "/sbin/sunlight-pulse",
+                    "Pulse",
+                    uid,
+                    gid,
+                    reference,
+                )
+                .ok(),
             });
         }
         let _ = writeln!(

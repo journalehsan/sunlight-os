@@ -418,6 +418,8 @@ def main():
     target.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='vfs-registration-') as directory:
         work = Path(directory)
+        # Preserve the workspace resolution for offline (including yanked) pins.
+        (work / "Cargo.lock").write_bytes((ROOT / "Cargo.lock").read_bytes())
         (work / 'src').mkdir()
         (work / 'Cargo.toml').write_text(
             '[package]\nname = "vfs-registration-host"\nversion = "0.0.0"\n'
@@ -443,7 +445,7 @@ def main():
             '--target', 'x86_64-unknown-linux-gnu', '--target-dir', str(target), '--offline',
             '--features', 'vfs_c2e_candidate', '--', '--test-threads=1',
             *(['--include-ignored'] if os.environ.get('MINIX_FIXTURES') else []),
-        ], cwd=ROOT, check=True, timeout=120)
+        ], cwd=ROOT, check=True, timeout=480)
 
 
 if __name__ == '__main__':

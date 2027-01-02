@@ -738,7 +738,9 @@ fn spawn_vfs_policy_and_lease_settlement_release_private_pid() {
 
 #[test]
 fn delivered_worker_survives_sibling_retirement_without_consuming_its_barrier() {
-    sibling_retirement(true);
+    for _ in 0..1000 {
+        sibling_retirement(true);
+    }
 }
 
 #[test]

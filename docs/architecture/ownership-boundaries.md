@@ -1,5 +1,10 @@
 # Kernel and user-space ownership
 
+[Heap attribution](HELIOS-STACK-01B.md) keeps layout accounting in the
+kernel and records collection capacity at the owning subsystem. Diagnostic
+serial snapshots confer no new process authority. Ring 3 retains timer,
+network, terminal and filesystem policy.
+
 [Executable backing](GEEKBENCH-01B.md) keeps execute permission, locked
 capture and snapshot lifetime in Ring 3 VFS. The kernel authenticates
 each copied reply, owns a single NX staging window above the kernel heap

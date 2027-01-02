@@ -104,17 +104,17 @@ pub struct Table<T, const N: usize> {
     next_generation: Option<u64>,
 }
 
+const fn valid_registration(registration: Registration) -> bool {
+    let owner = registration.owner;
+    registration.epoch != 0
+        && owner.pid != 0
+        && owner.incarnation != 0
+        && owner.address_space_generation != 0
+}
+
 impl<T, const N: usize> Table<T, N> {
     pub fn new(registration: Registration) -> Result<Self, Error<core::convert::Infallible>> {
-        let owner = registration.owner;
-        if [
-            registration.epoch,
-            owner.pid,
-            owner.incarnation,
-            owner.address_space_generation,
-        ]
-        .contains(&0)
-        {
+        if !valid_registration(registration) {
             return Err(Error::Identity);
         }
         Ok(Self {

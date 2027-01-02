@@ -60,6 +60,7 @@ impl TokenHistory {
 
     #[cfg(any(
         test,
+        heap_attribution,
         feature = "production_grant_test",
         feature = "cap_issuance_test",
         feature = "native_session_race_test"

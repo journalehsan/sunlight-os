@@ -375,7 +375,7 @@ pub fn capture_telemetry_snapshot(
         zram_agg.stored_pages.saturating_mul(4096),
         zram_agg.allocator_consumed_bytes,
     );
-    #[cfg(devvm_apps)]
+    #[cfg(any(devvm_apps, heap_attribution))]
     {
         // Include finished tasks until the reaper has released their resources.
         let mut descriptors = 0;
@@ -390,12 +390,19 @@ pub fn capture_telemetry_snapshot(
         }
         if let Some(broker) = crate::capability::CAP_BROKER.try_lock() {
             let (sessions, receipts, grants) = broker.session_inventory();
+            #[cfg(heap_attribution)]
+            let [endpoints, caps, shared, vfs, account, rows, requests, history] = broker.reserved_bytes();
             drop(broker);
+            #[cfg(heap_attribution)]
+            crate::serial_println!("[DEV-BROKER] ticks={} endpoints={} caps={} shared={} vfs={} account={} rows={} requests={} history={}",
+                global_timekeeper_ticks, endpoints, caps, shared, vfs, account, rows, requests, history);
             crate::serial_println!(
                 "[DEV-RESOURCES] ticks={} fds={} pending={} replies={} deferred={} sessions={} receipts={} grants={}",
                 global_timekeeper_ticks, descriptors, pending, replies, deferred, sessions, receipts, grants
             );
         }
+        #[cfg(heap_attribution)]
+        crate::memory::heap::attribution::inventory(global_timekeeper_ticks, sched);
         let heap = crate::memory::heap::heap_stats();
         crate::serial_println!(
             "[DEV-MEM] ticks={} used={} private={} shared={} pt={} fs={} graphics={} tasks={} users={} heap={} reusable={} ramfs={} unknown={}",
@@ -418,6 +425,8 @@ pub fn capture_telemetry_snapshot(
     let online = sched.online_cores.min(MAX_CORES);
     let mut cores = Vec::with_capacity(online);
     let mut ticks_per_core = [0u64; MAX_CORES];
+    #[cfg(heap_attribution)]
+    let mut ready_bytes = 0;
     for c in 0..online {
         let mut cs = CoreSnap {
             counters: crate::sched::accounting::snapshot(c)
@@ -430,6 +439,8 @@ pub fn capture_telemetry_snapshot(
             nice: 0,
         };
         let core = crate::sched::CORE_STATES[c].lock();
+        #[cfg(heap_attribution)]
+        { ready_bytes += crate::memory::heap::attribution::queue(&core.rr_queue); }
         cs.local_timer_ticks = core.timer_ticks;
         cs.context_switches = core.context_switches;
         if let Some(idx) = core.current_task {
@@ -452,6 +463,8 @@ pub fn capture_telemetry_snapshot(
         cores.push(cs);
     }
 
+    #[cfg(heap_attribution)]
+    crate::serial_println!("[DEV-READY] ticks={} bytes={}", global_timekeeper_ticks, ready_bytes);
     TelemetrySnapshot {
         uptime_secs,
         uptime_seconds: uptime_secs,

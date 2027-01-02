@@ -40,9 +40,40 @@ struct RemoteRegistration {
     last_wake_tick: Option<u64>,
 }
 
-// Registration construction currently uses a 32-KiB kernel stack. Keep room
-// for the register/caller frames; inline handoff receipts exceed that budget.
-const _: () = assert!(core::mem::size_of::<RemoteRegistration>() <= 28 * 1024);
+// A runtime aggregate here previously put ~28 KiB on a 32 KiB task stack
+// below the IPC frames. Copy a constant directly into the vacant slot. The
+// private template has no leases or authority. Under the runtime lock the
+// caller immediately overwrites BOTH identities before exposing the slot.
+#[inline(never)]
+fn reset_vacant_slot(slot: &mut Option<RemoteRegistration>) {
+    debug_assert!(slot.is_none());
+    *slot = const {
+        let registration = Registration {
+            owner: EndpointOwner {
+                endpoint: 0,
+                pid: 1,
+                incarnation: 1,
+                address_space_generation: 1,
+            },
+            epoch: 1,
+        };
+        Some(RemoteRegistration {
+            registration,
+            retired: false,
+            image_retired: false,
+            ownership: match Ownership::new(registration) {
+                Ok(value) => value,
+                Err(_) => panic!("invalid empty template"),
+            },
+            local: [const { None }; REMOTE_LEASES],
+            unsent: [None; REMOTE_LEASES],
+            delivered: None,
+            callers: [const { None }; REMOTE_LEASES],
+            last_caller_id: 0,
+            last_wake_tick: None,
+        })
+    };
+}
 
 /// Capacity is reserved before namespace preparation, including callers whose
 /// leases later settle. Metadata acknowledgement preserves this row until a
@@ -154,18 +185,12 @@ impl Runtime {
             .registry
             .register(candidate)
             .map_err(|_| IpcError::InvalidCapability)?;
-        self.remote[slot] = Some(RemoteRegistration {
-            registration,
-            retired: false,
-            image_retired: false,
-            ownership: Ownership::new(registration).expect("validated VFS registration"),
-            local: [const { None }; REMOTE_LEASES],
-            unsent: [None; REMOTE_LEASES],
-            delivered: None,
-            callers: [const { None }; REMOTE_LEASES],
-            last_caller_id: 0,
-            last_wake_tick: None,
-        });
+        let owner = Ownership::new(registration).expect("validated VFS registration");
+        let target = &mut self.remote[slot];
+        reset_vacant_slot(target);
+        let remote = target.as_mut().unwrap();
+        remote.registration = registration;
+        remote.ownership = owner;
         Ok(registration)
     }
 

@@ -477,7 +477,7 @@ impl CapabilityBroker {
         ]
     }
 
-    #[cfg(any(test, devvm_apps, feature = "cap_issuance_test"))]
+    #[cfg(any(test, heap_attribution, devvm_apps, feature = "cap_issuance_test"))]
     pub(crate) fn session_inventory(&self) -> (usize, usize, usize) {
         (
             self.sessions.rows.len(),
@@ -617,4 +617,21 @@ fn epoch_exhaustion_never_wraps_or_changes_the_allocator() {
     assert!(allocate_epoch(&counter).is_err());
     assert!(allocate_epoch(&counter).is_err());
     assert_eq!(counter.load(Ordering::Relaxed), u64::MAX);
+}
+
+#[cfg(heap_attribution)]
+impl CapabilityBroker {
+    pub(crate) fn reserved_bytes(&self) -> [usize; 8] {
+        use crate::memory::heap::attribution::bytes;
+        [
+            bytes(&self.endpoints),
+            bytes(&self.capabilities),
+            bytes(&self.shared_regions),
+            bytes(&self.vfs_caps),
+            bytes(&self.account_grants) + bytes(&self.auth_session_grants),
+            bytes(&self.sessions.rows),
+            self.sessions.rows.iter().map(|s| bytes(&s.requests)).sum(),
+            self.token_history.usage().1 * core::mem::size_of::<u64>(),
+        ]
+    }
 }

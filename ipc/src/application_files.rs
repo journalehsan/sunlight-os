@@ -59,6 +59,26 @@ mod tests {
     extern crate alloc;
     use super::*;
     use alloc::{format, string::String};
+
+    #[test]
+    fn maximal_identity_fits_without_truncation() {
+        let scope = Scope {
+            uid: u32::MAX,
+            package: [u64::MAX; 4],
+            pid: u64::MAX,
+        };
+        for path in [
+            format!("/state/users/4294967295/{}", "f".repeat(64)),
+            format!(
+                "/tmp/app-4294967295-{}-18446744073709551615",
+                "f".repeat(32)
+            ),
+        ] {
+            assert!(scope.contains(&path));
+            assert!(!scope.contains(&path[..path.len() - 1]));
+        }
+    }
+
     #[test]
     fn exact_scope() {
         let app = Scope {
