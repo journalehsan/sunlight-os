@@ -244,9 +244,44 @@ pub fn control(command: u64, argument: u64, output: u64) -> u64 {
                     crate::memory::heap::heap_stats().allocated
                 );
             });
+            let private = class_frame_count(Class::UserPrivate);
+            // The long-lived Ring 3 harness and services can fault in their
+            // own stack pages while launching the first case. Keep raw totals
+            // visible and exclude only present leaves of their main stacks.
+            #[cfg(feature = "demand_main_stack")]
+            let private = crate::sched::with_scheduler(|s| {
+                use crate::process::region::RegionBacking;
+                use x86_64::structures::paging::Page;
+                let h = VirtAddr::new(crate::HHDM_REQ.response().unwrap().offset);
+                let mut support = 0u64;
+                for task in &s.processes {
+                    if task.pid > RUNNER || !task.owns_address_space || !task.process_lifetime_live() {
+                        continue;
+                    }
+                    let vm = &task.address_space;
+                    let mut pages = 0u64;
+                    for i in 0..vm.region_count() {
+                        let Some(r) = vm.region_at(i) else { continue };
+                        if !matches!(r.backing, RegionBacking::MainStack { owner, generation }
+                            if owner as usize == task.pid && generation == vm.identity().generation)
+                        {
+                            continue;
+                        }
+                        for address in (r.start..r.end).step_by(4096) {
+                            let page = Page::containing_address(VirtAddr::new(address));
+                            // Scheduler lock pins this support VM during the walk.
+                            pages += u64::from(unsafe { vm.lookup_entry(page, h) }.is_some());
+                        }
+                    }
+                    crate::serial_println!("[SUPPORT-STACK] pid={} pages={}", task.pid, pages);
+                    support += pages;
+                }
+                crate::serial_println!("[DEMAND-CHECK] private={} support_stack={}", private, support);
+                private.checked_sub(support).expect("support stacks exceed private frames")
+            });
             let values = [
                 class_frame_count(Class::RamFsFileData),
-                class_frame_count(Class::UserPrivate),
+                private,
                 class_frame_count(Class::PageTable),
                 rows as u64,
                 refs as u64,
