@@ -668,6 +668,38 @@ mod tests {
     }
 
     #[test]
+    fn repeated_disconnect_reclaims_backpressure_and_invalidates_the_old_master() {
+        let mut server = PtyServer::new();
+        let mut previous = None;
+        for _ in 0..1000 {
+            let (id, generation, master, _) = server.create(CALLER, 0, DEFAULT_WINDOW_SIZE).unwrap();
+            if let Some(old) = previous {
+                assert_eq!(read_master(&mut server, &old, CALLER).words[0], PtyMsg::ERR_STALE_HANDLE);
+            }
+            let request = IpcMsg::with_label(PtyMsg::READ_MASTER)
+                .word(0, id)
+                .word(1, generation)
+                .word(2, 8)
+                .with_cap(0, master);
+            let slot = id as usize - 1;
+            let session = &mut server.sessions[slot];
+            session.slave_open = true;
+            session.foreground_pid = Some(CALLER.pid);
+            assert_eq!(session.input.push_slice(&[1; BUFFER_CAP]), BUFFER_CAP);
+            assert_eq!(session.input.push_slice(b"x"), 0);
+            assert_eq!(session.output.push_slice(b"complete"), 8);
+            session.slave_open = false;
+            assert_eq!(read_master(&mut server, &request, CALLER).words[3], pack_u64(b"complete"));
+            assert_eq!(read_master(&mut server, &request, CALLER).words[0], PtyMsg::ERR_PEER_CLOSED);
+            let session = &mut server.sessions[slot];
+            session.destroy();
+            assert!(!session.live && session.foreground_pid.is_none());
+            assert_eq!((session.input.len(), session.output.len()), (0, 0));
+            previous = Some(request);
+        }
+    }
+
+    #[test]
     fn endpoint_closure_retains_buffer_until_drain() {
         let mut output = ByteRing::<BUFFER_CAP>::new();
         assert_eq!(output.push_slice(b"ok"), 2);
