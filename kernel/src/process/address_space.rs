@@ -2351,3 +2351,40 @@ unsafe fn get_current_pml4(hhdm_offset: VirtAddr) -> *mut PageTable {
     let virt = hhdm_offset + phys.as_u64();
     virt.as_mut_ptr::<PageTable>()
 }
+
+/// Sample each VM once, including idle service VMs. Never print a root address.
+/// Caller holds SCHEDULER. Release the ledger guard before serial I/O.
+#[cfg(heap_attribution)]
+pub(crate) fn report_ledgers(ticks: u64, sched: &crate::sched::Scheduler) {
+    type Row = (u64, usize, usize);
+    static PREVIOUS: spin::Mutex<[Row; MAX_ADDRESS_SPACE_LEDGERS]> =
+        spin::Mutex::new([(0, 0, 0); MAX_ADDRESS_SPACE_LEDGERS]);
+    let Some(slots) = REGION_LEDGERS.try_lock() else {
+        crate::serial_println!("[DEV-GAP] ticks={} site=ledger", ticks);
+        return;
+    };
+    let rows: [Row; MAX_ADDRESS_SPACE_LEDGERS] = core::array::from_fn(|i| {
+        let slot = &slots[i];
+        (slot.identity.generation, slot.ledger.len(), slot.ledger.reserved_bytes())
+    });
+    drop(slots);
+    let Some(mut previous) = PREVIOUS.try_lock() else {
+        crate::serial_println!("[DEV-GAP] ticks={} site=previous", ticks);
+        return;
+    };
+    let mut total = 0;
+    let mut mappings = 0;
+    for (i, &(generation, count, bytes)) in rows.iter().enumerate() {
+        total += bytes;
+        mappings += count;
+        if previous[i] != rows[i] {
+            let pid = sched.processes.iter().find(|p| generation != 0
+                && !p.address_space.borrower && p.address_space.identity.generation == generation)
+                .map_or(0, |p| p.pid);
+            crate::serial_println!("[DEV-LEDGER] ticks={} slot={} pid={} gen={} len={} bytes={} old_gen={} old_bytes={}",
+                ticks, i, pid, generation, count, bytes, previous[i].0, previous[i].2);
+            previous[i] = rows[i];
+        }
+    }
+    crate::serial_println!("[DEV-REGIONS] ticks={} mappings={} bytes={}", ticks, mappings, total);
+}

@@ -36,7 +36,11 @@ fn main() {
     let material = root.join("assets/fonts/Material-Icons/MaterialIcons-Regular.ttf");
     let emoji_ttf = root.join("assets/fonts/OpenMoji-Black/OpenMoji-black-glyf.ttf");
     let emoji_json = root.join("assets/fonts/OpenMoji-Black/openmoji.json");
-    let noto_serif = PathBuf::from("/usr/share/fonts/noto/NotoSerif-Regular.ttf");
+    let mut noto_serif = PathBuf::from("/usr/share/fonts/noto/NotoSerif-Regular.ttf");
+    if !noto_serif.is_file() {
+        noto_serif = PathBuf::from("/usr/share/fonts/truetype/noto/NotoSerif-Regular.ttf");
+    }
+    println!("cargo:rustc-env=SUN_SERIF_SOURCE={}", noto_serif.display());
     if !noto_serif.is_file() {
         panic!(
             "sun-font: Sun Serif source missing: {}",

@@ -1,0 +1,144 @@
+Intermediate native C release, diskless 4096 MiB Q35 UEFI TCG two CPUs
+5eaef88cd72d5591c1d473fca5dd70992f95e044b92d6100160b76d95650e39d  target/rel.GE0j/kernel
+69ede61496e1d1d802a14d8fbf350e1458a5648a8d43b2e7e84a9407cb93a3cf  target/uefi.h3sl/serial.log
+[NATIVE-C-START] case=0 name=localL pid=6 bytes=33240 uid=1000
+[NATIVE-C-REAP-END] case=0 exit=0 user_frames=520 page_tables=10 owned_frames=0 fds=0 stack=0
+[NATIVE-C-STREAM] case=0 fd=1 hex=737461636b2031353336204b6942204f4b0a
+[NATIVE-C-RESULT] case=0 exit=0 stdout=18 stderr=0 clean=1 file_before=0 file_after=0 private_before=2677 private_after=2677 pt_before=34 pt_after=34 rows=0:0 refs=0:0 names=5:5
+[NATIVE-C-START] case=1 name=native1 pid=7 bytes=42944 uid=1000
+[NATIVE-C-REAP-END] case=1 exit=0 user_frames=778 page_tables=10 owned_frames=0 fds=0 stack=0
+[NATIVE-C-STREAM] case=1 fd=1 hex=737461636b2074687265616473204f4b0a
+[NATIVE-C-RESULT] case=1 exit=0 stdout=17 stderr=0 clean=1 file_before=0 file_after=0 private_before=2677 private_after=2677 pt_before=34 pt_after=34 rows=0:0 refs=0:0 names=5:5
+[NATIVE-C-START] case=2 name=native4 pid=9 bytes=42944 uid=1000
+[NATIVE-C-REAP-END] case=2 exit=0 user_frames=778 page_tables=10 owned_frames=0 fds=0 stack=0
+[NATIVE-C-STREAM] case=2 fd=1 hex=737461636b2074687265616473204f4b0a
+[NATIVE-C-RESULT] case=2 exit=0 stdout=17 stderr=0 clean=1 file_before=0 file_after=0 private_before=2677 private_after=2677 pt_before=34 pt_after=34 rows=0:0 refs=0:0 names=5:5
+[NATIVE-C-START] case=3 name=native8 pid=14 bytes=42944 uid=1000
+[NATIVE-C-REAP-END] case=3 exit=0 user_frames=778 page_tables=10 owned_frames=0 fds=0 stack=0
+[NATIVE-C-STREAM] case=3 fd=1 hex=737461636b2074687265616473204f4b0a
+[NATIVE-C-RESULT] case=3 exit=0 stdout=17 stderr=0 clean=1 file_before=0 file_after=0 private_before=2677 private_after=2677 pt_before=34 pt_after=34 rows=0:0 refs=0:0 names=5:5
+[NATIVE-C-START] case=4 name=syncnat8 pid=23 bytes=99680 uid=1000
+[THREAD-LIFECYCLE] created=93 finished=93 reaped=93 borrower_reclaim_skipped=93 stale_wake_rejected=0 borrower_slots_reused=85 max_live=8
+[NATIVE-C-REAP-END] case=4 exit=0 user_frames=791 page_tables=10 owned_frames=0 fds=0 stack=0
+[NATIVE-C-STREAM] case=4 fd=1 hex=776f726b6572733d38206572726f723d30206372656174655f6e733d38373030303030303020776f726b5f6e733d32323830303030303030206a6f696e5f6e733d323339303030303030300a776f726b6572733d38206572726f723d30206372
+[NATIVE-C-STREAM] case=4 fd=1 hex=656174655f6e733d38373030303030303020776f726b5f6e733d3630303030303030206a6f696e5f6e733d3332303030303030300a776f726b6572733d38206572726f723d30206372656174655f6e733d39333030303030303020776f726b5f
+[NATIVE-C-STREAM] case=4 fd=1 hex=6e733d3830303030303030206a6f696e5f6e733d3138303030303030300a776f726b6572733d38206572726f723d30206372656174655f6e733d37333030303030303020776f726b5f6e733d333030303030303030206a6f696e5f6e733d3730
+[NATIVE-C-STREAM] case=4 fd=1 hex=303030303030300a776f726b6572733d38206572726f723d30206372656174655f6e733d3131323030303030303020776f726b5f6e733d363230303030303030206a6f696e5f6e733d323138303030303030300a776f726b6572733d38206572
+[NATIVE-C-STREAM] case=4 fd=1 hex=726f723d30206372656174655f6e733d3138363030303030303020776f726b5f6e733d313930303030303030206a6f696e5f6e733d313035303030303030300a776f726b6572733d38206572726f723d30206372656174655f6e733d37313030
+[NATIVE-C-STREAM] case=4 fd=1 hex=303030303020776f726b5f6e733d3930303030303030206a6f696e5f6e733d3639303030303030300a776f726b6572733d38206572726f723d30206372656174655f6e733d38353030303030303020776f726b5f6e733d393030303030303020
+[NATIVE-C-STREAM] case=4 fd=1 hex=6a6f696e5f6e733d3238303030303030300a776f726b6572733d38206572726f723d30206372656174655f6e733d3132343030303030303020776f726b5f6e733d373230303030303030206a6f696e5f6e733d313030303030303030300a776f
+[NATIVE-C-STREAM] case=4 fd=1 hex=726b6572733d38206572726f723d30206372656174655f6e733d3130393030303030303020776f726b5f6e733d313930303030303030206a6f696e5f6e733d3530303030303030300a6c6966656379636c65204f4b0a
+[NATIVE-C-RESULT] case=4 exit=0 stdout=758 stderr=0 clean=1 file_before=0 file_after=0 private_before=2677 private_after=2677 pt_before=34 pt_after=34 rows=0:0 refs=0:0 names=5:5
+[NATIVE-C-DONE] cases=5
+Registration fixed frame bytes before and after
+{'::vfs_registration::Runtime>::register': 27976, '::ipc::vfs_registration::register': 200, '::ipc::handle_resolved_ipc_call': 280, '::syscall::ipc_call': 5208, 'syscall_dispatch': 344} fixed bytes 34008
+{'::vfs_registration::Runtime>::register': 6888, 'reset_vacant_slot': 0, '::ipc::vfs_registration::register': 200, '::ipc::handle_resolved_ipc_call': 280, '::syscall::ipc_call': 5208, 'syscall_dispatch': 344} fixed bytes 12920
+spawn and publication alone 24864
+sunlight-sessiond
+    Finished `release` profile [optimized] target(s) in 1m 04s
+sunlight-timed
+    Finished `release` profile [optimized] target(s) in 27.31s
+pty_server
+    Finished `release` profile [optimized] target(s) in 11.53s
+fixlog
+    Finished `dev` profile [optimized + debuginfo] target(s) in 6m 30s
+rel1
+    Finished `release` profile [optimized] target(s) in 12m 53s
+Final debug kernel, fixed prologue regression PASS
+spawn and publication alone 12144
+{'::vfs_registration::Runtime>::register': 6888, 'reset_vacant_slot': 0, '::ipc::vfs_registration::register': 200, '::ipc::handle_resolved_ipc_call': 280, '::syscall::ipc_call': 5208, 'syscall_dispatch': 344} fixed bytes 12920
+3aa9b4d4794f7b1eb3791eb22185e32b3b27781f6a1fc011e5cec82d0486e3d0  target/supplement.VZbZ/kernel
+Final diagnostic debug guest after both VFS changes, QEMU rc=33
+6ea3bf2258d833bf05216cb37ab253b9b0c3a171343d3d52b269329765c1a7ac  target/uefi.O8Z7/serial.log
+[DEV-BROKER] ticks=102 endpoints=64 caps=128 shared=0 vfs=0 account=0 rows=0 requests=0 history=2048
+[DEV-BROKER] ticks=204 endpoints=64 caps=128 shared=512 vfs=0 account=0 rows=0 requests=0 history=2048
+[NATIVE-C-START] case=0 name=localL pid=6 bytes=33240 uid=1000
+[NATIVE-C-REAP-END] case=0 exit=0 user_frames=520 page_tables=10 owned_frames=0 fds=0 stack=0
+[NATIVE-C-STREAM] case=0 fd=1 hex=737461636b2031353336204b6942204f4b0a
+[NATIVE-C-RESULT] case=0 exit=0 stdout=18 stderr=0 clean=1 file_before=0 file_after=0 private_before=2677 private_after=2677 pt_before=34 pt_after=34 rows=0:0 refs=0:0 names=5:5
+[DEV-BROKER] ticks=309 endpoints=64 caps=128 shared=512 vfs=0 account=0 rows=0 requests=0 history=2048
+[NATIVE-C-START] case=1 name=native1 pid=7 bytes=42944 uid=1000
+[NATIVE-C-REAP-END] case=1 exit=0 user_frames=778 page_tables=10 owned_frames=0 fds=0 stack=0
+[NATIVE-C-STREAM] case=1 fd=1 hex=737461636b2074687265616473204f4b0a
+[NATIVE-C-RESULT] case=1 exit=0 stdout=17 stderr=0 clean=1 file_before=0 file_after=0 private_before=2677 private_after=2677 pt_before=34 pt_after=34 rows=0:0 refs=0:0 names=5:5
+[DEV-BROKER] ticks=409 endpoints=64 caps=128 shared=512 vfs=0 account=0 rows=0 requests=0 history=2048
+[NATIVE-C-START] case=2 name=native4 pid=9 bytes=42944 uid=1000
+[NATIVE-C-REAP-END] case=2 exit=0 user_frames=778 page_tables=10 owned_frames=0 fds=0 stack=0
+[NATIVE-C-STREAM] case=2 fd=1 hex=737461636b2074687265616473204f4b0a
+[NATIVE-C-RESULT] case=2 exit=0 stdout=17 stderr=0 clean=1 file_before=0 file_after=0 private_before=2677 private_after=2677 pt_before=34 pt_after=34 rows=0:0 refs=0:0 names=5:5
+[DEV-BROKER] ticks=509 endpoints=64 caps=128 shared=512 vfs=0 account=0 rows=0 requests=0 history=2048
+[NATIVE-C-START] case=3 name=native8 pid=14 bytes=42944 uid=1000
+[DEV-BROKER] ticks=609 endpoints=64 caps=128 shared=512 vfs=0 account=0 rows=0 requests=0 history=2048
+[NATIVE-C-REAP-END] case=3 exit=0 user_frames=778 page_tables=10 owned_frames=0 fds=0 stack=0
+[NATIVE-C-STREAM] case=3 fd=1 hex=737461636b2074687265616473204f4b0a
+[NATIVE-C-RESULT] case=3 exit=0 stdout=17 stderr=0 clean=1 file_before=0 file_after=0 private_before=2677 private_after=2677 pt_before=34 pt_after=34 rows=0:0 refs=0:0 names=5:5
+[NATIVE-C-START] case=4 name=syncnat8 pid=23 bytes=99680 uid=1000
+[DEV-BROKER] ticks=711 endpoints=64 caps=128 shared=512 vfs=0 account=0 rows=0 requests=0 history=2048
+[DEV-BROKER] ticks=813 endpoints=64 caps=128 shared=512 vfs=0 account=0 rows=0 requests=0 history=2048
+[DEV-BROKER] ticks=921 endpoints=64 caps=128 shared=512 vfs=0 account=0 rows=0 requests=0 history=2048
+[DEV-BROKER] ticks=951 endpoints=64 caps=128 shared=512 vfs=0 account=0 rows=0 requests=0 history=2048
+[DEV-BROKER] ticks=1061 endpoints=64 caps=128 shared=512 vfs=0 account=0 rows=0 requests=0 history=2048
+[DEV-BROKER] ticks=1161 endpoints=64 caps=128 shared=512 vfs=0 account=0 rows=0 requests=0 history=2048
+[DEV-BROKER] ticks=1264 endpoints=64 caps=128 shared=512 vfs=0 account=0 rows=0 requests=0 history=2048
+[DEV-BROKER] ticks=1364 endpoints=64 caps=128 shared=512 vfs=0 account=0 rows=0 requests=0 history=2048
+[DEV-BROKER] ticks=1464 endpoints=64 caps=128 shared=512 vfs=0 account=0 rows=0 requests=0 history=2048
+[DEV-BROKER] ticks=1567 endpoints=64 caps=128 shared=512 vfs=0 account=0 rows=0 requests=0 history=2048
+[DEV-BROKER] ticks=1667 endpoints=64 caps=128 shared=512 vfs=0 account=0 rows=0 requests=0 history=2048
+[DEV-BROKER] ticks=1774 endpoints=64 caps=128 shared=512 vfs=0 account=0 rows=0 requests=0 history=2048
+[THREAD-LIFECYCLE] created=93 finished=93 reaped=93 borrower_reclaim_skipped=93 stale_wake_rejected=0 borrower_slots_reused=85 max_live=8
+[NATIVE-C-REAP-END] case=4 exit=0 user_frames=791 page_tables=10 owned_frames=0 fds=0 stack=0
+[NATIVE-C-STREAM] case=4 fd=1 hex=776f726b6572733d38206572726f723d30206372656174655f6e733d35303030303030303020776f726b5f6e733d323930303030303030206a6f696e5f6e733d3630303030303030300a776f726b6572733d38206572726f723d302063726561
+[NATIVE-C-STREAM] case=4 fd=1 hex=74655f6e733d35353030303030303020776f726b5f6e733d313730303030303030206a6f696e5f6e733d3237303030303030300a776f726b6572733d38206572726f723d30206372656174655f6e733d3130333030303030303020776f726b5f
+[NATIVE-C-STREAM] case=4 fd=1 hex=6e733d3930303030303030206a6f696e5f6e733d3333303030303030300a776f726b6572733d38206572726f723d30206372656174655f6e733d37303030303030303020776f726b5f6e733d3230303030303030206a6f696e5f6e733d313230
+[NATIVE-C-STREAM] case=4 fd=1 hex=3030303030300a776f726b6572733d38206572726f723d30206372656174655f6e733d38303030303030303020776f726b5f6e733d3230303030303030206a6f696e5f6e733d3133303030303030300a776f726b6572733d38206572726f723d
+[NATIVE-C-STREAM] case=4 fd=1 hex=30206372656174655f6e733d38323030303030303020776f726b5f6e733d383830303030303030206a6f696e5f6e733d3937303030303030300a776f726b6572733d38206572726f723d30206372656174655f6e733d33313030303030303020
+[NATIVE-C-STREAM] case=4 fd=1 hex=776f726b5f6e733d323830303030303030206a6f696e5f6e733d3935303030303030300a776f726b6572733d38206572726f723d30206372656174655f6e733d35323030303030303020776f726b5f6e733d313630303030303030206a6f696e
+[NATIVE-C-STREAM] case=4 fd=1 hex=5f6e733d3233303030303030300a776f726b6572733d38206572726f723d30206372656174655f6e733d33313030303030303020776f726b5f6e733d3530303030303030206a6f696e5f6e733d3334303030303030300a776f726b6572733d38
+[NATIVE-C-STREAM] case=4 fd=1 hex=206572726f723d30206372656174655f6e733d34373030303030303020776f726b5f6e733d3530303030303030206a6f696e5f6e733d3734303030303030300a6c6966656379636c65204f4b0a
+[NATIVE-C-RESULT] case=4 exit=0 stdout=749 stderr=0 clean=1 file_before=0 file_after=0 private_before=2677 private_after=2677 pt_before=34 pt_after=34 rows=0:0 refs=0:0 names=5:5
+[NATIVE-C-DONE] cases=5
+Final diagnostic release guest after both VFS changes, QEMU rc=33
+e7c6eb6ded6f653b11b111208a8ccb936b7048e83ed4603d9b2827aad542cad4  target/rel.0Zlc/kernel
+1a25bb4fb1b205b843aff4a958099690442ea7c4c7b94f5ff47ff427b37dfed8  target/uefi.4leu/serial.log
+[DEV-BROKER] ticks=116 endpoints=64 caps=128 shared=512 vfs=0 account=0 rows=0 requests=0 history=2048
+[NATIVE-C-START] case=0 name=localL pid=6 bytes=33240 uid=1000
+[NATIVE-C-REAP-END] case=0 exit=0 user_frames=520 page_tables=10 owned_frames=0 fds=0 stack=0
+[NATIVE-C-STREAM] case=0 fd=1 hex=737461636b2031353336204b6942204f4b0a
+[NATIVE-C-RESULT] case=0 exit=0 stdout=18 stderr=0 clean=1 file_before=0 file_after=0 private_before=2677 private_after=2677 pt_before=34 pt_after=34 rows=0:0 refs=0:0 names=5:5
+[DEV-BROKER] ticks=224 endpoints=64 caps=128 shared=512 vfs=0 account=0 rows=0 requests=0 history=2048
+[NATIVE-C-START] case=1 name=native1 pid=7 bytes=42944 uid=1000
+[NATIVE-C-REAP-END] case=1 exit=0 user_frames=778 page_tables=10 owned_frames=0 fds=0 stack=0
+[NATIVE-C-STREAM] case=1 fd=1 hex=737461636b2074687265616473204f4b0a
+[NATIVE-C-RESULT] case=1 exit=0 stdout=17 stderr=0 clean=1 file_before=0 file_after=0 private_before=2677 private_after=2677 pt_before=34 pt_after=34 rows=0:0 refs=0:0 names=5:5
+[NATIVE-C-START] case=2 name=native4 pid=9 bytes=42944 uid=1000
+[DEV-BROKER] ticks=324 endpoints=64 caps=128 shared=512 vfs=0 account=0 rows=0 requests=0 history=2048
+[NATIVE-C-REAP-END] case=2 exit=0 user_frames=778 page_tables=10 owned_frames=0 fds=0 stack=0
+[NATIVE-C-STREAM] case=2 fd=1 hex=737461636b2074687265616473204f4b0a
+[NATIVE-C-RESULT] case=2 exit=0 stdout=17 stderr=0 clean=1 file_before=0 file_after=0 private_before=2677 private_after=2677 pt_before=34 pt_after=34 rows=0:0 refs=0:0 names=5:5
+[NATIVE-C-START] case=3 name=native8 pid=14 bytes=42944 uid=1000
+[NATIVE-C-REAP-END] case=3 exit=0 user_frames=778 page_tables=10 owned_frames=0 fds=0 stack=0
+[DEV-BROKER] ticks=427 endpoints=64 caps=128 shared=512 vfs=0 account=0 rows=0 requests=0 history=2048
+[NATIVE-C-STREAM] case=3 fd=1 hex=737461636b2074687265616473204f4b0a
+[NATIVE-C-RESULT] case=3 exit=0 stdout=17 stderr=0 clean=1 file_before=0 file_after=0 private_before=2677 private_after=2677 pt_before=34 pt_after=34 rows=0:0 refs=0:0 names=5:5
+[NATIVE-C-START] case=4 name=syncnat8 pid=23 bytes=99680 uid=1000
+[DEV-BROKER] ticks=532 endpoints=64 caps=128 shared=512 vfs=0 account=0 rows=0 requests=0 history=2048
+[DEV-BROKER] ticks=634 endpoints=64 caps=128 shared=512 vfs=0 account=0 rows=0 requests=0 history=2048
+[DEV-BROKER] ticks=734 endpoints=64 caps=128 shared=512 vfs=0 account=0 rows=0 requests=0 history=2048
+[DEV-BROKER] ticks=835 endpoints=64 caps=128 shared=512 vfs=0 account=0 rows=0 requests=0 history=2048
+[DEV-BROKER] ticks=935 endpoints=64 caps=128 shared=512 vfs=0 account=0 rows=0 requests=0 history=2048
+[DEV-BROKER] ticks=1035 endpoints=64 caps=128 shared=512 vfs=0 account=0 rows=0 requests=0 history=2048
+[DEV-BROKER] ticks=1135 endpoints=64 caps=128 shared=512 vfs=0 account=0 rows=0 requests=0 history=2048
+[DEV-BROKER] ticks=1236 endpoints=64 caps=128 shared=512 vfs=0 account=0 rows=0 requests=0 history=2048
+[DEV-BROKER] ticks=1262 endpoints=64 caps=128 shared=512 vfs=0 account=0 rows=0 requests=0 history=2048
+[THREAD-LIFECYCLE] created=93 finished=93 reaped=93 borrower_reclaim_skipped=93 stale_wake_rejected=0 borrower_slots_reused=85 max_live=8
+[NATIVE-C-REAP-END] case=4 exit=0 user_frames=791 page_tables=10 owned_frames=0 fds=0 stack=0
+[NATIVE-C-STREAM] case=4 fd=1 hex=776f726b6572733d38206572726f723d30206372656174655f6e733d34373030303030303020776f726b5f6e733d343630303030303030206a6f696e5f6e733d313238303030303030300a776f726b6572733d38206572726f723d3020637265
+[NATIVE-C-STREAM] case=4 fd=1 hex=6174655f6e733d38313030303030303020776f726b5f6e733d3430303030303030206a6f696e5f6e733d3130303030303030300a776f726b6572733d38206572726f723d30206372656174655f6e733d32373030303030303020776f726b5f6e
+[NATIVE-C-STREAM] case=4 fd=1 hex=733d333130303030303030206a6f696e5f6e733d3332303030303030300a776f726b6572733d38206572726f723d30206372656174655f6e733d32363030303030303020776f726b5f6e733d3730303030303030206a6f696e5f6e733d313230
+[NATIVE-C-STREAM] case=4 fd=1 hex=3030303030300a776f726b6572733d38206572726f723d30206372656174655f6e733d32383030303030303020776f726b5f6e733d3630303030303030206a6f696e5f6e733d3137303030303030300a776f726b6572733d38206572726f723d
+[NATIVE-C-STREAM] case=4 fd=1 hex=30206372656174655f6e733d33323030303030303020776f726b5f6e733d313930303030303030206a6f696e5f6e733d3532303030303030300a776f726b6572733d38206572726f723d30206372656174655f6e733d33373030303030303020
+[NATIVE-C-STREAM] case=4 fd=1 hex=776f726b5f6e733d393230303030303030206a6f696e5f6e733d3935303030303030300a776f726b6572733d38206572726f723d30206372656174655f6e733d33303030303030303020776f726b5f6e733d3430303030303030206a6f696e5f
+[NATIVE-C-STREAM] case=4 fd=1 hex=6e733d3138303030303030300a776f726b6572733d38206572726f723d30206372656174655f6e733d32323030303030303020776f726b5f6e733d3730303030303030206a6f696e5f6e733d3131303030303030300a776f726b6572733d3820
+[NATIVE-C-STREAM] case=4 fd=1 hex=6572726f723d30206372656174655f6e733d33333030303030303020776f726b5f6e733d3430303030303030206a6f696e5f6e733d3337303030303030300a6c6966656379636c65204f4b0a
+[NATIVE-C-RESULT] case=4 exit=0 stdout=748 stderr=0 clean=1 file_before=0 file_after=0 private_before=2677 private_after=2677 pt_before=34 pt_after=34 rows=0:0 refs=0:0 names=5:5
+[NATIVE-C-DONE] cases=5

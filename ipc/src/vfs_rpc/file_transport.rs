@@ -362,6 +362,12 @@ pub struct Request<'a> {
 }
 
 impl<'a> Request<'a> {
+    /// Check a request before reserving channel storage. Encoding still
+    /// validates independently, including when a caller skips preflight.
+    pub fn validate(&self) -> Result<(), ProtocolError> {
+        validate(self)
+    }
+
     pub fn encode(&self) -> Result<[u8; FRAME_BYTES], ProtocolError> {
         let mut bytes = [0; FRAME_BYTES];
         self.encode_into(&mut bytes)?;

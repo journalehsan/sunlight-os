@@ -20,9 +20,20 @@ fn main() {
         println!("cargo:rustc-cfg=vfs_teardown_denial");
     }
     println!("cargo:rerun-if-env-changed=SUNLIGHT_DEV_INPUTS");
+    println!("cargo:rustc-check-cfg=cfg(heap_attribution)");
+    println!("cargo:rerun-if-env-changed=SUNLIGHT_HEAP_ATTRIBUTION");
     println!("cargo:rustc-check-cfg=cfg(devvm_apps)");
     if cfg!(feature = "ssh_dev") && env::var_os("SUNLIGHT_DEV_INPUTS").is_some() {
         println!("cargo:rustc-cfg=devvm_apps");
+    }
+    if env::var("SUNLIGHT_HEAP_ATTRIBUTION").as_deref() == Ok("1")
+        && (cfg!(feature = "native_c_guest")
+            || (cfg!(feature = "ssh_dev") && env::var_os("SUNLIGHT_DEV_INPUTS").is_some()))
+        && env::var("TARGET").as_deref() == Ok("x86_64-unknown-none")
+    {
+        assert!(!cfg!(feature = "kernel_heap_profile")
+            && env::var("SUNLIGHT_VFS_LIFECYCLE_TEST").as_deref() != Ok("1"));
+        println!("cargo:rustc-cfg=heap_attribution");
     }
     if env::var("TARGET").as_deref() == Ok("x86_64-unknown-none") {
         println!("cargo:rustc-link-arg-bin=sunlight-kernel=--build-id=sha1");
@@ -80,7 +91,7 @@ fn main() {
     if let Some(path) = env::var_os("SUNLIGHT_COMPATBENCH_ELF") {
         println!("cargo:rerun-if-changed={}", Path::new(&path).display());
     }
-    // The hosted MM2A library has no embedded userspace payloads.
+    // The hosted mm2a library has no embedded userspace payloads.
     if env::var("TARGET").as_deref() == Ok("x86_64-unknown-linux-gnu") {
         return;
     }

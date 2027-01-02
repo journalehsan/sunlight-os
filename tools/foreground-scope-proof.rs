@@ -3,6 +3,17 @@
 #![allow(dead_code)]
 #[path = "../kernel/src/process/foreground.rs"]
 mod foreground;
+use sched::Process;
+#[derive(PartialEq)]
+enum ProcessState {
+    Running,
+    BlockedOnIo,
+}
+#[derive(PartialEq)]
+enum ChildWait {
+    Pending,
+    Reaped,
+}
 
 mod capability {
     pub struct Broker;
@@ -38,6 +49,9 @@ mod sched {
     pub struct Process {
         pub pid: usize,
         pub ppid: usize,
+        pub state: crate::ProcessState,
+        pub tty_tab: Option<u8>,
+        pub child_wait: crate::ChildWait,
         pub foreground: crate::foreground::Foreground,
         pub pending_call: Option<Call>,
         pub finished: bool,
@@ -71,6 +85,9 @@ mod sched {
             self.terminations.push(pid);
             true
         }
+        pub fn wake_io_pid(&mut self, pid: usize) {
+            self.wakes.push(pid);
+        }
         pub fn wake_for_signal(&mut self, pid: usize) {
             self.wakes.push(pid);
         }
@@ -85,6 +102,9 @@ fn process(pid: usize, member: u64) -> sched::Process {
     sched::Process {
         pid,
         ppid: 0,
+        state: ProcessState::Running,
+        tty_tab: None,
+        child_wait: ChildWait::Pending,
         foreground: foreground::Foreground {
             member,
             ..Default::default()
@@ -148,7 +168,8 @@ fn members_cannot_detach_and_scope_storage_is_bounded() {
     assert!(root.begin().is_none());
     root.owned = 0;
     assert_ne!(root.begin().unwrap(), first);
-    assert!(std::mem::size_of::<foreground::Foreground>() <= 80);
+    // Ten u64 fields including relay and master readiness, optional status and flags.
+    assert_eq!(std::mem::size_of::<foreground::Foreground>(), 96);
 }
 
 #[test]
@@ -268,4 +289,32 @@ fn retained_owner_session_termination_uses_exact_session_generation() {
     assert!(!s.processes[0].retained_group);
     assert_eq!(s.processes[1].foreground.forced_exit, Some(137));
     assert!(s.processes[2].foreground.forced_exit.is_none());
+}
+
+#[test]
+fn relay_requires_current_child_and_wakes_once_on_matching_output() {
+    let mut owner = process(10, 0);
+    owner.foreground.incarnation = 100;
+    let mut child = process(11, owner.foreground.begin().unwrap());
+    child.ppid = owner.pid;
+    child.foreground.parent_generation = 100;
+    assert!(sched::Scheduler::pty_relay_child(&owner, &child));
+    child.child_wait = ChildWait::Reaped;
+    assert!(!sched::Scheduler::pty_relay_child(&owner, &child));
+    child.child_wait = ChildWait::Pending;
+    child.foreground.parent_generation -= 1;
+    assert!(!sched::Scheduler::pty_relay_child(&owner, &child));
+    owner.tty_tab = Some(3);
+    owner.state = ProcessState::BlockedOnIo;
+    owner.foreground.relay_wait = 2;
+    let mut s = sched::Scheduler {
+        processes: vec![owner, child],
+        ..Default::default()
+    };
+    s.wake_pty_relay_tab(2, 2);
+    s.wake_pty_relay_tab(3, 1);
+    assert!(s.wakes.is_empty());
+    s.wake_pty_relay_tab(3, 2);
+    s.wake_pty_relay_tab(3, 2);
+    assert_eq!(s.wakes, [10]);
 }

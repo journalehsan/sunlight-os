@@ -172,14 +172,3 @@ pub extern "C" fn _start() -> ! {
         msg = ipc_reply_and_wait(ep, reply);
     }
 }
-
-// IPC links alloc for application file scopes. This service stays heap-free.
-struct NoAlloc;
-unsafe impl core::alloc::GlobalAlloc for NoAlloc {
-    unsafe fn alloc(&self, _layout: core::alloc::Layout) -> *mut u8 {
-        core::ptr::null_mut()
-    }
-    unsafe fn dealloc(&self, _ptr: *mut u8, _layout: core::alloc::Layout) {}
-}
-#[global_allocator]
-static A: NoAlloc = NoAlloc;

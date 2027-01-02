@@ -4,6 +4,8 @@
 extern crate std;
 
 pub mod profile;
+#[cfg(test)]
+mod shell_lease;
 #[cfg(feature = "remote-fixture")]
 pub mod remote;
 

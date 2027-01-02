@@ -2,6 +2,10 @@
 
 **Partial engineering admission.** Four primary Cloud boots passed the restricted static Linux profile. The exact HELIOS-STACK-01B source, general glibc process creation, full failure injection and installed acceptance remain open. No installer, historical media, MINIX-04 disposition or protected application was involved.
 
+## Pull request integration update
+
+After the original qualification, upstream merged HELIOS-STACK-01B in PR #1. The review branch now incorporates main at `ee40b4931`, including `e8aeb0317`. It keeps the upstream in-place VFS registration implementation and allocator-free scope validation. Both runner commands are available. The provenance gap below describes the original runs and transfer artifacts. The recorded kernel hashes, stack measurements and gate decisions apply to the pre-integration build. Do not extrapolate them to the merged tree.
+
 ## Provenance and environment
 
 The workspace had no repository, previous bundle, target cache, Rust or QEMU at discovery. The public journalehsan/sunlight-os repository provided a full history with main at d44a697219166160f7b697d663bc2a320038e68c. fca0226c1270f7c6a9f70911f0574305279dba20 is an ancestor. No branch helios-stack-01b, object e8aeb0317 or equivalent complete diagnostic series was found locally or through the remote checks. The tree contained STACK-01 and 01A. The linux-process-01 branch is independent work from d44a69721. The reported 93 workers, stack reductions and 512-byte discrepancy belong to the previous execution. Never use this branch to overwrite a local 01B branch. Reconcile both histories and rerun before integration.

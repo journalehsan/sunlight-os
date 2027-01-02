@@ -463,3 +463,21 @@ fn exited_linux_leader_retains_admission_only_for_its_live_group() {
         Err(process::thread_admission::Error::Cancelled)
     ));
 }
+
+#[test]
+fn repeated_eight_worker_batches_reuse_retired_slots() {
+    let mut s = Scheduler::new(0, 0);
+    for batch in 0..1250 {
+        for slot in 1..=8 {
+            assert_eq!(s.create().unwrap(), slot);
+            assert_eq!(s.processes[slot].queued_on_core, 0);
+        }
+        // Model the off-core join boundary in rotating completion order.
+        for i in 0..8 {
+            let p = &mut s.processes[1 + (batch + i) % 8];
+            p.queued_on_core = u8::MAX;
+            p.state = ProcessState::Reaped;
+        }
+        assert_eq!(s.processes.len(), 9);
+    }
+}

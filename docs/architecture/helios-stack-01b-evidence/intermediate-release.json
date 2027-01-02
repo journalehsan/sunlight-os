@@ -1,0 +1,167 @@
+{
+  "cases": 5,
+  "workers": 93,
+  "samples": 34,
+  "first": {
+    "BROKER": {
+      "endpoints": 64,
+      "caps": 128,
+      "shared": 0,
+      "vfs": 0,
+      "account": 0,
+      "rows": 0,
+      "requests": 0,
+      "history": 2048
+    },
+    "RESOURCES": {
+      "fds": 12,
+      "pending": 0,
+      "replies": 0,
+      "deferred": 0,
+      "sessions": 0,
+      "receipts": 0,
+      "grants": 0
+    },
+    "STAGING": {
+      "buffer": 0,
+      "window": 0
+    },
+    "REGIONS": {
+      "mappings": 18,
+      "bytes": 1024
+    },
+    "POOL": {
+      "ordinary": 2432,
+      "service": 0
+    },
+    "CAPACITY": {
+      "tasks": 18368,
+      "call": 0,
+      "recv": 32,
+      "ipc": 0,
+      "deferred": 0,
+      "owned": 0,
+      "mapped": 0,
+      "caps": 0,
+      "args": 34
+    },
+    "BALANCE": {
+      "seq": 1565,
+      "alloc": 800,
+      "free": 765,
+      "fail": 0,
+      "blocks": 35,
+      "requested": 219070,
+      "occupied": 219144
+    },
+    "SIZES": {
+      "b16": 1,
+      "b32": 1,
+      "b64": 2,
+      "b128": 1,
+      "b256": 4,
+      "b512": 0,
+      "larger": 19
+    },
+    "MEM": {
+      "used": 147615744,
+      "private": 10964992,
+      "shared": 0,
+      "pt": 139264,
+      "fs": 0,
+      "graphics": 0,
+      "tasks": 4,
+      "users": 4,
+      "heap": 219144,
+      "reusable": 16558072,
+      "ramfs": 86945792,
+      "unknown": 0
+    },
+    "READY": {
+      "bytes": 8192
+    }
+  },
+  "last": {
+    "BROKER": {
+      "endpoints": 64,
+      "caps": 128,
+      "shared": 512,
+      "vfs": 0,
+      "account": 0,
+      "rows": 0,
+      "requests": 0,
+      "history": 2048
+    },
+    "RESOURCES": {
+      "fds": 14,
+      "pending": 0,
+      "replies": 0,
+      "deferred": 0,
+      "sessions": 0,
+      "receipts": 0,
+      "grants": 0
+    },
+    "STAGING": {
+      "buffer": 0,
+      "window": 0
+    },
+    "REGIONS": {
+      "mappings": 18,
+      "bytes": 1024
+    },
+    "POOL": {
+      "ordinary": 4864,
+      "service": 256
+    },
+    "CAPACITY": {
+      "tasks": 2351104,
+      "call": 0,
+      "recv": 32,
+      "ipc": 0,
+      "deferred": 0,
+      "owned": 96,
+      "mapped": 96,
+      "caps": 0,
+      "args": 34
+    },
+    "BALANCE": {
+      "seq": 62898,
+      "alloc": 31519,
+      "free": 31379,
+      "fail": 0,
+      "blocks": 140,
+      "requested": 3008550,
+      "occupied": 3008624
+    },
+    "SIZES": {
+      "b16": 1,
+      "b32": 1,
+      "b64": 2,
+      "b128": 1,
+      "b256": 5,
+      "b512": 2,
+      "larger": 116
+    },
+    "MEM": {
+      "used": 147615744,
+      "private": 10964992,
+      "shared": 0,
+      "pt": 139264,
+      "fs": 0,
+      "graphics": 0,
+      "tasks": 4,
+      "users": 4,
+      "heap": 3008624,
+      "reusable": 13768592,
+      "ramfs": 86945792,
+      "unknown": 0
+    },
+    "READY": {
+      "bytes": 8192
+    }
+  },
+  "broker_shared_bytes": [
+    0,
+    512
+  ]
+}

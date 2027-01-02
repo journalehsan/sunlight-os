@@ -144,17 +144,19 @@ fn main(){
  WORD.store(1,Ordering::Release);assert_eq!(sys_native_futex(&mut frame),0);assert_eq!(sched::SCHEDULER.lock().processes[0].futex_return_pending,None);
  frame.rsi=2;frame.rdi=8192;assert_eq!(sys_native_futex(&mut frame),ERR_EINVAL);frame.rdi=4096;assert_eq!(sys_native_futex(&mut frame),0);assert_eq!(sys_native_futex(&mut frame),ERR_EINVAL);
  // Deterministic delayed-IPI control: expiry can win while WAIT is replaying.
+ for _ in 0..1000 {
  {let mut s=sched::SCHEDULER.lock();*s=fixture(1);s.processes[0].clear_futex_wait();s.processes[0].state=ProcessState::Running;}
  frame.rsi=0;frame.r10=20;timekeeping::NOW.store(0,Ordering::SeqCst);WORD.store(0,Ordering::Release);assert_eq!(sys_native_futex(&mut frame),155);
  {let mut s=sched::SCHEDULER.lock();timekeeping::NOW.store(20,Ordering::SeqCst);s.expire_native_futex_timeouts();assert_eq!(wake(&mut s,1),0);verify(&s,0,2);}
  WORD.store(1,Ordering::Release);assert_eq!(sys_native_futex(&mut frame),0);frame.rsi=2;assert_eq!(sys_native_futex(&mut frame),2);
+ }
  {let mut s=sched::SCHEDULER.lock();*s=fixture(1);let p=&mut s.processes[0];p.clear_futex_wait();p.state=ProcessState::Running;p.linux=Some(Linux::default());}
  WORD.store(0,Ordering::Release);frame.rsi=0;frame.r10=0;frame.rcx=100;assert_eq!(sys_linux_futex(&mut frame),202);assert_eq!(frame.rcx,98);
  for _ in 0..8{frame.rcx=100;assert_eq!(sys_linux_futex(&mut frame),202);assert_eq!(frame.rcx,98);let s=sched::SCHEDULER.lock();assert_eq!(s.processes[0].linux_state().unwrap().futex_wait,Some(4096));}
  {let mut s=sched::SCHEDULER.lock();assert_eq!(s.wake_linux_futex(AddressSpaceIdentity(7),4096,1),1);assert_eq!(s.wake_linux_futex(AddressSpaceIdentity(7),4096,1),0);}
  WORD.store(1,Ordering::Release);assert_eq!(sys_linux_futex(&mut frame),0);assert_eq!(sched::SCHEDULER.lock().processes[0].futex_return_pending,None);
  // The NPTL clear-child-TID wait is untimed, same address and VM.
- for flags in [0, 128] {
+ for flags in [0, 128].into_iter().cycle().take(10000) {
   {let mut s=sched::SCHEDULER.lock();*s=fixture(1);let p=&mut s.processes[0];p.clear_futex_wait();p.state=ProcessState::Running;p.linux=Some(Linux::default());}
   frame.rsi=9|256|flags;frame.r9=u32::MAX as u64;frame.r10=1;
   assert_eq!(sys_linux_futex(&mut frame),linux_errno(38));

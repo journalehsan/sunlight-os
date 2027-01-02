@@ -1,0 +1,141 @@
+rustc 1.98.0-nightly (8954863c8 2026-06-05)
+binary: rustc
+commit-hash: 8954863c81df429ebf96ea38a16c76f209995833
+commit-date: 2026-06-05
+host: x86_64-unknown-linux-gnu
+release: 1.98.0-nightly
+LLVM version: 22.1.6
+01A archive checksums OK: 108
+=== libs
+     Running unittests src/lib.rs
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running unittests src/mm2a_host.rs
+test result: ok. 261 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+     Running unittests src/lib.rs
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== pe
+     Running unittests src/lib.rs
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+     Running unittests src/lib.rs
+test result: ok. 211 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+=== ipc4
+     Running unittests src/lib.rs
+test result: ok. 211 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+=== thread
+     Running unittests src/lib.rs
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 0.01s
+=== sess2
+     Running unittests src/lib.rs
+test shell_lease::tests::normal_disconnect_owner_loss_and_expiry ... ok
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+=== pty
+     Running unittests src/main.rs
+test tests::bulk_pages_preserve_order_across_backpressure_and_wraparound ... ok
+test tests::repeated_disconnect_reclaims_backpressure_and_invalidates_the_old_master ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+=== admission
+test repeated_eight_worker_batches_reuse_retired_slots ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+=== fault
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+=== ledger.log
+test shared_mapping_peak_can_retain_exactly_512_bytes_until_vm_teardown ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+=== b.log
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+=== vfs4
+     Running unittests src/lib.rs
+test ipc::vfs_registration::transport::tests::spawn_tests::delivered_worker_survives_sibling_retirement_without_consuming_its_barrier ... ok
+test result: ok. 170 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 55.07s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== focused-host.log
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.23s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 47 filtered out; finished in 0.02s
+=== GNU grouped
+cargo test --offline --target x86_64-unknown-linux-gnu --lib -p sunlight-elf -p sunlight-compat-linux -p sunlight-mm
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo test --offline --target x86_64-unknown-linux-gnu --lib -p sunlight-libc sun_exec
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 146 filtered out; finished in 0.00s
+cargo test --offline --target x86_64-unknown-linux-gnu --lib -p sunlight-utils sunpkg
+test result: ok. 17 passed; 0 failed; 1 ignored; 0 measured; 220 filtered out; finished in 0.07s
+cargo test --offline --target x86_64-unknown-linux-gnu --lib -p sunlight-vfs-server --features vfs-c2e-candidate
+test result: ok. 123 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.46s
+cargo test --offline --target x86_64-unknown-linux-gnu --lib --manifest-path tools/tests/fd-description/Cargo.toml
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.30s
+python3 tools/test_vfs_registration_host.py
+test result: ok. 170 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 60.98s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 8 tests in 13.386s
+OK
+=== resolver standalone
+Ran 8 tests in 23.984s
+
+OK
+=== futex
+{"control":"C1","status":"PASS","scope":"production helpers; placement stub"}
+{"control":"C2","status":"PASS","scope":"production helpers; placement stub"}
+{"control":"C3","status":"PASS","scope":"production helpers; placement stub"}
+{"control":"C6","status":"PASS","scope":"production helpers; placement stub"}
+{"control":"C4","status":"PASS","scope":"production helpers; placement stub"}
+{"control":"C5","status":"PASS","scope":"production helpers; placement stub"}
+{"control":"C7","status":"PASS","scope":"production helpers; placement stub"}
+{"control":"C8","status":"PASS","scope":"production helpers; placement stub"}
+{"control":"C9/D","status":"PASS","scope":"production helpers; placement stub"}
+{"control":"C10","status":"PASS","scope":"production helpers; placement stub"}
+{"control":"C12","status":"PASS","scope":"production helpers; placement stub"}
+{"control":"EINTR/pthread_cancel","status":"UNSUPPORTED"}
+NPTL: timed refusal, mismatch, VM isolation and one-shot wake PASS
+C11: production syscall mismatch/register/one-shot receipt PASS; VM/trap adapters
+DELAYED_IPI: native wake and expiry + Linux wake; eight retries each; one registration; no early return PASS
+=== Linux reference fixtures
+lifecycle 1
+lifecycle OK
+status=0
+overlap 1
+overlap OK
+status=0
+stack 1
+stack threads OK
+status=0
+lifecycle 4
+lifecycle OK
+status=0
+overlap 4
+overlap OK
+status=0
+stack 4
+stack threads OK
+status=0
+lifecycle 8
+lifecycle OK
+status=0
+overlap 8
+overlap OK
+status=0
+stack 8
+stack threads OK
+status=0
+=== installed runner offline tests
+test_accounting (test_runner.Qualification.test_accounting) ... ok
+test_complete_boot_replay (test_runner.Qualification.test_complete_boot_replay) ... ok
+test_dry (test_runner.Qualification.test_dry) ... ok
+test_failed_attempt_persists (test_runner.Qualification.test_failed_attempt_persists) ... synthetic
+ok
+test_isolation (test_runner.Qualification.test_isolation) ... ok
+test_original_pid_observations (test_runner.Qualification.test_original_pid_observations) ... ok
+test_payload (test_runner.Qualification.test_payload) ... ok
+test_receipt (test_runner.Qualification.test_receipt) ... ok
+test_storage (test_runner.Qualification.test_storage) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.092s
+
+OK

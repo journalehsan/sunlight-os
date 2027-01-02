@@ -124,13 +124,8 @@ impl Publication {
         if let Some(frames) = self.frames.take() {
             frames.release(self.id);
         }
-        let bytes = self.backing_release_frame();
-        self.buffer.copy_from_slice(&bytes);
-        self.cleanup = Some(Cleanup::ReleasePending);
-        self.dispatched = false;
-    }
-
-    fn backing_release_frame(&self) -> [u8; api::FRAME_BYTES] {
+        // Reuse the acquisition frame. A second page-sized temporary here
+        // would also be charged to every retirement and reaper call chain.
         api::Request {
             registration: self.identity.registration,
             caller: self.identity.caller,
@@ -149,8 +144,10 @@ impl Publication {
             gid: 0,
             payload: &[],
         }
-        .encode()
-        .expect("reserved backing identity encodes its release")
+        .encode_into(self.buffer.as_mut_slice().try_into().expect("backing frame"))
+        .expect("reserved backing identity encodes its release");
+        self.cleanup = Some(Cleanup::ReleasePending);
+        self.dispatched = false;
     }
 }
 
@@ -866,7 +863,9 @@ impl Runtime {
             gid,
             payload,
         };
-        let bytes = request.encode().map_err(|_| Error::Protocol)?;
+        // Keep protocol rejection ahead of capacity failures. A by-value
+        // frame plus Result copies can exhaust the caller's kernel stack.
+        request.validate().map_err(|_| Error::Protocol)?;
         if option_env!("SUNLIGHT_VFS_LIFECYCLE_TEST") == Some("1") && op == api::OPEN
             && identity.uid == 0 && payload == b"/mnt/minix-test/lcreq"
         {
@@ -877,7 +876,10 @@ impl Runtime {
         buffer
             .try_reserve_exact(api::FRAME_BYTES)
             .map_err(|_| Error::Capacity)?;
-        buffer.extend_from_slice(&bytes);
+        buffer.resize(api::FRAME_BYTES, 0);
+        request
+            .encode_into(buffer.as_mut_slice().try_into().expect("reserved request frame"))
+            .map_err(|_| Error::Protocol)?;
         let observation = if api::retained_path(op) {
             let mut path = alloc::vec::Vec::new();
             path.try_reserve_exact(payload.len()).map_err(|_| Error::Capacity)?;
@@ -1700,10 +1702,15 @@ impl Runtime {
             gid: 0,
             payload: &payload,
         };
-        let bytes = request.encode().map_err(|_| Error::Protocol)?;
+        // Keep protocol rejection ahead of capacity failures. A by-value
+        // frame plus Result copies can exhaust the caller's kernel stack.
+        request.validate().map_err(|_| Error::Protocol)?;
         let mut buffer = alloc::vec::Vec::new();
         reserve(&mut buffer)?;
-        buffer.extend_from_slice(&bytes);
+        buffer.resize(api::FRAME_BYTES, 0);
+        request
+            .encode_into(buffer.as_mut_slice().try_into().expect("reserved request frame"))
+            .map_err(|_| Error::Protocol)?;
         self.file_publications[slot] = Some(Publication {
             id: request_id,
             identity: AdmissionIdentity {
