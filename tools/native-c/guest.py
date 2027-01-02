@@ -73,7 +73,10 @@ def main():
     parser.add_argument('--out', type=Path, help='new evidence directory; default: unique path under target/native-c-guest-runs')
     parser.add_argument('--mixed-abi', action='store_true',
                         help='allow explicitly labeled Linux and native ELFs in --cases')
-    parser.add_argument('--memory-mb', type=int, default=2048, choices=(2048, 4096))
+    parser.add_argument('--strip-debug', action='store_true', help='omit debug sections on disposable media')
+    parser.add_argument('--kernel-cap-warnings', action='store_true',
+                        help='diagnostic kernel only, report newer nightly deprecations as warnings')
+    parser.add_argument('--memory-mb', type=int, default=2048, choices=(1024, 2048, 4096))
     parser.add_argument('--cpus', type=int, default=2, choices=(1, 2, 4))
     parser.add_argument('--timeout', type=int, default=90, help='guest wall-clock seconds')
     parser.add_argument('--expect-exit', type=int)
@@ -321,6 +324,8 @@ def main():
             expected = {key: case[key].encode() for key in ('stdout', 'stderr') if key in case}
             add(case['name'], Path(case['elf']), case['expected_exit'], case.get('args', ()),
                 abi=abi, **expected)
+            if 'worker' in case:
+                cases[-1]['worker'] = Path(case['worker']).resolve(strict=True)
     elif not opts.protected_staging:
         add('elf', opts.elf, opts.expect_exit, opts.arg,
             opts.stdin_file.read_bytes() if opts.stdin_file else b'',
@@ -445,7 +450,8 @@ def main():
         f'const PROTECTED_STAGING: bool = {str(opts.protected_staging).lower()};\n'
         'static CASES: &[Case] = &[\n' + ''.join(
             'Case { name: ' + json.dumps(c['name']) + ', elf: include_bytes!(' + json.dumps(str(c['elf'])) +
-            '), args: &[' + ','.join(rust_bytes(a.encode()) for a in c['args']) + '], input: ' +
+            '), worker: ' + ('include_bytes!(' + json.dumps(str(c['worker'])) + ')' if 'worker' in c else '&[]') +
+            ', args: &[' + ','.join(rust_bytes(a.encode()) for a in c['args']) + '], input: ' +
             rust_bytes(c['input']) + ', environment: ' +
             rust_bytes(b''.join(e + b'\0' for e in c['environment'])) + ' },\n' for c in cases
         ) + '];\n'
@@ -486,12 +492,18 @@ def main():
             else ROOT / 'target/native-c-guest-build.lock')
     with lock.open('a') as build_lock:
         fcntl.flock(build_lock, fcntl.LOCK_EX)
-        if command('kernel-build', ['cargo', 'build', '-p', 'sunlight-kernel', '--bin', 'sunlight-kernel',
+        kernel_command = 'build'
+        if opts.kernel_cap_warnings:
+            kernel_command = 'rustc'
+            kernel_profile_args += ['--', '--cap-lints', 'warn']
+        if command('kernel-build', ['cargo', kernel_command, '-p', 'sunlight-kernel', '--bin', 'sunlight-kernel',
                                    '--target', 'x86_64-unknown-none', '--target-dir', kernel_target,
                                    '--no-default-features', '--features', kernel_features,
                                    *kernel_profile_args], env=env):
             return 1
         shutil.copy2(kernel_target / f'x86_64-unknown-none/{kernel_profile}/sunlight-kernel', kernel)
+    if opts.strip_debug and command('strip-debug', ['objcopy', '--strip-debug', kernel]):
+        return 1
     (out / 'kernel-sha256.log').write_text(hashlib.sha256(kernel.read_bytes()).hexdigest() + '\n')
     # make_hybrid_iso.sh accepts a separate staging root. Never use its ordinary
     # target/iso_root or attach the developer's sunlightos_disk.img.
@@ -511,6 +523,7 @@ def main():
         'runner': Path(env['SUNLIGHT_NATIVE_C_RUNNER']),
         **({'net_server': release / 'net_server'} if opts.net else {}),
         **({'support_service': support_service.resolve()} if support_service else {}),
+        **{f"worker:{case['name']}": case['worker'] for case in cases if 'worker' in case},
         **{f"case:{case['name']}": case['elf'] for case in cases},
     }
     identities = {}

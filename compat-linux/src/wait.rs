@@ -50,4 +50,40 @@ mod tests {
             assert_eq!(select(core::iter::empty(), false), Decision::NoChild);
         }
     }
+
+    #[test]
+    fn concurrent_child_completions_are_consumed_once() {
+        extern crate std;
+        use std::sync::{Barrier, Mutex};
+        use std::thread;
+        // The mutex models scheduler serialization. The workers race to
+        // complete each round. Neither completion can erase its sibling.
+        let barrier = Barrier::new(3);
+        let rows = Mutex::new([None, None]);
+        thread::scope(|scope| {
+            for slot in 0..2 {
+                let barrier = &barrier;
+                let rows = &rows;
+                scope.spawn(move || {
+                    for _ in 0..1000 {
+                        barrier.wait();
+                        rows.lock().unwrap()[slot] = Some(41 + slot as i32);
+                        barrier.wait();
+                    }
+                });
+            }
+            for _ in 0..1000 {
+                barrier.wait();
+                barrier.wait();
+                let mut ready = rows.lock().unwrap();
+                for slot in 0..2 {
+                    assert_eq!(
+                        select(ready.iter().copied().enumerate(), false),
+                        Decision::Reap(slot, (41 + slot as i32) << 8)
+                    );
+                    ready[slot] = None;
+                }
+            }
+        });
+    }
 }
