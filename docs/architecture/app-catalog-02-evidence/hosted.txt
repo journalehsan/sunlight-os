@@ -1,0 +1,62 @@
+
+Vortex
+test catalog::commands_are_explicit_or_registered ... ok
+test catalog::pins_and_history_keep_canonical_slots ... ok
+test catalog::tests::copied_records_keep_artwork ... ok
+test catalog::tests::identity_and_cache_cost ... records=4536 handles=1080 init_or_reuse=60ns lookups=27000 elapsed=978.378µs icons=27000 elapsed=88.053µs
+test installed::tests::one_fixture_reaches_both_launchers ... ok
+test installed::tests::only_launcher_kinds ... ok
+test installed::tests::refresh_stress ... 1000 shuffled refresh/update/remove cycles (seed 0x5eed): 68.258985ms
+test search_palette::catalog_queries ... 10000 ranked queries 92.624269ms
+test start_menu::hosted_catalog_frames ... ok
+test result: ok. 86 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+
+libc, shell-appstate, UI
+test sun_exec::tests::bundle_detection_uses_the_populated_path_slice ... ok
+test sun_exec::tests::chronos_aliases_resolve_to_the_dos_shell_bundle ... ok
+test sun_exec::tests::chronos_bundle_arguments_fit_with_documents_and_launch_trace ... ok
+test sun_exec::tests::dos_bundle_entry_collapses_manifest_escaped_root_separators ... ok
+test sun_exec::tests::embedded_application_labels_keep_normal_launch_routes ... ok
+test sun_exec::tests::every_typed_settings_page_has_a_canonical_round_trip ... ok
+test sun_exec::tests::explicit_environment_validation_precedes_service_access ... ok
+test sun_exec::tests::explicit_gnu_profile_is_terminal_only_and_unambiguous ... ok
+test sun_exec::tests::helios_terminal_manifest_limits_payload_path_and_grants ... ok
+test sun_exec::tests::melody_mina_id_and_aliases_resolve_to_the_native_binary ... ok
+test sun_exec::tests::public_registry_ids_and_locale_aliases_are_collision_free ... ok
+test sun_exec::tests::typed_registry_rejects_paths_commands_and_unknown_settings_pages ... ok
+test sun_open::tests::audio_extensions_have_selectable_audio_mimes ... ok
+test sun_open::tests::avi_signature_distinguishes_riff_forms ... ok
+test sun_open::tests::certificate_files_open_in_the_gui_manager ... ok
+test sun_open::tests::pdf_files_resolve_to_document_viewer ... ok
+test sun_open::tests::png_and_jpeg_open_in_light_lens ... ok
+test sun_open::tests::scene_picker_and_dispatch_accept_avi ... ok
+test sunapp_catalog::tests::discovery_filters_hidden_and_serializes_deterministically ... ok
+test sunapp_catalog::tests::invalid_icon_and_missing_payload_are_safe ... ok
+test sunapp_presentation::tests::cache_invalidation_is_targeted_and_fail_closed ... ok
+test sunapp_presentation::tests::duplicate_ids_require_scope ... ok
+test sunapp_presentation::tests::malformed_bundle_and_icon_are_rejected ... ok
+test sunapp_presentation::tests::runtime_identity_separates_pid_reuse_and_sessions ... ok
+test sunapp_presentation::tests::valid_manifest_becomes_shared_presentation ... ok
+test sunapp_catalog::embedded_brands_require_exact_program_names ... ok
+test result: ok. 175 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 293 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+Monitor
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Monitor with monitor-icons
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+Wise Owl brain
+test result: ok. 206 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+Tmpfs subset
+test result: ok. 59 passed; 0 failed; 0 ignored; 0 measured; 107 filtered out; finished in 0.21s
+
+Integration script before final alias changes
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error[E0433]: cannot find module or crate `sunlight_ipc` in this scope
+error[E0433]: cannot find `tls` in `crate`
+error[E0425]: cannot find function `open` in the crate root
+error[E0425]: cannot find function `openpty` in the crate root
