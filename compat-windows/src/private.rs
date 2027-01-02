@@ -105,11 +105,17 @@ pub fn file_path(
     name: &str,
 ) -> Option<alloc::string::String> {
     let path = Path::default().resolve(name).ok()?;
-    let mut result = scope.root(match path.root() {
-        Root::Data => false,
-        Root::Temp => true,
-        _ => return None,
-    });
+    let mut result = alloc::string::String::new();
+    scope
+        .write_root(
+            &mut result,
+            match path.root() {
+                Root::Data => false,
+                Root::Temp => true,
+                _ => return None,
+            },
+        )
+        .ok()?;
     if !path.relative().is_empty() {
         result.push('/');
         result.push_str(path.relative());
