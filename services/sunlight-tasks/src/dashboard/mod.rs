@@ -340,14 +340,17 @@ fn uptime(seconds: u64) -> Text {
     )
 }
 
-fn identity(
-    process: &ProcessSnapshot,
-) -> Option<&'static sunlight_libc::sun_exec::ApplicationRegistryEntry> {
+// Telemetry keys are presentation hints, never authorization or PID ownership.
+fn identity(process: &ProcessSnapshot) -> Option<(&'static str, &'static str)> {
     let id = trim_zeros(&process.metrics.app_id);
+    if let Some(app) = sunlight_libc::desktop_apps::by_id(id) {
+        return Some((app.canonical, app.name));
+    }
     sunlight_libc::sunapp_presentation::resolve_registry_entry(
         id,
         sunlight_libc::sun_exec::application_registry(),
     )
+    .map(|entry| (entry.canonical_id(), entry.display_name()))
 }
 
 fn sidebar(width: u32, prefs: Prefs) -> u32 {
@@ -423,7 +426,7 @@ impl Dashboard {
             let Some(entry) = identity(&snapshot.procs[index]) else {
                 continue;
             };
-            let id = entry.canonical_id();
+            let id = entry.0;
             let slot = self.apps[..self.count]
                 .iter()
                 .position(|group| group.id == id)
@@ -554,7 +557,7 @@ mod tests {
         process.name = sunlight_ipc::telemetry::executable_name(b"sunlight-terminal");
         assert!(identity(&process).is_none());
         process.metrics.app_id = process.name;
-        assert_eq!(identity(&process).unwrap().canonical_id(), "terminal");
+        assert_eq!(identity(&process).unwrap().0, "terminal");
         process.metrics.app_id =
             sunlight_ipc::telemetry::executable_name(b"sunlight-terminal-worker");
         assert!(identity(&process).is_none());

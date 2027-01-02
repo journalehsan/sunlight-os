@@ -1,3 +1,6 @@
+#[allow(dead_code)]
+#[path = "../../sunlight-libc/src/desktop_apps.rs"]
+mod desktop_apps;
 use resvg::{tiny_skia, usvg};
 use std::{env, fs, path::PathBuf};
 
@@ -6,19 +9,31 @@ fn main() {
         return;
     }
     let output = PathBuf::from(env::var_os("OUT_DIR").unwrap());
-    for (name, source) in [
-        ("terminal", "apps/48/utilities-terminal"),
-        ("tasks", "apps/48/ksysguard"),
-        ("files", "places/16/system-file-manager"),
-        ("melody-mina", "mimetypes/32/audio-x-generic"),
-        ("wiseowl", "apps/scalable/wise-owl"),
-        ("settings", "apps/48/preferences-system"),
-        ("calculator", "apps/48/accessories-calculator"),
-        ("sunlight-edit", "apps/48/accessories-text-editor"),
-        ("generic", "apps/48/applications-system"),
-    ] {
-        let path = format!("../../docs/icons/SunlightOS/{source}.svg");
+    println!("cargo:rerun-if-changed=../../sunlight-libc/src/desktop_records.rs");
+    println!("cargo:rerun-if-changed=../../sunlight-libc/src/desktop_apps.rs");
+    let mut lookup = String::from("match id {");
+    for (name, source) in desktop_apps::IDENTITIES
+        .iter()
+        .map(|a| (a.canonical, a.icon_path))
+        .chain([(
+            "generic",
+            "docs/icons/SunlightOS/apps/48/applications-system.svg",
+        )])
+    {
+        let path = format!("../../{source}");
+        let arm = if name == "generic" {
+            "_".into()
+        } else {
+            format!("{name:?}")
+        };
+        lookup.push_str(&format!(
+            r#"{arm} => include_bytes!(concat!(env!("OUT_DIR"), "/{name}.tga")),"#
+        ));
         println!("cargo:rerun-if-changed={path}");
+        if source.ends_with(".tga") {
+            fs::copy(path, output.join(format!("{name}.tga"))).unwrap();
+            continue;
+        }
         let tree =
             usvg::Tree::from_data(&fs::read(path).unwrap(), &usvg::Options::default()).unwrap();
         let mut surface = tiny_skia::Pixmap::new(24, 24).unwrap();
@@ -34,4 +49,6 @@ fn main() {
         }
         fs::write(output.join(format!("{name}.tga")), bytes).unwrap();
     }
+    lookup.push('}');
+    fs::write(output.join("app_icons.rs"), lookup).unwrap();
 }

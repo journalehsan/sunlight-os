@@ -315,7 +315,7 @@ impl WorkspaceSwitcherState {
         let mut scratch = shm_create(max_bytes, 0).ok();
         for window in windows.iter().filter(|w| is_switcher_window(w)) {
             let icon = match app_icon_for_window(window, apps) {
-                WorkspaceAppIcon::App(app) => crate::VortexShell::static_icon_for_app(app),
+                WorkspaceAppIcon::App(app) => crate::catalog::Icons::load().icon_for_app(app),
                 WorkspaceAppIcon::Generic => None,
             };
             let mut title = [0; SgpMsg::WORKSPACE_PREVIEW_TITLE_BYTES];

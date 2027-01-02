@@ -6,8 +6,10 @@
 //! TODO: VIP launch flag.
 //! TODO: scheduler bypass lanes.
 
+use crate::desktop_apps;
+#[cfg(test)]
+use sunlight_ipc::application::Application;
 use sunlight_ipc::{
-    application::Application,
     debug_log,
     launch_trace::{self, LaunchSource, LaunchTrace},
     monotonic_millis,
@@ -151,76 +153,76 @@ macro_rules! aliases {
 
 static APPLICATION_REGISTRY: &[ApplicationRegistryEntry] = &[
     ApplicationRegistryEntry {
-        canonical_id: "sunlight-docview",
-        display_name: "Document Viewer",
+        canonical_id: desktop_apps::DocumentViewer.canonical,
+        display_name: desktop_apps::DocumentViewer.name,
         aliases: aliases![("en", "docview"), ("en", "document-viewer")],
-        executable: b"/bin/sunlight-docview",
+        executable: desktop_apps::DocumentViewer.path.as_bytes(),
     },
     ApplicationRegistryEntry {
-        canonical_id: "voice-recorder",
-        display_name: "Sunlight Voice Recorder",
+        canonical_id: desktop_apps::VoiceRecorder.canonical,
+        display_name: desktop_apps::VoiceRecorder.name,
         aliases: aliases![
             ("en", "recorder"),
             ("en", "sunlight-voice-recorder"),
             ("fa", "ضبط صدا")
         ],
-        executable: b"/bin/voice-recorder",
+        executable: desktop_apps::VoiceRecorder.path.as_bytes(),
     },
     ApplicationRegistryEntry {
-        canonical_id: Application::Calculator.id(),
-        display_name: Application::Calculator.display_name(),
+        canonical_id: desktop_apps::Calculator.canonical,
+        display_name: desktop_apps::Calculator.name,
         aliases: aliases![("en", "calc"), ("fa", "ماشین حساب")],
-        executable: b"/bin/calculator",
+        executable: desktop_apps::Calculator.path.as_bytes(),
     },
     ApplicationRegistryEntry {
-        canonical_id: "welcome",
-        display_name: "Welcome",
+        canonical_id: desktop_apps::Welcome.canonical,
+        display_name: desktop_apps::Welcome.name,
         aliases: aliases![("en", "wiseowl-welcome"), ("en", "sunlight-welcome")],
-        executable: b"/bin/welcome",
+        executable: desktop_apps::Welcome.path.as_bytes(),
     },
     ApplicationRegistryEntry {
-        canonical_id: "wiseowl",
-        display_name: "Wise Owl",
+        canonical_id: desktop_apps::WiseOwl.canonical,
+        display_name: desktop_apps::WiseOwl.name,
         aliases: aliases![
             ("en", "wise-owl"),
             ("en", "wiseowl-console"),
             ("fa", "جغد دانا")
         ],
-        executable: b"/bin/wiseowl",
+        executable: desktop_apps::WiseOwl.path.as_bytes(),
     },
     ApplicationRegistryEntry {
-        canonical_id: "terminal",
-        display_name: "Terminal",
+        canonical_id: desktop_apps::Terminal.canonical,
+        display_name: desktop_apps::Terminal.name,
         aliases: aliases![("en", "term"), ("en", "sunlight-terminal")],
-        executable: b"/bin/sunlight-terminal",
+        executable: desktop_apps::Terminal.path.as_bytes(),
     },
     ApplicationRegistryEntry {
-        canonical_id: "chronos",
-        display_name: "Chronos",
+        canonical_id: desktop_apps::Chronos.canonical,
+        display_name: desktop_apps::Chronos.name,
         aliases: aliases![("en", "sunlight-chronos"), ("en", "sunlight-dos-terminal")],
-        executable: b"/Applications/ChronosDosShell.sunapp",
+        executable: desktop_apps::Chronos.path.as_bytes(),
     },
     ApplicationRegistryEntry {
-        canonical_id: "settings",
-        display_name: "Settings",
+        canonical_id: desktop_apps::Settings.canonical,
+        display_name: desktop_apps::Settings.name,
         aliases: aliases![("en", "control-panel"), ("en", "preferences")],
-        executable: b"/bin/control-panel",
+        executable: desktop_apps::Settings.path.as_bytes(),
     },
     ApplicationRegistryEntry {
-        canonical_id: Application::Files.id(),
-        display_name: Application::Files.display_name(),
+        canonical_id: desktop_apps::Files.canonical,
+        display_name: desktop_apps::Files.name,
         aliases: aliases![
             ("en", "file-manager"),
             ("en", "sunlight-files"),
             ("fa", "پرونده‌ها")
         ],
-        executable: b"/bin/sunlight-files",
+        executable: desktop_apps::Files.path.as_bytes(),
     },
     ApplicationRegistryEntry {
-        canonical_id: "tasks",
-        display_name: "System Monitor",
+        canonical_id: desktop_apps::Tasks.canonical,
+        display_name: desktop_apps::Tasks.name,
         aliases: aliases![("en", "task-manager"), ("en", "sunlight-tasks")],
-        executable: b"/bin/sunlight-tasks",
+        executable: desktop_apps::Tasks.path.as_bytes(),
     },
     ApplicationRegistryEntry {
         canonical_id: "eyes",
@@ -229,20 +231,20 @@ static APPLICATION_REGISTRY: &[ApplicationRegistryEntry] = &[
         executable: b"/bin/eyes",
     },
     ApplicationRegistryEntry {
-        canonical_id: "bench",
-        display_name: "SunBench",
+        canonical_id: desktop_apps::Bench.canonical,
+        display_name: desktop_apps::Bench.name,
         aliases: aliases![("en", "sunbench"), ("en", "sunlight-bench")],
-        executable: b"/bin/sunbench",
+        executable: desktop_apps::Bench.path.as_bytes(),
     },
     ApplicationRegistryEntry {
-        canonical_id: "sunlight-edit",
-        display_name: "Text Editor",
+        canonical_id: desktop_apps::TextEditor.canonical,
+        display_name: desktop_apps::TextEditor.name,
         aliases: aliases![
             ("en", "sunlight-text"),
             ("en", "edit"),
             ("en", "text-editor")
         ],
-        executable: b"/bin/sunlight-edit",
+        executable: desktop_apps::TextEditor.path.as_bytes(),
     },
     ApplicationRegistryEntry {
         canonical_id: "light-lens",
@@ -251,40 +253,40 @@ static APPLICATION_REGISTRY: &[ApplicationRegistryEntry] = &[
         executable: b"/bin/light-lens",
     },
     ApplicationRegistryEntry {
-        canonical_id: "calendar",
-        display_name: "Calendar",
+        canonical_id: desktop_apps::Calendar.canonical,
+        display_name: desktop_apps::Calendar.name,
         aliases: aliases![("en", "sunlight-calendar")],
-        executable: b"/bin/sunlight-calendar",
+        executable: desktop_apps::Calendar.path.as_bytes(),
     },
     ApplicationRegistryEntry {
-        canonical_id: "clock",
-        display_name: "Sunlight Clock",
+        canonical_id: desktop_apps::Clock.canonical,
+        display_name: desktop_apps::Clock.name,
         aliases: aliases![("en", "sunlight-clock")],
-        executable: b"/bin/sunlight-clock",
+        executable: desktop_apps::Clock.path.as_bytes(),
     },
     ApplicationRegistryEntry {
-        canonical_id: "rappid-rabbit",
-        display_name: "Rappid Rabbit",
+        canonical_id: desktop_apps::RappidRabbit.canonical,
+        display_name: desktop_apps::RappidRabbit.name,
         aliases: aliases![("en", "rabbit")],
-        executable: b"/bin/rappid-rabbit",
+        executable: desktop_apps::RappidRabbit.path.as_bytes(),
     },
     ApplicationRegistryEntry {
-        canonical_id: "sunlight-api-lab",
-        display_name: "API Lab",
+        canonical_id: desktop_apps::ApiLab.canonical,
+        display_name: desktop_apps::ApiLab.name,
         aliases: aliases![("en", "api-lab")],
-        executable: b"/bin/sunlight-api-lab",
+        executable: desktop_apps::ApiLab.path.as_bytes(),
     },
     ApplicationRegistryEntry {
-        canonical_id: "sunlight-empires",
-        display_name: "Sunlight Empires",
+        canonical_id: desktop_apps::Empires.canonical,
+        display_name: desktop_apps::Empires.name,
         aliases: aliases![("en", "empires")],
-        executable: b"/bin/sunlight-empires",
+        executable: desktop_apps::Empires.path.as_bytes(),
     },
     ApplicationRegistryEntry {
-        canonical_id: "silicon-echoes",
-        display_name: "Silicon Echoes",
+        canonical_id: desktop_apps::SiliconEchoes.canonical,
+        display_name: desktop_apps::SiliconEchoes.name,
         aliases: aliases![("en", "silicon")],
-        executable: b"/bin/silicon-echoes",
+        executable: desktop_apps::SiliconEchoes.path.as_bytes(),
     },
     ApplicationRegistryEntry {
         canonical_id: "emoji-picker",
@@ -299,10 +301,10 @@ static APPLICATION_REGISTRY: &[ApplicationRegistryEntry] = &[
         executable: b"/bin/sun-open",
     },
     ApplicationRegistryEntry {
-        canonical_id: "btop",
-        display_name: "btop",
+        canonical_id: desktop_apps::Btop.canonical,
+        display_name: desktop_apps::Btop.name,
         aliases: &[],
-        executable: b"/Applications/Btop.sunapp",
+        executable: desktop_apps::Btop.path.as_bytes(),
     },
     #[cfg(feature = "helios-wayland-sunapp-test")]
     ApplicationRegistryEntry {
@@ -396,10 +398,10 @@ static APPLICATION_REGISTRY: &[ApplicationRegistryEntry] = &[
         executable: b"/Applications/Qalculate.sunapp",
     },
     ApplicationRegistryEntry {
-        canonical_id: "melody-mina",
-        display_name: "Melody Mina",
+        canonical_id: desktop_apps::MelodyMina.canonical,
+        display_name: desktop_apps::MelodyMina.name,
         aliases: aliases![("en", "music"), ("en", "music-player"), ("en", "melody")],
-        executable: b"/bin/melody-mina",
+        executable: desktop_apps::MelodyMina.path.as_bytes(),
     },
 ];
 

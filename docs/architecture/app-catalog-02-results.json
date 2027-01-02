@@ -1,0 +1,296 @@
+{
+  "milestone": "APP-CATALOG-02",
+  "repo": "journalehsan/sunlight-os",
+  "baseline": "5fe9d7980af2fccac84ae0b89fd6e05fa9b55fe2",
+  "branch": "app-catalog-02",
+  "verified_checkpoint": "8f97b8394f111674fc3f1c64ec56d5ca6dfe223b",
+  "draft": "https://github.com/journalehsan/sunlight-os/pull/3",
+  "merged": false,
+  "counts": {
+    "vortex_lists": [
+      3,
+      1
+    ],
+    "slots": 27,
+    "visible": 25,
+    "search_unique": [
+      24,
+      25
+    ],
+    "duplicate_static_tiles": [
+      0,
+      0
+    ],
+    "missing_visible_icon_references": [
+      0,
+      0
+    ],
+    "invalid_associated_tga": [
+      1,
+      0
+    ],
+    "tiny_associated_tga": [
+      2,
+      0
+    ],
+    "guest_counts": null
+  },
+  "hosted": {
+    "rust_test_executions": 903,
+    "vortex": 86,
+    "libc": 175,
+    "shell_appstate": 31,
+    "ui": 293,
+    "monitor": 20,
+    "monitor_icons": 22,
+    "wiseowl_brain": 206,
+    "tmpfs": 59,
+    "allocator": 11,
+    "checker_negative": 6,
+    "hosted_frames": 18,
+    "resolutions": [
+      "1024x768",
+      "1280x800",
+      "1920x1080"
+    ],
+    "themes": [
+      "dark",
+      "light"
+    ],
+    "standalone_time": "baseline and branch E0433/E0425",
+    "installer_and_runner_hosted": "E0152 duplicate panic_impl"
+  },
+  "synthetic": {
+    "seed": "0x5eed",
+    "shuffled_50_entry_cycles": 1000,
+    "update_remove_cycles": 1000,
+    "capacity_accepted": [
+      50,
+      64
+    ],
+    "capacity_rejected": [
+      65,
+      100,
+      250
+    ],
+    "refresh_batch_ms": 68.258985,
+    "ranked_queries": 10000,
+    "search_batch_ms": 92.624269,
+    "identity_lookups": 27000,
+    "lookup_batch_us": 978.378,
+    "icon_lookups": 27000,
+    "icon_batch_us": 88.053,
+    "records_bytes": 4536,
+    "handle_cache_bytes": 1080,
+    "localized_alias_cache_bytes": 432,
+    "owned_icon_pixels_max_bytes_per_generation": 1048576,
+    "guest_rss": null
+  },
+  "native_release_bytes": {
+    "vortex": [
+      7467896,
+      7481792
+    ],
+    "monitor": [
+      1180280,
+      1229432
+    ],
+    "installer": 111232,
+    "runner": 2376448
+  },
+  "evidence": "app-catalog-02-evidence/SHA256SUMS",
+  "gates": [
+    {
+      "number": 1,
+      "status": "PASS",
+      "gate": "Source baseline",
+      "evidence": "main and all four other advertised heads inspected"
+    },
+    {
+      "number": 2,
+      "status": "PARTIAL",
+      "gate": "Application inventory",
+      "evidence": "153 Cargo packages and 23 manifest files inspected. Executable roles beyond the 27 tracked slots are heuristic. Local-only work cannot be enumerated."
+    },
+    {
+      "number": 3,
+      "status": "PASS",
+      "gate": "Shared model",
+      "evidence": "One desktop declaration with compact and graphical projections"
+    },
+    {
+      "number": 4,
+      "status": "PASS",
+      "gate": "Canonical resolution",
+      "evidence": "Exact canonical IDs, paths and declared manifest aliases with stable numeric slots"
+    },
+    {
+      "number": 5,
+      "status": "PARTIAL",
+      "gate": "Duplicates",
+      "evidence": "Static and synthetic uniqueness tested. The reported native duplicates could not be reproduced without a guest."
+    },
+    {
+      "number": 6,
+      "status": "PASS",
+      "gate": "Aliases",
+      "evidence": "Localized SunExec aliases, search hints and existing command boundaries tested"
+    },
+    {
+      "number": 7,
+      "status": "PASS",
+      "gate": "Icon resolution",
+      "evidence": "Copied records, invalid input, bounded caches, two themes and raster checks"
+    },
+    {
+      "number": 8,
+      "status": "PARTIAL",
+      "gate": "First-party icon completeness",
+      "evidence": "25 visible built-ins rasterized and eight associated shipping bundles checked. Two optional Helios manifests provide no icon. Internal diagnostic fixtures excluded."
+    },
+    {
+      "number": 9,
+      "status": "PASS",
+      "gate": "Start",
+      "evidence": "All visible slots paged and rendered, installed fixture activated"
+    },
+    {
+      "number": 10,
+      "status": "PASS",
+      "gate": "Search",
+      "evidence": "25 unique built-ins, calculator, localized terms, actions and installed fixture"
+    },
+    {
+      "number": 11,
+      "status": "PARTIAL",
+      "gate": "Dock",
+      "evidence": "Built-in pins, known process ownership and icons covered. Installed bundle window grouping and native indicators unverified."
+    },
+    {
+      "number": 12,
+      "status": "PARTIAL",
+      "gate": "Desktop shortcuts",
+      "evidence": "Preserves opt-in policy and explicit files. No live desktop filesystem or position round trip."
+    },
+    {
+      "number": 13,
+      "status": "PARTIAL",
+      "gate": "Recent",
+      "evidence": "Session-only built-in move-to-front tested. Installed bundle history unsupported."
+    },
+    {
+      "number": 14,
+      "status": "PARTIAL",
+      "gate": "Grouping",
+      "evidence": "Tracks registered process slots. Unregistered helpers and installed bundle lifecycles require guest evidence."
+    },
+    {
+      "number": 15,
+      "status": "PARTIAL",
+      "gate": "Open With",
+      "evidence": "Existing MIME destinations migrated. No separate graphical chooser present."
+    },
+    {
+      "number": 16,
+      "status": "PARTIAL",
+      "gate": "System Monitor",
+      "evidence": "Default and monitor-icons builds tested with shared identities. No live telemetry or dynamic bundle group verification."
+    },
+    {
+      "number": 17,
+      "status": "PASS",
+      "gate": "Wise Owl",
+      "evidence": "Existing allowlist consumes shared metadata. 206 library tests passed including confirmation and unknown targets."
+    },
+    {
+      "number": 18,
+      "status": "BLOCKED",
+      "gate": "Download Manager",
+      "evidence": "No standalone app or callable manager surface on available branches. File transfer and browser review remain intact."
+    },
+    {
+      "number": 19,
+      "status": "PARTIAL",
+      "gate": "Terminal and compatibility",
+      "evidence": "Routes and visibility preserved. Actual tab activation and provider behavior await DevVM."
+    },
+    {
+      "number": 20,
+      "status": "PARTIAL",
+      "gate": "Dynamic discovery",
+      "evidence": "Startup and desktop F5 refresh. 64-entry launcher limit. No live notification subscriber or actual package installation exercised."
+    },
+    {
+      "number": 21,
+      "status": "PARTIAL",
+      "gate": "User preferences",
+      "evidence": "No persisted migration. Existing layout, aliases and pins retained in source. No installed state round trip."
+    },
+    {
+      "number": 22,
+      "status": "PASS",
+      "gate": "Consistency checker",
+      "evidence": "Six negative mutations detected, two profile warnings, two hidden exceptions"
+    },
+    {
+      "number": 23,
+      "status": "PARTIAL",
+      "gate": "Hosted regression",
+      "evidence": "903 Rust test executions passed. Baseline standalone time proof fails and installer and Runner do not support direct hosted binary tests."
+    },
+    {
+      "number": 24,
+      "status": "PASS",
+      "gate": "Native compilation",
+      "evidence": "Linked Vortex, Monitor, installer and Runner independently"
+    },
+    {
+      "number": 25,
+      "status": "PASS",
+      "gate": "Hosted graphical",
+      "evidence": "Production Start and Search paint paths at three sizes in light and dark. Other surfaces have structural coverage only."
+    },
+    {
+      "number": 26,
+      "status": "BLOCKED",
+      "gate": "QEMU graphical",
+      "evidence": "QEMU, firmware and installed guest unavailable"
+    },
+    {
+      "number": 27,
+      "status": "PARTIAL",
+      "gate": "Performance and memory",
+      "evidence": "Hosted timings and native size deltas measured. No guest idle, memory settlement, I/O, IPC or decode counters."
+    },
+    {
+      "number": 28,
+      "status": "PASS",
+      "gate": "Registration guide",
+      "evidence": "GUI, terminal, installed bundle and missing manager guidance"
+    },
+    {
+      "number": 29,
+      "status": "PARTIAL",
+      "gate": "DevVM readiness",
+      "evidence": "Hosted path exercised. Identity-guarded installed update and interactive capture path requires the developer's isolated installation."
+    },
+    {
+      "number": 30,
+      "status": "PASS",
+      "gate": "Branch publication",
+      "evidence": "Git push and independent ls-remote verification"
+    },
+    {
+      "number": 31,
+      "status": "PASS",
+      "gate": "Remote verification",
+      "evidence": "Verified publication checkpoint below. Final commit verified externally to avoid a self-referential hash."
+    },
+    {
+      "number": 32,
+      "status": "PASS",
+      "gate": "Draft PR",
+      "evidence": "GitHub returned draft pull request 3 targeting main"
+    }
+  ]
+}

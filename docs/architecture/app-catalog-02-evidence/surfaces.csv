@@ -1,0 +1,139 @@
+slot,surface,expected_id,expected_name,policy,icon_source,launch_path,hosted_check,hosted_duplicates,guest_id,guest_name,guest_visibility,guest_launch
+0,Start,terminal,Terminal,visible,docs/icons/SunlightOS/apps/48/utilities-terminal.svg,/bin/sunlight-terminal,all pages painted,0,,,NOT_RUN,NOT_RUN
+0,Search,terminal,Terminal,visible,docs/icons/SunlightOS/apps/48/utilities-terminal.svg,/bin/sunlight-terminal,empty ranking plus artwork,0,,,NOT_RUN,NOT_RUN
+0,Dock,terminal,Terminal,pinned,docs/icons/SunlightOS/apps/48/utilities-terminal.svg,/bin/sunlight-terminal,pin membership and shared raster,,,,NOT_RUN,NOT_RUN
+0,Recent,terminal,Terminal,session,docs/icons/SunlightOS/apps/48/utilities-terminal.svg,/bin/sunlight-terminal,bounded history,,,,NOT_RUN,NOT_RUN
+0,System Monitor,terminal,Terminal,telemetry key,docs/icons/SunlightOS/apps/48/utilities-terminal.svg,/bin/sunlight-terminal,metadata projection,,,,NOT_RUN,NOT_RUN
+1,Start,chronos,Chronos,visible,docs/icons/SunlightOS/apps/48/utilities-terminal.svg,/Applications/ChronosDosShell.sunapp,all pages painted,0,,,NOT_RUN,NOT_RUN
+1,Search,chronos,Chronos,visible,docs/icons/SunlightOS/apps/48/utilities-terminal.svg,/Applications/ChronosDosShell.sunapp,empty ranking plus artwork,0,,,NOT_RUN,NOT_RUN
+1,Dock,chronos,Chronos,on launch,docs/icons/SunlightOS/apps/48/utilities-terminal.svg,/Applications/ChronosDosShell.sunapp,source only,,,,NOT_RUN,NOT_RUN
+1,Recent,chronos,Chronos,session,docs/icons/SunlightOS/apps/48/utilities-terminal.svg,/Applications/ChronosDosShell.sunapp,bounded history,,,,NOT_RUN,NOT_RUN
+1,System Monitor,chronos,Chronos,telemetry key,docs/icons/SunlightOS/apps/48/utilities-terminal.svg,/Applications/ChronosDosShell.sunapp,metadata projection,,,,NOT_RUN,NOT_RUN
+2,Start,calculator,Calculator,visible,docs/icons/SunlightOS/apps/48/galculator.svg,/bin/calculator,all pages painted,0,,,NOT_RUN,NOT_RUN
+2,Search,calculator,Calculator,visible,docs/icons/SunlightOS/apps/48/galculator.svg,/bin/calculator,empty ranking plus artwork,0,,,NOT_RUN,NOT_RUN
+2,Dock,calculator,Calculator,pinned,docs/icons/SunlightOS/apps/48/galculator.svg,/bin/calculator,pin membership and shared raster,,,,NOT_RUN,NOT_RUN
+2,Recent,calculator,Calculator,session,docs/icons/SunlightOS/apps/48/galculator.svg,/bin/calculator,bounded history,,,,NOT_RUN,NOT_RUN
+2,System Monitor,calculator,Calculator,telemetry key,docs/icons/SunlightOS/apps/48/galculator.svg,/bin/calculator,metadata projection,,,,NOT_RUN,NOT_RUN
+3,Start,files,Files,visible,docs/icons/SunlightOS/apps/48/org.kde.dolphin.svg,/bin/sunlight-files,all pages painted,0,,,NOT_RUN,NOT_RUN
+3,Search,files,Files,visible,docs/icons/SunlightOS/apps/48/org.kde.dolphin.svg,/bin/sunlight-files,empty ranking plus artwork,0,,,NOT_RUN,NOT_RUN
+3,Dock,files,Files,pinned,docs/icons/SunlightOS/apps/48/org.kde.dolphin.svg,/bin/sunlight-files,pin membership and shared raster,,,,NOT_RUN,NOT_RUN
+3,Recent,files,Files,session,docs/icons/SunlightOS/apps/48/org.kde.dolphin.svg,/bin/sunlight-files,bounded history,,,,NOT_RUN,NOT_RUN
+3,System Monitor,files,Files,telemetry key,docs/icons/SunlightOS/apps/48/org.kde.dolphin.svg,/bin/sunlight-files,metadata projection,,,,NOT_RUN,NOT_RUN
+4,Start,settings,Settings,visible,docs/icons/SunlightOS/apps/48/preferences-system.svg,/bin/control-panel,all pages painted,0,,,NOT_RUN,NOT_RUN
+4,Search,settings,Settings,visible,docs/icons/SunlightOS/apps/48/preferences-system.svg,/bin/control-panel,empty ranking plus artwork,0,,,NOT_RUN,NOT_RUN
+4,Dock,settings,Settings,pinned,docs/icons/SunlightOS/apps/48/preferences-system.svg,/bin/control-panel,pin membership and shared raster,,,,NOT_RUN,NOT_RUN
+4,Recent,settings,Settings,session,docs/icons/SunlightOS/apps/48/preferences-system.svg,/bin/control-panel,bounded history,,,,NOT_RUN,NOT_RUN
+4,System Monitor,settings,Settings,telemetry key,docs/icons/SunlightOS/apps/48/preferences-system.svg,/bin/control-panel,metadata projection,,,,NOT_RUN,NOT_RUN
+5,Start,tasks,System Monitor,visible,docs/icons/SunlightOS/apps/48/ksysguard.svg,/bin/sunlight-tasks,all pages painted,0,,,NOT_RUN,NOT_RUN
+5,Search,tasks,System Monitor,visible,docs/icons/SunlightOS/apps/48/ksysguard.svg,/bin/sunlight-tasks,empty ranking plus artwork,0,,,NOT_RUN,NOT_RUN
+5,Dock,tasks,System Monitor,pinned,docs/icons/SunlightOS/apps/48/ksysguard.svg,/bin/sunlight-tasks,pin membership and shared raster,,,,NOT_RUN,NOT_RUN
+5,Recent,tasks,System Monitor,session,docs/icons/SunlightOS/apps/48/ksysguard.svg,/bin/sunlight-tasks,bounded history,,,,NOT_RUN,NOT_RUN
+5,System Monitor,tasks,System Monitor,telemetry key,docs/icons/SunlightOS/apps/48/ksysguard.svg,/bin/sunlight-tasks,metadata projection,,,,NOT_RUN,NOT_RUN
+6,Start,bench,Sunlight Bench,visible,docs/icons/SunlightOS/apps/48/cpu-x.svg,/bin/sunbench,all pages painted,0,,,NOT_RUN,NOT_RUN
+6,Search,bench,Sunlight Bench,visible,docs/icons/SunlightOS/apps/48/cpu-x.svg,/bin/sunbench,empty ranking plus artwork,0,,,NOT_RUN,NOT_RUN
+6,Dock,bench,Sunlight Bench,on launch,docs/icons/SunlightOS/apps/48/cpu-x.svg,/bin/sunbench,source only,,,,NOT_RUN,NOT_RUN
+6,Recent,bench,Sunlight Bench,session,docs/icons/SunlightOS/apps/48/cpu-x.svg,/bin/sunbench,bounded history,,,,NOT_RUN,NOT_RUN
+6,System Monitor,bench,Sunlight Bench,telemetry key,docs/icons/SunlightOS/apps/48/cpu-x.svg,/bin/sunbench,metadata projection,,,,NOT_RUN,NOT_RUN
+7,Start,sunlight-edit,Text Editor,visible,docs/icons/SunlightOS/apps/48/kate.svg,/bin/sunlight-edit,all pages painted,0,,,NOT_RUN,NOT_RUN
+7,Search,sunlight-edit,Text Editor,visible,docs/icons/SunlightOS/apps/48/kate.svg,/bin/sunlight-edit,empty ranking plus artwork,0,,,NOT_RUN,NOT_RUN
+7,Dock,sunlight-edit,Text Editor,pinned,docs/icons/SunlightOS/apps/48/kate.svg,/bin/sunlight-edit,pin membership and shared raster,,,,NOT_RUN,NOT_RUN
+7,Recent,sunlight-edit,Text Editor,session,docs/icons/SunlightOS/apps/48/kate.svg,/bin/sunlight-edit,bounded history,,,,NOT_RUN,NOT_RUN
+7,MIME,sunlight-edit,Text Editor,handler,docs/icons/SunlightOS/apps/48/kate.svg,/bin/sunlight-edit,source mapping,,,,NOT_RUN,NOT_RUN
+7,System Monitor,sunlight-edit,Text Editor,telemetry key,docs/icons/SunlightOS/apps/48/kate.svg,/bin/sunlight-edit,metadata projection,,,,NOT_RUN,NOT_RUN
+8,Start,sunlight-writer,Sunlight Writer,visible,docs/icons/SunlightOS/apps/48/libreoffice-writer.svg,/bin/sunlight-writer,all pages painted,0,,,NOT_RUN,NOT_RUN
+8,Search,sunlight-writer,Sunlight Writer,visible,docs/icons/SunlightOS/apps/48/libreoffice-writer.svg,/bin/sunlight-writer,empty ranking plus artwork,0,,,NOT_RUN,NOT_RUN
+8,Dock,sunlight-writer,Sunlight Writer,pinned,docs/icons/SunlightOS/apps/48/libreoffice-writer.svg,/bin/sunlight-writer,pin membership and shared raster,,,,NOT_RUN,NOT_RUN
+8,Recent,sunlight-writer,Sunlight Writer,session,docs/icons/SunlightOS/apps/48/libreoffice-writer.svg,/bin/sunlight-writer,bounded history,,,,NOT_RUN,NOT_RUN
+8,System Monitor,sunlight-writer,Sunlight Writer,telemetry key,docs/icons/SunlightOS/apps/48/libreoffice-writer.svg,/bin/sunlight-writer,metadata projection,,,,NOT_RUN,NOT_RUN
+9,Start,calendar,Sunlight Calendar,visible,docs/icons/SunlightOS/apps/48/org.kde.merkuro.calendar.svg,/bin/sunlight-calendar,all pages painted,0,,,NOT_RUN,NOT_RUN
+9,Search,calendar,Sunlight Calendar,visible,docs/icons/SunlightOS/apps/48/org.kde.merkuro.calendar.svg,/bin/sunlight-calendar,empty ranking plus artwork,0,,,NOT_RUN,NOT_RUN
+9,Dock,calendar,Sunlight Calendar,pinned,docs/icons/SunlightOS/apps/48/org.kde.merkuro.calendar.svg,/bin/sunlight-calendar,pin membership and shared raster,,,,NOT_RUN,NOT_RUN
+9,Recent,calendar,Sunlight Calendar,session,docs/icons/SunlightOS/apps/48/org.kde.merkuro.calendar.svg,/bin/sunlight-calendar,bounded history,,,,NOT_RUN,NOT_RUN
+9,System Monitor,calendar,Sunlight Calendar,telemetry key,docs/icons/SunlightOS/apps/48/org.kde.merkuro.calendar.svg,/bin/sunlight-calendar,metadata projection,,,,NOT_RUN,NOT_RUN
+10,Start,sunlight-devices,Sunlight Devices,visible,docs/icons/SunlightOS/apps/48/hwinfo.svg,/bin/sunlight-devices,all pages painted,0,,,NOT_RUN,NOT_RUN
+10,Search,sunlight-devices,Sunlight Devices,visible,docs/icons/SunlightOS/apps/48/hwinfo.svg,/bin/sunlight-devices,empty ranking plus artwork,0,,,NOT_RUN,NOT_RUN
+10,Dock,sunlight-devices,Sunlight Devices,on launch,docs/icons/SunlightOS/apps/48/hwinfo.svg,/bin/sunlight-devices,source only,,,,NOT_RUN,NOT_RUN
+10,Recent,sunlight-devices,Sunlight Devices,session,docs/icons/SunlightOS/apps/48/hwinfo.svg,/bin/sunlight-devices,bounded history,,,,NOT_RUN,NOT_RUN
+10,System Monitor,sunlight-devices,Sunlight Devices,telemetry key,docs/icons/SunlightOS/apps/48/hwinfo.svg,/bin/sunlight-devices,metadata projection,,,,NOT_RUN,NOT_RUN
+11,Start,rappid-rabbit,Rappid Rabbit,visible,docs/icons/SunlightOS/apps/scalable/rappid-rabbit.svg,/bin/rappid-rabbit,all pages painted,0,,,NOT_RUN,NOT_RUN
+11,Search,rappid-rabbit,Rappid Rabbit,visible,docs/icons/SunlightOS/apps/scalable/rappid-rabbit.svg,/bin/rappid-rabbit,empty ranking plus artwork,0,,,NOT_RUN,NOT_RUN
+11,Dock,rappid-rabbit,Rappid Rabbit,pinned,docs/icons/SunlightOS/apps/scalable/rappid-rabbit.svg,/bin/rappid-rabbit,pin membership and shared raster,,,,NOT_RUN,NOT_RUN
+11,Recent,rappid-rabbit,Rappid Rabbit,session,docs/icons/SunlightOS/apps/scalable/rappid-rabbit.svg,/bin/rappid-rabbit,bounded history,,,,NOT_RUN,NOT_RUN
+11,System Monitor,rappid-rabbit,Rappid Rabbit,telemetry key,docs/icons/SunlightOS/apps/scalable/rappid-rabbit.svg,/bin/rappid-rabbit,metadata projection,,,,NOT_RUN,NOT_RUN
+12,Start,sunlight-api-lab,Sunlight API Lab,visible,docs/icons/SunlightOS/apps/48/apifox.svg,/bin/sunlight-api-lab,all pages painted,0,,,NOT_RUN,NOT_RUN
+12,Search,sunlight-api-lab,Sunlight API Lab,visible,docs/icons/SunlightOS/apps/48/apifox.svg,/bin/sunlight-api-lab,empty ranking plus artwork,0,,,NOT_RUN,NOT_RUN
+12,Dock,sunlight-api-lab,Sunlight API Lab,on launch,docs/icons/SunlightOS/apps/48/apifox.svg,/bin/sunlight-api-lab,source only,,,,NOT_RUN,NOT_RUN
+12,Recent,sunlight-api-lab,Sunlight API Lab,session,docs/icons/SunlightOS/apps/48/apifox.svg,/bin/sunlight-api-lab,bounded history,,,,NOT_RUN,NOT_RUN
+12,System Monitor,sunlight-api-lab,Sunlight API Lab,telemetry key,docs/icons/SunlightOS/apps/48/apifox.svg,/bin/sunlight-api-lab,metadata projection,,,,NOT_RUN,NOT_RUN
+13,Start,sunlight-mines,Sunlight Mines,hidden,docs/icons/SunlightOS/apps/48/applications-system.svg,/Applications/SunlightMines.sunapp,visibility filter,0,,,NOT_RUN,NOT_RUN
+13,Search,sunlight-mines,Sunlight Mines,hidden,docs/icons/SunlightOS/apps/48/applications-system.svg,/Applications/SunlightMines.sunapp,visibility filter,0,,,NOT_RUN,NOT_RUN
+13,Dock,sunlight-mines,Sunlight Mines,on launch,docs/icons/SunlightOS/apps/48/applications-system.svg,/Applications/SunlightMines.sunapp,source only,,,,NOT_RUN,NOT_RUN
+13,System Monitor,sunlight-mines,Sunlight Mines,telemetry key,docs/icons/SunlightOS/apps/48/applications-system.svg,/Applications/SunlightMines.sunapp,metadata projection,,,,NOT_RUN,NOT_RUN
+14,Start,silicon-echoes,Silicon Echoes: 1993,visible,docs/icons/SunlightOS/apps/symbolic/clock-app-symbolic.svg,/bin/silicon-echoes,all pages painted,0,,,NOT_RUN,NOT_RUN
+14,Search,silicon-echoes,Silicon Echoes: 1993,visible,docs/icons/SunlightOS/apps/symbolic/clock-app-symbolic.svg,/bin/silicon-echoes,empty ranking plus artwork,0,,,NOT_RUN,NOT_RUN
+14,Dock,silicon-echoes,Silicon Echoes: 1993,on launch,docs/icons/SunlightOS/apps/symbolic/clock-app-symbolic.svg,/bin/silicon-echoes,source only,,,,NOT_RUN,NOT_RUN
+14,Recent,silicon-echoes,Silicon Echoes: 1993,session,docs/icons/SunlightOS/apps/symbolic/clock-app-symbolic.svg,/bin/silicon-echoes,bounded history,,,,NOT_RUN,NOT_RUN
+14,System Monitor,silicon-echoes,Silicon Echoes: 1993,telemetry key,docs/icons/SunlightOS/apps/symbolic/clock-app-symbolic.svg,/bin/silicon-echoes,metadata projection,,,,NOT_RUN,NOT_RUN
+15,Start,welcome,Welcome to SunlightOS,visible,docs/icons/SunlightOS/apps/48/about.svg,/bin/welcome,all pages painted,0,,,NOT_RUN,NOT_RUN
+15,Search,welcome,Welcome to SunlightOS,visible,docs/icons/SunlightOS/apps/48/about.svg,/bin/welcome,empty ranking plus artwork,0,,,NOT_RUN,NOT_RUN
+15,Dock,welcome,Welcome to SunlightOS,on launch,docs/icons/SunlightOS/apps/48/about.svg,/bin/welcome,source only,,,,NOT_RUN,NOT_RUN
+15,Recent,welcome,Welcome to SunlightOS,session,docs/icons/SunlightOS/apps/48/about.svg,/bin/welcome,bounded history,,,,NOT_RUN,NOT_RUN
+15,System Monitor,welcome,Welcome to SunlightOS,telemetry key,docs/icons/SunlightOS/apps/48/about.svg,/bin/welcome,metadata projection,,,,NOT_RUN,NOT_RUN
+16,Start,wiseowl,Wise Owl,visible,docs/icons/SunlightOS/apps/scalable/wise-owl.svg,/bin/wiseowl,all pages painted,0,,,NOT_RUN,NOT_RUN
+16,Search,wiseowl,Wise Owl,visible,docs/icons/SunlightOS/apps/scalable/wise-owl.svg,/bin/wiseowl,empty ranking plus artwork,0,,,NOT_RUN,NOT_RUN
+16,Dock,wiseowl,Wise Owl,on launch,docs/icons/SunlightOS/apps/scalable/wise-owl.svg,/bin/wiseowl,source only,,,,NOT_RUN,NOT_RUN
+16,Recent,wiseowl,Wise Owl,session,docs/icons/SunlightOS/apps/scalable/wise-owl.svg,/bin/wiseowl,bounded history,,,,NOT_RUN,NOT_RUN
+16,System Monitor,wiseowl,Wise Owl,telemetry key,docs/icons/SunlightOS/apps/scalable/wise-owl.svg,/bin/wiseowl,metadata projection,,,,NOT_RUN,NOT_RUN
+17,Start,melody-mina,Melody Mina,visible,docs/icons/SunlightOS/apps/48/melody-mina.svg,/bin/melody-mina,all pages painted,0,,,NOT_RUN,NOT_RUN
+17,Search,melody-mina,Melody Mina,visible,docs/icons/SunlightOS/apps/48/melody-mina.svg,/bin/melody-mina,empty ranking plus artwork,0,,,NOT_RUN,NOT_RUN
+17,Dock,melody-mina,Melody Mina,pinned,docs/icons/SunlightOS/apps/48/melody-mina.svg,/bin/melody-mina,pin membership and shared raster,,,,NOT_RUN,NOT_RUN
+17,Recent,melody-mina,Melody Mina,session,docs/icons/SunlightOS/apps/48/melody-mina.svg,/bin/melody-mina,bounded history,,,,NOT_RUN,NOT_RUN
+17,System Monitor,melody-mina,Melody Mina,telemetry key,docs/icons/SunlightOS/apps/48/melody-mina.svg,/bin/melody-mina,metadata projection,,,,NOT_RUN,NOT_RUN
+18,Start,voice-recorder,Voice Recorder,visible,docs/icons/SunlightOS/devices/16/audio-input-microphone.svg,/bin/voice-recorder,all pages painted,0,,,NOT_RUN,NOT_RUN
+18,Search,voice-recorder,Voice Recorder,visible,docs/icons/SunlightOS/devices/16/audio-input-microphone.svg,/bin/voice-recorder,empty ranking plus artwork,0,,,NOT_RUN,NOT_RUN
+18,Dock,voice-recorder,Voice Recorder,on launch,docs/icons/SunlightOS/devices/16/audio-input-microphone.svg,/bin/voice-recorder,source only,,,,NOT_RUN,NOT_RUN
+18,Recent,voice-recorder,Voice Recorder,session,docs/icons/SunlightOS/devices/16/audio-input-microphone.svg,/bin/voice-recorder,bounded history,,,,NOT_RUN,NOT_RUN
+18,System Monitor,voice-recorder,Voice Recorder,telemetry key,docs/icons/SunlightOS/devices/16/audio-input-microphone.svg,/bin/voice-recorder,metadata projection,,,,NOT_RUN,NOT_RUN
+19,Start,sunlight-docview,Document Viewer,visible,docs/icons/SunlightOS/apps/48/mupdf.svg,/bin/sunlight-docview,all pages painted,0,,,NOT_RUN,NOT_RUN
+19,Search,sunlight-docview,Document Viewer,visible,docs/icons/SunlightOS/apps/48/mupdf.svg,/bin/sunlight-docview,empty ranking plus artwork,0,,,NOT_RUN,NOT_RUN
+19,Dock,sunlight-docview,Document Viewer,on launch,docs/icons/SunlightOS/apps/48/mupdf.svg,/bin/sunlight-docview,source only,,,,NOT_RUN,NOT_RUN
+19,Recent,sunlight-docview,Document Viewer,session,docs/icons/SunlightOS/apps/48/mupdf.svg,/bin/sunlight-docview,bounded history,,,,NOT_RUN,NOT_RUN
+19,MIME,sunlight-docview,Document Viewer,handler,docs/icons/SunlightOS/apps/48/mupdf.svg,/bin/sunlight-docview,source mapping,,,,NOT_RUN,NOT_RUN
+19,System Monitor,sunlight-docview,Document Viewer,telemetry key,docs/icons/SunlightOS/apps/48/mupdf.svg,/bin/sunlight-docview,metadata projection,,,,NOT_RUN,NOT_RUN
+20,Start,sunlight-empires,Sunlight Empires,visible,docs/icons/SunlightOS/apps/symbolic/empires-symbolic.svg,/bin/sunlight-empires,all pages painted,0,,,NOT_RUN,NOT_RUN
+20,Search,sunlight-empires,Sunlight Empires,visible,docs/icons/SunlightOS/apps/symbolic/empires-symbolic.svg,/bin/sunlight-empires,empty ranking plus artwork,0,,,NOT_RUN,NOT_RUN
+20,Dock,sunlight-empires,Sunlight Empires,on launch,docs/icons/SunlightOS/apps/symbolic/empires-symbolic.svg,/bin/sunlight-empires,source only,,,,NOT_RUN,NOT_RUN
+20,Recent,sunlight-empires,Sunlight Empires,session,docs/icons/SunlightOS/apps/symbolic/empires-symbolic.svg,/bin/sunlight-empires,bounded history,,,,NOT_RUN,NOT_RUN
+20,System Monitor,sunlight-empires,Sunlight Empires,telemetry key,docs/icons/SunlightOS/apps/symbolic/empires-symbolic.svg,/bin/sunlight-empires,metadata projection,,,,NOT_RUN,NOT_RUN
+21,Start,dos-navigator,DOS Navigator,hidden,docs/icons/SunlightOS/apps/48/applications-system.svg,/Applications/DosNavigator.sunapp,visibility filter,0,,,NOT_RUN,NOT_RUN
+21,Search,dos-navigator,DOS Navigator,hidden,docs/icons/SunlightOS/apps/48/applications-system.svg,/Applications/DosNavigator.sunapp,visibility filter,0,,,NOT_RUN,NOT_RUN
+21,Dock,dos-navigator,DOS Navigator,on launch,docs/icons/SunlightOS/apps/48/applications-system.svg,/Applications/DosNavigator.sunapp,source only,,,,NOT_RUN,NOT_RUN
+21,System Monitor,dos-navigator,DOS Navigator,telemetry key,docs/icons/SunlightOS/apps/48/applications-system.svg,/Applications/DosNavigator.sunapp,metadata projection,,,,NOT_RUN,NOT_RUN
+22,Start,btop,btop,visible,Btop.sunapp/Resources/icon.tga,/Applications/Btop.sunapp,all pages painted,0,,,NOT_RUN,NOT_RUN
+22,Search,btop,btop,visible,Btop.sunapp/Resources/icon.tga,/Applications/Btop.sunapp,empty ranking plus artwork,0,,,NOT_RUN,NOT_RUN
+22,Dock,btop,btop,on launch,Btop.sunapp/Resources/icon.tga,/Applications/Btop.sunapp,source only,,,,NOT_RUN,NOT_RUN
+22,Desktop,btop,btop,manifest opt-in,Btop.sunapp/Resources/icon.tga,/Applications/Btop.sunapp,source only,,,,NOT_RUN,NOT_RUN
+22,Recent,btop,btop,session,Btop.sunapp/Resources/icon.tga,/Applications/Btop.sunapp,bounded history,,,,NOT_RUN,NOT_RUN
+22,System Monitor,btop,btop,telemetry key,Btop.sunapp/Resources/icon.tga,/Applications/Btop.sunapp,metadata projection,,,,NOT_RUN,NOT_RUN
+23,Start,git,Git,visible,Git.sunapp/Resources/icon.svg,/Applications/Git.sunapp,all pages painted,0,,,NOT_RUN,NOT_RUN
+23,Search,git,Git,visible,Git.sunapp/Resources/icon.svg,/Applications/Git.sunapp,empty ranking plus artwork,0,,,NOT_RUN,NOT_RUN
+23,Dock,git,Git,on launch,Git.sunapp/Resources/icon.svg,/Applications/Git.sunapp,source only,,,,NOT_RUN,NOT_RUN
+23,Recent,git,Git,session,Git.sunapp/Resources/icon.svg,/Applications/Git.sunapp,bounded history,,,,NOT_RUN,NOT_RUN
+23,System Monitor,git,Git,telemetry key,Git.sunapp/Resources/icon.svg,/Applications/Git.sunapp,metadata projection,,,,NOT_RUN,NOT_RUN
+24,Start,clock,Sunlight Clock,visible,docs/icons/SunlightOS/apps/48/preferences-system-time.svg,/bin/sunlight-clock,all pages painted,0,,,NOT_RUN,NOT_RUN
+24,Search,clock,Sunlight Clock,visible,docs/icons/SunlightOS/apps/48/preferences-system-time.svg,/bin/sunlight-clock,empty ranking plus artwork,0,,,NOT_RUN,NOT_RUN
+24,Dock,clock,Sunlight Clock,on launch,docs/icons/SunlightOS/apps/48/preferences-system-time.svg,/bin/sunlight-clock,source only,,,,NOT_RUN,NOT_RUN
+24,Recent,clock,Sunlight Clock,session,docs/icons/SunlightOS/apps/48/preferences-system-time.svg,/bin/sunlight-clock,bounded history,,,,NOT_RUN,NOT_RUN
+24,System Monitor,clock,Sunlight Clock,telemetry key,docs/icons/SunlightOS/apps/48/preferences-system-time.svg,/bin/sunlight-clock,metadata projection,,,,NOT_RUN,NOT_RUN
+25,Start,certificate-manager,Certificate Manager,visible,docs/icons/SunlightOS/mimetypes/32/application-certificate.svg,/bin/certificate-manager,all pages painted,0,,,NOT_RUN,NOT_RUN
+25,Search,certificate-manager,Certificate Manager,visible,docs/icons/SunlightOS/mimetypes/32/application-certificate.svg,/bin/certificate-manager,cert frame painted,0,,,NOT_RUN,NOT_RUN
+25,Dock,certificate-manager,Certificate Manager,on launch,docs/icons/SunlightOS/mimetypes/32/application-certificate.svg,/bin/certificate-manager,source only,,,,NOT_RUN,NOT_RUN
+25,Recent,certificate-manager,Certificate Manager,session,docs/icons/SunlightOS/mimetypes/32/application-certificate.svg,/bin/certificate-manager,bounded history,,,,NOT_RUN,NOT_RUN
+25,MIME,certificate-manager,Certificate Manager,handler,docs/icons/SunlightOS/mimetypes/32/application-certificate.svg,/bin/certificate-manager,source mapping,,,,NOT_RUN,NOT_RUN
+25,System Monitor,certificate-manager,Certificate Manager,telemetry key,docs/icons/SunlightOS/mimetypes/32/application-certificate.svg,/bin/certificate-manager,metadata projection,,,,NOT_RUN,NOT_RUN
+26,Start,sunlight-scene,Sunlight Scene,visible,SunlightScene.sunapp/Resources/icon.svg,/bin/sunlight-scene,all pages painted,0,,,NOT_RUN,NOT_RUN
+26,Search,sunlight-scene,Sunlight Scene,visible,SunlightScene.sunapp/Resources/icon.svg,/bin/sunlight-scene,empty ranking plus artwork,0,,,NOT_RUN,NOT_RUN
+26,Dock,sunlight-scene,Sunlight Scene,pinned,SunlightScene.sunapp/Resources/icon.svg,/bin/sunlight-scene,pin membership and shared raster,,,,NOT_RUN,NOT_RUN
+26,Recent,sunlight-scene,Sunlight Scene,session,SunlightScene.sunapp/Resources/icon.svg,/bin/sunlight-scene,bounded history,,,,NOT_RUN,NOT_RUN
+26,MIME,sunlight-scene,Sunlight Scene,handler,SunlightScene.sunapp/Resources/icon.svg,/bin/sunlight-scene,source mapping,,,,NOT_RUN,NOT_RUN
+26,System Monitor,sunlight-scene,Sunlight Scene,telemetry key,SunlightScene.sunapp/Resources/icon.svg,/bin/sunlight-scene,metadata projection,,,,NOT_RUN,NOT_RUN

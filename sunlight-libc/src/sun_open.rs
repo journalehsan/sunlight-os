@@ -48,18 +48,18 @@ pub fn has_avi_signature(prefix: &[u8]) -> bool {
 pub fn app_for_mime(mime: &[u8]) -> Option<&'static [u8]> {
     match mime {
         b"text/plain" | b"text/markdown" | b"text/toml" | b"text/rust" | b"application/json" => {
-            Some(b"/bin/sunlight-edit")
+            Some(crate::desktop_apps::TextEditor.path.as_bytes())
         }
         b"image/x-sunlight-simg" | b"image/x-tga" | b"image/png" | b"image/jpeg" => {
             Some(b"/bin/light-lens")
         }
-        b"video/x-msvideo" | b"video/avi" => Some(b"/bin/sunlight-scene"),
-        b"application/pkix-cert" => Some(b"/bin/certificate-manager"),
+        b"video/x-msvideo" | b"video/avi" => Some(crate::desktop_apps::Scene.path.as_bytes()),
+        b"application/pkix-cert" => Some(crate::desktop_apps::CertificateManager.path.as_bytes()),
         b"application/pdf"
         | b"application/postscript"
         | b"application/oxps"
         | b"application/vnd.comicbook+zip"
-        | b"application/epub+zip" => Some(b"/bin/sunlight-docview"),
+        | b"application/epub+zip" => Some(crate::desktop_apps::DocumentViewer.path.as_bytes()),
         _ => None,
     }
 }

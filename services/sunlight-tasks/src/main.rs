@@ -744,7 +744,11 @@ impl TasksApp {
                     },
                     name,
                 );
-                n += copy_tail(trim_zeros(&proc.metrics.app_id), &mut name[n..]);
+                // Group membership and process rows retain the original telemetry key.
+                let key = trim_zeros(&proc.metrics.app_id);
+                let label = sunlight_libc::desktop_apps::by_id(key)
+                    .map_or(key, |app| app.name.as_bytes());
+                n += copy_tail(label, &mut name[n..]);
                 self.row_lens[row][1] = n;
                 write_str(
                     "group",

@@ -13,50 +13,10 @@
 use sun_font::{draw_text_centered, draw_text_vcenter, measure_text, FontRole, TextStyle};
 use sunlight_ui::{brand, image::IconImage, Canvas, Event, Point, Rect, Theme};
 
-use crate::{
-    app_icons, AppId, AppLaunchState, DockAppState, BOT_H, BOT_Y_OFF, TOP_H, TOP_PAD, TOP_Y,
-};
+use crate::{AppId, AppLaunchState, DockAppState, BOT_H, BOT_Y_OFF, TOP_H, TOP_PAD, TOP_Y};
 
 // ---------------------------------------------------------------------------
-// Icons — additive only. Terminal/Settings/Calculator/Files already have
-// dock icons in `main.rs`; the Start Menu re-embeds a couple of alternates
-// explicitly requested for the larger tile art (Files/Calculator), and adds
-// icons for the apps/placeholders that have none today.
-// ---------------------------------------------------------------------------
-
-static ICON_TERMINAL_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/utilities-terminal.svg");
-static ICON_SETTINGS_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/preferences-system.svg");
-static ICON_FILES_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/org.kde.dolphin.svg");
-static ICON_CALC_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/galculator.svg");
-static ICON_TASKS_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/ksysguard.svg");
-static ICON_BENCH_SVG: &[u8] = include_bytes!("../../../docs/icons/SunlightOS/apps/48/cpu-x.svg");
-static ICON_TEXT_EDITOR_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/kate.svg");
-static ICON_WRITER_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/libreoffice-writer.svg");
-static ICON_CALENDAR_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/org.kde.merkuro.calendar.svg");
-static ICON_DEVICES_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/hwinfo.svg");
-static ICON_API_LAB_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/apifox.svg");
-static ICON_EMPIRES_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/symbolic/empires-symbolic.svg");
-static ICON_SILICON_ECHOES_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/symbolic/clock-app-symbolic.svg");
-static ICON_WELCOME_SVG: &[u8] = include_bytes!("../../../docs/icons/SunlightOS/apps/48/about.svg");
-static ICON_VOICE_RECORDER_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/devices/16/audio-input-microphone.svg");
-static ICON_DOCUMENT_VIEWER_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/mupdf.svg");
-static ICON_SUNLIGHT_SCENE_SVG: &[u8] =
-    include_bytes!("../../../SunlightScene.sunapp/Resources/icon.svg");
-
+use crate::catalog::{self, AppRecord as AppCatalogEntry, VISIBLE_COUNT as APP_CATALOG_LEN};
 static ICON_SEARCH_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/actions/16/edit-find-symbolic.svg");
 static ICON_LOCK_SVG: &[u8] =
@@ -72,23 +32,16 @@ fn icon(bytes: &'static [u8]) -> Option<IconImage> {
     IconImage::parse(bytes).ok()
 }
 
-const APP_CATALOG_LEN: usize = 25;
-
 #[derive(Clone, Copy)]
 struct StartMenuIcons {
     search: Option<IconImage>,
     power: [Option<IconImage>; POWER_CAP],
-    apps: [Option<IconImage>; APP_CATALOG_LEN],
+    apps: catalog::Icons,
 }
 
 impl StartMenuIcons {
     fn load() -> Self {
-        let mut apps = [None; APP_CATALOG_LEN];
-        let mut i = 0usize;
-        while i < APP_CATALOG_LEN {
-            apps[i] = APP_CATALOG[i].icon_bytes.and_then(icon);
-            i += 1;
-        }
+        let apps = catalog::Icons::load();
         Self {
             search: icon(ICON_SEARCH_SVG),
             power: [
@@ -102,12 +55,8 @@ impl StartMenuIcons {
     }
 
     fn app_icon(&self, entry: &AppCatalogEntry) -> Option<IconImage> {
-        APP_CATALOG
-            .iter()
-            .position(|candidate| core::ptr::eq(candidate, entry))
-            .and_then(|idx| self.apps[idx])
+        self.apps.icon_for_app(entry.app_id)
     }
-
     fn power_icon(&self, action: PowerAction) -> Option<IconImage> {
         let idx = match action {
             PowerAction::Lock => 0,
@@ -120,207 +69,6 @@ impl StartMenuIcons {
 }
 
 // ---------------------------------------------------------------------------
-// App catalog
-// ---------------------------------------------------------------------------
-
-/// Identifies a Start Menu tile. Real apps reuse the shared [`AppId`] (and
-/// its launch/state-sync machinery); placeholder tiles have no backing
-/// binary yet and carry only a stable slug for logging/notifications.
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub(crate) enum CatalogId {
-    App(AppId),
-    Placeholder(&'static str),
-}
-
-pub(crate) struct AppCatalogEntry {
-    pub(crate) id: CatalogId,
-    pub(crate) name: &'static str,
-    pub(crate) category: &'static str,
-    icon_bytes: Option<&'static [u8]>,
-    pub(crate) available: bool,
-}
-
-/// Full "All Apps" catalog, displayed in a paginated grid.
-static APP_CATALOG: [AppCatalogEntry; APP_CATALOG_LEN] = [
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::VoiceRecorder),
-        name: "Voice Recorder",
-        category: "Multimedia",
-        icon_bytes: Some(ICON_VOICE_RECORDER_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::Terminal),
-        name: "Terminal",
-        category: "Utilities",
-        icon_bytes: Some(ICON_TERMINAL_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::Chronos),
-        name: "Chronos",
-        category: "Compatibility",
-        icon_bytes: Some(ICON_TERMINAL_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::Files),
-        name: "Files",
-        category: "System",
-        icon_bytes: Some(ICON_FILES_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::Calculator),
-        name: "Calculator",
-        category: "Utilities",
-        icon_bytes: Some(ICON_CALC_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::Settings),
-        name: "Settings",
-        category: "System",
-        icon_bytes: Some(ICON_SETTINGS_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::Tasks),
-        name: "System Monitor",
-        category: "System",
-        icon_bytes: Some(ICON_TASKS_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::Bench),
-        name: "Sunlight Bench",
-        category: "Utilities",
-        icon_bytes: Some(ICON_BENCH_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::Calendar),
-        name: "Sunlight Calendar",
-        category: "Productivity",
-        icon_bytes: Some(ICON_CALENDAR_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::Clock),
-        name: "Sunlight Clock",
-        category: "Utilities",
-        icon_bytes: Some(super::ICON_CLOCK_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::Devices),
-        name: "Sunlight Devices",
-        category: "System",
-        icon_bytes: Some(ICON_DEVICES_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::Writer),
-        name: "Sunlight Writer",
-        category: "Productivity",
-        icon_bytes: Some(ICON_WRITER_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::TextEditor),
-        name: "Text Editor",
-        category: "Productivity",
-        icon_bytes: Some(ICON_TEXT_EDITOR_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::RappidRabbit),
-        name: "Rappid Rabbit",
-        category: "Network",
-        icon_bytes: Some(app_icons::RABBIT_REGULAR),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::ApiLab),
-        name: "Sunlight API Lab",
-        category: "Network",
-        icon_bytes: Some(ICON_API_LAB_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::Git),
-        name: "Git",
-        category: "Development",
-        icon_bytes: Some(include_bytes!("../../../Git.sunapp/Resources/icon.svg")),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::Btop),
-        name: "btop",
-        category: "System",
-        icon_bytes: Some(include_bytes!("../../../Btop.sunapp/Resources/icon.tga")),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::Empires),
-        name: "Sunlight Empires",
-        category: "Games",
-        icon_bytes: Some(ICON_EMPIRES_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::SiliconEchoes),
-        name: "Silicon Echoes: 1993",
-        category: "Games",
-        icon_bytes: Some(ICON_SILICON_ECHOES_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::Welcome),
-        name: "Welcome to SunlightOS",
-        category: "System",
-        icon_bytes: Some(ICON_WELCOME_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::WiseOwl),
-        name: "Wise Owl",
-        category: "System",
-        icon_bytes: Some(app_icons::WISE_OWL_REGULAR),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::MelodyMina),
-        name: "Melody Mina",
-        category: "Multimedia",
-        icon_bytes: Some(app_icons::MELODY_MINA_REGULAR),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::Scene),
-        name: "Sunlight Scene",
-        category: "Multimedia",
-        icon_bytes: Some(ICON_SUNLIGHT_SCENE_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::DocumentViewer),
-        name: "Document Viewer",
-        category: "Productivity",
-        icon_bytes: Some(ICON_DOCUMENT_VIEWER_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::CertificateManager),
-        name: "Certificate Manager",
-        category: "System",
-        icon_bytes: Some(include_bytes!(
-            "../../../docs/icons/SunlightOS/mimetypes/32/application-certificate.svg"
-        )),
-        available: true,
-    },
-];
-
 /// Default pinned apps — only real/working apps. Trivial to extend once
 /// persistent user pinning exists (see docs/GUI/START_MENU.md).
 static DEFAULT_PINNED: [AppId; 7] = [
@@ -362,27 +110,20 @@ static SUGGESTED_RECENT: [AppId; 12] = [
     AppId::ApiLab,
 ];
 
-fn find_entry(id: CatalogId) -> Option<&'static AppCatalogEntry> {
-    APP_CATALOG.iter().find(|e| e.id == id)
-}
-
 fn find_app_entry(id: AppId) -> Option<&'static AppCatalogEntry> {
-    find_entry(CatalogId::App(id))
+    let entry = catalog::record(id);
+    entry.visible.then_some(entry)
 }
-
-fn entry_matches(entry: &AppCatalogEntry, query_lower: &str) -> bool {
-    contains_ignore_case(entry.name, query_lower)
-        || contains_ignore_case(entry.category, query_lower)
-        || crate::search_palette::SEARCH_REGISTRY
+fn entry_matches(entry: &AppCatalogEntry, q: &str) -> bool {
+    contains_ignore_case(entry.name, q)
+        || contains_ignore_case(entry.category, q)
+        || contains_ignore_case(entry.canonical, q)
+        || catalog::registered_terms(entry.app_id).any(|term| contains_ignore_case(term, q))
+        || entry
+            .aliases
             .iter()
-            .any(|registered| {
-                entry.id == CatalogId::App(registered.app_id)
-                    && registered
-                        .aliases
-                        .iter()
-                        .chain(registered.keywords.iter())
-                        .any(|term| contains_ignore_case(term, query_lower))
-            })
+            .chain(entry.keywords)
+            .any(|t| contains_ignore_case(t, q))
 }
 
 fn contains_ignore_case(haystack: &str, needle_lower: &str) -> bool {
@@ -560,9 +301,22 @@ impl SearchField {
 // ---------------------------------------------------------------------------
 
 #[derive(Clone, Copy)]
+enum Tile {
+    Builtin(&'static AppCatalogEntry),
+    Installed(usize),
+}
+impl Tile {
+    fn action(self) -> StartMenuAction {
+        match self {
+            Self::Builtin(a) => StartMenuAction::Launch(a.app_id),
+            Self::Installed(i) => StartMenuAction::Installed(i),
+        }
+    }
+}
+#[derive(Clone, Copy)]
 struct TileSlot {
     rect: Rect,
-    entry: &'static AppCatalogEntry,
+    entry: Tile,
 }
 
 #[derive(Clone, Copy)]
@@ -716,7 +470,8 @@ const BIG_COLS: usize = 5;
 /// A bounded four-row application grid. Only this page's cells and hit
 /// regions are laid out, regardless of how large the catalog becomes.
 const ALL_APPS_PAGE_CAP: usize = BIG_COLS * 4;
-const ALL_APPS_MAX_PAGES: usize = APP_CATALOG_LEN.div_ceil(ALL_APPS_PAGE_CAP);
+const ALL_APPS_MAX_PAGES: usize =
+    (APP_CATALOG_LEN + crate::installed::CAP).div_ceil(ALL_APPS_PAGE_CAP);
 const FOOTER_GAP: i32 = 12;
 const FOOTER_H: u32 = 48;
 const POWER_BTN: u32 = 44;
@@ -739,8 +494,8 @@ fn page_count(item_count: usize, page_capacity: usize) -> usize {
     }
 }
 
-fn all_apps_page_count() -> usize {
-    page_count(APP_CATALOG_LEN, ALL_APPS_PAGE_CAP)
+fn all_apps_page_count(extra: usize) -> usize {
+    page_count(APP_CATALOG_LEN + extra, ALL_APPS_PAGE_CAP)
 }
 
 fn row_tile_w(content_w: u32, cols: usize) -> u32 {
@@ -752,7 +507,7 @@ fn row_tile_w(content_w: u32, cols: usize) -> u32 {
 }
 
 fn layout_tile_row<const N: usize>(
-    entries: impl Iterator<Item = &'static AppCatalogEntry>,
+    entries: impl Iterator<Item = Tile>,
     x0: i32,
     y: i32,
     tile_w: u32,
@@ -777,7 +532,7 @@ fn layout_tile_row<const N: usize>(
 }
 
 fn layout_tile_grid<const N: usize>(
-    entries: impl Iterator<Item = &'static AppCatalogEntry>,
+    entries: impl Iterator<Item = Tile>,
     x0: i32,
     y0: i32,
     tile_w: u32,
@@ -826,6 +581,7 @@ fn translate_power<const N: usize>(power: &mut FixedList<PowerSlot, N>, dx: i32,
 }
 
 fn compute_layout(
+    installed: &[crate::installed::Installed],
     screen_w: u32,
     screen_h: u32,
     query: &str,
@@ -871,7 +627,7 @@ fn compute_layout(
     let mut random = FixedList::new();
     let mut all_apps_button = None;
     let mut all_apps = FixedList::new();
-    let all_apps_page_count = all_apps_page_count();
+    let all_apps_page_count = all_apps_page_count(installed.len());
     let all_apps_page = if all_apps_page_count == 0 {
         0
     } else {
@@ -888,14 +644,29 @@ fn compute_layout(
         results_label = Rect::new(x0, y, content_w, LABEL_H);
         y += LABEL_H as i32 + LABEL_GAP;
         let tile_w = row_tile_w(content_w, BIG_COLS);
-        let matches = APP_CATALOG.iter().filter(|e| entry_matches(e, query));
+        let matches = catalog::visible()
+            .filter(|e| entry_matches(e, query))
+            .map(Tile::Builtin)
+            .chain(
+                installed
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, a)| {
+                        contains_ignore_case(&a.name, query) || contains_ignore_case(&a.id, query)
+                    })
+                    .map(|(i, _)| Tile::Installed(i)),
+            );
         let (slots, height) = layout_tile_grid(matches, x0, y, tile_w, BIG_TILE_H, BIG_COLS);
         search_results = slots;
         y += height.max(BIG_TILE_H) as i32 + SECTION_GAP;
     } else if page == StartMenuPage::AllApps {
         let tile_w = row_tile_w(content_w, BIG_COLS);
         let start = all_apps_page * ALL_APPS_PAGE_CAP;
-        let entries = APP_CATALOG.iter().skip(start).take(ALL_APPS_PAGE_CAP);
+        let entries = catalog::visible()
+            .map(Tile::Builtin)
+            .chain((0..installed.len()).map(Tile::Installed))
+            .skip(start)
+            .take(ALL_APPS_PAGE_CAP);
         let (slots, height) = layout_tile_grid(entries, x0, y, tile_w, BIG_TILE_H, BIG_COLS);
         all_apps = slots;
         y += height.max(BIG_TILE_H) as i32 + SECTION_GAP;
@@ -915,14 +686,20 @@ fn compute_layout(
         pinned_label = Rect::new(x0, y, content_w, LABEL_H);
         y += LABEL_H as i32 + LABEL_GAP;
         let tile_w = row_tile_w(content_w, SMALL_COLS);
-        let pinned_entries = DEFAULT_PINNED.iter().filter_map(|id| find_app_entry(*id));
+        let pinned_entries = DEFAULT_PINNED
+            .iter()
+            .filter_map(|id| find_app_entry(*id))
+            .map(Tile::Builtin);
         pinned = layout_tile_row(pinned_entries, x0, y, tile_w, SMALL_TILE_H);
         y += SMALL_TILE_H as i32 + SECTION_GAP;
 
         // Random Apps
         random_label = Rect::new(x0, y, content_w, LABEL_H);
         y += LABEL_H as i32 + LABEL_GAP;
-        let random_entries = RANDOM_APPS.iter().filter_map(|id| find_app_entry(*id));
+        let random_entries = RANDOM_APPS
+            .iter()
+            .filter_map(|id| find_app_entry(*id))
+            .map(Tile::Builtin);
         random = layout_tile_row(random_entries, x0, y, tile_w, SMALL_TILE_H);
         y += SMALL_TILE_H as i32 + SECTION_GAP;
 
@@ -943,7 +720,8 @@ fn compute_layout(
         let recent_entries = source
             .iter()
             .take(RECENT_CAP)
-            .filter_map(|id| find_app_entry(*id));
+            .filter_map(|id| find_app_entry(*id))
+            .map(Tile::Builtin);
         let (slots, height) =
             layout_tile_grid(recent_entries, x0, y, tile_w, SMALL_TILE_H, SMALL_COLS);
         recent = slots;
@@ -1041,11 +819,12 @@ pub(crate) enum StartMenuAction {
     DismissedOutside,
     Launch(AppId),
     UserSettings,
-    Unavailable(&'static str),
+    Installed(usize),
     Power(PowerAction),
 }
 
 pub(crate) struct StartMenuState {
+    pub installed: crate::installed::Snapshot,
     is_open: bool,
     account: Option<sunlight_ipc::accounts::Snapshot>,
     account_refresh_at: u64,
@@ -1065,6 +844,7 @@ impl StartMenuState {
             account: None,
             account_refresh_at: 0,
             icons: StartMenuIcons::load(),
+            installed: Default::default(),
             search: SearchField::new(),
             page: StartMenuPage::Home,
             all_apps_page: 0,
@@ -1154,6 +934,7 @@ impl StartMenuState {
         }
 
         let layout = compute_layout(
+            &self.installed,
             screen_w,
             screen_h,
             self.search.value(),
@@ -1204,14 +985,8 @@ impl StartMenuState {
                     }
                 }
                 if let Some(slot) = layout.tile_at_point(p) {
-                    if !slot.entry.available {
-                        return (true, StartMenuAction::Unavailable(slot.entry.name));
-                    }
-                    let CatalogId::App(id) = slot.entry.id else {
-                        return (true, StartMenuAction::Unavailable(slot.entry.name));
-                    };
                     self.close();
-                    return (true, StartMenuAction::Launch(id));
+                    return (true, slot.entry.action());
                 }
                 // Click landed on panel padding/labels/dividers — swallow it.
                 (true, StartMenuAction::None)
@@ -1292,7 +1067,7 @@ impl StartMenuState {
     }
 
     fn set_all_apps_page(&mut self, page: usize) -> bool {
-        let count = all_apps_page_count();
+        let count = all_apps_page_count(self.installed.len());
         if count == 0 {
             return false;
         }
@@ -1307,7 +1082,7 @@ impl StartMenuState {
     }
 
     fn move_all_apps_page(&mut self, delta: i32) -> bool {
-        let count = all_apps_page_count();
+        let count = all_apps_page_count(self.installed.len());
         if self.page != StartMenuPage::AllApps || count <= 1 {
             return false;
         }
@@ -1350,13 +1125,8 @@ impl StartMenuState {
                     .and_then(|idx| layout.tile(idx))
                     .or_else(|| layout.tile(0))
                 {
-                    if !slot.entry.available {
-                        return (true, StartMenuAction::Unavailable(slot.entry.name));
-                    }
-                    if let CatalogId::App(id) = slot.entry.id {
-                        self.close();
-                        return (true, StartMenuAction::Launch(id));
-                    }
+                    self.close();
+                    return (true, slot.entry.action());
                 }
                 (false, StartMenuAction::None)
             }
@@ -1406,6 +1176,7 @@ impl StartMenuState {
     pub(crate) fn overlay_rect(&self, w: u32, h: u32, recent: &[AppId]) -> Option<Rect> {
         self.is_open.then(|| {
             let panel = compute_layout(
+                &self.installed,
                 w,
                 h,
                 self.search.value(),
@@ -1439,6 +1210,7 @@ impl StartMenuState {
             return;
         }
         let layout = compute_layout(
+            &self.installed,
             screen_w,
             screen_h,
             self.search.value(),
@@ -1658,21 +1430,28 @@ impl StartMenuState {
             icon_size,
             icon_size,
         );
-        if let Some(img) = self.icons.app_icon(slot.entry) {
-            // Soft-rounded app tile icons (radius 8 ≈ modern launcher chips).
-            canvas.draw_icon_rounded(&img, icon_rect, 8);
-        } else {
-            canvas.fill_rounded_rect(icon_rect, 6, theme.panel);
-        }
-
-        let label_color = if slot.entry.available {
-            theme.text
-        } else {
-            theme.text_dim
+        let (name, embedded, owned) = match slot.entry {
+            Tile::Builtin(a) => (a.name, self.icons.app_icon(a), None),
+            Tile::Installed(i) => {
+                let a = &self.installed[i];
+                (a.name.as_str(), catalog::generic(), a.icon.as_deref())
+            }
         };
+        if let Some(image) = owned {
+            canvas.draw_rgba_image(image, icon_rect);
+        } else if let Some(img) = embedded {
+            if theme.is_light()
+                && matches!(slot.entry,Tile::Builtin(a) if catalog::symbolic(a.app_id))
+            {
+                canvas.draw_icon_tinted(&img, icon_rect, theme.text);
+            } else {
+                canvas.draw_icon_rounded(&img, icon_rect, 8);
+            }
+        }
+        let label_color = theme.text;
         let label_rect = Rect::new(r.x + 2, icon_rect.bottom() + 3, r.w.saturating_sub(4), 14);
         let label = sunlight_ui::font::label::LabelLayout::new(
-            slot.entry.name,
+            name,
             label_rect.w,
             1,
             &sun_font::Typography::UI_SMALL,
@@ -1684,15 +1463,8 @@ impl StartMenuState {
             &TextStyle::new(FontRole::UiSmall, label_color),
         );
 
-        if !slot.entry.available {
-            let tag_rect = Rect::new(r.x, label_rect.bottom(), r.w, 12);
-            draw_text_centered(
-                canvas,
-                tag_rect,
-                "Soon",
-                &TextStyle::new(FontRole::UiSmall, theme.accent),
-            );
-        } else if let CatalogId::App(id) = slot.entry.id {
+        if let Tile::Builtin(a) = slot.entry {
+            let id = a.app_id;
             if let Some(app) = apps.iter().find(|a| a.app_id == id) {
                 if matches!(
                     app.state,
@@ -1844,7 +1616,7 @@ mod tests {
 
     #[test]
     fn empires_search_launches_native_game() {
-        let layout = compute_layout(800, 600, "empires", &[], StartMenuPage::Home, 0);
+        let layout = compute_layout(&[], 800, 600, "empires", &[], StartMenuPage::Home, 0);
         let tile = layout.search_results.get(0).expect("Empires search result");
         let mut menu = super::StartMenuState::new();
         menu.open_menu();
@@ -1869,7 +1641,7 @@ mod tests {
 
     #[test]
     fn pdf_search_launches_document_viewer() {
-        let layout = compute_layout(1280, 900, "pdf", &[], StartMenuPage::Home, 0);
+        let layout = compute_layout(&[], 1280, 900, "pdf", &[], StartMenuPage::Home, 0);
         let tile = layout
             .search_results
             .get(0)
@@ -1912,7 +1684,7 @@ mod tests {
             menu.account.as_ref().unwrap().current().unwrap().name(),
             "Ada"
         );
-        let r = compute_layout(800, 600, "", &[], StartMenuPage::Home, 0).user_rect;
+        let r = compute_layout(&[], 800, 600, "", &[], StartMenuPage::Home, 0).user_rect;
         let (_, action) = menu.handle_event(
             super::Event::Click {
                 x: r.x + 1,
@@ -1961,7 +1733,7 @@ mod tests {
         for (w, h) in [(1280, 900), (800, 600), (640, 480), (320, 240)] {
             for page in [StartMenuPage::Home, StartMenuPage::AllApps] {
                 menu.page = page;
-                let panel = compute_layout(w, h, "", &[], page, 0).panel;
+                let panel = compute_layout(&[], w, h, "", &[], page, 0).panel;
                 let overlay = menu.overlay_rect(w, h, &[]).unwrap();
                 assert_eq!(overlay.x, panel.x);
                 assert_eq!(overlay.y, panel.y);
@@ -1977,13 +1749,13 @@ mod tests {
     fn all_apps_pagination_handles_empty_and_partial_pages() {
         assert_eq!(page_count(0, ALL_APPS_PAGE_CAP), 0);
         assert_eq!(page_count(ALL_APPS_PAGE_CAP, ALL_APPS_PAGE_CAP), 1);
-        assert_eq!(page_count(APP_CATALOG_LEN, ALL_APPS_PAGE_CAP), 2);
+        assert_eq!(APP_CATALOG_LEN, crate::catalog::visible().count());
         assert_eq!(page_count(ALL_APPS_PAGE_CAP + 1, ALL_APPS_PAGE_CAP), 2);
     }
 
     #[test]
     fn home_uses_one_random_row_and_two_suggestion_rows() {
-        let layout = compute_layout(1280, 900, "", &[], StartMenuPage::Home, 0);
+        let layout = compute_layout(&[], 1280, 900, "", &[], StartMenuPage::Home, 0);
 
         assert_eq!(layout.random.len(), RANDOM_CAP);
         assert_eq!(layout.recent.len(), RECENT_CAP);
@@ -2014,9 +1786,80 @@ mod tests {
             AppId::RappidRabbit,
             AppId::ApiLab,
         ];
-        let layout = compute_layout(1280, 900, "", &recent, StartMenuPage::Home, 0);
+        let layout = compute_layout(&[], 1280, 900, "", &recent, StartMenuPage::Home, 0);
 
         assert!(layout.recent_is_real);
         assert_eq!(layout.recent.len(), RECENT_CAP);
+    }
+}
+
+/// Exercise the production paint paths without compositor or guest claims.
+#[cfg(test)]
+#[test]
+fn hosted_catalog_frames() {
+    use crate::{catalog, search_palette::SearchPaletteState};
+    let apps = catalog::APPS.map(|a| DockAppState::new(a.app_id, a.name, a.app_id));
+    let icons = catalog::Icons::load();
+    for (w, h) in [(1024, 768), (1280, 800), (1920, 1080)] {
+        for theme in [Theme::sunlight_dark(), Theme::sunlight_light()] {
+            let mut pixels = vec![0; (w * h) as usize];
+            let mut canvas = Canvas::new(&mut pixels, w, w, h);
+            let capture = |canvas: &Canvas, label: &str| {
+                assert!(canvas.pixels.windows(2).any(|p| p[0] != p[1]));
+                if w == 1280 {
+                    if let Ok(dir) = std::env::var("SUNLIGHT_CATALOG_FRAMES") {
+                        use std::io::Write;
+                        let mode = if theme.is_light() { "light" } else { "dark" };
+                        let mut file = std::io::BufWriter::new(
+                            std::fs::File::create(format!("{dir}/{mode}-{label}.ppm")).unwrap(),
+                        );
+                        writeln!(file, "P6\n{w} {h}\n255").unwrap();
+                        for p in canvas.pixels.iter() {
+                            file.write_all(&p.to_be_bytes()[1..]).unwrap();
+                        }
+                    }
+                }
+            };
+            let mut menu = StartMenuState::new();
+            menu.open_menu();
+            menu.page = StartMenuPage::AllApps;
+            let mut seen = Vec::new();
+            for page in 0..all_apps_page_count(0) {
+                menu.all_apps_page = page;
+                let layout = compute_layout(&[], w, h, "", &[], menu.page, page);
+                for slot in layout.all_apps.iter() {
+                    assert!(slot.rect.bottom() <= h as i32);
+                    let Tile::Builtin(a) = slot.entry else {
+                        panic!()
+                    };
+                    assert!(!seen.contains(&a.app_id));
+                    seen.push(a.app_id);
+                    assert_eq!(
+                        menu.icons.app_icon(&a.clone()),
+                        icons.icon_for_app(a.app_id)
+                    );
+                }
+                canvas.pixels.fill(theme.panel.0);
+                menu.view(&mut canvas, &theme, w, h, &apps, &[], 1000);
+                capture(&canvas, &format!("all-{}", page + 1));
+            }
+            assert_eq!(seen.len(), APP_CATALOG_LEN);
+            let mut search = SearchPaletteState::new();
+            search.open();
+            for c in "cert".chars() {
+                search.handle_event(Event::Key(c), w, h);
+            }
+            let ids = search.visible_app_ids();
+            assert_eq!(ids[0], Some(AppId::CertificateManager));
+            canvas.pixels.fill(theme.panel.0);
+            search.view(
+                &mut canvas,
+                &theme,
+                w,
+                h,
+                &ids.map(|id| id.and_then(|id| icons.icon_for_app(id))),
+            );
+            capture(&canvas, "search");
+        }
     }
 }

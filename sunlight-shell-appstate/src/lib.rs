@@ -15,8 +15,7 @@
 //!   churn on the per-frame draw path.
 //! - No IPC dependency: process liveness and `pid -> AppId` reverse mapping are
 //!   injected closures passed to [`RunningAppRegistry::reconcile`].
-//! - Stable identity: entries are keyed by [`AppId`] (the manifest identity,
-//!   mirrored from the shell's own `AppId`). Window titles, display names,
+//! - Stable identity: entries are keyed by the shared [`AppId`]. Window titles, display names,
 //!   and icon paths are never used as identity.
 //! - Pseudo-generation: the kernel's `SYS_SPAWN` does not return a process
 //!   generation today, so [`ProcessKey::generation`] is a shell-side monotonic
@@ -78,15 +77,10 @@ pub const MAX_WINDOWS_PER_APP: usize = 8;
 pub const APP_LAUNCH_TIMEOUT_MS: u64 = 30_000;
 
 // ---------------------------------------------------------------------------
-// AppId — manifests identity, mirrored from the shell
+// AppId — stable slots shared with Vortex
 // ---------------------------------------------------------------------------
 
-/// Stable application identity mirrored byte-for-byte from
-/// `services/sunlight-vortex-shell/src/main.rs::AppId` (enum declaration order
-/// MUST stay identical so `AppId as usize` indices line up with
-/// `VortexShell.apps[i]`). The shell converts at the boundary with
-/// `From<shell::AppId> for AppId` and back; identity is by manifest, never by
-/// display name/binary/window title.
+/// Append new desktop slots without renumbering existing identities.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 #[repr(u8)]
 pub enum AppId {
@@ -535,38 +529,26 @@ impl RunningAppRegistry {
     /// Empty registry; every app starts [`AppRunState::Idle`].
     pub const fn new() -> Self {
         Self {
-            apps: [
-                AppEntry::new(AppId::Terminal),
-                AppEntry::new(AppId::Chronos),
-                AppEntry::new(AppId::Calculator),
-                AppEntry::new(AppId::Files),
-                AppEntry::new(AppId::Settings),
-                AppEntry::new(AppId::Tasks),
-                AppEntry::new(AppId::Bench),
-                AppEntry::new(AppId::TextEditor),
-                AppEntry::new(AppId::Writer),
-                AppEntry::new(AppId::Calendar),
-                AppEntry::new(AppId::Devices),
-                AppEntry::new(AppId::RappidRabbit),
-                AppEntry::new(AppId::ApiLab),
-                AppEntry::new(AppId::Mines),
-                AppEntry::new(AppId::SiliconEchoes),
-                AppEntry::new(AppId::Welcome),
-                AppEntry::new(AppId::WiseOwl),
-                AppEntry::new(AppId::MelodyMina),
-                AppEntry::new(AppId::VoiceRecorder),
-                AppEntry::new(AppId::DocumentViewer),
-                AppEntry::new(AppId::Empires),
-                AppEntry::new(AppId::DosNavigator),
-                AppEntry::new(AppId::Btop),
-                AppEntry::new(AppId::Git),
-                AppEntry::new(AppId::Clock),
-                AppEntry::new(AppId::CertificateManager),
-                AppEntry::new(AppId::Scene),
-            ],
+            apps: {
+                let ids = AppId::all();
+                let mut entries = [const { AppEntry::new(AppId::Terminal) }; APP_COUNT];
+                let mut i = 0;
+                while i < APP_COUNT {
+                    entries[i] = AppEntry::new(ids[i]);
+                    i += 1;
+                }
+                entries
+            },
             next_launch_id: 1,
             next_instance_id: 1,
         }
+    }
+
+    /// Match any tracked instance after reconciliation. Ambiguous PIDs have no owner.
+    pub fn owner(&self, pid: u64) -> Option<AppId> {
+        let mut matches = self.apps.iter().filter(|app| app.has_pid(pid));
+        let id = matches.next()?.app_id;
+        matches.next().is_none().then_some(id)
     }
 
     /// Read-only snapshot of one app's running state. Pure data; view code

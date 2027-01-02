@@ -1,0 +1,2833 @@
+{
+  "default_pins": [
+    "Files",
+    "Terminal",
+    "RappidRabbit",
+    "MelodyMina",
+    "TextEditor",
+    "Tasks",
+    "Settings",
+    "Calendar",
+    "Calculator",
+    "Writer",
+    "Scene"
+  ],
+  "applications": [
+    {
+      "canonical": "terminal",
+      "name": "Terminal",
+      "category": "Utilities",
+      "path": "/bin/sunlight-terminal",
+      "trace": "app=terminal",
+      "slot": "Terminal",
+      "manifest": null,
+      "command": "terminal",
+      "icon": "docs/icons/SunlightOS/apps/48/utilities-terminal.svg",
+      "visible": true,
+      "aliases": [
+        "term",
+        "console",
+        "shell",
+        "tty"
+      ],
+      "keywords": [
+        "command",
+        "cli",
+        "bash"
+      ],
+      "registered_aliases": [
+        [
+          "en",
+          "term"
+        ],
+        [
+          "en",
+          "sunlight-terminal"
+        ]
+      ],
+      "legacy": 0,
+      "registration": "sunlight-libc/src/desktop_records.rs",
+      "pinned": true,
+      "launch": "native",
+      "consumers": [
+        "Dock",
+        "System Monitor",
+        "Start",
+        "Search",
+        "Recent",
+        "Wise Owl via SunExec"
+      ],
+      "overlap": [],
+      "staged": true
+    },
+    {
+      "canonical": "chronos",
+      "name": "Chronos",
+      "category": "Compatibility",
+      "path": "/Applications/ChronosDosShell.sunapp",
+      "trace": "app=chronos",
+      "slot": "Chronos",
+      "manifest": "org.sunlight.chronos.shell",
+      "command": "sunlight-dos-terminal",
+      "icon": "docs/icons/SunlightOS/apps/48/utilities-terminal.svg",
+      "visible": true,
+      "aliases": [
+        "dos",
+        "chronos",
+        "msdos"
+      ],
+      "keywords": [
+        "compatibility",
+        "dos"
+      ],
+      "registered_aliases": [
+        [
+          "en",
+          "sunlight-chronos"
+        ],
+        [
+          "en",
+          "sunlight-dos-terminal"
+        ]
+      ],
+      "legacy": 1,
+      "registration": "sunlight-libc/src/desktop_records.rs",
+      "pinned": false,
+      "launch": "Terminal --profile=chronos",
+      "consumers": [
+        "Dock",
+        "System Monitor",
+        "Start",
+        "Search",
+        "Recent",
+        "Wise Owl via SunExec"
+      ],
+      "overlap": [
+        "ChronosDosShell.sunapp/Manifest.toml"
+      ],
+      "staged": true
+    },
+    {
+      "canonical": "calculator",
+      "name": "Calculator",
+      "category": "Utilities",
+      "path": "/bin/calculator",
+      "trace": "app=calculator",
+      "slot": "Calculator",
+      "manifest": null,
+      "command": "calculator",
+      "icon": "docs/icons/SunlightOS/apps/48/galculator.svg",
+      "visible": true,
+      "aliases": [
+        "calc",
+        "math"
+      ],
+      "keywords": [
+        "arithmetic",
+        "numbers"
+      ],
+      "registered_aliases": [
+        [
+          "en",
+          "calc"
+        ],
+        [
+          "fa",
+          "ماشین حساب"
+        ]
+      ],
+      "legacy": 2,
+      "registration": "sunlight-libc/src/desktop_records.rs",
+      "pinned": true,
+      "launch": "native",
+      "consumers": [
+        "Dock",
+        "System Monitor",
+        "Start",
+        "Search",
+        "Recent",
+        "Wise Owl via SunExec"
+      ],
+      "overlap": [],
+      "staged": true
+    },
+    {
+      "canonical": "files",
+      "name": "Files",
+      "category": "System",
+      "path": "/bin/sunlight-files",
+      "trace": "app=files",
+      "slot": "Files",
+      "manifest": null,
+      "command": "files",
+      "icon": "docs/icons/SunlightOS/apps/48/org.kde.dolphin.svg",
+      "visible": true,
+      "aliases": [
+        "files",
+        "folders",
+        "documents",
+        "home",
+        "dolphin",
+        "Sunlight Files"
+      ],
+      "keywords": [
+        "file manager",
+        "browse",
+        "folder"
+      ],
+      "registered_aliases": [
+        [
+          "en",
+          "file-manager"
+        ],
+        [
+          "en",
+          "sunlight-files"
+        ],
+        [
+          "fa",
+          "پرونده‌ها"
+        ]
+      ],
+      "legacy": 3,
+      "registration": "sunlight-libc/src/desktop_records.rs",
+      "pinned": true,
+      "launch": "native",
+      "consumers": [
+        "Dock",
+        "System Monitor",
+        "Start",
+        "Search",
+        "Recent",
+        "Wise Owl via SunExec"
+      ],
+      "overlap": [],
+      "staged": true
+    },
+    {
+      "canonical": "settings",
+      "name": "Settings",
+      "category": "System",
+      "path": "/bin/control-panel",
+      "trace": "app=control-panel",
+      "slot": "Settings",
+      "manifest": null,
+      "command": "settings",
+      "icon": "docs/icons/SunlightOS/apps/48/preferences-system.svg",
+      "visible": true,
+      "aliases": [
+        "settings",
+        "preferences",
+        "control panel",
+        "system",
+        "System Preferences"
+      ],
+      "keywords": [
+        "network",
+        "ethernet",
+        "ip",
+        "display",
+        "date",
+        "time",
+        "timezone",
+        "clock",
+        "ntp",
+        "sound",
+        "audio",
+        "volume",
+        "تنظیمات",
+        "شبکه"
+      ],
+      "registered_aliases": [
+        [
+          "en",
+          "control-panel"
+        ],
+        [
+          "en",
+          "preferences"
+        ]
+      ],
+      "legacy": 4,
+      "registration": "sunlight-libc/src/desktop_records.rs",
+      "pinned": true,
+      "launch": "native",
+      "consumers": [
+        "Dock",
+        "System Monitor",
+        "Start",
+        "Search",
+        "Recent",
+        "Wise Owl via SunExec"
+      ],
+      "overlap": [],
+      "staged": true
+    },
+    {
+      "canonical": "tasks",
+      "name": "System Monitor",
+      "category": "System",
+      "path": "/bin/sunlight-tasks",
+      "trace": "app=tasks",
+      "slot": "Tasks",
+      "manifest": null,
+      "command": "tasks",
+      "icon": "docs/icons/SunlightOS/apps/48/ksysguard.svg",
+      "visible": true,
+      "aliases": [
+        "tasks",
+        "processes",
+        "monitor",
+        "task manager",
+        "tasks monitor"
+      ],
+      "keywords": [
+        "cpu",
+        "memory",
+        "ram",
+        "telemetry",
+        "process"
+      ],
+      "registered_aliases": [
+        [
+          "en",
+          "task-manager"
+        ],
+        [
+          "en",
+          "sunlight-tasks"
+        ]
+      ],
+      "legacy": 5,
+      "registration": "sunlight-libc/src/desktop_records.rs",
+      "pinned": true,
+      "launch": "native",
+      "consumers": [
+        "Dock",
+        "System Monitor",
+        "Start",
+        "Search",
+        "Recent",
+        "Wise Owl via SunExec"
+      ],
+      "overlap": [],
+      "staged": true
+    },
+    {
+      "canonical": "bench",
+      "name": "Sunlight Bench",
+      "category": "Utilities",
+      "path": "/bin/sunbench",
+      "trace": "app=bench",
+      "slot": "Bench",
+      "manifest": null,
+      "command": "bench",
+      "icon": "docs/icons/SunlightOS/apps/48/cpu-x.svg",
+      "visible": true,
+      "aliases": [
+        "bench",
+        "benchmark"
+      ],
+      "keywords": [
+        "performance",
+        "cpu-x"
+      ],
+      "registered_aliases": [
+        [
+          "en",
+          "sunbench"
+        ],
+        [
+          "en",
+          "sunlight-bench"
+        ]
+      ],
+      "legacy": 6,
+      "registration": "sunlight-libc/src/desktop_records.rs",
+      "pinned": false,
+      "launch": "native",
+      "consumers": [
+        "Dock",
+        "System Monitor",
+        "Start",
+        "Search",
+        "Recent",
+        "Wise Owl via SunExec"
+      ],
+      "overlap": [],
+      "staged": true
+    },
+    {
+      "canonical": "sunlight-edit",
+      "name": "Text Editor",
+      "category": "Productivity",
+      "path": "/bin/sunlight-edit",
+      "trace": "app=sunlight-edit",
+      "slot": "TextEditor",
+      "manifest": null,
+      "command": "sunlight-edit",
+      "icon": "docs/icons/SunlightOS/apps/48/kate.svg",
+      "visible": true,
+      "aliases": [
+        "edit",
+        "editor",
+        "notes",
+        "kate",
+        "texteditor"
+      ],
+      "keywords": [
+        "text",
+        "write"
+      ],
+      "registered_aliases": [
+        [
+          "en",
+          "sunlight-text"
+        ],
+        [
+          "en",
+          "edit"
+        ],
+        [
+          "en",
+          "text-editor"
+        ]
+      ],
+      "legacy": 7,
+      "registration": "sunlight-libc/src/desktop_records.rs",
+      "pinned": true,
+      "launch": "native",
+      "consumers": [
+        "Dock",
+        "System Monitor",
+        "Start",
+        "Search",
+        "Recent",
+        "Wise Owl via SunExec",
+        "MIME"
+      ],
+      "overlap": [],
+      "staged": true
+    },
+    {
+      "canonical": "sunlight-writer",
+      "name": "Sunlight Writer",
+      "category": "Productivity",
+      "path": "/bin/sunlight-writer",
+      "trace": "app=sunlight-writer",
+      "slot": "Writer",
+      "manifest": null,
+      "command": "/bin/sunlight-writer",
+      "icon": "docs/icons/SunlightOS/apps/48/libreoffice-writer.svg",
+      "visible": true,
+      "aliases": [
+        "writer",
+        "word"
+      ],
+      "keywords": [
+        "document",
+        "office"
+      ],
+      "registered_aliases": [],
+      "legacy": 8,
+      "registration": "sunlight-libc/src/desktop_records.rs",
+      "pinned": true,
+      "launch": "native",
+      "consumers": [
+        "Dock",
+        "System Monitor",
+        "Start",
+        "Search",
+        "Recent"
+      ],
+      "overlap": [],
+      "staged": true
+    },
+    {
+      "canonical": "calendar",
+      "name": "Sunlight Calendar",
+      "category": "Productivity",
+      "path": "/bin/sunlight-calendar",
+      "trace": "app=sunlight-calendar",
+      "slot": "Calendar",
+      "manifest": null,
+      "command": "calendar",
+      "icon": "docs/icons/SunlightOS/apps/48/org.kde.merkuro.calendar.svg",
+      "visible": true,
+      "aliases": [
+        "calendar",
+        "date",
+        "events"
+      ],
+      "keywords": [
+        "schedule",
+        "month"
+      ],
+      "registered_aliases": [
+        [
+          "en",
+          "sunlight-calendar"
+        ]
+      ],
+      "legacy": 9,
+      "registration": "sunlight-libc/src/desktop_records.rs",
+      "pinned": true,
+      "launch": "native",
+      "consumers": [
+        "Dock",
+        "System Monitor",
+        "Start",
+        "Search",
+        "Recent",
+        "Wise Owl via SunExec"
+      ],
+      "overlap": [],
+      "staged": true
+    },
+    {
+      "canonical": "sunlight-devices",
+      "name": "Sunlight Devices",
+      "category": "System",
+      "path": "/bin/sunlight-devices",
+      "trace": "app=sunlight-devices",
+      "slot": "Devices",
+      "manifest": null,
+      "command": "/bin/sunlight-devices",
+      "icon": "docs/icons/SunlightOS/apps/48/hwinfo.svg",
+      "visible": true,
+      "aliases": [
+        "devices",
+        "hardware",
+        "hwinfo"
+      ],
+      "keywords": [
+        "usb",
+        "pci",
+        "device"
+      ],
+      "registered_aliases": [],
+      "legacy": 10,
+      "registration": "sunlight-libc/src/desktop_records.rs",
+      "pinned": false,
+      "launch": "native",
+      "consumers": [
+        "Dock",
+        "System Monitor",
+        "Start",
+        "Search",
+        "Recent"
+      ],
+      "overlap": [],
+      "staged": true
+    },
+    {
+      "canonical": "rappid-rabbit",
+      "name": "Rappid Rabbit",
+      "category": "Network",
+      "path": "/bin/rappid-rabbit",
+      "trace": "app=rappid-rabbit",
+      "slot": "RappidRabbit",
+      "manifest": null,
+      "command": "rappid-rabbit",
+      "icon": "docs/icons/SunlightOS/apps/scalable/rappid-rabbit.svg",
+      "visible": true,
+      "aliases": [
+        "browser",
+        "web",
+        "internet",
+        "rabbit",
+        "rappidrabbit"
+      ],
+      "keywords": [
+        "http",
+        "www",
+        "surf"
+      ],
+      "registered_aliases": [
+        [
+          "en",
+          "rabbit"
+        ]
+      ],
+      "legacy": 11,
+      "registration": "sunlight-libc/src/desktop_records.rs",
+      "pinned": true,
+      "launch": "native",
+      "consumers": [
+        "Dock",
+        "System Monitor",
+        "Start",
+        "Search",
+        "Recent",
+        "Wise Owl via SunExec"
+      ],
+      "overlap": [],
+      "staged": true
+    },
+    {
+      "canonical": "sunlight-api-lab",
+      "name": "Sunlight API Lab",
+      "category": "Network",
+      "path": "/bin/sunlight-api-lab",
+      "trace": "app=sunlight-api-lab",
+      "slot": "ApiLab",
+      "manifest": null,
+      "command": "sunlight-api-lab",
+      "icon": "docs/icons/SunlightOS/apps/48/apifox.svg",
+      "visible": true,
+      "aliases": [
+        "api",
+        "apilab",
+        "http client"
+      ],
+      "keywords": [
+        "rest",
+        "request"
+      ],
+      "registered_aliases": [
+        [
+          "en",
+          "api-lab"
+        ]
+      ],
+      "legacy": 12,
+      "registration": "sunlight-libc/src/desktop_records.rs",
+      "pinned": false,
+      "launch": "native",
+      "consumers": [
+        "Dock",
+        "System Monitor",
+        "Start",
+        "Search",
+        "Recent",
+        "Wise Owl via SunExec"
+      ],
+      "overlap": [],
+      "staged": true
+    },
+    {
+      "canonical": "sunlight-mines",
+      "name": "Sunlight Mines",
+      "category": "Compatibility",
+      "path": "/Applications/SunlightMines.sunapp",
+      "trace": "app=sunlight-mines",
+      "slot": "Mines",
+      "manifest": "org.sunlight.chronos.mines",
+      "command": "/Applications/SunlightMines.sunapp",
+      "icon": "docs/icons/SunlightOS/apps/48/applications-system.svg",
+      "visible": false,
+      "aliases": [
+        "mines"
+      ],
+      "keywords": [],
+      "registered_aliases": [],
+      "legacy": 13,
+      "registration": "sunlight-libc/src/desktop_records.rs",
+      "pinned": false,
+      "launch": "SunApp",
+      "consumers": [
+        "Dock",
+        "System Monitor"
+      ],
+      "overlap": [
+        "tools/fixtures/chronos/mines-legacy/Manifest.toml"
+      ],
+      "staged": false
+    },
+    {
+      "canonical": "silicon-echoes",
+      "name": "Silicon Echoes: 1993",
+      "category": "Games",
+      "path": "/bin/silicon-echoes",
+      "trace": "app=silicon-echoes",
+      "slot": "SiliconEchoes",
+      "manifest": null,
+      "command": "silicon-echoes",
+      "icon": "docs/icons/SunlightOS/apps/symbolic/clock-app-symbolic.svg",
+      "visible": true,
+      "aliases": [
+        "silicon",
+        "echoes",
+        "1993",
+        "siliconechoes"
+      ],
+      "keywords": [
+        "game",
+        "retro"
+      ],
+      "registered_aliases": [
+        [
+          "en",
+          "silicon"
+        ]
+      ],
+      "legacy": 14,
+      "registration": "sunlight-libc/src/desktop_records.rs",
+      "pinned": false,
+      "launch": "native",
+      "consumers": [
+        "Dock",
+        "System Monitor",
+        "Start",
+        "Search",
+        "Recent",
+        "Wise Owl via SunExec"
+      ],
+      "overlap": [],
+      "staged": true
+    },
+    {
+      "canonical": "welcome",
+      "name": "Welcome to SunlightOS",
+      "category": "System",
+      "path": "/bin/welcome",
+      "trace": "app=welcome",
+      "slot": "Welcome",
+      "manifest": "org.sunlight.welcome",
+      "command": "welcome",
+      "icon": "docs/icons/SunlightOS/apps/48/about.svg",
+      "visible": true,
+      "aliases": [
+        "welcome",
+        "onboarding",
+        "tour"
+      ],
+      "keywords": [
+        "help",
+        "wizard",
+        "start"
+      ],
+      "registered_aliases": [
+        [
+          "en",
+          "wiseowl-welcome"
+        ],
+        [
+          "en",
+          "sunlight-welcome"
+        ]
+      ],
+      "legacy": 15,
+      "registration": "sunlight-libc/src/desktop_records.rs",
+      "pinned": false,
+      "launch": "native",
+      "consumers": [
+        "Dock",
+        "System Monitor",
+        "Start",
+        "Search",
+        "Recent",
+        "Wise Owl via SunExec"
+      ],
+      "overlap": [
+        "WiseOwlWelcome.sunapp/Manifest.toml"
+      ],
+      "staged": true
+    },
+    {
+      "canonical": "wiseowl",
+      "name": "Wise Owl",
+      "category": "System",
+      "path": "/bin/wiseowl",
+      "trace": "app=wiseowl",
+      "slot": "WiseOwl",
+      "manifest": "org.sunlight.wiseowl",
+      "command": "wiseowl",
+      "icon": "docs/icons/SunlightOS/apps/scalable/wise-owl.svg",
+      "visible": true,
+      "aliases": [
+        "wiseowl",
+        "wise-owl",
+        "wiseowl-console"
+      ],
+      "keywords": [
+        "assistant",
+        "chat",
+        "knowledge"
+      ],
+      "registered_aliases": [
+        [
+          "en",
+          "wise-owl"
+        ],
+        [
+          "en",
+          "wiseowl-console"
+        ],
+        [
+          "fa",
+          "جغد دانا"
+        ]
+      ],
+      "legacy": 16,
+      "registration": "sunlight-libc/src/desktop_records.rs",
+      "pinned": false,
+      "launch": "native",
+      "consumers": [
+        "Dock",
+        "System Monitor",
+        "Start",
+        "Search",
+        "Recent",
+        "Wise Owl via SunExec"
+      ],
+      "overlap": [
+        "WiseOwl.sunapp/Manifest.toml"
+      ],
+      "staged": true
+    },
+    {
+      "canonical": "melody-mina",
+      "name": "Melody Mina",
+      "category": "Multimedia",
+      "path": "/bin/melody-mina",
+      "trace": "app=melody-mina",
+      "slot": "MelodyMina",
+      "manifest": null,
+      "command": "/bin/melody-mina",
+      "icon": "docs/icons/SunlightOS/apps/48/melody-mina.svg",
+      "visible": true,
+      "aliases": [
+        "music",
+        "player",
+        "melody",
+        "melodymina"
+      ],
+      "keywords": [
+        "audio",
+        "playlist",
+        "media"
+      ],
+      "registered_aliases": [
+        [
+          "en",
+          "music"
+        ],
+        [
+          "en",
+          "music-player"
+        ],
+        [
+          "en",
+          "melody"
+        ]
+      ],
+      "legacy": 17,
+      "registration": "sunlight-libc/src/desktop_records.rs",
+      "pinned": true,
+      "launch": "native",
+      "consumers": [
+        "Dock",
+        "System Monitor",
+        "Start",
+        "Search",
+        "Recent",
+        "Wise Owl via SunExec"
+      ],
+      "overlap": [],
+      "staged": true
+    },
+    {
+      "canonical": "voice-recorder",
+      "name": "Voice Recorder",
+      "category": "Multimedia",
+      "path": "/bin/voice-recorder",
+      "trace": "app=voice-recorder",
+      "slot": "VoiceRecorder",
+      "manifest": "org.sunlight.voice-recorder",
+      "command": "/bin/voice-recorder",
+      "icon": "docs/icons/SunlightOS/devices/16/audio-input-microphone.svg",
+      "visible": true,
+      "aliases": [
+        "recorder",
+        "sunlight-voice-recorder",
+        "voicerecorder"
+      ],
+      "keywords": [
+        "microphone",
+        "record",
+        "audio",
+        "wav"
+      ],
+      "registered_aliases": [
+        [
+          "en",
+          "recorder"
+        ],
+        [
+          "en",
+          "sunlight-voice-recorder"
+        ],
+        [
+          "fa",
+          "ضبط صدا"
+        ]
+      ],
+      "legacy": 18,
+      "registration": "sunlight-libc/src/desktop_records.rs",
+      "pinned": false,
+      "launch": "native",
+      "consumers": [
+        "Dock",
+        "System Monitor",
+        "Start",
+        "Search",
+        "Recent",
+        "Wise Owl via SunExec"
+      ],
+      "overlap": [
+        "VoiceRecorder.sunapp/Manifest.toml"
+      ],
+      "staged": true
+    },
+    {
+      "canonical": "sunlight-docview",
+      "name": "Document Viewer",
+      "category": "Productivity",
+      "path": "/bin/sunlight-docview",
+      "trace": "app=sunlight-docview",
+      "slot": "DocumentViewer",
+      "manifest": null,
+      "command": "/bin/sunlight-docview",
+      "icon": "docs/icons/SunlightOS/apps/48/mupdf.svg",
+      "visible": true,
+      "aliases": [
+        "pdf",
+        "document",
+        "docview",
+        "sunlight-docview",
+        "documentviewer"
+      ],
+      "keywords": [
+        "pdf",
+        "postscript",
+        "epub",
+        "documents"
+      ],
+      "registered_aliases": [
+        [
+          "en",
+          "docview"
+        ],
+        [
+          "en",
+          "document-viewer"
+        ]
+      ],
+      "legacy": 19,
+      "registration": "sunlight-libc/src/desktop_records.rs",
+      "pinned": false,
+      "launch": "native",
+      "consumers": [
+        "Dock",
+        "System Monitor",
+        "Start",
+        "Search",
+        "Recent",
+        "Wise Owl via SunExec",
+        "MIME"
+      ],
+      "overlap": [],
+      "staged": true
+    },
+    {
+      "canonical": "sunlight-empires",
+      "name": "Sunlight Empires",
+      "category": "Games",
+      "path": "/bin/sunlight-empires",
+      "trace": "app=sunlight-empires",
+      "slot": "Empires",
+      "manifest": "org.sunlight.empires",
+      "command": "/bin/sunlight-empires",
+      "icon": "docs/icons/SunlightOS/apps/symbolic/empires-symbolic.svg",
+      "visible": true,
+      "aliases": [
+        "empires",
+        "rts",
+        "sunlightempires"
+      ],
+      "keywords": [
+        "game",
+        "strategy",
+        "civilization"
+      ],
+      "registered_aliases": [
+        [
+          "en",
+          "empires"
+        ]
+      ],
+      "legacy": 20,
+      "registration": "sunlight-libc/src/desktop_records.rs",
+      "pinned": false,
+      "launch": "native",
+      "consumers": [
+        "Dock",
+        "System Monitor",
+        "Start",
+        "Search",
+        "Recent",
+        "Wise Owl via SunExec"
+      ],
+      "overlap": [
+        "SunlightEmpires.sunapp/Manifest.toml"
+      ],
+      "staged": true
+    },
+    {
+      "canonical": "dos-navigator",
+      "name": "DOS Navigator",
+      "category": "Compatibility",
+      "path": "/Applications/DosNavigator.sunapp",
+      "trace": "app=dos-navigator",
+      "slot": "DosNavigator",
+      "manifest": "org.sunlight.chronos.dos-navigator",
+      "command": "/Applications/DosNavigator.sunapp",
+      "icon": "docs/icons/SunlightOS/apps/48/applications-system.svg",
+      "visible": false,
+      "aliases": [
+        "dosnavigator"
+      ],
+      "keywords": [],
+      "registered_aliases": [],
+      "legacy": 21,
+      "registration": "sunlight-libc/src/desktop_records.rs",
+      "pinned": false,
+      "launch": "SunApp",
+      "consumers": [
+        "Dock",
+        "System Monitor"
+      ],
+      "overlap": [
+        "tools/fixtures/chronos/navigator-legacy/Manifest.toml"
+      ],
+      "staged": false
+    },
+    {
+      "canonical": "btop",
+      "name": "btop",
+      "category": "System",
+      "path": "/Applications/Btop.sunapp",
+      "trace": "app=btop",
+      "slot": "Btop",
+      "manifest": "org.sunlight.helios.btop",
+      "command": "btop",
+      "icon": "Btop.sunapp/Resources/icon.tga",
+      "visible": true,
+      "aliases": [],
+      "keywords": [
+        "system monitor",
+        "cpu",
+        "memory",
+        "disks",
+        "network",
+        "processes"
+      ],
+      "registered_aliases": [],
+      "legacy": 22,
+      "registration": "sunlight-libc/src/desktop_records.rs",
+      "pinned": false,
+      "launch": "SunApp",
+      "consumers": [
+        "Dock",
+        "System Monitor",
+        "Start",
+        "Search",
+        "Recent",
+        "Wise Owl via SunExec",
+        "Desktop"
+      ],
+      "overlap": [
+        "Btop.sunapp/Manifest.toml"
+      ],
+      "staged": true
+    },
+    {
+      "canonical": "git",
+      "name": "Git",
+      "category": "Development",
+      "path": "/Applications/Git.sunapp",
+      "trace": "app=git",
+      "slot": "Git",
+      "manifest": "org.sunlight.helios.git",
+      "command": "/Applications/Git.sunapp",
+      "icon": "Git.sunapp/Resources/icon.svg",
+      "visible": true,
+      "aliases": [
+        "version control"
+      ],
+      "keywords": [
+        "repository",
+        "commit",
+        "branch"
+      ],
+      "registered_aliases": [],
+      "legacy": 23,
+      "registration": "sunlight-libc/src/desktop_records.rs",
+      "pinned": false,
+      "launch": "SunApp",
+      "consumers": [
+        "Dock",
+        "System Monitor",
+        "Start",
+        "Search",
+        "Recent"
+      ],
+      "overlap": [
+        "Git.sunapp/Manifest.toml"
+      ],
+      "staged": true
+    },
+    {
+      "canonical": "clock",
+      "name": "Sunlight Clock",
+      "category": "Utilities",
+      "path": "/bin/sunlight-clock",
+      "trace": "app=sunlight-clock",
+      "slot": "Clock",
+      "manifest": null,
+      "command": "clock",
+      "icon": "docs/icons/SunlightOS/apps/48/preferences-system-time.svg",
+      "visible": true,
+      "aliases": [
+        "clock",
+        "sunlight-clock"
+      ],
+      "keywords": [
+        "analog",
+        "digital",
+        "timezone"
+      ],
+      "registered_aliases": [
+        [
+          "en",
+          "sunlight-clock"
+        ]
+      ],
+      "legacy": 24,
+      "registration": "sunlight-libc/src/desktop_records.rs",
+      "pinned": false,
+      "launch": "native",
+      "consumers": [
+        "Dock",
+        "System Monitor",
+        "Start",
+        "Search",
+        "Recent",
+        "Wise Owl via SunExec"
+      ],
+      "overlap": [],
+      "staged": true
+    },
+    {
+      "canonical": "certificate-manager",
+      "name": "Certificate Manager",
+      "category": "System",
+      "path": "/bin/certificate-manager",
+      "trace": "app=certificate-manager",
+      "slot": "CertificateManager",
+      "manifest": null,
+      "command": "/bin/certificate-manager",
+      "icon": "docs/icons/SunlightOS/mimetypes/32/application-certificate.svg",
+      "visible": true,
+      "aliases": [
+        "certificatemanager",
+        "certificates",
+        "certs"
+      ],
+      "keywords": [],
+      "registered_aliases": [],
+      "legacy": 25,
+      "registration": "sunlight-libc/src/desktop_records.rs",
+      "pinned": false,
+      "launch": "native",
+      "consumers": [
+        "Dock",
+        "System Monitor",
+        "Start",
+        "Search",
+        "Recent",
+        "MIME"
+      ],
+      "overlap": [],
+      "staged": true
+    },
+    {
+      "canonical": "sunlight-scene",
+      "name": "Sunlight Scene",
+      "category": "Multimedia",
+      "path": "/bin/sunlight-scene",
+      "trace": "app=sunlight-scene",
+      "slot": "Scene",
+      "manifest": "org.sunlight.sunlight-scene",
+      "command": "/bin/sunlight-scene",
+      "icon": "SunlightScene.sunapp/Resources/icon.svg",
+      "visible": true,
+      "aliases": [
+        "scene",
+        "video",
+        "video player",
+        "sunlight-scene",
+        "sunlightscene"
+      ],
+      "keywords": [
+        "multimedia",
+        "avi",
+        "mjpeg",
+        "movie"
+      ],
+      "registered_aliases": [],
+      "legacy": 26,
+      "registration": "sunlight-libc/src/desktop_records.rs",
+      "pinned": true,
+      "launch": "native",
+      "consumers": [
+        "Dock",
+        "System Monitor",
+        "Start",
+        "Search",
+        "Recent",
+        "MIME"
+      ],
+      "overlap": [
+        "SunlightScene.sunapp/Manifest.toml"
+      ],
+      "staged": true
+    }
+  ],
+  "bundles": [
+    {
+      "source": "Btop.sunapp/Manifest.toml",
+      "id": "org.sunlight.helios.btop",
+      "name": "btop",
+      "kind": "terminal",
+      "runtime": "helios",
+      "target": "Program/btop",
+      "version": "1.4.5",
+      "desktop": true,
+      "session": null,
+      "fixture": false,
+      "icon": "Resources/icon.tga",
+      "valid_icon": true
+    },
+    {
+      "source": "ChronosDosShell.sunapp/Manifest.toml",
+      "id": "org.sunlight.chronos.shell",
+      "name": "Chronos",
+      "kind": "terminal-window",
+      "runtime": "chronos",
+      "target": "C:\\SUNSH.EXE",
+      "version": "0.2.0",
+      "desktop": false,
+      "session": null,
+      "fixture": false,
+      "icon": "Resources/icon.tga",
+      "valid_icon": true
+    },
+    {
+      "source": "ChronosFileLab.sunapp/Manifest.toml",
+      "id": "org.sunlight.chronos.filelab",
+      "name": "Chronos File Lab",
+      "kind": "terminal-window",
+      "runtime": "chronos",
+      "target": "C:\\FILELAB.COM",
+      "version": "1.0.0",
+      "desktop": false,
+      "session": null,
+      "fixture": true,
+      "icon": "Resources/icon.tga",
+      "valid_icon": false
+    },
+    {
+      "source": "ChronosMzLab.sunapp/Manifest.toml",
+      "id": "org.sunlight.chronos.mzlab",
+      "name": "Chronos MZ Process Lab",
+      "kind": "terminal-window",
+      "runtime": "chronos",
+      "target": "C:\\MZLAB.EXE",
+      "version": "1.0.0",
+      "desktop": false,
+      "session": null,
+      "fixture": true,
+      "icon": "Resources/icon.tga",
+      "valid_icon": false
+    },
+    {
+      "source": "Git.sunapp/Manifest.toml",
+      "id": "org.sunlight.helios.git",
+      "name": "Git",
+      "kind": "terminal",
+      "runtime": "helios",
+      "target": "Program/git",
+      "version": "2.56.1",
+      "desktop": false,
+      "session": null,
+      "fixture": false,
+      "icon": "Resources/icon.svg",
+      "valid_icon": true
+    },
+    {
+      "source": "Qalculate.sunapp/Manifest.toml",
+      "id": "org.sunlight.helios.qalculate",
+      "name": "Qalculate!",
+      "kind": "gui",
+      "runtime": "helios",
+      "target": "Program/qalculate-qt",
+      "version": null,
+      "desktop": false,
+      "session": null,
+      "fixture": false,
+      "icon": null,
+      "valid_icon": null
+    },
+    {
+      "source": "StartupOne.sunapp/Manifest.toml",
+      "id": "org.sun.test.su1",
+      "name": "Startup One",
+      "kind": "session-utility",
+      "runtime": "native",
+      "target": "/bin/su1",
+      "version": "1.0.0",
+      "desktop": false,
+      "session": {
+        "startup_eligible": true,
+        "default_enabled": false,
+        "default_policy": "every-login",
+        "single_instance": true,
+        "launch_path": "/bin/su1"
+      },
+      "fixture": true,
+      "icon": "Resources/icon.tga",
+      "valid_icon": true
+    },
+    {
+      "source": "StartupTwo.sunapp/Manifest.toml",
+      "id": "org.sun.test.su2",
+      "name": "Startup Two",
+      "kind": "session-utility",
+      "runtime": "native",
+      "target": "/bin/su2",
+      "version": "1.0.0",
+      "desktop": false,
+      "session": {
+        "startup_eligible": true,
+        "default_enabled": false,
+        "default_policy": "every-login",
+        "single_instance": true,
+        "launch_path": "/bin/su2"
+      },
+      "fixture": true,
+      "icon": "Resources/icon.tga",
+      "valid_icon": true
+    },
+    {
+      "source": "SunlightCanvas.sunapp/Manifest.toml",
+      "id": "org.sunlight.helios.canvas",
+      "name": "Sunlight Canvas",
+      "kind": "gui",
+      "runtime": "helios",
+      "target": "Program/sunlight-ui-wayland",
+      "version": null,
+      "desktop": false,
+      "session": null,
+      "fixture": false,
+      "icon": null,
+      "valid_icon": null
+    },
+    {
+      "source": "SunlightEmpires.sunapp/Manifest.toml",
+      "id": "org.sunlight.empires",
+      "name": "Sunlight Empires",
+      "kind": "windowed",
+      "runtime": "native",
+      "target": "/bin/sunlight-empires",
+      "version": "0.2.8657-alpha.2",
+      "desktop": false,
+      "session": {
+        "startup_eligible": false,
+        "default_enabled": true,
+        "single_instance": true,
+        "launch_path": "/bin/sunlight-empires"
+      },
+      "fixture": false,
+      "icon": "Resources/icon.svg",
+      "valid_icon": true
+    },
+    {
+      "source": "SunlightScene.sunapp/Manifest.toml",
+      "id": "org.sunlight.sunlight-scene",
+      "name": "Sunlight Scene",
+      "kind": "windowed",
+      "runtime": "native",
+      "target": "/bin/sunlight-scene",
+      "version": "0.1.0",
+      "desktop": false,
+      "session": {
+        "startup_eligible": false,
+        "default_enabled": true,
+        "single_instance": true,
+        "launch_path": "/bin/sunlight-scene"
+      },
+      "fixture": false,
+      "icon": "Resources/icon.svg",
+      "valid_icon": true
+    },
+    {
+      "source": "VoiceRecorder.sunapp/Manifest.toml",
+      "id": "org.sunlight.voice-recorder",
+      "name": "Sunlight Voice Recorder",
+      "kind": "windowed",
+      "runtime": "native",
+      "target": "/bin/voice-recorder",
+      "version": "0.1.0",
+      "desktop": false,
+      "session": {
+        "startup_eligible": false,
+        "default_enabled": true,
+        "single_instance": true,
+        "launch_path": "/bin/voice-recorder"
+      },
+      "fixture": false,
+      "icon": "Resources/icon.svg",
+      "valid_icon": true
+    },
+    {
+      "source": "WiseOwl.sunapp/Manifest.toml",
+      "id": "org.sunlight.wiseowl",
+      "name": "Wise Owl",
+      "kind": "windowed",
+      "runtime": "native",
+      "target": "/bin/wiseowl",
+      "version": "0.1.0",
+      "desktop": false,
+      "session": {
+        "startup_eligible": false,
+        "default_enabled": true,
+        "single_instance": true,
+        "launch_path": "/bin/wiseowl"
+      },
+      "fixture": false,
+      "icon": "Resources/icon.tga",
+      "valid_icon": true
+    },
+    {
+      "source": "WiseOwlWelcome.sunapp/Manifest.toml",
+      "id": "org.sunlight.welcome",
+      "name": "Welcome to SunlightOS",
+      "kind": "windowed",
+      "runtime": "native",
+      "target": "/bin/welcome",
+      "version": "0.1.0",
+      "desktop": false,
+      "session": {
+        "startup_eligible": true,
+        "default_enabled": true,
+        "default_policy": "first-login-after-system-upgrade",
+        "single_instance": true,
+        "completion_mode": "wizard-finished",
+        "launch_path": "/bin/welcome"
+      },
+      "fixture": false,
+      "icon": "Resources/icon.tga",
+      "valid_icon": true
+    },
+    {
+      "source": "fixtures/windows/Compute41.sunapp/Manifest.toml",
+      "id": "org.sunlight.compute41",
+      "name": "Compute 41",
+      "kind": "terminal",
+      "runtime": "windows",
+      "target": "Program/compute41.exe",
+      "version": "1.0.0",
+      "desktop": false,
+      "session": null,
+      "fixture": true,
+      "icon": null,
+      "valid_icon": null
+    },
+    {
+      "source": "fixtures/windows/Compute43.sunapp/Manifest.toml",
+      "id": "org.sunlight.compute43",
+      "name": "Compute 43",
+      "kind": "terminal",
+      "runtime": "windows",
+      "target": "Program/compute43.exe",
+      "version": "1.0.0",
+      "desktop": false,
+      "session": null,
+      "fixture": true,
+      "icon": null,
+      "valid_icon": null
+    },
+    {
+      "source": "fixtures/windows/Managed51.sunapp/Manifest.toml",
+      "id": "org.sunlight.managed51",
+      "name": "Managed 51",
+      "kind": "terminal",
+      "runtime": "windows",
+      "target": "Program/managed51.exe",
+      "version": "1.0.0",
+      "desktop": false,
+      "session": null,
+      "fixture": true,
+      "icon": null,
+      "valid_icon": null
+    },
+    {
+      "source": "fixtures/windows/Managed53.sunapp/Manifest.toml",
+      "id": "org.sunlight.managed53",
+      "name": "Managed 53",
+      "kind": "terminal",
+      "runtime": "windows",
+      "target": "Program/managed53.exe",
+      "version": "1.0.0",
+      "desktop": false,
+      "session": null,
+      "fixture": true,
+      "icon": null,
+      "valid_icon": null
+    },
+    {
+      "source": "fixtures/windows/SevenZip.sunapp/Manifest.toml",
+      "id": "org.7-zip.7za",
+      "name": "7-Zip Extra",
+      "kind": "terminal",
+      "runtime": "windows",
+      "target": "Program/7za.exe",
+      "version": "26.07",
+      "desktop": false,
+      "session": null,
+      "fixture": true,
+      "icon": null,
+      "valid_icon": null
+    },
+    {
+      "source": "fixtures/windows/hello-exit42.sunapp/Manifest.toml",
+      "id": "hello-exit42",
+      "name": "Windows Exit 42",
+      "kind": "terminal",
+      "runtime": "windows",
+      "target": "Program/hello.exe",
+      "version": "1.0.0",
+      "desktop": false,
+      "session": null,
+      "fixture": true,
+      "icon": null,
+      "valid_icon": null
+    },
+    {
+      "source": "tools/fixtures/chronos/mines-legacy/Manifest.toml",
+      "id": "org.sunlight.chronos.mines",
+      "name": "Sunlight Mines",
+      "kind": "windowed",
+      "runtime": "chronos",
+      "target": "C:\\SUNMINE.EXE",
+      "version": "1.0.0",
+      "desktop": false,
+      "session": null,
+      "fixture": true,
+      "icon": "Resources/icon.tga",
+      "valid_icon": false
+    },
+    {
+      "source": "tools/fixtures/chronos/navigator-legacy/Manifest.toml",
+      "id": "org.sunlight.chronos.dos-navigator",
+      "name": "DOS Navigator 1.51",
+      "kind": "windowed",
+      "runtime": "chronos",
+      "target": "C:\\DN.COM",
+      "version": "1.51.0",
+      "desktop": false,
+      "session": null,
+      "fixture": true,
+      "icon": "Resources/icon.svg",
+      "valid_icon": true
+    },
+    {
+      "source": "tools/helios-dynamic-elf/gnu/Manifest.toml",
+      "id": "org.sunlight.helios.gnustart",
+      "name": "GNU Startup",
+      "kind": "terminal",
+      "runtime": "helios",
+      "target": "Program/hello",
+      "version": "1.0.0",
+      "desktop": false,
+      "session": null,
+      "fixture": true,
+      "icon": null,
+      "valid_icon": null
+    }
+  ],
+  "workspace": [
+    {
+      "crate": "certificatectl",
+      "member": "certificatectl",
+      "library": false,
+      "targets": {
+        "certificate-manager": "application",
+        "certificatectl": "CLI or other executable (review)",
+        "certificatectrl": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "chronos-core",
+      "member": "chronos-core",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "compat-windows",
+      "member": "compat-windows",
+      "library": true,
+      "targets": {
+        "windows-loader": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "cpu-utils",
+      "member": "cpu-utils",
+      "library": false,
+      "targets": {
+        "cpufeat": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "eyes",
+      "member": "services/eyes",
+      "library": false,
+      "targets": {
+        "eyes": "unlisted GUI or helper"
+      }
+    },
+    {
+      "crate": "golden-fish",
+      "member": "golden-fish",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "golden-fish-test",
+      "member": "tools/golden-fish-test",
+      "library": false,
+      "targets": {
+        "golden-fish-test": "diagnostic"
+      }
+    },
+    {
+      "crate": "helios-note",
+      "member": "helios-note",
+      "library": false,
+      "targets": {
+        "helios-note": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "helios-wayland-fixture",
+      "member": "services/helios-wayland-fixture",
+      "library": false,
+      "targets": {
+        "canvas-sunapp-launcher": "service or helper (review)",
+        "dynamic-elf-probe": "diagnostic",
+        "helios-wayland-fixture": "diagnostic",
+        "qalculate-probe-launcher": "diagnostic",
+        "wayland": "service or daemon"
+      }
+    },
+    {
+      "crate": "libm",
+      "member": "sunlight-libc/vendor/libm",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "melody-mina",
+      "member": "melody-mina",
+      "library": true,
+      "targets": {
+        "melody-mina": "application"
+      }
+    },
+    {
+      "crate": "memoryctl",
+      "member": "memoryctl",
+      "library": false,
+      "targets": {
+        "memoryctl": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "mezzo",
+      "member": "services/mezzo",
+      "library": true,
+      "targets": {
+        "mezzo": "service or helper (review)"
+      }
+    },
+    {
+      "crate": "mezzoctl",
+      "member": "mezzoctl",
+      "library": false,
+      "targets": {
+        "mezzoctl": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "pty_server",
+      "member": "services/pty_server",
+      "library": false,
+      "targets": {
+        "pty_server": "service or daemon"
+      }
+    },
+    {
+      "crate": "rand_service",
+      "member": "services/rand_service",
+      "library": true,
+      "targets": {
+        "rand_service": "service or daemon"
+      }
+    },
+    {
+      "crate": "rappid-rabbit",
+      "member": "rappid-rabbit",
+      "library": true,
+      "targets": {
+        "rappid-rabbit": "application"
+      }
+    },
+    {
+      "crate": "secret_store_test",
+      "member": "services/secret_store_test",
+      "library": false,
+      "targets": {
+        "secret_store_test": "diagnostic"
+      }
+    },
+    {
+      "crate": "solar-basic",
+      "member": "solar-basic",
+      "library": true,
+      "targets": {
+        "solar-basic": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "sun-exec",
+      "member": "services/sun-exec",
+      "library": false,
+      "targets": {
+        "sun-exec": "desktop helper or shell"
+      }
+    },
+    {
+      "crate": "sun-font",
+      "member": "sun-font",
+      "library": true,
+      "targets": {
+        "fontmem": "CLI or other executable (review)",
+        "fontprobe": "diagnostic",
+        "minitype-demo": "CLI or other executable (review)",
+        "richdemo": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "sun-img",
+      "member": "sun-img",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "sun-imgc",
+      "member": "sun-imgc",
+      "library": false,
+      "targets": {
+        "sun-imgc": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "sun-llm",
+      "member": "sun-llm",
+      "library": true,
+      "targets": {
+        "sun-llmctl": "CLI or other executable (review)",
+        "sun-llmd": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "sun-open",
+      "member": "services/sun-open",
+      "library": false,
+      "targets": {
+        "sun-open": "desktop helper or shell"
+      }
+    },
+    {
+      "crate": "sunapp-installer",
+      "member": "services/sunapp-installer",
+      "library": false,
+      "targets": {
+        "sunapp-installer": "service or helper (review)"
+      }
+    },
+    {
+      "crate": "sunbus",
+      "member": "services/sunbus",
+      "library": true,
+      "targets": {
+        "sunbus": "service or helper (review)"
+      }
+    },
+    {
+      "crate": "sunlight-account-broker",
+      "member": "sunlight-account-broker",
+      "library": true,
+      "targets": {
+        "sunlight-account-broker": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "sunlight-api-lab",
+      "member": "sunlight-api-lab",
+      "library": true,
+      "targets": {
+        "sunlight-api-lab": "application"
+      }
+    },
+    {
+      "crate": "sunlight-audio",
+      "member": "sunlight-audio",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "sunlight-audiod",
+      "member": "services/sunlight-audiod",
+      "library": true,
+      "targets": {
+        "audioctl": "CLI or other executable (review)",
+        "audiod": "service or daemon"
+      }
+    },
+    {
+      "crate": "sunlight-bench",
+      "member": "sunlight-bench",
+      "library": false,
+      "targets": {
+        "schedbench": "CLI or other executable (review)",
+        "sunbench": "application"
+      }
+    },
+    {
+      "crate": "sunlight-block",
+      "member": "sunlight-block",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "sunlight-calculator",
+      "member": "sunlight-calculator",
+      "library": false,
+      "targets": {
+        "calculator": "application"
+      }
+    },
+    {
+      "crate": "sunlight-calendar",
+      "member": "sunlight-calendar",
+      "library": true,
+      "targets": {
+        "sunlight-calendar": "application"
+      }
+    },
+    {
+      "crate": "sunlight-cert",
+      "member": "sunlight-cert",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "sunlight-chronos",
+      "member": "sunlight-chronos",
+      "library": false,
+      "targets": {
+        "sunlight-chronos": "compatibility runtime"
+      }
+    },
+    {
+      "crate": "sunlight-clipd",
+      "member": "services/sunlight-clipd",
+      "library": true,
+      "targets": {
+        "clip-publish": "service or helper (review)",
+        "clip-publish-big": "service or helper (review)",
+        "clip-publish-line": "service or helper (review)",
+        "clip-retrieve": "service or helper (review)",
+        "clip-retrieve-line": "service or helper (review)",
+        "clip-retrieve-text": "service or helper (review)",
+        "clip-session-a": "service or helper (review)",
+        "clip-session-a-check": "service or helper (review)",
+        "clip-session-b": "service or helper (review)",
+        "clip-session-c": "service or helper (review)",
+        "clip-session-kill": "service or helper (review)",
+        "clip-session-orphan": "service or helper (review)",
+        "sunlight-clip": "service or helper (review)",
+        "sunlight-clipd": "service or daemon"
+      }
+    },
+    {
+      "crate": "sunlight-clipman",
+      "member": "sunlight-clipman",
+      "library": false,
+      "targets": {
+        "sunlight-clipman": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "sunlight-clock",
+      "member": "services/sunlight-clock",
+      "library": false,
+      "targets": {
+        "sunlight-clock": "application"
+      }
+    },
+    {
+      "crate": "sunlight-compat-linux",
+      "member": "compat-linux",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "sunlight-control-panel",
+      "member": "services/sunlight-control-panel",
+      "library": false,
+      "targets": {
+        "control-panel": "application"
+      }
+    },
+    {
+      "crate": "sunlight-deviced",
+      "member": "services/sunlight-deviced",
+      "library": true,
+      "targets": {
+        "devicectl": "CLI or other executable (review)",
+        "deviced": "service or daemon",
+        "sunlight-hwinfo": "service or helper (review)"
+      }
+    },
+    {
+      "crate": "sunlight-devices",
+      "member": "sunlight-devices",
+      "library": true,
+      "targets": {
+        "sunlight-devices": "application"
+      }
+    },
+    {
+      "crate": "sunlight-dialogd",
+      "member": "services/sunlight-dialogd",
+      "library": true,
+      "targets": {
+        "sunlight-dialog": "service or helper (review)",
+        "sunlight-dialogd": "service or daemon"
+      }
+    },
+    {
+      "crate": "sunlight-dialogs",
+      "member": "sunlight-dialogs",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "sunlight-dict",
+      "member": "std-proof/sunlight-dict",
+      "library": false,
+      "targets": {
+        "dict": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "sunlight-display",
+      "member": "services/sunlight-display",
+      "library": true,
+      "targets": {
+        "sunlight-display": "service or helper (review)"
+      }
+    },
+    {
+      "crate": "sunlight-docserv",
+      "member": "sunlight-docserv",
+      "library": true,
+      "targets": {
+        "sunlight-docserv": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "sunlight-docview",
+      "member": "sunlight-docview",
+      "library": true,
+      "targets": {
+        "sunlight-docview": "application"
+      }
+    },
+    {
+      "crate": "sunlight-drivers",
+      "member": "drivers",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "sunlight-edit",
+      "member": "sunlight-edit",
+      "library": true,
+      "targets": {
+        "sunlight-edit": "application"
+      }
+    },
+    {
+      "crate": "sunlight-elf",
+      "member": "sunlight-elf",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "sunlight-emoji-picker",
+      "member": "sunlight-emoji-picker",
+      "library": false,
+      "targets": {
+        "sunlight-emoji-picker": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "sunlight-empires",
+      "member": "sunlight-empires",
+      "library": true,
+      "targets": {
+        "sunlight-empires": "application"
+      }
+    },
+    {
+      "crate": "sunlight-fastlane-doorbell",
+      "member": "fastlane-doorbell",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "sunlight-fastlane-ring",
+      "member": "fastlane-ring",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "sunlight-fat",
+      "member": "sunlight-fat",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "sunlight-fetch",
+      "member": "sunlight-fetch",
+      "library": true,
+      "targets": {
+        "fetch": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "sunlight-files",
+      "member": "sunlight-files",
+      "library": false,
+      "targets": {
+        "sunlight-files": "application"
+      }
+    },
+    {
+      "crate": "sunlight-fs",
+      "member": "sunlight-fs",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "sunlight-game",
+      "member": "sunlight-game",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "sunlight-gcd",
+      "member": "services/sunlight-gcd",
+      "library": false,
+      "targets": {
+        "gcd": "service or daemon"
+      }
+    },
+    {
+      "crate": "sunlight-gpu-comp",
+      "member": "services/sunlight-gpu-comp",
+      "library": true,
+      "targets": {
+        "comp-peer": "service or helper (review)",
+        "sunlight-gpu-comp": "service or helper (review)"
+      }
+    },
+    {
+      "crate": "sunlight-hangman",
+      "member": "sunlight-hangman",
+      "library": false,
+      "targets": {
+        "hangman": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "sunlight-http",
+      "member": "sunlight-http",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "sunlight-icons",
+      "member": "sunlight-icons",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "sunlight-init",
+      "member": "services/init",
+      "library": false,
+      "targets": {
+        "sunlight-init": "service or helper (review)",
+        "vfs-stat-caller": "service or helper (review)"
+      }
+    },
+    {
+      "crate": "sunlight-ipc",
+      "member": "ipc",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "sunlight-js",
+      "member": "sunlight-js",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "sunlight-js-cli",
+      "member": "sunlight-js-cli",
+      "library": false,
+      "targets": {
+        "sunjs": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "sunlight-kbd",
+      "member": "services/sunlight-kbd",
+      "library": true,
+      "targets": {
+        "sunlight-kbd": "service or daemon"
+      }
+    },
+    {
+      "crate": "sunlight-kernel",
+      "member": "kernel",
+      "library": true,
+      "targets": {
+        "sunlight-kernel": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "sunlight-kv",
+      "member": "sunlight-kv",
+      "library": true,
+      "targets": {
+        "sunlight-kv": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "sunlight-kvctl",
+      "member": "sunlight-kvctl",
+      "library": false,
+      "targets": {
+        "sunlight-kvctl": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "sunlight-libc",
+      "member": "sunlight-libc",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "sunlight-light-lens",
+      "member": "sunlight-light-lens",
+      "library": true,
+      "targets": {
+        "light-lens": "unlisted GUI or helper"
+      }
+    },
+    {
+      "crate": "sunlight-locale",
+      "member": "sunlight-locale",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "sunlight-media",
+      "member": "sunlight-media",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "sunlight-media-session",
+      "member": "sunlight-media-session",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "sunlight-mm",
+      "member": "sunlight-mm",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "sunlight-mouse",
+      "member": "services/sunlight-mouse",
+      "library": true,
+      "targets": {
+        "sunlight-mouse": "service or helper (review)"
+      }
+    },
+    {
+      "crate": "sunlight-net",
+      "member": "sunlight-net",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "sunlight-net-server",
+      "member": "services/net_server",
+      "library": false,
+      "targets": {
+        "net_server": "service or daemon"
+      }
+    },
+    {
+      "crate": "sunlight-net-utils",
+      "member": "sunlight-net-utils",
+      "library": false,
+      "targets": {
+        "sunlight-net-utils": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "sunlight-networkd",
+      "member": "services/sunlight-networkd",
+      "library": true,
+      "targets": {
+        "networkctl": "CLI or other executable (review)",
+        "networkd": "service or daemon"
+      }
+    },
+    {
+      "crate": "sunlight-niced",
+      "member": "services/sunlight-niced",
+      "library": false,
+      "targets": {
+        "nicectl": "CLI or other executable (review)",
+        "niced": "service or daemon"
+      }
+    },
+    {
+      "crate": "sunlight-powerd",
+      "member": "services/sunlight-powerd",
+      "library": true,
+      "targets": {
+        "powerctl": "CLI or other executable (review)",
+        "powerd": "service or daemon"
+      }
+    },
+    {
+      "crate": "sunlight-pulse",
+      "member": "services/sunlight-pulse",
+      "library": true,
+      "targets": {
+        "sunlight-pulse": "unlisted GUI or helper",
+        "sunlight-pulse-host": "service or helper (review)"
+      }
+    },
+    {
+      "crate": "sunlight-reminders",
+      "member": "sunlight-reminders",
+      "library": true,
+      "targets": {
+        "sunlight-reminders": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "sunlight-resolved",
+      "member": "services/sunlight-resolved",
+      "library": false,
+      "targets": {
+        "resolvectl": "CLI or other executable (review)",
+        "resolved": "service or daemon"
+      }
+    },
+    {
+      "crate": "sunlight-runner",
+      "member": "services/sunlight-runner",
+      "library": false,
+      "targets": {
+        "sunlight-runner": "unlisted GUI or helper"
+      }
+    },
+    {
+      "crate": "sunlight-scene",
+      "member": "sunlight-scene",
+      "library": false,
+      "targets": {
+        "sunlight-scene": "application"
+      }
+    },
+    {
+      "crate": "sunlight-sensors",
+      "member": "sunlight-sensors",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "sunlight-sessionctl",
+      "member": "services/sunlight-sessionctl",
+      "library": false,
+      "targets": {
+        "sunlight-sessionctl": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "sunlight-sessiond",
+      "member": "services/sunlight-sessiond",
+      "library": true,
+      "targets": {
+        "sunlight-sessiond": "service or daemon"
+      }
+    },
+    {
+      "crate": "sunlight-shell-appstate",
+      "member": "sunlight-shell-appstate",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "sunlight-silicon-echoes",
+      "member": "sunlight-silicon-echoes",
+      "library": true,
+      "targets": {
+        "silicon-echoes": "application"
+      }
+    },
+    {
+      "crate": "sunlight-sm",
+      "member": "services/sunlight-sm",
+      "library": true,
+      "targets": {
+        "block-probe": "diagnostic",
+        "sm-client": "service or helper (review)",
+        "sunlight-sm": "service or helper (review)",
+        "sunlight-sm-host": "service or helper (review)"
+      }
+    },
+    {
+      "crate": "sunlight-smbios",
+      "member": "sunlight-smbios",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "sunlight-solar",
+      "member": "services/solar",
+      "library": false,
+      "targets": {
+        "solar": "service or helper (review)"
+      }
+    },
+    {
+      "crate": "sunlight-startup-fixture",
+      "member": "services/sunlight-startup-fixture",
+      "library": false,
+      "targets": {
+        "d1-activate-only": "service or helper (review)",
+        "d1-crash": "service or helper (review)",
+        "d1-denied": "service or daemon",
+        "d1-dependent": "service or helper (review)",
+        "d1-driver": "service or helper (review)",
+        "d1-fixture": "diagnostic",
+        "d1-timeout": "service or helper (review)",
+        "d2-dependent": "service or helper (review)",
+        "d2-driver": "service or helper (review)",
+        "d2-fixture": "diagnostic",
+        "d3-client": "service or helper (review)",
+        "d3-leaf": "service or helper (review)",
+        "d3-parent": "service or helper (review)",
+        "d38w-probe": "diagnostic",
+        "su1": "service or helper (review)",
+        "su2": "service or helper (review)"
+      }
+    },
+    {
+      "crate": "sunlight-state-storage",
+      "member": "sunlight-state-storage",
+      "library": true,
+      "targets": {
+        "sunlight-state-storage": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "sunlight-sunfs",
+      "member": "sunlight-sunfs",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "sunlight-sunfs-check",
+      "member": "sunlight-sunfs-check",
+      "library": true,
+      "targets": {
+        "sunfs-check": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "sunlight-sunfs-lab",
+      "member": "sunlight-sunfs-lab",
+      "library": true,
+      "targets": {
+        "sunfs-format": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "sunlight-sunsay",
+      "member": "std-proof/sunlight-sunsay",
+      "library": false,
+      "targets": {
+        "sunlight-sunsay": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "sunlight-swapd",
+      "member": "services/sunlight-swapd",
+      "library": false,
+      "targets": {
+        "sunlight-swapd": "service or daemon"
+      }
+    },
+    {
+      "crate": "sunlight-tasks",
+      "member": "services/sunlight-tasks",
+      "library": false,
+      "targets": {
+        "sunlight-tasks": "application"
+      }
+    },
+    {
+      "crate": "sunlight-telemetry",
+      "member": "sunlight-telemetry",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "sunlight-terminal",
+      "member": "services/sunlight-terminal",
+      "library": false,
+      "targets": {
+        "sunlight-terminal": "application"
+      }
+    },
+    {
+      "crate": "sunlight-thermald",
+      "member": "services/sunlight-thermald",
+      "library": true,
+      "targets": {
+        "thermalctl": "CLI or other executable (review)",
+        "thermald": "service or daemon"
+      }
+    },
+    {
+      "crate": "sunlight-thumbd",
+      "member": "services/sunlight-thumbd",
+      "library": false,
+      "targets": {
+        "sunlight-thumbd": "service or daemon"
+      }
+    },
+    {
+      "crate": "sunlight-timed",
+      "member": "services/timed",
+      "library": true,
+      "targets": {
+        "timed": "service or daemon"
+      }
+    },
+    {
+      "crate": "sunlight-timer-server",
+      "member": "services/timer_server",
+      "library": false,
+      "targets": {
+        "sunlight-timer-server": "service or helper (review)"
+      }
+    },
+    {
+      "crate": "sunlight-tls",
+      "member": "sunlight-tls",
+      "library": false,
+      "targets": {
+        "sunlight-tls": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "sunlight-top",
+      "member": "sunlight-top",
+      "library": true,
+      "targets": {
+        "sunlight-top": "CLI or other executable (review)",
+        "sunlight-top-ratatui": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "sunlight-tty",
+      "member": "sunlight-tty",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "sunlight-tty-server",
+      "member": "services/tty_server",
+      "library": false,
+      "targets": {
+        "sunlight-tty-server": "service or helper (review)"
+      }
+    },
+    {
+      "crate": "sunlight-tui",
+      "member": "sunlight-tui",
+      "library": true,
+      "targets": {
+        "sunlight-symbols": "CLI or other executable (review)",
+        "sunlight-tui-demo": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "sunlight-tz",
+      "member": "sunlight-tz",
+      "library": true,
+      "targets": {
+        "tzctl": "CLI or other executable (review)",
+        "tzutils": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "sunlight-uac",
+      "member": "services/sunlight-uac",
+      "library": true,
+      "targets": {
+        "capabilityctl": "CLI or other executable (review)",
+        "grant-probe": "diagnostic",
+        "runas": "service or helper (review)",
+        "session-race-probe": "diagnostic",
+        "uac_service": "service or daemon"
+      }
+    },
+    {
+      "crate": "sunlight-ui",
+      "member": "sunlight-ui",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "sunlight-ui-chronos",
+      "member": "sunlight-ui-chronos",
+      "library": true,
+      "targets": {
+        "chronos-view-demo": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "sunlight-ui-media",
+      "member": "sunlight-ui-media",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "sunlight-ui-terminal",
+      "member": "sunlight-ui-terminal",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "sunlight-ui-wayland",
+      "member": "sunlight-ui-wayland",
+      "library": false,
+      "targets": {}
+    },
+    {
+      "crate": "sunlight-usb-mouse",
+      "member": "services/sunlight-usb-mouse",
+      "library": true,
+      "targets": {
+        "sunlight-usb-mouse": "service or helper (review)"
+      }
+    },
+    {
+      "crate": "sunlight-utils",
+      "member": "sunlight-utils",
+      "library": true,
+      "targets": {
+        "basename": "CLI or other executable (review)",
+        "cat": "CLI or other executable (review)",
+        "cksum": "CLI or other executable (review)",
+        "cmp": "CLI or other executable (review)",
+        "comm": "CLI or other executable (review)",
+        "cut": "CLI or other executable (review)",
+        "dirname": "CLI or other executable (review)",
+        "echo": "CLI or other executable (review)",
+        "expand": "CLI or other executable (review)",
+        "false": "CLI or other executable (review)",
+        "find": "CLI or other executable (review)",
+        "fold": "CLI or other executable (review)",
+        "grep": "CLI or other executable (review)",
+        "head": "CLI or other executable (review)",
+        "join": "CLI or other executable (review)",
+        "lsblk": "CLI or other executable (review)",
+        "mktemp": "CLI or other executable (review)",
+        "nl": "CLI or other executable (review)",
+        "od": "CLI or other executable (review)",
+        "paste": "CLI or other executable (review)",
+        "printf": "CLI or other executable (review)",
+        "pwd": "CLI or other executable (review)",
+        "sort": "CLI or other executable (review)",
+        "split": "CLI or other executable (review)",
+        "storagectl": "CLI or other executable (review)",
+        "sunlight-utils": "CLI or other executable (review)",
+        "tee": "CLI or other executable (review)",
+        "tr": "CLI or other executable (review)",
+        "true": "CLI or other executable (review)",
+        "uniq": "CLI or other executable (review)",
+        "wc": "CLI or other executable (review)",
+        "xargs": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "sunlight-vfs-server",
+      "member": "services/vfs_server",
+      "library": true,
+      "targets": {
+        "sunlight-vfs-server": "service or helper (review)"
+      }
+    },
+    {
+      "crate": "sunlight-virtio",
+      "member": "sunlight-virtio",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "sunlight-voice-recorder",
+      "member": "sunlight-voice-recorder",
+      "library": true,
+      "targets": {
+        "voice-recorder": "application"
+      }
+    },
+    {
+      "crate": "sunlight-vortex-shell",
+      "member": "services/sunlight-vortex-shell",
+      "library": false,
+      "targets": {
+        "sunlight-vortex-shell": "desktop helper or shell"
+      }
+    },
+    {
+      "crate": "sunlight-wallpaper",
+      "member": "sunlight-wallpaper",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "sunlight-welcome",
+      "member": "sunlight-welcome",
+      "library": true,
+      "targets": {
+        "welcome": "application"
+      }
+    },
+    {
+      "crate": "sunlight-widget-gallery",
+      "member": "sunlight-widget-gallery",
+      "library": false,
+      "targets": {
+        "widget-gallery": "diagnostic"
+      }
+    },
+    {
+      "crate": "sunlight-writer",
+      "member": "sunlight-writer",
+      "library": false,
+      "targets": {
+        "sunlight-writer": "application"
+      }
+    },
+    {
+      "crate": "sunlight-zoxide",
+      "member": "std-proof/sunlight-zoxide",
+      "library": false,
+      "targets": {
+        "z": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "sunlightctl",
+      "member": "services/sunlightctl",
+      "library": false,
+      "targets": {
+        "sunlightctl": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "sunlightd",
+      "member": "services/sunlightd",
+      "library": true,
+      "targets": {
+        "sm03b-dependent": "service or helper (review)",
+        "sm03b-provider": "service or helper (review)",
+        "sunlightd": "service or daemon"
+      }
+    },
+    {
+      "crate": "sunshell",
+      "member": "sunshell",
+      "library": true,
+      "targets": {
+        "sshl": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "timezone_service",
+      "member": "services/timezone_service",
+      "library": false,
+      "targets": {
+        "timezone_service": "service or daemon"
+      }
+    },
+    {
+      "crate": "tl",
+      "member": "vendor/tl",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "wiseowl-brain",
+      "member": "wiseowl-brain",
+      "library": true,
+      "targets": {
+        "wiseowl-brainctl": "CLI or other executable (review)",
+        "wiseowl-braind": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "wiseowl-console",
+      "member": "wiseowl-console",
+      "library": false,
+      "targets": {
+        "wiseowl": "application"
+      }
+    },
+    {
+      "crate": "wiseowl-identity",
+      "member": "wiseowl-identity",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "wiseowl-index",
+      "member": "wiseowl-index",
+      "library": true,
+      "targets": {
+        "wiseowl-indexctl": "CLI or other executable (review)",
+        "wiseowl-indexd": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "wiseowl-logic",
+      "member": "wiseowl-logic",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "wiseowl-memory",
+      "member": "wiseowl-memory",
+      "library": true,
+      "targets": {
+        "wiseowl-memoryctl": "CLI or other executable (review)",
+        "wiseowl-memoryd": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "wiseowl-memorydb",
+      "member": "wiseowl-memorydb",
+      "library": true,
+      "targets": {
+        "wiseowl-memorydb": "CLI or other executable (review)",
+        "wiseowl-memorydbctl": "CLI or other executable (review)"
+      }
+    },
+    {
+      "crate": "wiseowl-muscle",
+      "member": "wiseowl-muscle",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "wiseowl-platform",
+      "member": "wiseowl-platform",
+      "library": true,
+      "targets": {}
+    },
+    {
+      "crate": "wiseowl-runtime",
+      "member": "wiseowl-runtime",
+      "library": true,
+      "targets": {
+        "wiseowl-runtime-probe": "diagnostic"
+      }
+    }
+  ],
+  "actions": [
+    "sound",
+    "date-time"
+  ],
+  "sunexec_only": [
+    "eyes",
+    "light-lens",
+    "emoji-picker",
+    "sun-open",
+    "sunlight-canvas",
+    "elf-pie",
+    "elf-exec",
+    "elf-static",
+    "elf-relocation",
+    "elf-shared",
+    "elf-real",
+    "elf-graph",
+    "elf-tls",
+    "elf-tls-init",
+    "elf-tls-shared",
+    "elf-mmap",
+    "qalculate"
+  ],
+  "audit": {
+    "errors": [],
+    "warnings": [
+      "org.sunlight.helios.qalculate: discovery depends on image profile and installed payload",
+      "org.sunlight.helios.canvas: discovery depends on image profile and installed payload"
+    ],
+    "exceptions": [
+      "sunlight-mines: hidden legacy compatibility target",
+      "dos-navigator: hidden legacy compatibility target"
+    ]
+  }
+}
