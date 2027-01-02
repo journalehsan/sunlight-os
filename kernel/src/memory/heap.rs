@@ -44,7 +44,12 @@ pub fn heap_start() -> VirtAddr {
 #[cfg(vfs_teardown_denial)]
 pub(crate) mod teardown_denial;
 
-#[cfg_attr(not(any(feature = "kernel_heap_profile", vfs_teardown_denial)), global_allocator)]
+#[cfg(heap_attribution)]
+mod balance;
+#[cfg(heap_attribution)]
+pub(crate) mod attribution;
+
+#[cfg_attr(not(any(feature = "kernel_heap_profile", vfs_teardown_denial, heap_attribution)), global_allocator)]
 static ALLOCATOR: LockedHeap = LockedHeap::empty();
 
 pub fn init_heap(vmm: &mut VirtualMemoryManager, pmm: &mut PhysicalMemoryManager) {

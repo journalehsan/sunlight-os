@@ -345,6 +345,11 @@ pub struct RegionLedger {
 }
 
 impl RegionLedger {
+    #[cfg(any(test, heap_attribution))]
+    pub(crate) fn reserved_bytes(&self) -> usize {
+        self.records.capacity() * core::mem::size_of::<StoredRegion>()
+    }
+
     pub const fn new() -> Self {
         Self {
             records: Vec::new(),

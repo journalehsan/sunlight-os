@@ -32,3 +32,26 @@ fn sparse_main_stack_keeps_both_guards_reserved() {
     assert_eq!(ledger.lookup_address(TOP - 1), Some(stack));
     assert!(ledger.preflight_unmap(FLOOR, TOP).is_err());
 }
+
+#[test]
+fn shared_mapping_peak_can_retain_exactly_512_bytes_until_vm_teardown() {
+    let mut ledger = RegionLedger::new();
+    let mapping = |i: u64| {
+        let start = 0x300000000 + i * 8192;
+        MappingRegion::new(start, start + 4096, RegionProtection::READ_WRITE,
+            MappingKind::SharedMemory, RegionPolicy::OWNER_MANAGED, RegionBacking::SharedMemory(i + 1)).unwrap()
+    };
+    for i in 0..16 {
+        let r = ledger.preflight(mapping(i)).unwrap();
+        ledger.commit(r).unwrap();
+    }
+    assert_eq!(ledger.reserved_bytes(), 512);
+    for _ in 0..1000 {
+        let r = ledger.preflight(mapping(16)).unwrap();
+        ledger.commit(r).unwrap();
+        ledger.remove_exact(mapping(16)).unwrap();
+        assert_eq!((ledger.len(), ledger.reserved_bytes()), (16, 1024));
+    }
+    assert_eq!(ledger.clear(), 16);
+    assert_eq!(ledger.reserved_bytes(), 0);
+}

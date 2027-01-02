@@ -754,7 +754,7 @@ impl FdTable {
         self.entries[fd as usize] = Some(source);
     }
 
-    #[cfg(any(devvm_apps, all(feature = "vfs_c1e2_test", feature = "vfs_c2j3a_candidate")))]
+    #[cfg(any(devvm_apps, heap_attribution, all(feature = "vfs_c1e2_test", feature = "vfs_c2j3a_candidate")))]
     pub(crate) fn open_count(&self) -> usize {
         self.entries.iter().flatten().count()
     }
@@ -1779,3 +1779,11 @@ mod thread_snapshot_tests {
 }
 
 pub(crate) static FAIL_DESCRIPTION: core::sync::atomic::AtomicU64 = core::sync::atomic::AtomicU64::new(0);
+
+#[cfg(heap_attribution)]
+pub(crate) fn pool_bytes() -> Option<(usize, usize)> {
+    use crate::memory::heap::attribution::bytes;
+    let ordinary = bytes(&*DESCRIPTIONS.try_lock()?);
+    let service = bytes(&*SERVICE_DESCRIPTIONS.try_lock()?);
+    Some((ordinary, service))
+}

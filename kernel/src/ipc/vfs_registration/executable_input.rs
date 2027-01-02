@@ -80,6 +80,11 @@ impl Window {
 }
 
 impl Input {
+    #[cfg(heap_attribution)]
+    pub(crate) fn window_live() -> bool {
+        WINDOW_LIVE.load(Ordering::Acquire)
+    }
+
     pub(super) fn reserve(&mut self, size: usize) -> Result<(), Error> {
         if size <= 1024 * 1024 {
             return self
