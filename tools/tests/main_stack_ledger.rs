@@ -4,7 +4,10 @@ extern crate alloc;
 #[path = "../../kernel/src/process/region.rs"]
 mod region;
 
-use region::{LedgerError, MappingKind, MappingRegion, RegionBacking, RegionLedger, RegionPolicy, RegionProtection};
+use region::{
+    LedgerError, MappingKind, MappingRegion, RegionBacking, RegionLedger, RegionPolicy,
+    RegionProtection,
+};
 
 #[test]
 fn sparse_main_stack_keeps_both_guards_reserved() {
@@ -13,10 +16,29 @@ fn sparse_main_stack_keeps_both_guards_reserved() {
     const PAGE: u64 = 4096;
     let mut ledger = RegionLedger::new();
     let policy = RegionPolicy::SYSTEM.union(RegionPolicy::OWNER_MANAGED);
-    let stack = MappingRegion::new(FLOOR, TOP, RegionProtection::READ_WRITE,
-        MappingKind::UserStack, policy, RegionBacking::MainStack { owner: 42, generation: 7 }).unwrap();
-    let guards = [FLOOR - PAGE, TOP].map(|start| MappingRegion::new(start, start + PAGE,
-        RegionProtection::NONE, MappingKind::UserStackGuard, policy, RegionBacking::None).unwrap());
+    let stack = MappingRegion::new(
+        FLOOR,
+        TOP,
+        RegionProtection::READ_WRITE,
+        MappingKind::UserStack,
+        policy,
+        RegionBacking::MainStack {
+            owner: 42,
+            generation: 7,
+        },
+    )
+    .unwrap();
+    let guards = [FLOOR - PAGE, TOP].map(|start| {
+        MappingRegion::new(
+            start,
+            start + PAGE,
+            RegionProtection::NONE,
+            MappingKind::UserStackGuard,
+            policy,
+            RegionBacking::None,
+        )
+        .unwrap()
+    });
     let lower = ledger.preflight(guards[0]).unwrap();
     let upper = ledger.preflight(guards[1]).unwrap();
     let reservation = ledger.preflight(stack).unwrap();
@@ -38,8 +60,15 @@ fn shared_mapping_peak_can_retain_exactly_512_bytes_until_vm_teardown() {
     let mut ledger = RegionLedger::new();
     let mapping = |i: u64| {
         let start = 0x300000000 + i * 8192;
-        MappingRegion::new(start, start + 4096, RegionProtection::READ_WRITE,
-            MappingKind::SharedMemory, RegionPolicy::OWNER_MANAGED, RegionBacking::SharedMemory(i + 1)).unwrap()
+        MappingRegion::new(
+            start,
+            start + 4096,
+            RegionProtection::READ_WRITE,
+            MappingKind::SharedMemory,
+            RegionPolicy::OWNER_MANAGED,
+            RegionBacking::SharedMemory(i + 1),
+        )
+        .unwrap()
     };
     for i in 0..16 {
         let r = ledger.preflight(mapping(i)).unwrap();

@@ -79,6 +79,8 @@ def main():
     parser.add_argument('--expect-exit', type=int)
     parser.add_argument('--without-rand-service', action='store_true',
                         help='omit ring-3 rand service in a negative fixture')
+    parser.add_argument('--ovmf-dir', type=Path,
+                        help='Q35 UEFI with OVMF_CODE_4M.fd and a disposable copy of OVMF_VARS_4M.fd')
     parser.add_argument('--isolated-release', action='store_true',
                         help='build all guest ELFs in this run directory in release mode')
     parser.add_argument('--identity-test', action='store_true')
@@ -497,7 +499,10 @@ def main():
     # target/iso_root or attach the developer's sunlightos_disk.img.
     stage = out / 'media'
     stage.mkdir()
-    (stage / 'limine.conf').write_bytes((ROOT / 'limine.conf').read_bytes())
+    config = (ROOT / 'limine.conf').read_bytes()
+    if opts.ovmf_dir:
+        config = config.replace(b'timeout: 2', b'timeout: 0', 1)
+    (stage / 'limine.conf').write_bytes(config)
     iso = out / 'guest.iso'
     if command('iso-build', ['bash', 'tools/make_hybrid_iso.sh',
             kernel, iso, ROOT / 'target/limine', stage]):
@@ -527,6 +532,13 @@ def main():
             '-cdrom', str(iso), '-boot', 'd', '-display', 'none', '-monitor', 'none',
             '-serial', 'file:' + str(serial),
             '-device', 'isa-debug-exit,iobase=0xf4,iosize=0x04', '-no-reboot']
+    if opts.ovmf_dir:
+        code = (opts.ovmf_dir / 'OVMF_CODE_4M.fd').resolve(strict=True)
+        variables = out / 'vars.fd'
+        shutil.copyfile(opts.ovmf_dir / 'OVMF_VARS_4M.fd', variables)
+        argv += ['-machine', 'q35',
+                 '-drive', f'if=pflash,unit=0,format=raw,readonly=on,file={code}',
+                 '-drive', f'if=pflash,unit=1,format=raw,file={variables}']
     if not opts.without_entropy:
         argv += ['-device', 'virtio-rng-pci,disable-modern=on']
     if opts.fat_fixture:
