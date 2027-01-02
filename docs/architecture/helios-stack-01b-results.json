@@ -37,7 +37,7 @@
   "cloud_intermediate_debug": "FAIL",
   "final_native_execution": "PARTIAL",
   "final_debug_tcg": {"status":"PASS","cases":5,"workers_created":93,"workers_finished":93,"workers_reaped":93,"samples":18,"qemu_exit":33},
-  "final_release_tcg": "NOT_RUN",
+  "final_release_tcg": {"status":"PASS","cases":5,"workers_created":93,"workers_finished":93,"workers_reaped":93,"samples":13,"qemu_exit":33},
   "installed_devvm": {"idle":"NOT_RUN","four":"NOT_RUN","one":"NOT_RUN","tight":"NOT_RUN","cold":"NOT_RUN","integrity":"NOT_RUN","graphical":"NOT_RUN"},
   "historical_heap": {"bytes":512,"category":7,"ownership":"unresolved"},
   "ssh_interruption": "PARTIAL",
