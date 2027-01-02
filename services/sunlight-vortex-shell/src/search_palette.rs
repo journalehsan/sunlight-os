@@ -189,6 +189,11 @@ fn rank_entry(entry: &SearchEntry, query: &str) -> Option<MatchKind> {
     if ascii_lower_starts_with(entry.title, query) {
         return Some(MatchKind::TitlePrefix);
     }
+    if matches!(entry.action, SearchAction::LaunchApp(_))
+        && crate::catalog::registered_terms(entry.app_id).any(|s| ascii_lower_starts_with(s, query))
+    {
+        return Some(MatchKind::AliasOrKeyword);
+    }
     for alias in entry.aliases {
         if ascii_lower_eq(alias, query) || ascii_lower_starts_with(alias, query) {
             return Some(MatchKind::AliasOrKeyword);
@@ -925,6 +930,8 @@ mod tests {
 
     #[test]
     fn alias_and_keyword_matching() {
+        assert_eq!(titles_for("ماشین حساب")[0], "Calculator");
+        assert_eq!(titles_for("org.sunlight.helios.btop")[0], "btop");
         let t = titles_for("network");
         assert!(t.iter().any(|x| *x == "Settings"));
         let t = titles_for("sound");

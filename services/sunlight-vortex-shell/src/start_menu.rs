@@ -118,6 +118,7 @@ fn entry_matches(entry: &AppCatalogEntry, q: &str) -> bool {
     contains_ignore_case(entry.name, q)
         || contains_ignore_case(entry.category, q)
         || contains_ignore_case(entry.canonical, q)
+        || catalog::registered_terms(entry.app_id).any(|term| contains_ignore_case(term, q))
         || entry
             .aliases
             .iter()

@@ -15,7 +15,11 @@ pub struct Installed {
 }
 
 fn eligible(e: &Entry<'_>) -> bool {
-    if !e.launchable
+    // Mirror the current SunExec entry points. Discovery cannot expand them.
+    if (e.runtime == sun_exec::RuntimeKind::Helios && e.scope == Scope::User)
+        || (e.runtime == sun_exec::RuntimeKind::Windows
+            && e.application_type != ApplicationType::Terminal)
+        || !e.launchable
         || !matches!(
             e.application_type,
             ApplicationType::Graphical | ApplicationType::Terminal
@@ -71,8 +75,13 @@ pub fn refresh(previous: &[Installed]) -> Option<Snapshot> {
     let mut next = sunapp_catalog::with_snapshot(sunlight_libc::getuid(), project)??;
     // A malformed replacement still on disk is not an uninstall.
     for old in previous {
-        if !next.iter().any(|a| a.path == old.path)
-            && sunlight_libc::stat(old.path.as_bytes()).is_ok()
+        if !next
+            .iter()
+            .any(|a| a.path == old.path || (a.id == old.id && a.path.starts_with("/Applications/")))
+            && !matches!(
+                sunlight_libc::stat(old.path.as_bytes()),
+                Err(sunlight_libc::Errno::NoEntry)
+            )
         {
             return None;
         }
@@ -157,6 +166,15 @@ mod tests {
             assert!(!eligible(&a));
         }
         a.application_type = ApplicationType::Terminal;
+        assert!(eligible(&a));
+        a.runtime = sun_exec::RuntimeKind::Windows;
+        assert!(eligible(&a));
+        a.application_type = ApplicationType::Graphical;
+        assert!(!eligible(&a));
+        a.runtime = sun_exec::RuntimeKind::Helios;
+        a.scope = Scope::User;
+        assert!(!eligible(&a));
+        a.scope = Scope::System;
         assert!(eligible(&a));
         a.launchable = false;
         assert!(!eligible(&a));

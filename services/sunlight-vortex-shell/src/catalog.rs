@@ -175,3 +175,45 @@ fn pins_and_history_keep_canonical_slots() {
     assert_eq!(recent.len(), crate::MAX_RECENT_APPS);
     assert!(!recent.contains(&AppId::DosNavigator));
 }
+
+/// Include localized aliases approved by SunExec without making UI search
+/// terms into shell commands. Build the join once, by exact canonical ID.
+pub fn registered_terms(id: AppId) -> impl Iterator<Item = &'static str> {
+    use sunlight_libc::sun_exec::{application_registry, RegisteredAlias};
+    static TERMS: std::sync::OnceLock<[&'static [RegisteredAlias]; APP_COUNT]> =
+        std::sync::OnceLock::new();
+    let aliases = TERMS.get_or_init(|| {
+        core::array::from_fn(|i| {
+            application_registry()
+                .iter()
+                .find(|app| app.canonical_id() == APPS[i].canonical)
+                .map(|app| app.aliases())
+                .unwrap_or_default()
+        })
+    });
+    aliases[id.index()]
+        .iter()
+        .map(|alias| alias.value())
+        .chain(record(id).manifest)
+}
+
+#[test]
+fn commands_are_explicit_or_registered() {
+    for app in APPS {
+        if app.command == app.path.as_bytes() {
+            continue;
+        }
+        assert!(
+            sunlight_libc::sun_exec::application_registry()
+                .iter()
+                .any(|entry| entry.executable() == app.path.as_bytes()
+                    && (entry.canonical_id().as_bytes() == app.command
+                        || entry
+                            .aliases()
+                            .iter()
+                            .any(|alias| alias.value().as_bytes() == app.command))),
+            "{}",
+            app.canonical
+        );
+    }
+}
