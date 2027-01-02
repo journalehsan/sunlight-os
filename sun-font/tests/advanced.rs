@@ -60,7 +60,7 @@ fn script_fallback_and_visual_editing() {
     }
     let lam = cache.line("لا", 27, 0).unwrap();
     assert_eq!(lam.selection(0.."ل".len()).count(), 1);
-    let serif = std::fs::read("/usr/share/fonts/noto/NotoSerif-Regular.ttf").unwrap();
+    let serif = std::fs::read(env!("SUN_SERIF_SOURCE")).unwrap();
     let mut latin = FontCache::new(&[&serif]).unwrap();
     let ligature = latin.line("ffi", 27, 0).unwrap();
     assert!(ligature.glyphs.len() < 3);
