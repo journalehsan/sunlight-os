@@ -1,0 +1,50 @@
+{
+  "/tmp/boot17/serial.log": {
+    "serial_sha256": "ced5db467022a558cf020da32c60a76c8b1fbb7f38eb4044d54b5f283172d059",
+    "passes": 2,
+    "children": 402,
+    "successful_waits": 400,
+    "consumed_efault": 2,
+    "replacements": 100,
+    "two_child_batches": 50,
+    "thread_joins": 2,
+    "reaped_including_actors": 414,
+    "refusal_log_lines": 0,
+    "heap": [
+      240680,
+      2850792,
+      2850792,
+      2854976,
+      2854976,
+      2865472,
+      2865472,
+      2865472,
+      2865472,
+      2865472,
+      2865472,
+      2865472,
+      2865472,
+      2865472,
+      2865472,
+      2865472,
+      2865472,
+      2865472,
+      2865472,
+      2865472
+    ],
+    "guest_timing": {
+      "prepare_ns": {
+        "n": 402,
+        "median": 336236.0,
+        "p95": 1695350,
+        "maximum": 42881359
+      },
+      "replace_ns": {
+        "n": 100,
+        "median": 1150290.5,
+        "p95": 4070263,
+        "maximum": 7842112
+      }
+    }
+  }
+}

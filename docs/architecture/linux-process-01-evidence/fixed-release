@@ -1,0 +1,15 @@
+632 <sunlight_kernel::ipc::vfs_registration::Runtime>::stage_spawn_from
+344 <sunlight_kernel::ipc::vfs_registration::Runtime>::wait_spawn_inner
+680 <sunlight_kernel::sched::Scheduler>::insert_attributed_process
+200 sunlight_kernel::ipc::vfs_registration::register
+696 sunlight_kernel::arch::x86_64::syscall::linux_fork
+9592 sunlight_kernel::arch::x86_64::syscall::sys_linux_clone
+5032 sunlight_kernel::arch::x86_64::syscall::exec_on_kernel_stack
+6344 sunlight_kernel::arch::x86_64::syscall::sys_spawn
+344 sunlight_kernel::process::fork::linux::copy_vm
+5032 sunlight_kernel::process::fork::linux::prepare
+440 sunlight_kernel::ipc::vfs_registration::spawn::worker::stage
+1000 sunlight_kernel::ipc::vfs_registration::spawn::worker::resume
+568 sunlight_kernel::ipc::vfs_registration::spawn::ordinary::stage
+808 sunlight_kernel::ipc::vfs_registration::spawn::ordinary::resume
+1384 syscall_dispatch

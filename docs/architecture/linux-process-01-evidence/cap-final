@@ -1,0 +1,23 @@
+nightly-2026-09-01-x86_64-unknown-linux-gnu (overridden by environment variable RUSTUP_TOOLCHAIN)
+x86_64-unknown-linux-gnu
+x86_64-unknown-none
+cargo 1.100.0-nightly (e8cb624d5 2026-08-22)
+rustc 1.100.0-nightly (0dfb098f3 2026-08-31)
+binary: rustc
+commit-hash: 0dfb098f3aeecbe38c2566ca090193280e7349e7
+commit-date: 2026-08-31
+host: x86_64-unknown-linux-gnu
+release: 1.100.0-nightly
+LLVM version: 23.1.0
+QEMU emulator version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)
+Copyright (c) 2003-2025 Fabrice Bellard and the QEMU Project developers
+Accelerators supported in QEMU binary:
+tcg
+kvm
+aad3edd370955449717a334f0289dee10e2c5f01
+Filesystem      Size  Used Avail Use% Mounted on
+overlay          32G   27G  3.6G  89% /
+3.2G	target/native-c-guest
+513M	target/helios-process
+885M	target/vfs-registration-host
+2.0G	target/x86_64-unknown-linux-gnu

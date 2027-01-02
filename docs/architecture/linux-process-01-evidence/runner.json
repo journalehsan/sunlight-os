@@ -1,0 +1,50 @@
+{
+  "/workspace/sunlight-os/target/helios-process/run.29hMOB28/guest/serial.log": {
+    "serial_sha256": "5c2e6a5d04bbb214094182f7f5f4f70feba4fe9fb5fb2724889cd4977a9e28b4",
+    "passes": 2,
+    "children": 402,
+    "successful_waits": 400,
+    "consumed_efault": 2,
+    "replacements": 100,
+    "two_child_batches": 50,
+    "thread_joins": 2,
+    "reaped_including_actors": 414,
+    "refusal_log_lines": 0,
+    "heap": [
+      236328,
+      2850536,
+      2850536,
+      2854720,
+      2854720,
+      2865216,
+      2865216,
+      2865216,
+      2865216,
+      2865088,
+      2865088,
+      2865216,
+      2865216,
+      2865088,
+      2865088,
+      2865216,
+      2865216,
+      2865216,
+      2865216,
+      2865216
+    ],
+    "guest_timing": {
+      "prepare_ns": {
+        "n": 402,
+        "median": 2450606.0,
+        "p95": 6660062,
+        "maximum": 69695805
+      },
+      "replace_ns": {
+        "n": 100,
+        "median": 3086411.0,
+        "p95": 8854779,
+        "maximum": 23858339
+      }
+    }
+  }
+}
