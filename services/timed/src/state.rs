@@ -319,6 +319,21 @@ mod tests {
     }
 
     #[test]
+    fn repeated_disable_and_enable_replaces_the_deadline() {
+        let mut sync = SyncStatus::new();
+        for n in 0..1000 {
+            let now = n * 3000;
+            sync.update_automatic(false, |_| Ok::<_, ()>(()), || now)
+                .unwrap();
+            assert!(!sync.scheduled(u64::MAX));
+            sync.update_automatic(true, |_| Ok::<_, ()>(()), || now)
+                .unwrap();
+            assert!(!sync.scheduled(now + 1999));
+            assert!(sync.scheduled(now + 2000));
+        }
+    }
+
+    #[test]
     fn disabled_schedule_ignores_expired_deadlines_and_zone_changes() {
         let mut sync = SyncStatus::new();
         sync.next_attempt_mono_ms = 2000;

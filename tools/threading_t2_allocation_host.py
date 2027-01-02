@@ -49,6 +49,9 @@ fn insert(ledger: &mut RegionLedger, region: MappingRegion) {
 }
 #[test]
 fn real_allocator_failure_returns_errors_for_owned_thread_resources() {
+    for _ in 0..1000 { check_owned_failure(); }
+}
+fn check_owned_failure() {
     assert!(matches!(denied(thread_admission::try_box_uninit::<[u8; 32768]>), Err(thread_admission::Error::NoMemory)));
     assert!(matches!(denied(|| thread_admission::try_string("owned")), Err(thread_admission::Error::NoMemory)));
     assert!(matches!(denied(|| thread_admission::try_copy(&[1u64, 2])), Err(thread_admission::Error::NoMemory)));
