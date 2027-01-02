@@ -43,22 +43,7 @@ fn exact_service_identity() {
 
 #[cfg(any(not(feature = "monitor-icons"), feature = "icon-viewer"))]
 fn icon(id: &str) -> &'static [u8] {
-    macro_rules! asset {
-        ($name:literal) => {
-            include_bytes!(concat!(env!("OUT_DIR"), "/", $name, ".tga"))
-        };
-    }
-    match id {
-        "terminal" => asset!("terminal"),
-        "files" | "sunlight-files" => asset!("files"),
-        "tasks" => asset!("tasks"),
-        "calculator" => asset!("calculator"),
-        "settings" => asset!("settings"),
-        "melody-mina" => asset!("melody-mina"),
-        "wiseowl" => asset!("wiseowl"),
-        "sunlight-edit" => asset!("sunlight-edit"),
-        _ => asset!("generic"),
-    }
+    include!(concat!(env!("OUT_DIR"), "/app_icons.rs"))
 }
 fn row(canvas: &mut Canvas, rect: Rect, index: usize, selected: bool, ink: Ink) {
     if selected {
@@ -156,7 +141,7 @@ impl Dashboard {
             self.hit(rect, Action::Application(position));
             #[cfg(all(feature = "monitor-icons", not(feature = "icon-viewer")))]
             {
-                let id = entry.canonical_id();
+                let id = entry.0;
                 sunlight_icons::ColorIcon::lookup(
                     "Applications",
                     if id == "sunlight-files" { "files" } else { id },
@@ -177,8 +162,7 @@ impl Dashboard {
                 let mut drawn = false;
                 #[cfg(feature = "monitor-icons")]
                 if self.icon_pilot() {
-                    if let Some(asset) =
-                        sunlight_icons::ColorIcon::lookup("Applications", entry.canonical_id())
+                    if let Some(asset) = sunlight_icons::ColorIcon::lookup("Applications", entry.0)
                     {
                         drawn = asset.draw(
                             canvas,
@@ -187,22 +171,26 @@ impl Dashboard {
                     }
                 }
                 if let Some(image) = (!drawn)
-                    .then(|| sunlight_ui::image::IconImage::parse(icon(entry.canonical_id())).ok())
+                    .then(|| sunlight_ui::image::IconImage::parse(icon(entry.0)).ok())
                     .flatten()
                 {
-                    canvas.draw_icon(
-                        &image,
-                        Rect::new(area.x + 16, top + (height as i32 - 22) / 2, 22, 22),
-                    );
+                    let dst = Rect::new(area.x + 16, top + (height as i32 - 22) / 2, 22, 22);
+                    if sunlight_libc::desktop_apps::by_id(entry.0.as_bytes())
+                        .is_some_and(|a| a.needs_contrast())
+                    {
+                        canvas.draw_icon_tinted(&image, dst, ink.text);
+                    } else {
+                        canvas.draw_icon(&image, dst);
+                    }
                 }
             }
             let mut name = cell(0, top, height);
             name.x += 32;
             name.w -= 32;
             let title = if group.members > 1 {
-                label!("{} ({})", entry.display_name(), group.members)
+                label!("{} ({})", entry.1, group.members)
             } else {
-                label!("{}", entry.display_name())
+                label!("{}", entry.1)
             };
             text(canvas, &F_MED, name, &title, ink.text, false);
             text(

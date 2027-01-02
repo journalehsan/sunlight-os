@@ -250,6 +250,7 @@ pub struct SearchResultView<'a> {
     pub subtitle: Option<&'a str>,
     pub icon: Option<&'a TgaImage>,
     pub runtime_icon: Option<&'a crate::image::RgbaImage>,
+    pub symbolic: bool,
     pub state: SearchResultState,
 }
 
@@ -282,7 +283,11 @@ impl<'a> SearchResultRow<'a> {
         if let Some(image) = self.view.runtime_icon {
             canvas.draw_rgba_image(image, icon_rect);
         } else if let Some(icon) = self.view.icon {
-            canvas.draw_tga_icon(icon, icon_rect);
+            if self.view.symbolic && theme.is_light() {
+                canvas.draw_icon_tinted(icon, icon_rect, theme.text);
+            } else {
+                canvas.draw_tga_icon(icon, icon_rect);
+            }
         } else {
             canvas.fill_rounded_rect(icon_rect, 6, theme.panel_alt);
             canvas.stroke_rounded_rect(icon_rect, 6, 1, theme.border);

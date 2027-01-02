@@ -88,6 +88,7 @@ pub mod stdio;
 pub mod string;
 /// Canonical user-space app launch resolution and tracing.
 pub mod sun_exec;
+pub mod desktop_apps;
 pub mod sunapp_catalog;
 #[cfg(feature = "file-ops")]
 pub mod sunapp_remove;

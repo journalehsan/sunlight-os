@@ -1,39 +1,12 @@
 //! Immutable desktop metadata. Numeric slots belong to shell-appstate.
 //! Search terms are hints only and never grant launch authority.
-use crate::{app_icons, AppId, APP_COUNT};
+use crate::{AppId, APP_COUNT};
 use sunlight_ui::image::IconImage;
-static ICON_TERMINAL_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/utilities-terminal.svg");
-static ICON_SETTINGS_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/preferences-system.svg");
-static ICON_FILES_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/org.kde.dolphin.svg");
-static ICON_CALC_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/galculator.svg");
-static ICON_TASKS_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/ksysguard.svg");
-static ICON_BENCH_SVG: &[u8] = include_bytes!("../../../docs/icons/SunlightOS/apps/48/cpu-x.svg");
-static ICON_TEXT_EDITOR_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/kate.svg");
-static ICON_WRITER_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/libreoffice-writer.svg");
-static ICON_CALENDAR_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/org.kde.merkuro.calendar.svg");
-static ICON_DEVICES_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/hwinfo.svg");
-static ICON_API_LAB_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/apifox.svg");
-static ICON_EMPIRES_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/symbolic/empires-symbolic.svg");
-static ICON_SILICON_ECHOES_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/symbolic/clock-app-symbolic.svg");
-static ICON_WELCOME_SVG: &[u8] = include_bytes!("../../../docs/icons/SunlightOS/apps/48/about.svg");
-static ICON_VOICE_RECORDER_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/devices/16/audio-input-microphone.svg");
-static ICON_DOCUMENT_VIEWER_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/mupdf.svg");
-static ICON_SUNLIGHT_SCENE_SVG: &[u8] =
-    include_bytes!("../../../SunlightScene.sunapp/Resources/icon.svg");
+macro_rules! asset {
+    ($path:literal) => {
+        include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../", $path))
+    };
+}
 
 #[derive(Clone, Copy)]
 pub(crate) struct AppRecord {
@@ -51,434 +24,12 @@ pub(crate) struct AppRecord {
     pub visible: bool,
 }
 
-pub(crate) static APPS: [AppRecord; APP_COUNT] = [
-    AppRecord {
-        app_id: AppId::Terminal,
-        canonical: "terminal",
-        manifest: None,
-        name: "Terminal",
-        category: "Utilities",
-        aliases: &["term", "console", "shell", "tty"],
-        keywords: &["command", "cli", "bash"],
-        path: "/bin/sunlight-terminal",
-        command: b"terminal",
-        trace: "app=terminal",
-        icon: ICON_TERMINAL_SVG,
-        visible: true,
-    },
-    AppRecord {
-        app_id: AppId::Chronos,
-        canonical: "chronos",
-        manifest: Some("org.sunlight.chronos.shell"),
-        name: "Chronos",
-        category: "Compatibility",
-        aliases: &["dos", "chronos", "msdos"],
-        keywords: &["compatibility", "dos"],
-        path: "/Applications/ChronosDosShell.sunapp",
-        command: b"sunlight-dos-terminal",
-        trace: "app=chronos",
-        icon: ICON_TERMINAL_SVG,
-        visible: true,
-    },
-    AppRecord {
-        app_id: AppId::Calculator,
-        canonical: "calculator",
-        manifest: None,
-        name: "Calculator",
-        category: "Utilities",
-        aliases: &["calc", "math"],
-        keywords: &["arithmetic", "numbers"],
-        path: "/bin/calculator",
-        command: b"calculator",
-        trace: "app=calculator",
-        icon: ICON_CALC_SVG,
-        visible: true,
-    },
-    AppRecord {
-        app_id: AppId::Files,
-        canonical: "files",
-        manifest: None,
-        name: "Files",
-        category: "System",
-        aliases: &[
-            "files",
-            "folders",
-            "documents",
-            "home",
-            "dolphin",
-            "Sunlight Files",
-        ],
-        keywords: &["file manager", "browse", "folder"],
-        path: "/bin/sunlight-files",
-        command: b"files",
-        trace: "app=files",
-        icon: ICON_FILES_SVG,
-        visible: true,
-    },
-    AppRecord {
-        app_id: AppId::Settings,
-        canonical: "settings",
-        manifest: None,
-        name: "Settings",
-        category: "System",
-        aliases: &[
-            "settings",
-            "preferences",
-            "control panel",
-            "system",
-            "System Preferences",
-        ],
-        keywords: &[
-            "network",
-            "ethernet",
-            "ip",
-            "display",
-            "date",
-            "time",
-            "timezone",
-            "clock",
-            "ntp",
-            "sound",
-            "audio",
-            "volume",
-            "تنظیمات",
-            "شبکه",
-        ],
-        path: "/bin/control-panel",
-        command: b"settings",
-        trace: "app=control-panel",
-        icon: ICON_SETTINGS_SVG,
-        visible: true,
-    },
-    AppRecord {
-        app_id: AppId::Tasks,
-        canonical: "tasks",
-        manifest: None,
-        name: "System Monitor",
-        category: "System",
-        aliases: &[
-            "tasks",
-            "processes",
-            "monitor",
-            "task manager",
-            "tasks monitor",
-        ],
-        keywords: &["cpu", "memory", "ram", "telemetry", "process"],
-        path: "/bin/sunlight-tasks",
-        command: b"tasks",
-        trace: "app=tasks",
-        icon: ICON_TASKS_SVG,
-        visible: true,
-    },
-    AppRecord {
-        app_id: AppId::Bench,
-        canonical: "bench",
-        manifest: None,
-        name: "Sunlight Bench",
-        category: "Utilities",
-        aliases: &["bench", "benchmark"],
-        keywords: &["performance", "cpu-x"],
-        path: "/bin/sunbench",
-        command: b"bench",
-        trace: "app=bench",
-        icon: ICON_BENCH_SVG,
-        visible: true,
-    },
-    AppRecord {
-        app_id: AppId::TextEditor,
-        canonical: "sunlight-edit",
-        manifest: None,
-        name: "Text Editor",
-        category: "Productivity",
-        aliases: &["edit", "editor", "notes", "kate", "texteditor"],
-        keywords: &["text", "write"],
-        path: "/bin/sunlight-edit",
-        command: b"sunlight-edit",
-        trace: "app=sunlight-edit",
-        icon: ICON_TEXT_EDITOR_SVG,
-        visible: true,
-    },
-    AppRecord {
-        app_id: AppId::Writer,
-        canonical: "sunlight-writer",
-        manifest: None,
-        name: "Sunlight Writer",
-        category: "Productivity",
-        aliases: &["writer", "word"],
-        keywords: &["document", "office"],
-        path: "/bin/sunlight-writer",
-        command: b"sunlight-writer",
-        trace: "app=sunlight-writer",
-        icon: ICON_WRITER_SVG,
-        visible: true,
-    },
-    AppRecord {
-        app_id: AppId::Calendar,
-        canonical: "calendar",
-        manifest: None,
-        name: "Sunlight Calendar",
-        category: "Productivity",
-        aliases: &["calendar", "date", "events"],
-        keywords: &["schedule", "month"],
-        path: "/bin/sunlight-calendar",
-        command: b"calendar",
-        trace: "app=sunlight-calendar",
-        icon: ICON_CALENDAR_SVG,
-        visible: true,
-    },
-    AppRecord {
-        app_id: AppId::Devices,
-        canonical: "sunlight-devices",
-        manifest: None,
-        name: "Sunlight Devices",
-        category: "System",
-        aliases: &["devices", "hardware", "hwinfo"],
-        keywords: &["usb", "pci", "device"],
-        path: "/bin/sunlight-devices",
-        command: b"sunlight-devices",
-        trace: "app=sunlight-devices",
-        icon: ICON_DEVICES_SVG,
-        visible: true,
-    },
-    AppRecord {
-        app_id: AppId::RappidRabbit,
-        canonical: "rappid-rabbit",
-        manifest: None,
-        name: "Rappid Rabbit",
-        category: "Network",
-        aliases: &["browser", "web", "internet", "rabbit", "rappidrabbit"],
-        keywords: &["http", "www", "surf"],
-        path: "/bin/rappid-rabbit",
-        command: b"rappid-rabbit",
-        trace: "app=rappid-rabbit",
-        icon: app_icons::RABBIT_REGULAR,
-        visible: true,
-    },
-    AppRecord {
-        app_id: AppId::ApiLab,
-        canonical: "sunlight-api-lab",
-        manifest: None,
-        name: "Sunlight API Lab",
-        category: "Network",
-        aliases: &["api", "apilab", "http client"],
-        keywords: &["rest", "request"],
-        path: "/bin/sunlight-api-lab",
-        command: b"sunlight-api-lab",
-        trace: "app=sunlight-api-lab",
-        icon: ICON_API_LAB_SVG,
-        visible: true,
-    },
-    AppRecord {
-        app_id: AppId::Mines,
-        canonical: "sunlight-mines",
-        manifest: None,
-        name: "Sunlight Mines",
-        category: "Compatibility",
-        aliases: &["mines"],
-        keywords: &[],
-        path: "/Applications/SunlightMines.sunapp",
-        command: b"sunlight-mines",
-        trace: "app=sunlight-mines",
-        icon: crate::ICON_GENERIC_APP_SVG,
-        visible: false,
-    },
-    AppRecord {
-        app_id: AppId::SiliconEchoes,
-        canonical: "silicon-echoes",
-        manifest: None,
-        name: "Silicon Echoes: 1993",
-        category: "Games",
-        aliases: &["silicon", "echoes", "1993", "siliconechoes"],
-        keywords: &["game", "retro"],
-        path: "/bin/silicon-echoes",
-        command: b"silicon-echoes",
-        trace: "app=silicon-echoes",
-        icon: ICON_SILICON_ECHOES_SVG,
-        visible: true,
-    },
-    AppRecord {
-        app_id: AppId::Welcome,
-        canonical: "welcome",
-        manifest: Some("org.sunlight.welcome"),
-        name: "Welcome to SunlightOS",
-        category: "System",
-        aliases: &["welcome", "onboarding", "tour"],
-        keywords: &["help", "wizard", "start"],
-        path: "/bin/welcome",
-        command: b"welcome",
-        trace: "app=welcome",
-        icon: ICON_WELCOME_SVG,
-        visible: true,
-    },
-    AppRecord {
-        app_id: AppId::WiseOwl,
-        canonical: "wiseowl",
-        manifest: Some("org.sunlight.wiseowl"),
-        name: "Wise Owl",
-        category: "System",
-        aliases: &["wiseowl", "wise-owl", "wiseowl-console"],
-        keywords: &["assistant", "chat", "knowledge"],
-        path: "/bin/wiseowl",
-        command: b"wiseowl",
-        trace: "app=wiseowl",
-        icon: app_icons::WISE_OWL_REGULAR,
-        visible: true,
-    },
-    AppRecord {
-        app_id: AppId::MelodyMina,
-        canonical: "melody-mina",
-        manifest: None,
-        name: "Melody Mina",
-        category: "Multimedia",
-        aliases: &["music", "player", "melody", "melodymina"],
-        keywords: &["audio", "playlist", "media"],
-        path: "/bin/melody-mina",
-        command: b"/bin/melody-mina",
-        trace: "app=melody-mina",
-        icon: app_icons::MELODY_MINA_REGULAR,
-        visible: true,
-    },
-    AppRecord {
-        app_id: AppId::VoiceRecorder,
-        canonical: "voice-recorder",
-        manifest: Some("org.sunlight.voice-recorder"),
-        name: "Voice Recorder",
-        category: "Multimedia",
-        aliases: &["recorder", "sunlight-voice-recorder", "voicerecorder"],
-        keywords: &["microphone", "record", "audio", "wav"],
-        path: "/bin/voice-recorder",
-        command: b"/bin/voice-recorder",
-        trace: "app=voice-recorder",
-        icon: ICON_VOICE_RECORDER_SVG,
-        visible: true,
-    },
-    AppRecord {
-        app_id: AppId::DocumentViewer,
-        canonical: "sunlight-docview",
-        manifest: None,
-        name: "Document Viewer",
-        category: "Productivity",
-        aliases: &[
-            "pdf",
-            "document",
-            "docview",
-            "sunlight-docview",
-            "documentviewer",
-        ],
-        keywords: &["pdf", "postscript", "epub", "documents"],
-        path: "/bin/sunlight-docview",
-        command: b"/bin/sunlight-docview",
-        trace: "app=sunlight-docview",
-        icon: ICON_DOCUMENT_VIEWER_SVG,
-        visible: true,
-    },
-    AppRecord {
-        app_id: AppId::Empires,
-        canonical: "sunlight-empires",
-        manifest: Some("org.sunlight.empires"),
-        name: "Sunlight Empires",
-        category: "Games",
-        aliases: &["empires", "rts", "sunlightempires"],
-        keywords: &["game", "strategy", "civilization"],
-        path: "/bin/sunlight-empires",
-        command: b"/bin/sunlight-empires",
-        trace: "app=sunlight-empires",
-        icon: ICON_EMPIRES_SVG,
-        visible: true,
-    },
-    AppRecord {
-        app_id: AppId::DosNavigator,
-        canonical: "dos-navigator",
-        manifest: None,
-        name: "DOS Navigator",
-        category: "Compatibility",
-        aliases: &["dosnavigator"],
-        keywords: &[],
-        path: "/Applications/DosNavigator.sunapp",
-        command: b"dos-navigator",
-        trace: "app=dos-navigator",
-        icon: crate::ICON_GENERIC_APP_SVG,
-        visible: false,
-    },
-    AppRecord {
-        app_id: AppId::Btop,
-        canonical: "btop",
-        manifest: Some("org.sunlight.helios.btop"),
-        name: "btop",
-        category: "System",
-        aliases: &["system monitor"],
-        keywords: &["cpu", "memory", "disks", "network", "processes"],
-        path: "/Applications/Btop.sunapp",
-        command: b"btop",
-        trace: "app=btop",
-        icon: include_bytes!("../../../Btop.sunapp/Resources/icon.tga"),
-        visible: true,
-    },
-    AppRecord {
-        app_id: AppId::Git,
-        canonical: "git",
-        manifest: Some("org.sunlight.helios.git"),
-        name: "Git",
-        category: "Development",
-        aliases: &["version control"],
-        keywords: &["repository", "commit", "branch"],
-        path: "/Applications/Git.sunapp",
-        command: b"git",
-        trace: "app=git",
-        icon: include_bytes!("../../../Git.sunapp/Resources/icon.svg"),
-        visible: true,
-    },
-    AppRecord {
-        app_id: AppId::Clock,
-        canonical: "clock",
-        manifest: None,
-        name: "Sunlight Clock",
-        category: "Utilities",
-        aliases: &["clock", "sunlight-clock"],
-        keywords: &["analog", "digital", "timezone"],
-        path: "/bin/sunlight-clock",
-        command: b"clock",
-        trace: "app=sunlight-clock",
-        icon: super::ICON_CLOCK_SVG,
-        visible: true,
-    },
-    AppRecord {
-        app_id: AppId::CertificateManager,
-        canonical: "certificate-manager",
-        manifest: None,
-        name: "Certificate Manager",
-        category: "System",
-        aliases: &["certificatemanager", "certificates", "certs"],
-        keywords: &[],
-        path: "/bin/certificate-manager",
-        command: b"/bin/certificate-manager",
-        trace: "app=certificate-manager",
-        icon: include_bytes!(
-            "../../../docs/icons/SunlightOS/mimetypes/32/application-certificate.svg"
-        ),
-        visible: true,
-    },
-    AppRecord {
-        app_id: AppId::Scene,
-        canonical: "sunlight-scene",
-        manifest: Some("org.sunlight.sunlight-scene"),
-        name: "Sunlight Scene",
-        category: "Multimedia",
-        aliases: &[
-            "scene",
-            "video",
-            "video player",
-            "sunlight-scene",
-            "sunlightscene",
-        ],
-        keywords: &["multimedia", "avi", "mjpeg", "movie"],
-        path: "/bin/sunlight-scene",
-        command: b"/bin/sunlight-scene",
-        trace: "app=sunlight-scene",
-        icon: ICON_SUNLIGHT_SCENE_SVG,
-        visible: true,
-    },
-];
+macro_rules! desktop_records {
+    ($($record:expr,)*) => {
+        pub(crate) static APPS: [AppRecord; APP_COUNT] = [$($record,)*];
+    };
+}
+include!("../../../sunlight-libc/src/desktop_records.rs");
 const _: () = {
     let mut i = 0;
     while i < APP_COUNT {
@@ -591,4 +142,36 @@ mod tests {
 pub fn generic() -> Option<IconImage> {
     static GENERIC: std::sync::OnceLock<Option<IconImage>> = std::sync::OnceLock::new();
     *GENERIC.get_or_init(|| IconImage::parse(crate::ICON_GENERIC_APP_SVG).ok())
+}
+
+pub fn symbolic(id: AppId) -> bool {
+    sunlight_libc::desktop_apps::IDENTITIES[id.index()].needs_contrast()
+}
+
+pub fn remember(recent: &mut Vec<AppId>, id: AppId) {
+    if !record(id).visible {
+        return;
+    }
+    recent.retain(|old| *old != id);
+    recent.insert(0, id);
+    recent.truncate(crate::MAX_RECENT_APPS);
+}
+
+#[test]
+fn pins_and_history_keep_canonical_slots() {
+    let mut recent = Vec::new();
+    for (i, &id) in crate::DOCK_PINNED.iter().enumerate() {
+        assert!(!crate::DOCK_PINNED[..i].contains(&id));
+        assert!(record(id).visible);
+        remember(&mut recent, id);
+    }
+    remember(&mut recent, resolve("term").unwrap().app_id);
+    remember(&mut recent, AppId::Terminal);
+    assert_eq!(recent[0], AppId::Terminal);
+    assert_eq!(recent.len(), crate::DOCK_PINNED.len());
+    for id in AppId::all() {
+        remember(&mut recent, id);
+    }
+    assert_eq!(recent.len(), crate::MAX_RECENT_APPS);
+    assert!(!recent.contains(&AppId::DosNavigator));
 }

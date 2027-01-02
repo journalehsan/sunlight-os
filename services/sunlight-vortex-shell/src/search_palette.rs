@@ -786,6 +786,7 @@ impl SearchPaletteState {
             subtitle: None,
             icon: None,
             runtime_icon: None,
+            symbolic: false,
             state: SearchResultState::Normal,
         }; SEARCH_PAGE_ROWS];
 
@@ -829,6 +830,7 @@ impl SearchPaletteState {
                 subtitle: subtitles[row],
                 icon,
                 runtime_icon,
+                symbolic: matches!(self.result_kinds[gi],ResultKind::App{entry_index} if crate::catalog::symbolic(SEARCH_REGISTRY[entry_index].app_id)),
                 state,
             };
         }

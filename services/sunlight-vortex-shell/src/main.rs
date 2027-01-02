@@ -2388,6 +2388,9 @@ impl VortexShell {
                     .and_then(|icon| icon.sunapp.as_ref())
                     .is_some_and(|app| app.installed);
                 if installed {
+                    if let Some(record) = catalog::resolve(&path) {
+                        return self.open_app_from_ui(record.app_id, now, LaunchSource::Shortcut);
+                    }
                     if sun_exec::console::activate(path.as_bytes()) {
                         return true;
                     }
@@ -2563,12 +2566,6 @@ impl VortexShell {
     /// excluded from the dynamic running-apps strip to avoid showing the same
     /// app twice. Start-Menu-only apps have no pin, so they *are* shown in the
     /// running strip when open — otherwise they'd be invisible in the taskbar.
-    fn app_pid_has_dock_icon(&self, pid: u64) -> bool {
-        self.apps
-            .iter()
-            .any(|app| app.pid == Some(pid) && DOCK_PINNED.iter().any(|id| *id == app.app_id))
-    }
-
     fn process_name_hint<'a>(
         window: &WindowSnapshot,
         telem: Option<&'a SystemSnapshot>,
@@ -3396,7 +3393,8 @@ impl VortexShell {
             {
                 continue;
             }
-            if self.app_pid_has_dock_icon(window.owner_pid) {
+            let known = self.app_registry.owner(window.owner_pid);
+            if known.is_some_and(|id| DOCK_PINNED.contains(&id)) {
                 continue;
             }
 
@@ -3406,17 +3404,10 @@ impl VortexShell {
             }
             let minimized = window.is_minimized() || window.rolled_up;
             let mut name_buf = [0u8; RUNNING_NAME_BUF];
-            let known = self
-                .apps
-                .iter()
-                .find(|app| app.pid == Some(window.owner_pid))
-                .map(|a| a.app_id);
             let display_name = known
                 .map(|id| catalog::record(id).name)
                 .unwrap_or_else(|| self.running_display_name(window, telem, &mut name_buf));
-            let artwork = known
-                .and_then(|id| self.dock_theme.icon_for_app(id))
-                .map(RunningIcon::Static);
+            let artwork = known.and_then(|id| self.dock_theme.icon_for_app(id));
             let proc_name = Self::process_name_hint(window, telem);
 
             if let Some(entry) = self
@@ -3442,13 +3433,12 @@ impl VortexShell {
                     build_icon_resolution_key(proc_name, entry.display_name.as_str());
                 if pid_changed || entry.icon_hint != next_icon_hint || entry.icon.is_none() {
                     entry.icon_hint = next_icon_hint;
-                    entry.icon = artwork.or_else(|| {
-                        resolve_running_icon(
-                            proc_name,
-                            entry.display_name.as_str(),
-                            &self.icon_overrides,
-                        )
-                    });
+                    entry.icon = resolve_running_icon(
+                        proc_name,
+                        display_name,
+                        &self.icon_overrides,
+                        artwork,
+                    );
                 }
                 continue;
             }
@@ -3464,9 +3454,7 @@ impl VortexShell {
                 cell_w: 0,
                 minimized,
                 icon_hint: build_icon_resolution_key(proc_name, display_name),
-                icon: artwork.or_else(|| {
-                    resolve_running_icon(proc_name, display_name, &self.icon_overrides)
-                }),
+                icon: resolve_running_icon(proc_name, display_name, &self.icon_overrides, artwork),
                 last_click_at: 0,
             };
             entry.refresh_cell_width();
@@ -4018,9 +4006,7 @@ impl VortexShell {
     /// "Recent" section (session-only, not persisted — see
     /// `docs/GUI/START_MENU.md`).
     fn note_recent_app(&mut self, app_id: AppId) {
-        self.recent_apps.retain(|id| *id != app_id);
-        self.recent_apps.insert(0, app_id);
-        self.recent_apps.truncate(MAX_RECENT_APPS);
+        catalog::remember(&mut self.recent_apps, app_id);
     }
 
     /// Interpret what the Start Menu asked for. This is the *only* place
@@ -6467,6 +6453,12 @@ fn resolve_icon_ref(icon_ref: &str) -> Option<RunningIcon> {
 }
 
 fn resolve_icon_bytes(name: &str) -> Option<&'static [u8]> {
+    if let Some(app) = catalog::APPS
+        .iter()
+        .find(|app| app.canonical == name || app.manifest == Some(name))
+    {
+        return Some(app.icon);
+    }
     let stem = normalize_icon_stem(name);
     match stem.as_str() {
         "terminal"
@@ -6573,6 +6565,7 @@ fn resolve_running_icon(
     proc_name: Option<&str>,
     display_name: &str,
     overrides: &[IconOverride],
+    known: Option<IconImage>,
 ) -> Option<RunningIcon> {
     for candidate in [proc_name, Some(display_name)].into_iter().flatten() {
         if let Some(icon_ref) = icon_override_for(overrides, candidate) {
@@ -6582,6 +6575,10 @@ fn resolve_running_icon(
         }
     }
 
+    if let Some(icon) = known {
+        return Some(RunningIcon::Static(icon));
+    }
+    // Unknown clients retain legacy artwork hints only. These never confer ownership.
     for candidate in [proc_name, Some(display_name)].into_iter().flatten() {
         if let Some(bytes) = resolve_icon_bytes(candidate) {
             if let Ok(img) = IconImage::parse(bytes) {

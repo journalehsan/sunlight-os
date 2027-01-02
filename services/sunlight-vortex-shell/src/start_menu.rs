@@ -1439,7 +1439,13 @@ impl StartMenuState {
         if let Some(image) = owned {
             canvas.draw_rgba_image(image, icon_rect);
         } else if let Some(img) = embedded {
-            canvas.draw_icon_rounded(&img, icon_rect, 8);
+            if theme.is_light()
+                && matches!(slot.entry,Tile::Builtin(a) if catalog::symbolic(a.app_id))
+            {
+                canvas.draw_icon_tinted(&img, icon_rect, theme.text);
+            } else {
+                canvas.draw_icon_rounded(&img, icon_rect, 8);
+            }
         }
         let label_color = theme.text;
         let label_rect = Rect::new(r.x + 2, icon_rect.bottom() + 3, r.w.saturating_sub(4), 14);
@@ -1783,5 +1789,76 @@ mod tests {
 
         assert!(layout.recent_is_real);
         assert_eq!(layout.recent.len(), RECENT_CAP);
+    }
+}
+
+/// Exercise the production paint paths without compositor or guest claims.
+#[cfg(test)]
+#[test]
+fn hosted_catalog_frames() {
+    use crate::{catalog, search_palette::SearchPaletteState};
+    let apps = catalog::APPS.map(|a| DockAppState::new(a.app_id, a.name, a.app_id));
+    let icons = catalog::Icons::load();
+    for (w, h) in [(1024, 768), (1280, 800), (1920, 1080)] {
+        for theme in [Theme::sunlight_dark(), Theme::sunlight_light()] {
+            let mut pixels = vec![0; (w * h) as usize];
+            let mut canvas = Canvas::new(&mut pixels, w, w, h);
+            let capture = |canvas: &Canvas, label: &str| {
+                assert!(canvas.pixels.windows(2).any(|p| p[0] != p[1]));
+                if w == 1280 {
+                    if let Ok(dir) = std::env::var("SUNLIGHT_CATALOG_FRAMES") {
+                        use std::io::Write;
+                        let mode = if theme.is_light() { "light" } else { "dark" };
+                        let mut file = std::io::BufWriter::new(
+                            std::fs::File::create(format!("{dir}/{mode}-{label}.ppm")).unwrap(),
+                        );
+                        writeln!(file, "P6\n{w} {h}\n255").unwrap();
+                        for p in canvas.pixels.iter() {
+                            file.write_all(&p.to_be_bytes()[1..]).unwrap();
+                        }
+                    }
+                }
+            };
+            let mut menu = StartMenuState::new();
+            menu.open_menu();
+            menu.page = StartMenuPage::AllApps;
+            let mut seen = Vec::new();
+            for page in 0..all_apps_page_count(0) {
+                menu.all_apps_page = page;
+                let layout = compute_layout(&[], w, h, "", &[], menu.page, page);
+                for slot in layout.all_apps.iter() {
+                    assert!(slot.rect.bottom() <= h as i32);
+                    let Tile::Builtin(a) = slot.entry else {
+                        panic!()
+                    };
+                    assert!(!seen.contains(&a.app_id));
+                    seen.push(a.app_id);
+                    assert_eq!(
+                        menu.icons.app_icon(&a.clone()),
+                        icons.icon_for_app(a.app_id)
+                    );
+                }
+                canvas.pixels.fill(theme.panel.0);
+                menu.view(&mut canvas, &theme, w, h, &apps, &[], 1000);
+                capture(&canvas, &format!("all-{}", page + 1));
+            }
+            assert_eq!(seen.len(), APP_CATALOG_LEN);
+            let mut search = SearchPaletteState::new();
+            search.open();
+            for c in "cert".chars() {
+                search.handle_event(Event::Key(c), w, h);
+            }
+            let ids = search.visible_app_ids();
+            assert_eq!(ids[0], Some(AppId::CertificateManager));
+            canvas.pixels.fill(theme.panel.0);
+            search.view(
+                &mut canvas,
+                &theme,
+                w,
+                h,
+                &ids.map(|id| id.and_then(|id| icons.icon_for_app(id))),
+            );
+            capture(&canvas, "search");
+        }
     }
 }

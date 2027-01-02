@@ -849,3 +849,16 @@ fn two_instances_of_one_app_remain_indicated() {
     assert_eq!(snapshot.total_process_count, 2);
     assert!(reg.is_indicator_on(AppId::Mines));
 }
+
+#[test]
+fn dock_owner_tracks_secondary_process_and_exit() {
+    let mut reg = RunningAppRegistry::new();
+    let mut table = FakeProcessTable::new();
+    let first = launch(&mut reg, AppId::Calendar, &mut table, 0);
+    let second = launch(&mut reg, AppId::Calendar, &mut table, 10);
+    assert_eq!(reg.owner(first), Some(AppId::Calendar));
+    assert_eq!(reg.owner(second), Some(AppId::Calendar));
+    reg.note_process_died(first);
+    assert_eq!(reg.owner(first), None);
+    assert_eq!(reg.owner(second), Some(AppId::Calendar));
+}
