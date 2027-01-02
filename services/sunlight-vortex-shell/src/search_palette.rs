@@ -21,7 +21,7 @@ use sunshell::calc::CalcSession;
 use crate::AppId;
 
 /// Max ranked hits retained (covers full built-in registry with headroom).
-const MAX_HITS: usize = 32;
+const MAX_HITS: usize = SEARCH_LEN;
 
 // ---------------------------------------------------------------------------
 // Search metadata registry (static, not rebuilt per frame)
@@ -48,63 +48,7 @@ pub(crate) struct SearchEntry {
     pub category: &'static str,
 }
 
-/// Centralized built-in application search metadata.
-pub(crate) static SEARCH_REGISTRY: &[SearchEntry] = &[
-    SearchEntry {
-        app_id: AppId::Clock,
-        title: "Sunlight Clock",
-        aliases: &["clock", "sunlight-clock"],
-        keywords: &["analog", "digital", "timezone"],
-        action: SearchAction::LaunchApp(AppId::Clock),
-        category: "Utilities",
-    },
-    SearchEntry {
-        app_id: AppId::Terminal,
-        title: "Terminal",
-        aliases: &["term", "console", "shell", "tty"],
-        keywords: &["command", "cli", "bash"],
-        action: SearchAction::LaunchApp(AppId::Terminal),
-        category: "Utilities",
-    },
-    SearchEntry {
-        app_id: AppId::Chronos,
-        title: "Chronos",
-        aliases: &["dos", "chronos", "msdos"],
-        keywords: &["compatibility", "dos"],
-        action: SearchAction::LaunchApp(AppId::Chronos),
-        category: "Compatibility",
-    },
-    SearchEntry {
-        app_id: AppId::Files,
-        title: "Sunlight Files",
-        aliases: &["files", "folders", "documents", "home", "dolphin"],
-        keywords: &["file manager", "browse", "folder"],
-        action: SearchAction::LaunchApp(AppId::Files),
-        category: "System",
-    },
-    SearchEntry {
-        app_id: AppId::Settings,
-        title: "System Preferences",
-        aliases: &["settings", "preferences", "control panel", "system"],
-        keywords: &[
-            "network",
-            "ethernet",
-            "ip",
-            "display",
-            "date",
-            "time",
-            "timezone",
-            "clock",
-            "ntp",
-            "sound",
-            "audio",
-            "volume",
-            "تنظیمات",
-            "شبکه",
-        ],
-        action: SearchAction::Preferences("root"),
-        category: "System",
-    },
+const ACTIONS: &[SearchEntry] = &[
     SearchEntry {
         app_id: AppId::Settings,
         title: "Sound",
@@ -121,165 +65,34 @@ pub(crate) static SEARCH_REGISTRY: &[SearchEntry] = &[
         action: SearchAction::Preferences("date-time"),
         category: "System",
     },
-    SearchEntry {
-        app_id: AppId::Calculator,
-        title: "Calculator",
-        aliases: &["calc", "math"],
-        keywords: &["arithmetic", "numbers"],
-        action: SearchAction::LaunchApp(AppId::Calculator),
-        category: "Utilities",
-    },
-    SearchEntry {
-        app_id: AppId::Tasks,
-        title: "System Monitor",
-        aliases: &[
-            "tasks",
-            "processes",
-            "monitor",
-            "task manager",
-            "tasks monitor",
-        ],
-        keywords: &["cpu", "memory", "ram", "telemetry", "process"],
-        action: SearchAction::LaunchApp(AppId::Tasks),
-        category: "System",
-    },
-    SearchEntry {
-        app_id: AppId::Bench,
-        title: "Sunlight Bench",
-        aliases: &["bench", "benchmark"],
-        keywords: &["performance", "cpu-x"],
-        action: SearchAction::LaunchApp(AppId::Bench),
-        category: "Utilities",
-    },
-    SearchEntry {
-        app_id: AppId::TextEditor,
-        title: "Text Editor",
-        aliases: &["edit", "editor", "notes", "kate"],
-        keywords: &["text", "write"],
-        action: SearchAction::LaunchApp(AppId::TextEditor),
-        category: "Productivity",
-    },
-    SearchEntry {
-        app_id: AppId::Writer,
-        title: "Sunlight Writer",
-        aliases: &["writer", "word"],
-        keywords: &["document", "office"],
-        action: SearchAction::LaunchApp(AppId::Writer),
-        category: "Productivity",
-    },
-    SearchEntry {
-        app_id: AppId::Calendar,
-        title: "Sunlight Calendar",
-        aliases: &["calendar", "date", "events"],
-        keywords: &["schedule", "month"],
-        action: SearchAction::LaunchApp(AppId::Calendar),
-        category: "Productivity",
-    },
-    SearchEntry {
-        app_id: AppId::Devices,
-        title: "Sunlight Devices",
-        aliases: &["devices", "hardware", "hwinfo"],
-        keywords: &["usb", "pci", "device"],
-        action: SearchAction::LaunchApp(AppId::Devices),
-        category: "System",
-    },
-    SearchEntry {
-        app_id: AppId::RappidRabbit,
-        title: "Rappid Rabbit",
-        aliases: &["browser", "web", "internet", "rabbit"],
-        keywords: &["http", "www", "surf"],
-        action: SearchAction::LaunchApp(AppId::RappidRabbit),
-        category: "Network",
-    },
-    SearchEntry {
-        app_id: AppId::ApiLab,
-        title: "Sunlight API Lab",
-        aliases: &["api", "apilab", "http client"],
-        keywords: &["rest", "request"],
-        action: SearchAction::LaunchApp(AppId::ApiLab),
-        category: "Network",
-    },
-    SearchEntry {
-        app_id: AppId::Git,
-        title: "Git",
-        aliases: &["version control"],
-        keywords: &["repository", "commit", "branch"],
-        action: SearchAction::LaunchApp(AppId::Git),
-        category: "Development",
-    },
-    SearchEntry {
-        app_id: AppId::Btop,
-        title: "btop",
-        aliases: &["system monitor"],
-        keywords: &["cpu", "memory", "disks", "network", "processes"],
-        action: SearchAction::LaunchApp(AppId::Btop),
-        category: "System",
-    },
-    SearchEntry {
-        app_id: AppId::Empires,
-        title: "Sunlight Empires",
-        aliases: &["empires", "rts"],
-        keywords: &["game", "strategy", "civilization"],
-        action: SearchAction::LaunchApp(AppId::Empires),
-        category: "Games",
-    },
-    SearchEntry {
-        app_id: AppId::SiliconEchoes,
-        title: "Silicon Echoes: 1993",
-        aliases: &["silicon", "echoes", "1993"],
-        keywords: &["game", "retro"],
-        action: SearchAction::LaunchApp(AppId::SiliconEchoes),
-        category: "Games",
-    },
-    SearchEntry {
-        app_id: AppId::WiseOwl,
-        title: "Wise Owl",
-        aliases: &["wiseowl", "wise-owl", "wiseowl-console"],
-        keywords: &["assistant", "chat", "knowledge"],
-        action: SearchAction::LaunchApp(AppId::WiseOwl),
-        category: "System",
-    },
-    SearchEntry {
-        app_id: AppId::Welcome,
-        title: "Welcome to SunlightOS",
-        aliases: &["welcome", "onboarding", "tour"],
-        keywords: &["help", "wizard", "start"],
-        action: SearchAction::LaunchApp(AppId::Welcome),
-        category: "System",
-    },
-    SearchEntry {
-        app_id: AppId::VoiceRecorder,
-        title: "Voice Recorder",
-        aliases: &["recorder", "sunlight-voice-recorder"],
-        keywords: &["microphone", "record", "audio", "wav"],
-        action: SearchAction::LaunchApp(AppId::VoiceRecorder),
-        category: "Multimedia",
-    },
-    SearchEntry {
-        app_id: AppId::DocumentViewer,
-        title: "Document Viewer",
-        aliases: &["pdf", "document", "docview", "sunlight-docview"],
-        keywords: &["pdf", "postscript", "epub", "documents"],
-        action: SearchAction::LaunchApp(AppId::DocumentViewer),
-        category: "Productivity",
-    },
-    SearchEntry {
-        app_id: AppId::MelodyMina,
-        title: "Melody Mina",
-        aliases: &["music", "player", "melody"],
-        keywords: &["audio", "playlist", "media"],
-        action: SearchAction::LaunchApp(AppId::MelodyMina),
-        category: "Multimedia",
-    },
-    SearchEntry {
-        app_id: AppId::Scene,
-        title: "Sunlight Scene",
-        aliases: &["scene", "video", "video player", "sunlight-scene"],
-        keywords: &["multimedia", "avi", "mjpeg", "movie"],
-        action: SearchAction::LaunchApp(AppId::Scene),
-        category: "Multimedia",
-    },
 ];
+const SEARCH_LEN: usize = crate::catalog::VISIBLE_COUNT + ACTIONS.len();
+static SEARCH_REGISTRY: [SearchEntry; SEARCH_LEN] = {
+    let mut entries = [ACTIONS[0]; SEARCH_LEN];
+    let mut i = 0;
+    let mut n = 0;
+    while i < APP_COUNT {
+        let a = &crate::catalog::APPS[i];
+        if a.visible {
+            entries[n] = SearchEntry {
+                app_id: a.app_id,
+                title: a.name,
+                aliases: a.aliases,
+                keywords: a.keywords,
+                action: SearchAction::LaunchApp(a.app_id),
+                category: a.category,
+            };
+            n += 1;
+        }
+        i += 1;
+    }
+    i = 0;
+    while i < ACTIONS.len() {
+        entries[n + i] = ACTIONS[i];
+        i += 1;
+    }
+    entries
+};
 
 // ---------------------------------------------------------------------------
 // Ranking
@@ -400,43 +213,11 @@ fn rank_entry(entry: &SearchEntry, query: &str) -> Option<MatchKind> {
         }
     }
     // Also match app_id debug-like tokens (terminal, files, …).
-    let id_name = app_id_token(entry.app_id);
+    let id_name = crate::catalog::record(entry.app_id).canonical;
     if ascii_lower_starts_with(id_name, query) || ascii_lower_contains(id_name, query) {
         return Some(MatchKind::Substring);
     }
     None
-}
-
-fn app_id_token(id: AppId) -> &'static str {
-    match id {
-        AppId::Terminal => "terminal",
-        AppId::Chronos => "chronos",
-        AppId::Calculator => "calculator",
-        AppId::Files => "files",
-        AppId::Settings => "settings",
-        AppId::Tasks => "tasks",
-        AppId::Bench => "bench",
-        AppId::TextEditor => "texteditor",
-        AppId::Writer => "writer",
-        AppId::Calendar => "calendar",
-        AppId::Clock => "clock",
-        AppId::Devices => "devices",
-        AppId::RappidRabbit => "rappidrabbit",
-        AppId::ApiLab => "apilab",
-        AppId::Mines => "mines",
-        AppId::DosNavigator => "dosnavigator",
-        AppId::Btop => "btop",
-        AppId::Git => "git",
-        AppId::SiliconEchoes => "siliconechoes",
-        AppId::Empires => "sunlightempires",
-        AppId::Welcome => "welcome",
-        AppId::WiseOwl => "wiseowl",
-        AppId::MelodyMina => "melodymina",
-        AppId::VoiceRecorder => "voicerecorder",
-        AppId::DocumentViewer => "documentviewer",
-        AppId::Scene => "sunlightscene",
-        AppId::CertificateManager => "certificatemanager",
-    }
 }
 
 /// Rank applications for `query`. Writes up to `out.len()` unique hits.
@@ -445,7 +226,7 @@ pub(crate) fn rank_applications(query: &str, out: &mut [RankedHit]) -> usize {
     let mut norm_buf = [0u8; SEARCH_FIELD_CAP];
     let q = normalize_query(query, &mut norm_buf);
 
-    let mut hits: [Option<RankedHit>; 32] = [None; 32];
+    let mut hits: [Option<RankedHit>; SEARCH_LEN] = [None; SEARCH_LEN];
     let mut n = 0usize;
     for (i, entry) in SEARCH_REGISTRY.iter().enumerate() {
         if let Some(kind) = rank_entry(entry, q) {
@@ -1084,9 +865,9 @@ mod tests {
             entry_index: 0,
             kind: MatchKind::Substring,
             registry_order: 0,
-        }; 32];
+        }; MAX_HITS];
         let n = rank_applications("", &mut hits);
-        assert!(n >= 8);
+        assert_eq!(n, crate::catalog::VISIBLE_COUNT);
         let mut seen = [false; APP_COUNT];
         for i in 0..n {
             let id = SEARCH_REGISTRY[hits[i].entry_index].app_id as usize;
@@ -1110,7 +891,7 @@ mod tests {
     #[test]
     fn alias_and_keyword_matching() {
         let t = titles_for("network");
-        assert!(t.iter().any(|x| *x == "System Preferences"));
+        assert!(t.iter().any(|x| *x == "Settings"));
         let t = titles_for("sound");
         assert!(t.iter().any(|x| *x == "Sound"));
         let t = titles_for("web");
@@ -1254,4 +1035,33 @@ mod tests {
         assert!(sp.field.active);
         assert_eq!(sp.query(), "files");
     }
+}
+
+#[test]
+fn catalog_queries() {
+    let mut state = SearchPaletteState::new();
+    let start = std::time::Instant::now();
+    for i in 0..10000 {
+        let query = [
+            "term",
+            "sound",
+            "date-time",
+            "certificates",
+            "music",
+            "cpu",
+            "ب",
+            "",
+            "web",
+            "pdf",
+        ][i % 10];
+        let n = rank_applications(query, &mut state.hits);
+        let mut seen = [false; APP_COUNT];
+        for hit in &state.hits[..n] {
+            let id = SEARCH_REGISTRY[hit.entry_index].app_id;
+            assert!(!seen[id.index()]);
+            seen[id.index()] = true;
+            assert!(crate::catalog::record(id).visible);
+        }
+    }
+    println!("10000 ranked queries {:?}", start.elapsed());
 }

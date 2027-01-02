@@ -14,6 +14,7 @@ mod transfer_window;
 
 mod app_icons;
 mod calendar_math;
+mod catalog;
 mod lock_presenter;
 mod media;
 mod search_palette;
@@ -41,8 +42,8 @@ use sunlight_ipc::{
     SAFE_FALLBACK_H, SAFE_FALLBACK_W, SESSION_ENDPOINT, SESSION_PROTOCOL_VERSION, SHM_PAGE,
 };
 use sunlight_libc::file_ops::FileAction;
-use sunlight_libc::{self as libc, sun_exec, sun_open, DirEntry, FT_DIR};
 use sunlight_libc::sunapp_presentation::{self, Presentation};
+use sunlight_libc::{self as libc, sun_exec, sun_open, DirEntry, FT_DIR};
 use sunlight_networkd::{
     DerivedConnectionState, NetworkClient, NetworkPanelSummary, SnapshotError,
 };
@@ -51,8 +52,7 @@ use sunlight_reminders::{
     parse_id_list as parse_task_id_list, reminder_date_list_key, task_key,
 };
 use sunlight_shell_appstate::{
-    AppId as AppStateAppId, AppRunState, RunningAppRegistry, WindowSnapshot as AppStateWindow,
-    APP_COUNT,
+    AppId, AppRunState, RunningAppRegistry, WindowSnapshot as AppStateWindow, APP_COUNT,
 };
 use sunlight_telemetry::{SystemSnapshot, Telemetry};
 use sunlight_ui::{
@@ -227,8 +227,7 @@ static ICON_VOICE_RECORDER_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/devices/16/audio-input-microphone.svg");
 static ICON_DOCUMENT_VIEWER_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/apps/48/mupdf.svg");
-static ICON_SUNLIGHT_SCENE_SVG: &[u8] =
-    audio_mixer::SCENE;
+static ICON_SUNLIGHT_SCENE_SVG: &[u8] = audio_mixer::SCENE;
 static MENU_NEW_FOLDER_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/actions/16/folder-new.svg");
 static MENU_NEW_TEXT_SVG: &[u8] =
@@ -390,71 +389,7 @@ impl DesktopTheme {
     }
 }
 
-/// Theme icons for the bottom dock (and settings pill).
-#[derive(Clone, Copy)]
-struct DockTheme {
-    terminal: Option<IconImage>,
-    calendar: Option<IconImage>,
-    calc: Option<IconImage>,
-    files: Option<IconImage>,
-    settings: Option<IconImage>,
-    editor: Option<IconImage>,
-    writer: Option<IconImage>,
-    rabbit: Option<IconImage>,
-    tasks: Option<IconImage>,
-    melody_mina: Option<IconImage>,
-    wise_owl: Option<IconImage>,
-}
-
-impl DockTheme {
-    fn load() -> Self {
-        Self {
-            terminal: IconImage::parse(ICON_TERMINAL_SVG).ok(),
-            calendar: IconImage::parse(ICON_CALENDAR_SVG).ok(),
-            calc: IconImage::parse(ICON_CALC_SVG).ok(),
-            files: IconImage::parse(ICON_FILES_SVG).ok(),
-            settings: IconImage::parse(ICON_SETTINGS_SVG).ok(),
-            editor: IconImage::parse(ICON_TEXT_EDITOR_SVG).ok(),
-            writer: IconImage::parse(ICON_WRITER_SVG).ok(),
-            rabbit: IconImage::parse(app_icons::RABBIT_REGULAR).ok(),
-            tasks: IconImage::parse(ICON_TASKS_SVG).ok(),
-            melody_mina: IconImage::parse(app_icons::MELODY_MINA_REGULAR).ok(),
-            wise_owl: IconImage::parse(app_icons::WISE_OWL_REGULAR).ok(),
-        }
-    }
-
-    fn icon_for_app(&self, app_id: AppId) -> Option<IconImage> {
-        match app_id {
-            AppId::Terminal | AppId::Chronos => self.terminal,
-            AppId::Calculator => self.calc,
-            AppId::Files => self.files,
-            AppId::Settings => self.settings,
-            AppId::Calendar => self.calendar,
-            AppId::TextEditor => self.editor,
-            AppId::Writer => self.writer,
-            AppId::RappidRabbit => self.rabbit,
-            AppId::Tasks => self.tasks,
-            AppId::MelodyMina => self.melody_mina,
-            AppId::WiseOwl => self.wise_owl,
-            // Start-Menu / running-strip only — no dedicated dock pin.
-            AppId::Bench
-            | AppId::Devices
-            | AppId::ApiLab
-            | AppId::Mines
-            | AppId::DosNavigator
-            | AppId::Btop
-            | AppId::Git
-            | AppId::SiliconEchoes
-            | AppId::Welcome
-            | AppId::VoiceRecorder
-            | AppId::Empires
-            | AppId::Clock
-            | AppId::DocumentViewer
-            | AppId::Scene
-            | AppId::CertificateManager => None,
-        }
-    }
-}
+use catalog::Icons as DockTheme;
 
 /// Small Material Symbols glyph set loaded from build-time rasters.
 /// Orange accent applied at draw time for active/system items.
@@ -543,40 +478,6 @@ impl SymbolTheme {
             _ => None,
         }
     }
-}
-
-/// Identifies a launchable SunlightOS app.
-///
-/// Dock and Start Menu share the same application launch registry.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub(crate) enum AppId {
-    Terminal,
-    Chronos,
-    Calculator,
-    Files,
-    Settings,
-    Tasks,
-    Bench,
-    TextEditor,
-    Writer,
-    Calendar,
-    Devices,
-    RappidRabbit,
-    ApiLab,
-    Mines,
-    SiliconEchoes,
-    Welcome,
-    WiseOwl,
-    MelodyMina,
-    VoiceRecorder,
-    DocumentViewer,
-    Empires,
-    DosNavigator,
-    Btop,
-    Git,
-    Clock,
-    CertificateManager,
-    Scene,
 }
 
 /// Pinned bottom-dock apps, in workflow order.
@@ -1902,57 +1803,7 @@ impl VortexShell {
             show_logout_confirm: false,
             logout_cancel_r: Rect::new(0, 0, 0, 0),
             logout_confirm_r: Rect::new(0, 0, 0, 0),
-            apps: [
-                DockAppState::new(AppId::Terminal, "Sunlight Terminal", AppId::Terminal),
-                DockAppState::new(AppId::Chronos, "Chronos", AppId::Chronos),
-                DockAppState::new(AppId::Calculator, "Sunlight Calculator", AppId::Calculator),
-                DockAppState::new(AppId::Files, "Sunlight Files", AppId::Files),
-                DockAppState::new(AppId::Settings, "System Preferences", AppId::Settings),
-                // Start-Menu / running-strip only (not in DOCK_PINNED).
-                DockAppState::new(AppId::Tasks, "System Monitor", AppId::Tasks),
-                DockAppState::new(AppId::Bench, "Sunlight Bench", AppId::Bench),
-                DockAppState::new(AppId::TextEditor, "Sunlight Edit", AppId::TextEditor),
-                DockAppState::new(AppId::Writer, "Sunlight Writer", AppId::Writer),
-                DockAppState::new(AppId::Calendar, "Sunlight Calendar", AppId::Calendar),
-                DockAppState::new(AppId::Devices, "Sunlight Devices", AppId::Devices),
-                DockAppState::new(AppId::RappidRabbit, "Rappid Rabbit", AppId::RappidRabbit),
-                DockAppState::new(AppId::ApiLab, "Sunlight API Lab", AppId::ApiLab),
-                // Start-Menu only graphical DOS game (Chronos bundle)
-                DockAppState::new(AppId::Mines, "Sunlight Mines", AppId::Mines),
-                DockAppState::new(
-                    AppId::SiliconEchoes,
-                    "Silicon Echoes: 1993",
-                    AppId::SiliconEchoes,
-                ),
-                DockAppState::new(AppId::Welcome, "Welcome to SunlightOS", AppId::Welcome),
-                DockAppState::new(AppId::WiseOwl, "Wise Owl", AppId::WiseOwl),
-                DockAppState::new(AppId::MelodyMina, "Melody Mina", AppId::MelodyMina),
-                DockAppState::new(
-                    AppId::VoiceRecorder,
-                    "Sunlight Voice Recorder",
-                    AppId::VoiceRecorder,
-                ),
-                DockAppState::new(
-                    AppId::DocumentViewer,
-                    "Document Viewer",
-                    AppId::DocumentViewer,
-                ),
-                DockAppState::new(AppId::Scene, "Sunlight Scene", AppId::Scene),
-                DockAppState::new(
-                    AppId::CertificateManager,
-                    "Certificate Manager",
-                    AppId::CertificateManager,
-                ),
-                DockAppState::new(AppId::Empires, "Sunlight Empires", AppId::Empires),
-                DockAppState::new(
-                    AppId::DosNavigator,
-                    "DOS Navigator 1.51",
-                    AppId::DosNavigator,
-                ),
-                DockAppState::new(AppId::Btop, "btop", AppId::Btop),
-                DockAppState::new(AppId::Git, "Git", AppId::Git),
-                DockAppState::new(AppId::Clock, "Sunlight Clock", AppId::Clock),
-            ],
+            apps: catalog::APPS.map(|a| DockAppState::new(a.app_id, a.name, a.app_id)),
             app_registry: RunningAppRegistry::new(),
             running_apps: Vec::new(),
             icon_overrides,
@@ -2039,13 +1890,19 @@ impl VortexShell {
         if option_env!("SUNLIGHT_UI_AUDIO_DIAGNOSTICS").is_some() {
             if let Some(snapshot) = self.telemetry.as_ref().map(|t| t.snapshot()) {
                 let pid = sunlight_ipc::getpid() as u64;
-                if let Some(task) = snapshot.procs.iter().take(snapshot.proc_count)
+                if let Some(task) = snapshot
+                    .procs
+                    .iter()
+                    .take(snapshot.proc_count)
                     .find(|task| task.pid as u64 == pid)
                 {
                     debug_log(&alloc::format!(
                         "[VORTEX-MEDIA] ms={} open={} private={} cpu_bp={} heap={}\n",
-                        monotonic_millis(), self.media.open, task.metrics.private_bytes,
-                        task.cpu_bp, libc::alloc::heap_stats().requested_user_bytes,
+                        monotonic_millis(),
+                        self.media.open,
+                        task.metrics.private_bytes,
+                        task.cpu_bp,
+                        libc::alloc::heap_stats().requested_user_bytes,
                     ));
                 }
             }
@@ -2279,42 +2136,6 @@ impl VortexShell {
         }
     }
 
-    /// Maps the shell's [`AppId`] to the registry crate's [`AppStateAppId`].
-    /// The two enums are deliberately declared in identical variant order so a
-    /// plain match is exhaustive without a fall-through; any new app added to
-    /// one must be added to the other.
-    fn to_app_state_id(app_id: AppId) -> AppStateAppId {
-        match app_id {
-            AppId::Terminal => AppStateAppId::Terminal,
-            AppId::Chronos => AppStateAppId::Chronos,
-            AppId::Calculator => AppStateAppId::Calculator,
-            AppId::Files => AppStateAppId::Files,
-            AppId::Settings => AppStateAppId::Settings,
-            AppId::Tasks => AppStateAppId::Tasks,
-            AppId::Bench => AppStateAppId::Bench,
-            AppId::TextEditor => AppStateAppId::TextEditor,
-            AppId::Writer => AppStateAppId::Writer,
-            AppId::Calendar => AppStateAppId::Calendar,
-            AppId::Clock => AppStateAppId::Clock,
-            AppId::Devices => AppStateAppId::Devices,
-            AppId::RappidRabbit => AppStateAppId::RappidRabbit,
-            AppId::ApiLab => AppStateAppId::ApiLab,
-            AppId::Mines => AppStateAppId::Mines,
-            AppId::DosNavigator => AppStateAppId::DosNavigator,
-            AppId::Btop => AppStateAppId::Btop,
-            AppId::Git => AppStateAppId::Git,
-            AppId::SiliconEchoes => AppStateAppId::SiliconEchoes,
-            AppId::Empires => AppStateAppId::Empires,
-            AppId::Welcome => AppStateAppId::Welcome,
-            AppId::WiseOwl => AppStateAppId::WiseOwl,
-            AppId::MelodyMina => AppStateAppId::MelodyMina,
-            AppId::VoiceRecorder => AppStateAppId::VoiceRecorder,
-            AppId::DocumentViewer => AppStateAppId::DocumentViewer,
-            AppId::Scene => AppStateAppId::Scene,
-            AppId::CertificateManager => AppStateAppId::CertificateManager,
-        }
-    }
-
     /// Maps the registry crate's [`AppRunState`] back to the shell's
     /// [`AppLaunchState`] for view projection. `ClosingAwaitExit` collapses to
     /// the existing `Closing` value so the dock and Start Menu views continue
@@ -2331,103 +2152,13 @@ impl VortexShell {
     }
 
     fn app_launch_path(app_id: AppId) -> &'static str {
-        match app_id {
-            AppId::Terminal => "/bin/sunlight-terminal",
-            AppId::Chronos => "/Applications/ChronosDosShell.sunapp",
-            AppId::Calculator => "/bin/calculator",
-            AppId::Files => "/bin/sunlight-files",
-            AppId::Settings => "/bin/control-panel",
-            AppId::Tasks => "/bin/sunlight-tasks",
-            AppId::Bench => "/bin/sunbench",
-            AppId::TextEditor => "/bin/sunlight-edit",
-            AppId::Writer => "/bin/sunlight-writer",
-            AppId::Calendar => "/bin/sunlight-calendar",
-            AppId::Clock => "/bin/sunlight-clock",
-            AppId::Devices => "/bin/sunlight-devices",
-            AppId::RappidRabbit => "/bin/rappid-rabbit",
-            AppId::ApiLab => "/bin/sunlight-api-lab",
-            AppId::Mines => "/Applications/SunlightMines.sunapp",
-            AppId::DosNavigator => "/Applications/DosNavigator.sunapp",
-            AppId::Btop => "/Applications/Btop.sunapp",
-            AppId::Git => "/Applications/Git.sunapp",
-            AppId::SiliconEchoes => "/bin/silicon-echoes",
-            AppId::Empires => "/bin/sunlight-empires",
-            AppId::Welcome => "/bin/welcome",
-            AppId::WiseOwl => "/bin/wiseowl",
-            AppId::MelodyMina => "/bin/melody-mina",
-            AppId::VoiceRecorder => "/bin/voice-recorder",
-            AppId::DocumentViewer => "/bin/sunlight-docview",
-            AppId::Scene => "/bin/sunlight-scene",
-            AppId::CertificateManager => "/bin/certificate-manager",
-        }
+        catalog::record(app_id).path
     }
-
     fn app_launch_command(app_id: AppId) -> &'static [u8] {
-        match app_id {
-            AppId::Terminal => b"terminal",
-            AppId::Chronos => b"sunlight-dos-terminal",
-            AppId::Calculator => b"calculator",
-            AppId::Files => b"files",
-            AppId::Settings => b"settings",
-            AppId::Tasks => b"tasks",
-            AppId::Bench => b"bench",
-            AppId::TextEditor => b"sunlight-edit",
-            AppId::Writer => b"sunlight-writer",
-            AppId::Calendar => b"calendar",
-            AppId::Clock => b"clock",
-            AppId::Devices => b"sunlight-devices",
-            AppId::RappidRabbit => b"rappid-rabbit",
-            AppId::ApiLab => b"sunlight-api-lab",
-            AppId::Mines => b"sunlight-mines",
-            AppId::DosNavigator => b"dos-navigator",
-            AppId::Btop => b"btop",
-            AppId::Git => b"git",
-            AppId::SiliconEchoes => b"silicon-echoes",
-            AppId::Empires => b"/bin/sunlight-empires",
-            AppId::Welcome => b"welcome",
-            AppId::WiseOwl => b"wiseowl",
-            // Use the stable native path for dock launches. This remains
-            // compatible with images whose linked sun_exec registry predates
-            // Melody Mina while the canonical ID and aliases continue to be
-            // available to search, runners, and command-line launches.
-            AppId::MelodyMina => b"/bin/melody-mina",
-            AppId::VoiceRecorder => b"/bin/voice-recorder",
-            AppId::DocumentViewer => b"/bin/sunlight-docview",
-            AppId::Scene => b"/bin/sunlight-scene",
-            AppId::CertificateManager => b"/bin/certificate-manager",
-        }
+        catalog::record(app_id).command
     }
-
     fn app_trace_subject(app_id: AppId) -> &'static str {
-        match app_id {
-            AppId::Terminal => "app=terminal",
-            AppId::Chronos => "app=chronos",
-            AppId::Calculator => "app=calculator",
-            AppId::Files => "app=files",
-            AppId::Settings => "app=control-panel",
-            AppId::Tasks => "app=tasks",
-            AppId::Bench => "app=bench",
-            AppId::TextEditor => "app=sunlight-edit",
-            AppId::Writer => "app=sunlight-writer",
-            AppId::Calendar => "app=sunlight-calendar",
-            AppId::Clock => "app=sunlight-clock",
-            AppId::Devices => "app=sunlight-devices",
-            AppId::RappidRabbit => "app=rappid-rabbit",
-            AppId::ApiLab => "app=sunlight-api-lab",
-            AppId::Mines => "app=sunlight-mines",
-            AppId::DosNavigator => "app=dos-navigator",
-            AppId::Btop => "app=btop",
-            AppId::Git => "app=git",
-            AppId::SiliconEchoes => "app=silicon-echoes",
-            AppId::Empires => "app=sunlight-empires",
-            AppId::Welcome => "app=welcome",
-            AppId::WiseOwl => "app=wiseowl",
-            AppId::MelodyMina => "app=melody-mina",
-            AppId::VoiceRecorder => "app=voice-recorder",
-            AppId::DocumentViewer => "app=sunlight-docview",
-            AppId::Scene => "app=sunlight-scene",
-            AppId::CertificateManager => "app=certificate-manager",
-        }
+        catalog::record(app_id).trace
     }
 
     fn app_allows_multiple_instances(app_id: AppId) -> bool {
@@ -2635,7 +2366,7 @@ impl VortexShell {
                     .is_err()
                     {
                         Self::desktop_file_error("Could not launch installed application");
-                        return false
+                        return false;
                     }
                     true
                 } else {
@@ -3089,11 +2820,11 @@ impl VortexShell {
                 self.switch_workspace((idx - TOP_ITEM_WS_FIRST + 1) as u8)
             }
             TOP_ITEM_LANGUAGE => {
-                self.show_calendar_popover=false;
-                self.show_network_popover=false;
-                self.show_sound_popover=false;
-                self.show_notif_panel=false;
-                self.show_logout_confirm=false;
+                self.show_calendar_popover = false;
+                self.show_network_popover = false;
+                self.show_sound_popover = false;
+                self.show_notif_panel = false;
+                self.show_logout_confirm = false;
                 self.language.toggle();
                 true
             }
@@ -3505,7 +3236,7 @@ impl VortexShell {
         for app in self.apps.iter_mut() {
             let app_id = app.app_id;
             let idx = app_id as usize;
-            let snap = self.app_registry.snapshot(Self::to_app_state_id(app_id));
+            let snap = self.app_registry.snapshot(app_id);
             let new_state = Self::from_app_run_state(snap.state);
 
             if app.state != new_state {
@@ -3797,9 +3528,7 @@ impl VortexShell {
             }
         }
 
-        let reg_launch_id = self
-            .app_registry
-            .note_launch_requested(Self::to_app_state_id(app_id), now);
+        let reg_launch_id = self.app_registry.note_launch_requested(app_id, now);
         {
             let app = self.app_mut(app_id);
             // Mirror back from the registry so launch-trace logs that read
@@ -3839,11 +3568,8 @@ impl VortexShell {
                     monotonic_millis(),
                 );
                 self.register_launch_trace(trace, result.pid, app_id);
-                self.app_registry.note_spawn_succeeded(
-                    Self::to_app_state_id(app_id),
-                    result.pid,
-                    reg_launch_id,
-                );
+                self.app_registry
+                    .note_spawn_succeeded(app_id, result.pid, reg_launch_id);
                 let app = self.app_mut(app_id);
                 app.pid = Some(result.pid);
                 Self::log_launch_trace(
@@ -3863,7 +3589,7 @@ impl VortexShell {
             Err(err) => {
                 Self::log_launch_trace(trace, app_id, "spawn_failed", None, monotonic_millis());
                 self.app_registry
-                    .note_launch_failed(Self::to_app_state_id(app_id), launch_error_text(err));
+                    .note_launch_failed(app_id, launch_error_text(err));
                 let app = self.app_mut(app_id);
                 app.state = AppLaunchState::Failed;
                 app.set_error(launch_error_text(err));
@@ -4142,44 +3868,7 @@ impl VortexShell {
     }
 
     fn icon_tga_for_app(&self, app_id: AppId) -> Option<IconImage> {
-        if let Some(img) = self.dock_theme.icon_for_app(app_id) {
-            return Some(img);
-        }
-        Self::static_icon_for_app(app_id)
-    }
-
-    fn static_icon_for_app(app_id: AppId) -> Option<IconImage> {
-        let bytes: Option<&[u8]> = match app_id {
-            AppId::Terminal | AppId::Chronos => Some(ICON_TERMINAL_SVG),
-            AppId::Calculator => Some(ICON_CALC_SVG),
-            AppId::Files => Some(ICON_FILES_SVG),
-            AppId::Settings => Some(ICON_SETTINGS_SVG),
-            AppId::Tasks => Some(ICON_TASKS_SVG),
-            AppId::Bench => Some(ICON_BENCH_SVG),
-            AppId::TextEditor => Some(ICON_TEXT_EDITOR_SVG),
-            AppId::Writer => Some(ICON_WRITER_SVG),
-            AppId::Calendar => Some(ICON_CALENDAR_SVG),
-            AppId::Clock => Some(ICON_CLOCK_SVG),
-            AppId::Devices => Some(ICON_DEVICES_SVG),
-            AppId::RappidRabbit => app_icons::regular(app_id),
-            AppId::ApiLab => Some(ICON_API_LAB_SVG),
-            AppId::Mines => Some(ICON_GENERIC_APP_SVG),
-            AppId::DosNavigator => None,
-            AppId::Btop => Some(include_bytes!("../../../Btop.sunapp/Resources/icon.tga")),
-            AppId::Git => Some(include_bytes!("../../../Git.sunapp/Resources/icon.svg")),
-            AppId::SiliconEchoes => Some(ICON_SILICON_ECHOES_SVG),
-            AppId::Empires => Some(ICON_EMPIRES_SVG),
-            AppId::Welcome => Some(ICON_GENERIC_APP_SVG),
-            AppId::WiseOwl => app_icons::regular(app_id),
-            AppId::MelodyMina => app_icons::regular(app_id),
-            AppId::VoiceRecorder => Some(ICON_VOICE_RECORDER_SVG),
-            AppId::DocumentViewer => Some(ICON_DOCUMENT_VIEWER_SVG),
-            AppId::Scene => Some(ICON_SUNLIGHT_SCENE_SVG),
-            AppId::CertificateManager => Some(include_bytes!(
-                "../../../docs/icons/SunlightOS/mimetypes/32/application-certificate.svg"
-            )),
-        };
-        bytes.and_then(|b| IconImage::parse(b).ok())
+        self.dock_theme.icon_for_app(app_id)
     }
 
     fn sidebar_telemetry_view(&self) -> Option<sidebar::SystemMonitorViewData> {
@@ -4573,10 +4262,7 @@ fn draw_app_button(
         size,
         size,
     );
-    if let Some(tga) = dock
-        .icon_for_app(app.icon)
-        .or_else(|| VortexShell::static_icon_for_app(app.icon))
-    {
+    if let Some(tga) = dock.icon_for_app(app.icon) {
         canvas.draw_icon(&tga, icon);
     } else {
         draw_icon16(canvas, icon, rows, icon_color);
@@ -6028,8 +5714,7 @@ fn load_desktop_dir_icons(desktop_dir: &str) -> Vec<DesktopIcon> {
             let path = join_path(desktop_dir, &filesystem_name);
             let mut sunapp = None;
             let mut runtime_icon = None;
-            let (name, kind) = if entry.file_type == FT_DIR
-                && filesystem_name.ends_with(".sunapp")
+            let (name, kind) = if entry.file_type == FT_DIR && filesystem_name.ends_with(".sunapp")
             {
                 if let Some((presentation, icon)) = desktop_sunapp(&path) {
                     let display_name = presentation.name.clone();
@@ -7538,7 +7223,12 @@ impl VortexShell {
     }
 
     fn mixer_rect(panel: Rect) -> Rect {
-        Rect::new(panel.x + 8, panel.y + 114, panel.w.saturating_sub(16), panel.h.saturating_sub(168))
+        Rect::new(
+            panel.x + 8,
+            panel.y + 114,
+            panel.w.saturating_sub(16),
+            panel.h.saturating_sub(168),
+        )
     }
 
     fn draw_sound_popover(&mut self, canvas: &mut Canvas, theme: &Theme, cw: u32, ch: u32) {
@@ -7573,8 +7263,14 @@ impl VortexShell {
         canvas.fill_rounded_rect(media, 6, theme.panel_alt);
         self.mixer.draw_label(
             canvas,
-            if self.media.hidden { self.mixer.label("Show media in bar", "نمایش رسانه") } else { self.mixer.label("Hide media in bar", "پنهان کردن رسانه") },
-            media.x + 10, media.y, media.h,
+            if self.media.hidden {
+                self.mixer.label("Show media in bar", "نمایش رسانه")
+            } else {
+                self.mixer.label("Hide media in bar", "پنهان کردن رسانه")
+            },
+            media.x + 10,
+            media.y,
+            media.h,
             &TextStyle::new(FontRole::UiSmall, theme.text),
         );
         self.sound_slider.rect =
@@ -8420,7 +8116,7 @@ impl App for VortexShell {
         self.workspace_switcher.is_open()
     }
 
-    fn desktop_overlay_rects(&self) -> [Option<Rect>; MAX_DESKTOP_OVERLAYS]{
+    fn desktop_overlay_rects(&self) -> [Option<Rect>; MAX_DESKTOP_OVERLAYS] {
         let top_inset = top_bar_rect(self.screen_w, self.top_panel_presentation).bottom() + 8;
         let sidebar = self
             .sidebar
@@ -8459,7 +8155,7 @@ impl App for VortexShell {
         let mut overlays = [None; MAX_DESKTOP_OVERLAYS];
         let mut count = 0;
         for rect in [
-            self.language.open.then(||self.language_rect()),
+            self.language.open.then(|| self.language_rect()),
             sidebar,
             start_menu,
             workspace_switcher,
@@ -8755,7 +8451,14 @@ impl App for VortexShell {
     fn update(&mut self, event: Event) -> bool {
         self.note_event_progress(event);
         if self.show_sound_popover {
-            if matches!(event, Event::KeyPress { keycode: 1, pressed: true, .. }) {
+            if matches!(
+                event,
+                Event::KeyPress {
+                    keycode: 1,
+                    pressed: true,
+                    ..
+                }
+            ) {
                 self.close_sound_popover();
                 return true;
             }
@@ -8764,13 +8467,27 @@ impl App for VortexShell {
                 self.sound_settings_focused = false;
                 return true;
             }
-            if let Event::KeyPress { keycode, pressed: true, ctrl: false, alt: false, super_key: false, .. } = event {
+            if let Event::KeyPress {
+                keycode,
+                pressed: true,
+                ctrl: false,
+                alt: false,
+                super_key: false,
+                ..
+            } = event
+            {
                 if self.audio.available() && !self.sound_settings_focused {
                     let client = AudioClient::new();
                     match keycode {
-                        0x4b => { let _ = client.set_volume(self.audio.volume().saturating_sub(5)); }
-                        0x4d => { let _ = client.set_volume((self.audio.volume()+5).min(100)); }
-                        KEY_SPACE => { let _ = client.set_mute(!self.audio.muted()); }
+                        0x4b => {
+                            let _ = client.set_volume(self.audio.volume().saturating_sub(5));
+                        }
+                        0x4d => {
+                            let _ = client.set_volume((self.audio.volume() + 5).min(100));
+                        }
+                        KEY_SPACE => {
+                            let _ = client.set_mute(!self.audio.muted());
+                        }
                         _ => {}
                     }
                     if matches!(keycode, 0x4b | 0x4d | KEY_SPACE) {

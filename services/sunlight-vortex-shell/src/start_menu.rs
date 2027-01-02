@@ -13,50 +13,10 @@
 use sun_font::{draw_text_centered, draw_text_vcenter, measure_text, FontRole, TextStyle};
 use sunlight_ui::{brand, image::IconImage, Canvas, Event, Point, Rect, Theme};
 
-use crate::{
-    app_icons, AppId, AppLaunchState, DockAppState, BOT_H, BOT_Y_OFF, TOP_H, TOP_PAD, TOP_Y,
-};
+use crate::{AppId, AppLaunchState, DockAppState, BOT_H, BOT_Y_OFF, TOP_H, TOP_PAD, TOP_Y};
 
 // ---------------------------------------------------------------------------
-// Icons — additive only. Terminal/Settings/Calculator/Files already have
-// dock icons in `main.rs`; the Start Menu re-embeds a couple of alternates
-// explicitly requested for the larger tile art (Files/Calculator), and adds
-// icons for the apps/placeholders that have none today.
-// ---------------------------------------------------------------------------
-
-static ICON_TERMINAL_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/utilities-terminal.svg");
-static ICON_SETTINGS_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/preferences-system.svg");
-static ICON_FILES_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/org.kde.dolphin.svg");
-static ICON_CALC_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/galculator.svg");
-static ICON_TASKS_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/ksysguard.svg");
-static ICON_BENCH_SVG: &[u8] = include_bytes!("../../../docs/icons/SunlightOS/apps/48/cpu-x.svg");
-static ICON_TEXT_EDITOR_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/kate.svg");
-static ICON_WRITER_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/libreoffice-writer.svg");
-static ICON_CALENDAR_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/org.kde.merkuro.calendar.svg");
-static ICON_DEVICES_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/hwinfo.svg");
-static ICON_API_LAB_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/apifox.svg");
-static ICON_EMPIRES_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/symbolic/empires-symbolic.svg");
-static ICON_SILICON_ECHOES_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/symbolic/clock-app-symbolic.svg");
-static ICON_WELCOME_SVG: &[u8] = include_bytes!("../../../docs/icons/SunlightOS/apps/48/about.svg");
-static ICON_VOICE_RECORDER_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/devices/16/audio-input-microphone.svg");
-static ICON_DOCUMENT_VIEWER_SVG: &[u8] =
-    include_bytes!("../../../docs/icons/SunlightOS/apps/48/mupdf.svg");
-static ICON_SUNLIGHT_SCENE_SVG: &[u8] =
-    include_bytes!("../../../SunlightScene.sunapp/Resources/icon.svg");
-
+use crate::catalog::{self, AppRecord as AppCatalogEntry, VISIBLE_COUNT as APP_CATALOG_LEN};
 static ICON_SEARCH_SVG: &[u8] =
     include_bytes!("../../../docs/icons/SunlightOS/actions/16/edit-find-symbolic.svg");
 static ICON_LOCK_SVG: &[u8] =
@@ -72,23 +32,16 @@ fn icon(bytes: &'static [u8]) -> Option<IconImage> {
     IconImage::parse(bytes).ok()
 }
 
-const APP_CATALOG_LEN: usize = 25;
-
 #[derive(Clone, Copy)]
 struct StartMenuIcons {
     search: Option<IconImage>,
     power: [Option<IconImage>; POWER_CAP],
-    apps: [Option<IconImage>; APP_CATALOG_LEN],
+    apps: catalog::Icons,
 }
 
 impl StartMenuIcons {
     fn load() -> Self {
-        let mut apps = [None; APP_CATALOG_LEN];
-        let mut i = 0usize;
-        while i < APP_CATALOG_LEN {
-            apps[i] = APP_CATALOG[i].icon_bytes.and_then(icon);
-            i += 1;
-        }
+        let apps = catalog::Icons::load();
         Self {
             search: icon(ICON_SEARCH_SVG),
             power: [
@@ -102,12 +55,8 @@ impl StartMenuIcons {
     }
 
     fn app_icon(&self, entry: &AppCatalogEntry) -> Option<IconImage> {
-        APP_CATALOG
-            .iter()
-            .position(|candidate| core::ptr::eq(candidate, entry))
-            .and_then(|idx| self.apps[idx])
+        self.apps.icon_for_app(entry.app_id)
     }
-
     fn power_icon(&self, action: PowerAction) -> Option<IconImage> {
         let idx = match action {
             PowerAction::Lock => 0,
@@ -120,207 +69,6 @@ impl StartMenuIcons {
 }
 
 // ---------------------------------------------------------------------------
-// App catalog
-// ---------------------------------------------------------------------------
-
-/// Identifies a Start Menu tile. Real apps reuse the shared [`AppId`] (and
-/// its launch/state-sync machinery); placeholder tiles have no backing
-/// binary yet and carry only a stable slug for logging/notifications.
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub(crate) enum CatalogId {
-    App(AppId),
-    Placeholder(&'static str),
-}
-
-pub(crate) struct AppCatalogEntry {
-    pub(crate) id: CatalogId,
-    pub(crate) name: &'static str,
-    pub(crate) category: &'static str,
-    icon_bytes: Option<&'static [u8]>,
-    pub(crate) available: bool,
-}
-
-/// Full "All Apps" catalog, displayed in a paginated grid.
-static APP_CATALOG: [AppCatalogEntry; APP_CATALOG_LEN] = [
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::VoiceRecorder),
-        name: "Voice Recorder",
-        category: "Multimedia",
-        icon_bytes: Some(ICON_VOICE_RECORDER_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::Terminal),
-        name: "Terminal",
-        category: "Utilities",
-        icon_bytes: Some(ICON_TERMINAL_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::Chronos),
-        name: "Chronos",
-        category: "Compatibility",
-        icon_bytes: Some(ICON_TERMINAL_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::Files),
-        name: "Files",
-        category: "System",
-        icon_bytes: Some(ICON_FILES_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::Calculator),
-        name: "Calculator",
-        category: "Utilities",
-        icon_bytes: Some(ICON_CALC_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::Settings),
-        name: "Settings",
-        category: "System",
-        icon_bytes: Some(ICON_SETTINGS_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::Tasks),
-        name: "System Monitor",
-        category: "System",
-        icon_bytes: Some(ICON_TASKS_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::Bench),
-        name: "Sunlight Bench",
-        category: "Utilities",
-        icon_bytes: Some(ICON_BENCH_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::Calendar),
-        name: "Sunlight Calendar",
-        category: "Productivity",
-        icon_bytes: Some(ICON_CALENDAR_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::Clock),
-        name: "Sunlight Clock",
-        category: "Utilities",
-        icon_bytes: Some(super::ICON_CLOCK_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::Devices),
-        name: "Sunlight Devices",
-        category: "System",
-        icon_bytes: Some(ICON_DEVICES_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::Writer),
-        name: "Sunlight Writer",
-        category: "Productivity",
-        icon_bytes: Some(ICON_WRITER_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::TextEditor),
-        name: "Text Editor",
-        category: "Productivity",
-        icon_bytes: Some(ICON_TEXT_EDITOR_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::RappidRabbit),
-        name: "Rappid Rabbit",
-        category: "Network",
-        icon_bytes: Some(app_icons::RABBIT_REGULAR),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::ApiLab),
-        name: "Sunlight API Lab",
-        category: "Network",
-        icon_bytes: Some(ICON_API_LAB_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::Git),
-        name: "Git",
-        category: "Development",
-        icon_bytes: Some(include_bytes!("../../../Git.sunapp/Resources/icon.svg")),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::Btop),
-        name: "btop",
-        category: "System",
-        icon_bytes: Some(include_bytes!("../../../Btop.sunapp/Resources/icon.tga")),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::Empires),
-        name: "Sunlight Empires",
-        category: "Games",
-        icon_bytes: Some(ICON_EMPIRES_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::SiliconEchoes),
-        name: "Silicon Echoes: 1993",
-        category: "Games",
-        icon_bytes: Some(ICON_SILICON_ECHOES_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::Welcome),
-        name: "Welcome to SunlightOS",
-        category: "System",
-        icon_bytes: Some(ICON_WELCOME_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::WiseOwl),
-        name: "Wise Owl",
-        category: "System",
-        icon_bytes: Some(app_icons::WISE_OWL_REGULAR),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::MelodyMina),
-        name: "Melody Mina",
-        category: "Multimedia",
-        icon_bytes: Some(app_icons::MELODY_MINA_REGULAR),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::Scene),
-        name: "Sunlight Scene",
-        category: "Multimedia",
-        icon_bytes: Some(ICON_SUNLIGHT_SCENE_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::DocumentViewer),
-        name: "Document Viewer",
-        category: "Productivity",
-        icon_bytes: Some(ICON_DOCUMENT_VIEWER_SVG),
-        available: true,
-    },
-    AppCatalogEntry {
-        id: CatalogId::App(AppId::CertificateManager),
-        name: "Certificate Manager",
-        category: "System",
-        icon_bytes: Some(include_bytes!(
-            "../../../docs/icons/SunlightOS/mimetypes/32/application-certificate.svg"
-        )),
-        available: true,
-    },
-];
-
 /// Default pinned apps — only real/working apps. Trivial to extend once
 /// persistent user pinning exists (see docs/GUI/START_MENU.md).
 static DEFAULT_PINNED: [AppId; 7] = [
@@ -362,27 +110,19 @@ static SUGGESTED_RECENT: [AppId; 12] = [
     AppId::ApiLab,
 ];
 
-fn find_entry(id: CatalogId) -> Option<&'static AppCatalogEntry> {
-    APP_CATALOG.iter().find(|e| e.id == id)
-}
-
 fn find_app_entry(id: AppId) -> Option<&'static AppCatalogEntry> {
-    find_entry(CatalogId::App(id))
+    let entry = catalog::record(id);
+    entry.visible.then_some(entry)
 }
-
-fn entry_matches(entry: &AppCatalogEntry, query_lower: &str) -> bool {
-    contains_ignore_case(entry.name, query_lower)
-        || contains_ignore_case(entry.category, query_lower)
-        || crate::search_palette::SEARCH_REGISTRY
+fn entry_matches(entry: &AppCatalogEntry, q: &str) -> bool {
+    contains_ignore_case(entry.name, q)
+        || contains_ignore_case(entry.category, q)
+        || contains_ignore_case(entry.canonical, q)
+        || entry
+            .aliases
             .iter()
-            .any(|registered| {
-                entry.id == CatalogId::App(registered.app_id)
-                    && registered
-                        .aliases
-                        .iter()
-                        .chain(registered.keywords.iter())
-                        .any(|term| contains_ignore_case(term, query_lower))
-            })
+            .chain(entry.keywords)
+            .any(|t| contains_ignore_case(t, q))
 }
 
 fn contains_ignore_case(haystack: &str, needle_lower: &str) -> bool {
@@ -888,14 +628,14 @@ fn compute_layout(
         results_label = Rect::new(x0, y, content_w, LABEL_H);
         y += LABEL_H as i32 + LABEL_GAP;
         let tile_w = row_tile_w(content_w, BIG_COLS);
-        let matches = APP_CATALOG.iter().filter(|e| entry_matches(e, query));
+        let matches = catalog::visible().filter(|e| entry_matches(e, query));
         let (slots, height) = layout_tile_grid(matches, x0, y, tile_w, BIG_TILE_H, BIG_COLS);
         search_results = slots;
         y += height.max(BIG_TILE_H) as i32 + SECTION_GAP;
     } else if page == StartMenuPage::AllApps {
         let tile_w = row_tile_w(content_w, BIG_COLS);
         let start = all_apps_page * ALL_APPS_PAGE_CAP;
-        let entries = APP_CATALOG.iter().skip(start).take(ALL_APPS_PAGE_CAP);
+        let entries = catalog::visible().skip(start).take(ALL_APPS_PAGE_CAP);
         let (slots, height) = layout_tile_grid(entries, x0, y, tile_w, BIG_TILE_H, BIG_COLS);
         all_apps = slots;
         y += height.max(BIG_TILE_H) as i32 + SECTION_GAP;
@@ -1204,12 +944,7 @@ impl StartMenuState {
                     }
                 }
                 if let Some(slot) = layout.tile_at_point(p) {
-                    if !slot.entry.available {
-                        return (true, StartMenuAction::Unavailable(slot.entry.name));
-                    }
-                    let CatalogId::App(id) = slot.entry.id else {
-                        return (true, StartMenuAction::Unavailable(slot.entry.name));
-                    };
+                    let id = slot.entry.app_id;
                     self.close();
                     return (true, StartMenuAction::Launch(id));
                 }
@@ -1350,13 +1085,8 @@ impl StartMenuState {
                     .and_then(|idx| layout.tile(idx))
                     .or_else(|| layout.tile(0))
                 {
-                    if !slot.entry.available {
-                        return (true, StartMenuAction::Unavailable(slot.entry.name));
-                    }
-                    if let CatalogId::App(id) = slot.entry.id {
-                        self.close();
-                        return (true, StartMenuAction::Launch(id));
-                    }
+                    self.close();
+                    return (true, StartMenuAction::Launch(slot.entry.app_id));
                 }
                 (false, StartMenuAction::None)
             }
@@ -1665,11 +1395,7 @@ impl StartMenuState {
             canvas.fill_rounded_rect(icon_rect, 6, theme.panel);
         }
 
-        let label_color = if slot.entry.available {
-            theme.text
-        } else {
-            theme.text_dim
-        };
+        let label_color = theme.text;
         let label_rect = Rect::new(r.x + 2, icon_rect.bottom() + 3, r.w.saturating_sub(4), 14);
         let label = sunlight_ui::font::label::LabelLayout::new(
             slot.entry.name,
@@ -1684,15 +1410,8 @@ impl StartMenuState {
             &TextStyle::new(FontRole::UiSmall, label_color),
         );
 
-        if !slot.entry.available {
-            let tag_rect = Rect::new(r.x, label_rect.bottom(), r.w, 12);
-            draw_text_centered(
-                canvas,
-                tag_rect,
-                "Soon",
-                &TextStyle::new(FontRole::UiSmall, theme.accent),
-            );
-        } else if let CatalogId::App(id) = slot.entry.id {
+        {
+            let id = slot.entry.app_id;
             if let Some(app) = apps.iter().find(|a| a.app_id == id) {
                 if matches!(
                     app.state,
@@ -1977,7 +1696,7 @@ mod tests {
     fn all_apps_pagination_handles_empty_and_partial_pages() {
         assert_eq!(page_count(0, ALL_APPS_PAGE_CAP), 0);
         assert_eq!(page_count(ALL_APPS_PAGE_CAP, ALL_APPS_PAGE_CAP), 1);
-        assert_eq!(page_count(APP_CATALOG_LEN, ALL_APPS_PAGE_CAP), 2);
+        assert_eq!(APP_CATALOG_LEN, crate::catalog::visible().count());
         assert_eq!(page_count(ALL_APPS_PAGE_CAP + 1, ALL_APPS_PAGE_CAP), 2);
     }
 
