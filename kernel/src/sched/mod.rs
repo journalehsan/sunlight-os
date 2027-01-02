@@ -501,7 +501,9 @@ impl Scheduler {
         let parent_pid = child.ppid;
         if self.processes.iter().any(|parent| {
             parent.pid == parent_pid
-                && parent.wait_child == Some(child.pid)
+                && (parent.wait_child == Some(child.pid)
+                    || (parent.wait_child == Some(usize::MAX)
+                        && child.child_wait == crate::process::ChildWait::Pending))
                 && (child.child_wait == crate::process::ChildWait::Untracked
                     || parent.foreground.incarnation == child.foreground.parent_generation)
         }) {

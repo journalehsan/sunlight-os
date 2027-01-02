@@ -1703,7 +1703,7 @@ pub extern "C" fn syscall_dispatch(frame: &mut SyscallFrame, user_rsp: u64) -> u
             }
             result
         }
-        1027 => reject_linux_wait4(),
+        1027 => sys_linux_wait4(frame),
         1028 => sys_linux_openat(frame),
         1029 => sys_linux_uname(frame),
         1030 => sys_linux_gettimeofday(frame),
@@ -9430,12 +9430,61 @@ fn linux_errno(errno: u64) -> u64 {
     sunlight_compat_linux::abi::errno_result(errno as u32)
 }
 
-fn reject_linux_wait4() -> u64 {
-    // Native waitpid returns an exit code in rax and does not write *status.
-    // musl wait4 expects the child pid and a Linux wait status word. Returning
-    // the native result would look like a successful wait of the wrong pid.
-    crate::serial_println!("[HELIOS] wait4 unsupported until blocking wait is Linux-shaped");
-    linux_errno(sunlight_compat_linux::abi::ENOSYS as u64)
+fn sys_linux_wait4(frame: &mut SyscallFrame) -> u64 {
+    use crate::process::ChildWait;
+    use sunlight_compat_linux::wait::{select, Decision};
+    let pid = frame.rdi as i32;
+    if frame.rdx as u32 & !1 != 0 {
+        return linux_errno(22);
+    }
+    if frame.r10 != 0 || (pid <= 0 && pid != -1) {
+        return linux_errno(38);
+    }
+    let mut sched = sched::SCHEDULER.lock();
+    let cur = sched.current_process_index().unwrap();
+    sched.processes[cur].wait_child = None;
+    let parent = &sched.processes[cur];
+    let candidates = sched
+        .processes
+        .iter()
+        .enumerate()
+        .filter(|(_, p)| {
+            p.child_wait == ChildWait::Pending
+                && p.ppid == parent.pid
+                && p.foreground.parent_generation == parent.foreground.incarnation
+                && (pid == -1 || p.pid == pid as usize)
+        })
+        .map(|(slot, p)| (slot, p.wait_exit_code()));
+    match select(candidates, frame.rdx & 1 != 0) {
+        Decision::NoChild => linux_errno(10),
+        Decision::Running => 0,
+        Decision::Reap(slot, status) => {
+            if frame.rsi != 0 {
+                let hhdm = VirtAddr::new(crate::HHDM_REQ.response().unwrap().offset);
+                if crate::memory::user::copy_to_process_bytes(
+                    parent,
+                    hhdm,
+                    frame.rsi,
+                    &status.to_ne_bytes(),
+                )
+                .is_err()
+                {
+                    return linux_errno(14);
+                }
+            }
+            sched.processes[slot].child_wait = ChildWait::Consumed;
+            sched.processes[slot].pid as u64
+        }
+        Decision::Park => {
+            sched.account_and_apply_churn_penalty();
+            sched.processes[cur].wait_child = Some(pid as usize);
+            sched.processes[cur].block_start_tick = sched.global_tick;
+            sched.set_state(cur, ProcessState::BlockedOnIpc);
+            sched.remove_from_ready_queues(cur);
+            drop(sched);
+            replay_futex_wait(frame, 61)
+        }
+    }
 }
 
 fn close_file_handle(handle: crate::process::fd_table::FileHandle) {
