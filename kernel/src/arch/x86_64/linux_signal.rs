@@ -58,6 +58,7 @@ struct Active {
 }
 
 impl ThreadState {
+    pub(crate) fn in_handler(&self) -> bool { self.active.is_some() }
     pub(crate) fn queue(&mut self, slot: usize, pid: u32, uid: u32) {
         // Standard signals coalesce. Retain the first sender's siginfo.
         self.pending[slot].get_or_insert((pid, uid));

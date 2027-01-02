@@ -32,10 +32,10 @@ struct RemoteRegistration {
     retired: bool,
     image_retired: bool,
     ownership: Ownership<REMOTE_LEASES>,
-    local: [Option<LocalLease>; REMOTE_LEASES],
-    unsent: [Option<Frame>; REMOTE_LEASES],
+    local: alloc::vec::Vec<Option<LocalLease>>,
+    unsent: alloc::vec::Vec<Option<Frame>>,
     delivered: Option<u64>,
-    callers: [Option<CallerDelivery>; REMOTE_LEASES],
+    callers: alloc::vec::Vec<Option<CallerDelivery>>,
     last_caller_id: u64,
     last_wake_tick: Option<u64>,
 }
@@ -148,6 +148,17 @@ impl Runtime {
             .iter()
             .position(Option::is_none)
             .ok_or(IpcError::InvalidCapability)?;
+        // Allocate fixed-length lease tables directly on the heap. Building
+        // all three inline can exhaust the supervisor stack during registration.
+        fn slots<T>() -> Result<alloc::vec::Vec<Option<T>>, IpcError> {
+            let mut rows = alloc::vec::Vec::new();
+            rows.try_reserve_exact(REMOTE_LEASES).map_err(|_| IpcError::InvalidCapability)?;
+            rows.resize_with(REMOTE_LEASES, || None);
+            Ok(rows)
+        }
+        let local = slots()?;
+        let unsent = slots()?;
+        let callers = slots()?;
         // Admit capacity before changing the active registration. Registry
         // validates every field required by Ownership; insertion cannot fail.
         let registration = self
@@ -159,10 +170,10 @@ impl Runtime {
             retired: false,
             image_retired: false,
             ownership: Ownership::new(registration).expect("validated VFS registration"),
-            local: [const { None }; REMOTE_LEASES],
-            unsent: [None; REMOTE_LEASES],
+            local,
+            unsent,
             delivered: None,
-            callers: [const { None }; REMOTE_LEASES],
+            callers,
             last_caller_id: 0,
             last_wake_tick: None,
         });

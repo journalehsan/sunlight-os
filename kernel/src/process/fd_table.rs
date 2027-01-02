@@ -1422,6 +1422,25 @@ impl FdTable {
         self.entries == source.entries
     }
 
+    /// The Ring 3 retain receipt already covers service streams. Keep those
+    /// child-local handles and copy only the descriptor flags from the parent.
+    #[cfg(any(test, feature = "vfs_c1a_candidate"))]
+    pub(crate) fn commit_fork(&mut self, snapshot: &mut Self) {
+        for fd in 0..3 {
+            if let Some(entry) = self.entries[fd].as_mut().filter(|e| e.handle.is_service()) {
+                entry.flags = snapshot.entries[fd].take().unwrap().flags;
+            } else {
+                self.take(fd as i32).expect("private bootstrap descriptor");
+            }
+        }
+        snapshot.retain_thread_snapshot();
+        for (dst, src) in self.entries.iter_mut().zip(snapshot.entries.iter_mut()) {
+            if src.is_some() {
+                *dst = src.take();
+            }
+        }
+    }
+
     /// Must be called exactly once for a snapshot, immediately before insertion.
     pub(crate) fn retain_thread_snapshot(&self) {
         for entry in self.entries.iter().flatten() {
@@ -1750,6 +1769,30 @@ pub(crate) fn thread_description_refs() -> usize {
 #[cfg(test)]
 mod thread_snapshot_tests {
     use super::*;
+    #[test]
+    fn fork_snapshot_refusal_shared_offset_and_independent_close() {
+        let mut parent = FdTable::new();
+        let slot = parent.get(1).unwrap().description.slot as usize;
+        let refs = || DESCRIPTIONS.lock()[slot].as_ref().unwrap().refs;
+        let before = refs();
+        for offset in 0..1000 {
+            super::super::thread_admission::host_fault::arm(1);
+            assert!(FdTable::try_thread_snapshot(Some(&parent)).is_err());
+            super::super::thread_admission::host_fault::arm(0);
+            assert_eq!(refs(), before);
+            let mut snapshot = FdTable::try_thread_snapshot(Some(&parent)).unwrap();
+            let mut child = FdTable::new();
+            child.commit_fork(&mut snapshot);
+            assert_eq!(refs(), before + 1);
+            child.get_mut(1).unwrap().set_offset(offset);
+            child.take(1).unwrap();
+            assert_eq!(parent.get(1).unwrap().current_offset(), offset);
+            child.take_all_handles();
+            assert_eq!(refs(), before);
+        }
+        parent.take_all_handles();
+    }
+
     #[test]
     fn failed_and_uncommitted_snapshots_never_adopt_references() {
         let mut parent = FdTable::new();

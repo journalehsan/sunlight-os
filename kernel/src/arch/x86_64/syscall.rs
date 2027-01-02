@@ -1102,7 +1102,7 @@ pub extern "C" fn syscall_dispatch(frame: &mut SyscallFrame, user_rsp: u64) -> u
             0
         }
     };
-    let linux_special = linux_compat && (num >= 1000 || matches!(num, 40 | 67));
+    let linux_special = linux_compat && (num >= 1000 || matches!(num, 30 | 40 | 67));
 
     #[cfg(feature = "vfs_c2e_candidate")]
     executable_source::abandon_if_different_syscall(num, _entry_pid, entry_cpu);
@@ -1197,6 +1197,8 @@ pub extern "C" fn syscall_dispatch(frame: &mut SyscallFrame, user_rsp: u64) -> u
         23 => sys_tty_stdin_push(frame),
         24 => sys_tty_stdout_pull(frame),
         25 => sys_process_is_alive(frame),
+        #[cfg(feature = "vfs_c2e_candidate")]
+        30 if linux_compat => linux_fork(frame, user_rsp),
         30 => sys_fork(frame),
         31 => unsafe { exec_on_kernel_stack(frame) },
         32 => sys_waitpid(frame),
@@ -1681,6 +1683,8 @@ pub extern "C" fn syscall_dispatch(frame: &mut SyscallFrame, user_rsp: u64) -> u
         1013 => sys_linux_writev(frame),
         1014 => sys_linux_getrandom(frame),
         1015 => reject_linux_address_space_duplication("vfork"),
+        #[cfg(feature = "vfs_c2e_candidate")]
+        1016 if frame.rdi == 17 && frame.rsi == 0 => linux_fork(frame, user_rsp),
         1016 => sys_linux_clone(frame),
         1041 => sched::with_scheduler(|s| s.current_process().pid as u64),
         1042 => sys_linux_futex(frame),
@@ -2281,7 +2285,7 @@ fn handle_spawn_call(frame: &mut SyscallFrame, msg: IpcMsg) -> u64 {
     #[cfg(feature = "vfs_c1a_candidate")]
     {
         let mut sched = sched::SCHEDULER.lock();
-        let progress = ordinary::resume(false, &mut sched, &mut crate::capability::CAP_BROKER.lock());
+        let progress = ordinary::resume(ordinary::Adapter::Capability, &mut sched, &mut crate::capability::CAP_BROKER.lock());
         match progress {
             Some(Ok(ordinary::Progress::Parked)) => {
                 drop(sched);
@@ -2519,7 +2523,7 @@ fn handle_spawn_call(frame: &mut SyscallFrame, msg: IpcMsg) -> u64 {
         select_c1a_file_probe(&path, parent, &mut child);
         let identity = crate::process::spawn::session_image_identity(parent.trusted_session_service, &path);
         let result = ordinary::stage(
-            *child, ordinary::Launch::Capability { attachment, tracked, identity },
+            child, ordinary::Launch::Capability { attachment, tracked, identity },
             &mut sched, &mut pmm, hhdm, &caps,
         );
         drop(caps);
@@ -4723,6 +4727,77 @@ fn sys_native_exit_group(code: i32) -> ! {
 
 /// Syscall: Fork (30)
 /// Returns: child_pid (parent), 0 (child)
+#[cfg(feature = "vfs_c2e_candidate")]
+#[inline(never)]
+fn linux_fork(frame: &mut SyscallFrame, user_rsp: u64) -> u64 {
+    let mut sched = sched::SCHEDULER.lock();
+    let progress = ordinary::resume(
+        ordinary::Adapter::Fork,
+        &mut sched,
+        &mut crate::capability::CAP_BROKER.lock(),
+    );
+    match progress {
+        Some(Ok(ordinary::Progress::Published(slot, _))) => {
+            let pid = sched.processes[slot].pid;
+            sched.enqueue_ready_on_cpu(slot, crate::sched::current_cpu_id());
+            return pid as u64;
+        }
+        Some(Ok(ordinary::Progress::Parked)) => {
+            drop(sched);
+            return park_ordinary_spawn(frame);
+        }
+        Some(Err(_)) => return linux_errno(11),
+        None => {}
+    }
+    let h = VirtAddr::new(crate::HHDM_REQ.response().unwrap().offset);
+    let mut pmm = crate::PMM.lock();
+    let (mut child, snapshot) = match crate::process::fork::linux::prepare(&mut sched, &mut pmm, h)
+    {
+        Ok(pair) => pair,
+        Err(e) => return linux_errno(e),
+    };
+    clone_context(&mut child, frame, user_rsp);
+    let result = ordinary::stage(
+        child,
+        ordinary::Launch::Fork {
+            streams: core::array::from_fn(|i| snapshot.get(i as i32).copied().map(|e| (i as i32, e))),
+            snapshot,
+            service_tokens: [0; 3],
+            service_streams_derived: false,
+        },
+        &mut sched,
+        &mut pmm,
+        h,
+        &crate::capability::CAP_BROKER.lock(),
+    );
+    drop(pmm);
+    drop(sched);
+    match result {
+        Ok(ordinary::Progress::Parked) => park_ordinary_spawn(frame),
+        _ => linux_errno(11),
+    }
+}
+
+fn clone_context(child: &mut crate::process::Process, frame: &SyscallFrame, stack: u64) {
+    child.init_context(frame.rcx, stack);
+    // On raw x86-64 clone, RCX is the return RIP and R11 the return RFLAGS.
+    // IRET restores the same user register state as SYSRET, with child RAX=0.
+    unsafe {
+        let regs = child.context_rsp as *mut u64;
+        for (index, value) in [
+            frame.r15, frame.r14, frame.r13, frame.r12, frame.rbp, frame.rbx, frame.r11, frame.r10,
+            frame.r9, frame.r8, frame.rdi, frame.rsi, frame.rdx, frame.rcx, 0,
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            regs.add(index).write(value);
+        }
+        regs.add(17).write(frame.r11 | 0x200);
+    }
+    unsafe { child.fx_state.save() };
+}
+
 fn sys_fork(_frame: &mut SyscallFrame) -> u64 {
     crate::memory::security::note_unsafe_fork_rejected();
     if crate::sched::with_scheduler(|sched| sched.current_process().is_linux_compat()) {
@@ -4897,23 +4972,7 @@ fn sys_linux_clone(frame: &mut SyscallFrame) -> u64 {
         .signal_state
         .set_blocked_mask(parent.signal_state.get_blocked_mask());
     child.cpu_mask = parent.cpu_mask;
-    child.init_context(frame.rcx, stack);
-    // On raw x86-64 clone, RCX is the return RIP and R11 the return RFLAGS.
-    // IRET restores the same user register state as SYSRET, with child RAX=0.
-    unsafe {
-        let regs = child.context_rsp as *mut u64;
-        for (index, value) in [
-            frame.r15, frame.r14, frame.r13, frame.r12, frame.rbp, frame.rbx, frame.r11, frame.r10,
-            frame.r9, frame.r8, frame.rdi, frame.rsi, frame.rdx, frame.rcx, 0,
-        ]
-        .into_iter()
-        .enumerate()
-        {
-            regs.add(index).write(value);
-        }
-        regs.add(17).write(frame.r11 | 0x200);
-    }
-    unsafe { child.fx_state.save() };
+    clone_context(&mut child, frame, stack);
     child.fs_base = if flags & sunlight_compat_linux::clone::CLONE_SETTLS != 0 {
         tls
     } else {
@@ -5683,7 +5742,7 @@ fn sys_spawn(frame: &mut SyscallFrame) -> u64 {
     #[cfg(feature = "vfs_c1a_candidate")]
     {
         let mut sched = sched::SCHEDULER.lock();
-        let progress = ordinary::resume(true, &mut sched, &mut crate::capability::CAP_BROKER.lock());
+        let progress = ordinary::resume(ordinary::Adapter::Native, &mut sched, &mut crate::capability::CAP_BROKER.lock());
         match progress {
             Some(Ok(ordinary::Progress::Parked)) => {
                 drop(sched);
@@ -5999,11 +6058,14 @@ fn sys_spawn(frame: &mut SyscallFrame) -> u64 {
     let proc_name = crate::process::spawn::name_from_path(path_str);
     #[cfg(all(debug_assertions, feature = "session_launch_test"))]
     let child_free_before = pmm.free_page_count();
-    let mut child =
-        match unsafe { crate::process::Process::try_new(pid, ppid, proc_name, &mut pmm, hhdm) } {
-            Ok(child) => child,
-            Err(_) => return u64::MAX,
-        };
+    let Ok(mut storage) = crate::process::thread_admission::try_box_uninit() else {
+        return u64::MAX;
+    };
+    match unsafe { crate::process::Process::try_new(pid, ppid, proc_name, &mut pmm, hhdm) } {
+        Ok(child) => storage.write(child),
+        Err(_) => return u64::MAX,
+    };
+    let mut child = unsafe { storage.assume_init() };
     #[cfg(feature = "native_c_guest")]
     crate::native_c_guest::configure_child(
         &mut child, argv_bytes.get(1).is_some_and(|arg| arg.as_slice() == b"tty"),
@@ -6303,7 +6365,7 @@ fn sys_spawn(frame: &mut SyscallFrame) -> u64 {
         trace.child_created_ns = now_ns();
 
         child.child_wait = crate::process::ChildWait::Pending;
-        let idx = sched.add_process_after_reaping(child);
+        let idx = sched.add_process_after_reaping(*child);
         #[cfg(devvm_apps)]
         if let Some(digest) = app_digest {
             crate::serial_println!("[DEV-APP] {} pid={} sha256={:x}", path_str, child_pid, digest);

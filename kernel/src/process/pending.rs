@@ -29,7 +29,7 @@ impl Child {
     #[cfg(feature = "vfs_c1a_candidate")]
     pub(crate) fn adopt(
         parent: Parent,
-        mut process: Process,
+        mut process: alloc::boxed::Box<Process>,
         sched: &mut Scheduler,
         pmm: &mut crate::memory::pmm::PhysicalMemoryManager,
         hhdm: VirtAddr,
@@ -40,12 +40,11 @@ impl Child {
                 return Err(Error::Exhausted);
             }
             parent_index(sched, parent).ok_or(Error::ParentGone)?;
-            let storage = thread_admission::try_box_uninit().map_err(|_| Error::NoMemory)?;
             let occupied = sched.process_index_by_pid(process.pid).is_some();
             let ticket = sched.pending_children.reserve(process.pid, parent, occupied)?;
-            Ok((ticket, storage))
+            Ok(ticket)
         })();
-        let (ticket, mut storage) = match reservation {
+        let ticket = match reservation {
             Ok(reservation) => reservation,
             Err(error) => {
                 unsafe { spawn::rollback_initial_image(&mut process, pmm, hhdm) };
@@ -57,8 +56,6 @@ impl Child {
             incarnation: process.foreground.incarnation,
             image_generation: process.address_space.identity().generation,
         };
-        storage.write(process);
-        let process = unsafe { storage.assume_init() };
         assert!(sched.pending_children.finish(identity, process, |_| true).is_ok());
         Ok(Self { identity, hhdm })
     }
