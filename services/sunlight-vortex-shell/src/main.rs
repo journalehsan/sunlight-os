@@ -15,6 +15,7 @@ mod transfer_window;
 mod app_icons;
 mod calendar_math;
 mod catalog;
+mod installed;
 mod lock_presenter;
 mod media;
 mod search_palette;
@@ -1844,6 +1845,7 @@ impl VortexShell {
             #[cfg(feature = "stress")]
             stress_recovery_failures: 0,
         };
+        shell.refresh_catalog();
         shell.reload_desktop_icons();
         shell
     }
@@ -2097,6 +2099,40 @@ impl VortexShell {
         self.cal_last_loaded_key_len = kb.len().min(self.cal_last_loaded_key.len());
         self.cal_last_loaded_key[..self.cal_last_loaded_key_len]
             .copy_from_slice(&kb[..self.cal_last_loaded_key_len]);
+    }
+
+    fn refresh_catalog(&mut self) {
+        if let Some(snapshot) = installed::refresh(&self.start_menu.installed) {
+            self.start_menu.installed = snapshot.clone();
+            self.search_palette.replace_installed(snapshot);
+        }
+    }
+
+    fn launch_installed(&mut self, index: usize) -> bool {
+        let Some(app) = self.start_menu.installed.get(index) else {
+            return false;
+        };
+        let path = app.path.clone();
+        if !desktop_manifest(&path).is_some_and(|p| p.id == app.id) {
+            Self::desktop_file_error("Application changed. Refresh the desktop.");
+            return true;
+        }
+        if sun_exec::console::activate(path.as_bytes()) {
+            return true;
+        }
+        let trace = self.next_launch_trace(LaunchSource::Shell);
+        if sun_exec::launch(sun_exec::LaunchRequest {
+            trace,
+            source: LaunchSource::Shell,
+            command: path.as_bytes(),
+            args: &[],
+            require_display: true,
+        })
+        .is_err()
+        {
+            Self::desktop_file_error("Could not launch installed application");
+        }
+        true
     }
 
     fn reload_desktop_icons(&mut self) {
@@ -3370,7 +3406,17 @@ impl VortexShell {
             }
             let minimized = window.is_minimized() || window.rolled_up;
             let mut name_buf = [0u8; RUNNING_NAME_BUF];
-            let display_name = self.running_display_name(window, telem, &mut name_buf);
+            let known = self
+                .apps
+                .iter()
+                .find(|app| app.pid == Some(window.owner_pid))
+                .map(|a| a.app_id);
+            let display_name = known
+                .map(|id| catalog::record(id).name)
+                .unwrap_or_else(|| self.running_display_name(window, telem, &mut name_buf));
+            let artwork = known
+                .and_then(|id| self.dock_theme.icon_for_app(id))
+                .map(RunningIcon::Static);
             let proc_name = Self::process_name_hint(window, telem);
 
             if let Some(entry) = self
@@ -3396,11 +3442,13 @@ impl VortexShell {
                     build_icon_resolution_key(proc_name, entry.display_name.as_str());
                 if pid_changed || entry.icon_hint != next_icon_hint || entry.icon.is_none() {
                     entry.icon_hint = next_icon_hint;
-                    entry.icon = resolve_running_icon(
-                        proc_name,
-                        entry.display_name.as_str(),
-                        &self.icon_overrides,
-                    );
+                    entry.icon = artwork.or_else(|| {
+                        resolve_running_icon(
+                            proc_name,
+                            entry.display_name.as_str(),
+                            &self.icon_overrides,
+                        )
+                    });
                 }
                 continue;
             }
@@ -3416,7 +3464,9 @@ impl VortexShell {
                 cell_w: 0,
                 minimized,
                 icon_hint: build_icon_resolution_key(proc_name, display_name),
-                icon: resolve_running_icon(proc_name, display_name, &self.icon_overrides),
+                icon: artwork.or_else(|| {
+                    resolve_running_icon(proc_name, display_name, &self.icon_overrides)
+                }),
                 last_click_at: 0,
             };
             entry.refresh_cell_width();
@@ -3794,6 +3844,10 @@ impl VortexShell {
         match action {
             SearchPaletteAction::None => false,
             SearchPaletteAction::Close => self.search_palette.close(),
+            SearchPaletteAction::Installed(i) => {
+                self.search_palette.close();
+                self.launch_installed(i)
+            }
             SearchPaletteAction::Launch(app_id) => {
                 let _ = self.search_palette.close();
                 self.open_app_from_ui(app_id, now, LaunchSource::Shell)
@@ -3982,11 +4036,8 @@ impl VortexShell {
             StartMenuAction::Launch(app_id) => {
                 let _ = self.open_app_from_ui(app_id, now, LaunchSource::Shell);
             }
-            StartMenuAction::Unavailable(name) => {
-                let mut body = String::new();
-                body.push_str(name);
-                body.push_str(" isn't available yet.");
-                show_notification(NotificationKind::Info, "Coming soon", &body, 3500);
+            StartMenuAction::Installed(i) => {
+                self.launch_installed(i);
             }
             StartMenuAction::Power(PowerAction::Lock) => {
                 debug_log("[VORTEX] start menu: lock requested\n");
@@ -5681,10 +5732,17 @@ fn read_bounded_file(path: &[u8], limit: usize) -> Option<Vec<u8>> {
     Some(data)
 }
 
-fn desktop_sunapp(path: &str) -> Option<(Presentation, alloc::sync::Arc<RgbaImage>)> {
+fn desktop_manifest(path: &str) -> Option<Presentation> {
     let manifest_path = format!("{path}/Manifest.toml");
     let manifest = read_bounded_file(manifest_path.as_bytes(), 64 * 1024)?;
-    let presentation = Presentation::inspect(path, &manifest).ok()?;
+    Presentation::inspect(path, &manifest).ok()
+}
+fn desktop_sunapp(path: &str) -> Option<(Presentation, Option<alloc::sync::Arc<RgbaImage>>)> {
+    let p = desktop_manifest(path)?;
+    let image = bundle_image(&p);
+    Some((p, image))
+}
+fn bundle_image(presentation: &Presentation) -> Option<alloc::sync::Arc<RgbaImage>> {
     let icon_path = presentation
         .icon_path()
         .filter(|path| sunapp_presentation::supported_icon_path(path))?;
@@ -5697,7 +5755,7 @@ fn desktop_sunapp(path: &str) -> Option<(Presentation, alloc::sync::Arc<RgbaImag
             }
         })
         .map(|image| alloc::sync::Arc::new(sunlight_ui::image::scale_fit(&image, 64, 64)))?;
-    Some((presentation, icon))
+    Some(icon)
 }
 
 fn load_desktop_dir_icons(desktop_dir: &str) -> Vec<DesktopIcon> {
@@ -5719,7 +5777,7 @@ fn load_desktop_dir_icons(desktop_dir: &str) -> Vec<DesktopIcon> {
                 if let Some((presentation, icon)) = desktop_sunapp(&path) {
                     let display_name = presentation.name.clone();
                     sunapp = Some(presentation);
-                    runtime_icon = Some(icon);
+                    runtime_icon = icon;
                     (display_name, DesktopIconKind::SunApp)
                 } else {
                     (filesystem_name.clone(), DesktopIconKind::Folder)
@@ -5793,11 +5851,11 @@ fn load_desktop_icons(paths: &DesktopPaths) -> Vec<DesktopIcon> {
         };
         if !app.installed
             || icons.iter().any(|icon| {
-                icon.name.eq_ignore_ascii_case(&app.name)
+                icon._action == path
                     || icon
                         .sunapp
                         .as_ref()
-                        .is_some_and(|existing| existing.id == app.id)
+                        .is_some_and(|existing| existing.installed && existing.id == app.id)
             })
         {
             continue;
@@ -5809,7 +5867,7 @@ fn load_desktop_icons(paths: &DesktopPaths) -> Vec<DesktopIcon> {
             DesktopIconKind::SunApp,
         );
         icon.sunapp = Some(app);
-        icon.runtime_icon = Some(image);
+        icon.runtime_icon = image;
         icons.push(icon);
     }
     icons
@@ -9319,6 +9377,7 @@ impl App for VortexShell {
                 pressed: true,
                 ..
             } => {
+                self.refresh_catalog();
                 self.reload_desktop_icons();
                 true
             }

@@ -587,3 +587,8 @@ mod tests {
         println!("records={} handles={} init_or_reuse={init:?} lookups=27000 elapsed={lookup:?} icons=27000 elapsed={:?}",core::mem::size_of_val(&APPS),core::mem::size_of_val(cache.0),now.elapsed());
     }
 }
+
+pub fn generic() -> Option<IconImage> {
+    static GENERIC: std::sync::OnceLock<Option<IconImage>> = std::sync::OnceLock::new();
+    *GENERIC.get_or_init(|| IconImage::parse(crate::ICON_GENERIC_APP_SVG).ok())
+}

@@ -29,7 +29,7 @@ pub const SEARCH_FIELD_CAP: usize = 64;
 /// Visible result rows per page.
 pub const SEARCH_PAGE_ROWS: usize = 6;
 /// Maximum page-dot slots drawn under the list.
-pub const SEARCH_PAGE_DOT_CAP: usize = 8;
+pub const SEARCH_PAGE_DOT_CAP: usize = 16;
 
 /// Bounded in-place text field for search inputs.
 #[derive(Clone, Copy)]
@@ -249,6 +249,7 @@ pub struct SearchResultView<'a> {
     pub title: &'a str,
     pub subtitle: Option<&'a str>,
     pub icon: Option<&'a TgaImage>,
+    pub runtime_icon: Option<&'a crate::image::RgbaImage>,
     pub state: SearchResultState,
 }
 
@@ -278,7 +279,9 @@ impl<'a> SearchResultRow<'a> {
         let icon_x = self.rect.x + 10;
         let icon_y = self.rect.y + (self.rect.h as i32 - Self::ICON as i32) / 2;
         let icon_rect = Rect::new(icon_x, icon_y, Self::ICON, Self::ICON);
-        if let Some(icon) = self.view.icon {
+        if let Some(image) = self.view.runtime_icon {
+            canvas.draw_rgba_image(image, icon_rect);
+        } else if let Some(icon) = self.view.icon {
             canvas.draw_tga_icon(icon, icon_rect);
         } else {
             canvas.fill_rounded_rect(icon_rect, 6, theme.panel_alt);

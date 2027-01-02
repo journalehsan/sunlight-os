@@ -359,6 +359,7 @@ pub(crate) enum SearchPaletteAction {
     Close,
     /// Launch via central shell path.
     Launch(AppId),
+    Installed(usize),
     /// Open System Preferences, optionally at a page (`control-panel --page`).
     LaunchPreferences(&'static str),
 }
@@ -367,6 +368,7 @@ pub(crate) enum SearchPaletteAction {
 enum ResultKind {
     App { entry_index: usize },
     Calculator,
+    Installed(usize),
 }
 
 pub(crate) struct SearchPaletteState {
@@ -376,7 +378,8 @@ pub(crate) struct SearchPaletteState {
     hits: [RankedHit; MAX_HITS],
     hit_count: usize,
     /// Parallel kinds for each hit (apps or single calculator row).
-    result_kinds: [ResultKind; MAX_HITS],
+    result_kinds: [ResultKind; MAX_HITS + crate::installed::CAP],
+    installed: crate::installed::Snapshot,
     result_count: usize,
     /// Global selection index into `result_kinds[0..result_count]`.
     selected: usize,
@@ -390,7 +393,7 @@ pub(crate) struct SearchPaletteState {
 }
 
 impl SearchPaletteState {
-    pub(crate) const fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self {
             open: false,
             field: BoundedSearchField::new(),
@@ -400,7 +403,8 @@ impl SearchPaletteState {
                 registry_order: 0,
             }; MAX_HITS],
             hit_count: 0,
-            result_kinds: [ResultKind::App { entry_index: 0 }; MAX_HITS],
+            result_kinds: [ResultKind::App { entry_index: 0 }; MAX_HITS + crate::installed::CAP],
+            installed: Default::default(),
             result_count: 0,
             selected: 0,
             page: 0,
@@ -415,6 +419,10 @@ impl SearchPaletteState {
         self.open
     }
 
+    pub(crate) fn replace_installed(&mut self, apps: crate::installed::Snapshot) {
+        self.installed = apps;
+        self.recompute_results();
+    }
     pub(crate) fn open(&mut self) {
         self.open = true;
         self.field.active = true;
@@ -495,6 +503,17 @@ impl SearchPaletteState {
                 };
             }
             self.result_count = self.hit_count;
+            let mut buf = [0; SEARCH_FIELD_CAP];
+            let query = normalize_query(q, &mut buf);
+            for (i, a) in self.installed.iter().enumerate() {
+                if query.is_empty()
+                    || ascii_lower_contains(&a.name, query)
+                    || ascii_lower_contains(&a.id, query)
+                {
+                    self.result_kinds[self.result_count] = ResultKind::Installed(i);
+                    self.result_count += 1;
+                }
+            }
         }
 
         self.selected = 0;
@@ -718,6 +737,7 @@ impl SearchPaletteState {
         }
         match self.result_kinds[self.selected] {
             ResultKind::Calculator => SearchPaletteAction::None,
+            ResultKind::Installed(i) => SearchPaletteAction::Installed(i),
             ResultKind::App { entry_index } => {
                 let entry = &SEARCH_REGISTRY[entry_index];
                 match entry.action {
@@ -758,18 +778,30 @@ impl SearchPaletteState {
         let page_start = self.page_start();
         let visible = self.visible_row_count();
 
+        let generic = crate::catalog::generic();
         let mut titles: [&str; SEARCH_PAGE_ROWS] = [""; SEARCH_PAGE_ROWS];
         let mut subtitles: [Option<&str>; SEARCH_PAGE_ROWS] = [None; SEARCH_PAGE_ROWS];
         let mut views: [SearchResultView; SEARCH_PAGE_ROWS] = [SearchResultView {
             title: "",
             subtitle: None,
             icon: None,
+            runtime_icon: None,
             state: SearchResultState::Normal,
         }; SEARCH_PAGE_ROWS];
 
         for row in 0..visible {
             let gi = page_start + row;
+            let mut runtime_icon = None;
+
+            let mut icon = row_icons[row].as_ref();
             match self.result_kinds[gi] {
+                ResultKind::Installed(i) => {
+                    let a = &self.installed[i];
+                    titles[row] = &a.name;
+                    subtitles[row] = Some(&a.id);
+                    runtime_icon = a.icon.as_deref();
+                    icon = generic.as_ref();
+                }
                 ResultKind::Calculator => {
                     titles[row] = self.calc_text_str();
                     subtitles[row] = Some(match self.calc_status {
@@ -795,7 +827,8 @@ impl SearchPaletteState {
             views[row] = SearchResultView {
                 title: titles[row],
                 subtitle: subtitles[row],
-                icon: row_icons[row].as_ref(),
+                icon,
+                runtime_icon,
                 state,
             };
         }
