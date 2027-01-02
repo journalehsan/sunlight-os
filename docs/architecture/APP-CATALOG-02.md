@@ -249,3 +249,25 @@ standalone time proof fails on both baseline and branch with missing IPC,
 TLS, open and openpty symbols. Runner and installer define their own panic
 handlers and cannot be tested directly as hosted binaries. Their native
 links succeeded. No unrelated harness or runtime changes were made.
+
+## Results
+
+The [32-gate matrix](app-catalog-02-results.json) records each outcome.
+There were 903 passing Rust test executions including repeated feature
+configurations, plus six negative checker mutations. On equivalent release
+builds against main, Vortex grew from 7,467,896 to 7,481,792 bytes and
+Monitor from 1,180,280 to 1,229,432 bytes. The latter includes the larger
+set of built-in icons. The 27 static records occupy 4,536 bytes, cached
+handles 1,080 bytes and localized alias slices 432 bytes. These figures
+exclude artwork, string contents and renderer caches. Two owned generations
+can briefly coexist during refresh.
+
+In one optimized hosted run, 10,000 ranked queries took 92.62 ms, 27,000
+ID resolutions 978.38 µs and 27,000 handle lookups 88.05 µs. A thousand
+seeded, shuffled 50-ID projection cycles including update and removal took
+68.26 ms in total. These synthetic timings exclude disk scans, IPC and
+guest rendering. The harness exercised a warm cache. No cold-start, idle,
+resident-memory or guest throughput claim follows from these numbers.
+
+[Draft pull request 3](https://github.com/journalehsan/sunlight-os/pull/3)
+targets main. The review remains open for installed qualification.
