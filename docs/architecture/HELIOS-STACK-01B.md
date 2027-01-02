@@ -12,7 +12,7 @@ Debian 13 Cloud had four CPU equivalents, 16 GiB cgroup memory, 32 GiB filesyste
 
 ## Confirmed corrections
 
-* d44a69721 introduced an alloc dependency through ipc/src/application_files.rs. Even the no-allocator random service failed to link. Scope output now uses fmt::Write, checked bounded storage for containment and caller-owned String in Windows compatibility code. Maximal scope tests and real service linking cover this. No scope widening.
+* d44a69721 introduced an alloc dependency through ipc/src/application_files.rs. Even the no-allocator random service failed to link. The resolution retains the streaming prefix comparison and write_root(temporary, out) interface from main (0e44df33a). Windows compatibility code owns the output String. After integration, 211 IPC tests including maximal identities and 26 Windows tests passed. The bare-metal rand_service release linked successfully. The QEMU receipts below predate this integration. No scope widening.
 * Linux hosted kernel library checks bypass the native payload pipeline. Offline VFS registration starts with the workspace lock to retain the yanked spin 0.9.8 pin. A cold concurrent build exceeded 120 s, so the wrapper allows 480 s. The separate descriptor lock reflects workspace versions. Updated the stale foreground proof to the current child, tab and 96-byte scope. Allow the installed Debian Noto Serif font path.
 * No proven thread or timer leak was repaired. No extra frees, counter discounts or lease extensions were introduced.
 

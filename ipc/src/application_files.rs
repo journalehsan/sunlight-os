@@ -2,24 +2,6 @@
 //! sides of the syscall boundary. No path supplied by a caller selects identity.
 use core::fmt::{self, Write};
 
-// Longest root: "/state/users/" + u32 + "/" + four 16-digit words.
-// Keep the shared IPC crate linkable in services without a global allocator.
-struct Buffer {
-    bytes: [u8; 88],
-    len: usize,
-}
-
-impl Write for Buffer {
-    fn write_str(&mut self, value: &str) -> fmt::Result {
-        let dest = self.bytes[self.len..]
-            .get_mut(..value.len())
-            .ok_or(fmt::Error)?;
-        dest.copy_from_slice(value.as_bytes());
-        self.len += value.len();
-        Ok(())
-    }
-}
-
 #[derive(Clone, Copy)]
 pub struct Scope {
     pub uid: u32,
@@ -27,8 +9,16 @@ pub struct Scope {
     pub pid: u64,
 }
 
+struct Prefix<'a>(&'a str);
+impl Write for Prefix<'_> {
+    fn write_str(&mut self, part: &str) -> fmt::Result {
+        self.0 = self.0.strip_prefix(part).ok_or(fmt::Error)?;
+        Ok(())
+    }
+}
+
 impl Scope {
-    pub fn write_root(self, out: &mut impl Write, temporary: bool) -> fmt::Result {
+    pub fn write_root(self, temporary: bool, out: &mut impl Write) -> fmt::Result {
         let [a, b, c, d] = self.package;
         if temporary {
             write!(out, "/tmp/app-{}-{a:016x}{b:016x}-{}", self.uid, self.pid)
@@ -42,22 +32,14 @@ impl Scope {
     }
 
     pub fn contains(self, path: &str) -> bool {
-        let mut buf = Buffer {
-            bytes: [0; 88],
-            len: 0,
-        };
+        let mut prefix = Prefix(path);
         if self
-            .write_root(&mut buf, path.starts_with("/tmp/"))
+            .write_root(path.starts_with("/tmp/"), &mut prefix)
             .is_err()
         {
             return false;
         }
-        let Ok(root) = core::str::from_utf8(&buf.bytes[..buf.len]) else {
-            return false;
-        };
-        let Some(tail) = path.strip_prefix(root) else {
-            return false;
-        };
+        let tail = prefix.0;
         tail.is_empty()
             || tail.strip_prefix('/').is_some_and(|rest| {
                 rest.split('/').all(|part| {
@@ -96,6 +78,7 @@ mod tests {
             assert!(!scope.contains(&path[..path.len() - 1]));
         }
     }
+
     #[test]
     fn exact_scope() {
         let app = Scope {
@@ -105,7 +88,7 @@ mod tests {
         };
         for temp in [false, true] {
             let mut root = String::new();
-            app.write_root(&mut root, temp).unwrap();
+            app.write_root(temp, &mut root).unwrap();
             let name = format!("{root}/Data/文.bin");
             assert!(app.contains(&name));
             assert!(!Scope { uid: 1, ..app }.contains(&name));

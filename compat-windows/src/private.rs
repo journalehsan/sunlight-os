@@ -108,12 +108,12 @@ pub fn file_path(
     let mut result = alloc::string::String::new();
     scope
         .write_root(
-            &mut result,
             match path.root() {
                 Root::Data => false,
                 Root::Temp => true,
                 _ => return None,
             },
+            &mut result,
         )
         .ok()?;
     if !path.relative().is_empty() {
