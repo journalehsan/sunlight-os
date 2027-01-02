@@ -3688,6 +3688,18 @@ fn file_owner_exit_survives_metadata_ack_and_closes_only_exact_lifetime() {
     }
     kernel.retire_process(identity.caller); // Exit or successful exec's old VM.
     kernel.retire_process(identity.caller);
+    // While an exec transfer fences the file barrier, a later retain must
+    // stay queued. Its derivation would otherwise fail after delivery.
+    kernel.expect_file_transfer(identity.caller);
+    let queued = Frame::Retain {
+        registration: reg,
+        scope: receipt.scope(),
+        request_id: 99,
+    };
+    kernel.remote[0].as_mut().unwrap().unsent[0] = Some(queued);
+    assert_eq!(kernel.next_control(reg), Ok(None));
+    assert_eq!(kernel.remote[0].as_mut().unwrap().unsent[0].take(), Some(queued));
+    kernel.finish_file_transfer(identity.caller);
     let retirement = Frame::FileOwnerRetired {
         registration: reg,
         caller: identity.caller,
@@ -4396,4 +4408,19 @@ fn executable_source_selection_and_loader_input_through_copied_channel() {
             assert!(parse_elf_header(&input).is_err());
         }
     }
+}
+
+#[test]
+fn transfer_fences_retirement_of_both_images_until_reply() {
+    let (mut runtime, _, _, identity) = setup();
+    let old = identity.caller;
+    let new = Caller { address_space_generation: old.address_space_generation + 1, ..old };
+    runtime.publish_file_transfer(identity.registration, old, new, 7, 0).unwrap();
+    let transfer = runtime.file_publications.iter_mut().flatten().next().unwrap();
+    assert!(transfer.fences_retirement(old));
+    assert!(transfer.fences_retirement(new));
+    assert!(!transfer.fences_retirement(Caller { incarnation: new.incarnation + 1, ..new }));
+    transfer.replied = true;
+    assert!(!transfer.fences_retirement(old));
+    assert!(!transfer.fences_retirement(new));
 }

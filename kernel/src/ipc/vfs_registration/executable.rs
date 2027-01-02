@@ -84,6 +84,7 @@ pub(crate) struct Source {
     pub(crate) application: Option<(String, Input)>,
     #[cfg(not(test))]
     pub(crate) started_ns: u64,
+    pub(crate) open_errno: u64,
     token: u64,
     bytes: Input,
     size: usize,
@@ -100,6 +101,7 @@ impl Source {
             application: None,
             #[cfg(not(test))]
             started_ns: crate::arch::x86_64::interrupts::now_ns(),
+            open_errno: 0,
             token: 0,
             bytes: Input::default(),
             size: 0,
@@ -148,6 +150,9 @@ impl Source {
             #[cfg(not(test))]
             if reply.errno != 0 {
                 crate::serial_println!("[EXEC] OPEN_EXECUTABLE errno={} path={}", reply.errno, self.path);
+            }
+            if reply.registration_epoch == epoch && matches!(reply.errno, 2 | 13 | 20) {
+                self.open_errno = reply.errno as u64;
             }
             if reply.errno != 0
                 || reply.registration_epoch != epoch

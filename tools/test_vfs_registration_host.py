@@ -419,6 +419,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix='vfs-registration-') as directory:
         work = Path(directory)
         (work / 'src').mkdir()
+        (work / 'Cargo.lock').write_bytes((ROOT / 'Cargo.lock').read_bytes())
         (work / 'Cargo.toml').write_text(
             '[package]\nname = "vfs-registration-host"\nversion = "0.0.0"\n'
             'edition = "2021"\n[workspace]\n[features]\nvfs_c2e_candidate = []\n[dependencies]\nspin = "0.9"\n'

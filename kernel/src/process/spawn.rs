@@ -207,6 +207,7 @@ pub(crate) fn spawn_authenticated_image(
     hhdm: VirtAddr,
     argv: &[&[u8]],
     envp: &[&[u8]],
+    activate: bool,
 ) -> Result<u64, SpawnError> {
     exec_into_process_inner(
         Some(interpreter),
@@ -216,7 +217,7 @@ pub(crate) fn spawn_authenticated_image(
         hhdm,
         argv,
         envp,
-        false,
+        activate,
         &mut || Ok(()),
         #[cfg(all(debug_assertions, feature = "helios_dynamic_elf_handoff"))]
         None,

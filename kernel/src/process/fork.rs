@@ -240,6 +240,7 @@ pub(crate) mod linux {
         child
             .signal_state
             .set_blocked_mask(p.signal_state.get_blocked_mask());
+        child.signal_state.linux_restorers = p.signal_state.linux_restorers;
         for signal in crate::arch::x86_64::linux_signal::CATCHABLE {
             let _ = child
                 .signal_state

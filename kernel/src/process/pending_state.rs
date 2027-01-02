@@ -308,11 +308,11 @@ mod tests {
     }
 
     #[test]
-    fn bounded_admission_collision_and_reuse_over_100_cycles() {
+    fn bounded_admission_collision_and_reuse_over_10000_cycles() {
         let mut pending = Pending::<Resource, 1>::new();
         let drops = Arc::new(AtomicUsize::new(0));
         let mut prior = None;
-        for n in 1..=100 {
+        for n in 1..=10000 {
             assert_eq!(pending.reserve(PID, PARENT, true), Err(Error::Collision));
             let ticket = pending.reserve(PID, PARENT, false).unwrap();
             assert_eq!(pending.reserve(PID, PARENT, false), Err(Error::Collision));

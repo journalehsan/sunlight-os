@@ -1102,7 +1102,7 @@ pub extern "C" fn syscall_dispatch(frame: &mut SyscallFrame, user_rsp: u64) -> u
             0
         }
     };
-    let linux_special = linux_compat && (num >= 1000 || matches!(num, 30 | 40 | 67));
+    let linux_special = linux_compat && (num >= 1000 || matches!(num, 30 | 31 | 40 | 67));
 
     #[cfg(feature = "vfs_c2e_candidate")]
     executable_source::abandon_if_different_syscall(num, _entry_pid, entry_cpu);
@@ -4751,11 +4751,19 @@ fn linux_fork(frame: &mut SyscallFrame, user_rsp: u64) -> u64 {
     }
     let h = VirtAddr::new(crate::HHDM_REQ.response().unwrap().offset);
     let mut pmm = crate::PMM.lock();
+    #[cfg(feature = "native_c_guest")]
+    let started = now_ns();
     let (mut child, snapshot) = match crate::process::fork::linux::prepare(&mut sched, &mut pmm, h)
     {
         Ok(pair) => pair,
-        Err(e) => return linux_errno(e),
+        Err(e) => {
+            #[cfg(feature = "native_c_guest")]
+            crate::serial_println!("[PROCESS] prepare errno={}", e);
+            return linux_errno(e);
+        }
     };
+    #[cfg(feature = "native_c_guest")]
+    crate::serial_println!("[PROCESS-TIME] prepare_ns={}", now_ns().saturating_sub(started));
     clone_context(&mut child, frame, user_rsp);
     let result = ordinary::stage(
         child,
@@ -4774,7 +4782,13 @@ fn linux_fork(frame: &mut SyscallFrame, user_rsp: u64) -> u64 {
     drop(sched);
     match result {
         Ok(ordinary::Progress::Parked) => park_ordinary_spawn(frame),
-        _ => linux_errno(11),
+        Err(e) => {
+            #[cfg(feature = "native_c_guest")]
+            crate::serial_println!("[PROCESS] registration {:?}", e);
+            let _ = e;
+            linux_errno(11)
+        }
+        Ok(_) => unreachable!("retention requires a receipt"),
     }
 }
 
@@ -5208,6 +5222,12 @@ extern "C" fn sys_exec(frame: &mut SyscallFrame) -> u64 {
         return u64::MAX;
     }
 
+    let linux = frame.rax == sunlight_compat_linux::abi::SYS_EXECVE
+        && sched::with_scheduler(|s| s.current_process().is_linux_compat());
+    if linux && sched::with_scheduler(|s| !s.current_process().owns_address_space
+        || s.current_address_space_has_borrowers()) {
+        return linux_errno(38);
+    }
     let path_ptr = frame.rdi;
     let argv_ptr = frame.rsi;
     let envp_ptr = frame.rdx;
@@ -5294,12 +5314,12 @@ extern "C" fn sys_exec(frame: &mut SyscallFrame) -> u64 {
         }
     }
 
-    crate::serial_println!(
+    if !linux { crate::serial_println!(
         "[SYSCALL] exec path={}, argc={}, envc={}",
         path_str,
         argv_bytes.len(),
         envp_bytes.len()
-    );
+    ); }
 
     let source_bytes = match executable_bytes(
         path_str,
@@ -5309,10 +5329,14 @@ extern "C" fn sys_exec(frame: &mut SyscallFrame) -> u64 {
         Ok(bytes) => bytes,
         Err(ExecutableSourceError::LegacyNotFound) => {
             crate::serial_println!("[SYSCALL] exec: path not found: {}", path_str);
-            return u64::MAX;
+            return if linux { linux_errno(2) } else { u64::MAX };
         }
         #[cfg(feature = "vfs_c2e_candidate")]
-        Err(ExecutableSourceError::Service(result)) => return result,
+        Err(ExecutableSourceError::Service(result)) => {
+            return if linux && result == u64::MAX {
+                linux_errno(source.errno)
+            } else { result };
+        }
     };
     let bytes = source_bytes.as_ref();
 
@@ -5320,7 +5344,7 @@ extern "C" fn sys_exec(frame: &mut SyscallFrame) -> u64 {
     // non-ELF file (e.g. `exec /etc/passwd`) fails cleanly.
     if sunlight_elf::parse_elf_header(bytes).is_err() {
         crate::serial_println!("[SYSCALL] exec: not a valid ELF: {}", path_str);
-        return u64::MAX;
+        return if linux { linux_errno(8) } else { u64::MAX };
     }
 
     let mut sched = crate::sched::SCHEDULER.lock();
@@ -5358,7 +5382,7 @@ extern "C" fn sys_exec(frame: &mut SyscallFrame) -> u64 {
 
     // No explicit environment: the new image inherits this process's EnvMap.
     let inherited_env;
-    let envp_refs: alloc::vec::Vec<&[u8]> = if envp_bytes.is_empty() {
+    let envp_refs: alloc::vec::Vec<&[u8]> = if !linux && envp_bytes.is_empty() {
         inherited_env = process.env.to_envp();
         inherited_env.iter().map(|s| s.as_bytes()).collect()
     } else {
@@ -5390,15 +5414,25 @@ extern "C" fn sys_exec(frame: &mut SyscallFrame) -> u64 {
     // The old caller identity is gone as soon as exec installs the new VM. Keep
     // it for the file-owner barrier and the surviving-descriptor transfer.
     let old_caller = crate::ipc::vfs_process_identity(process);
-    let loaded = crate::process::spawn::exec_into_process(
-        bytes,
-        process,
-        &mut *pmm,
-        VirtAddr::new(hhdm),
-        &argv_refs,
-        &envp_refs,
-        true,
-    );
+    #[cfg(feature = "vfs_c2e_candidate")]
+    let interpreter = source.interpreter.as_ref();
+    #[cfg(not(feature = "vfs_c2e_candidate"))]
+    let interpreter: Option<()> = None;
+    #[cfg(feature = "native_c_guest")]
+    let started = now_ns();
+    let loaded = match interpreter {
+        #[cfg(feature = "vfs_c2e_candidate")]
+        Some(interpreter) => crate::process::spawn::spawn_authenticated_image(
+            bytes, interpreter, process, &mut pmm, VirtAddr::new(hhdm), &argv_refs, &envp_refs, true,
+        ),
+        _ => crate::process::spawn::exec_into_process(
+            bytes, process, &mut pmm, VirtAddr::new(hhdm), &argv_refs, &envp_refs, true,
+        ),
+    };
+    #[cfg(feature = "native_c_guest")]
+    if loaded.is_ok() {
+        crate::serial_println!("[PROCESS-TIME] replace_ns={}", now_ns().saturating_sub(started));
+    }
     let verified_image = source_bytes.finish(path_str, &mut pmm);
     #[cfg(feature = "vfs_c2e_candidate")]
     source.release_loaded_input();
@@ -5507,7 +5541,14 @@ extern "C" fn sys_exec(frame: &mut SyscallFrame) -> u64 {
         }
         Err(e) => {
             crate::serial_println!("[SYSCALL] exec: failed with error {:?}", e);
-            u64::MAX
+            if !linux { return u64::MAX; }
+            use crate::process::spawn::SpawnError;
+            linux_errno(match e {
+                SpawnError::NoMemory => 12,
+                SpawnError::NotFound => 2,
+                SpawnError::PermissionDenied => 13,
+                _ => 8,
+            })
         }
     }
 }
@@ -6149,7 +6190,7 @@ fn sys_spawn(frame: &mut SyscallFrame) -> u64 {
     let loaded = match interpreter {
         #[cfg(feature = "vfs_c2e_candidate")]
         Some(interpreter) => crate::process::spawn::spawn_authenticated_image(
-            bytes, interpreter, &mut child, &mut pmm, hhdm, &argv_refs, &envp_refs,
+            bytes, interpreter, &mut child, &mut pmm, hhdm, &argv_refs, &envp_refs, false,
         ),
         _ => crate::process::spawn::exec_into_process(
             bytes, &mut child, &mut pmm, hhdm, &argv_refs, &envp_refs, false,
@@ -9516,15 +9557,19 @@ fn sys_linux_wait4(frame: &mut SyscallFrame) -> u64 {
                 && p.foreground.parent_generation == parent.foreground.incarnation
                 && (pid == -1 || p.pid == pid as usize)
         })
-        .map(|(slot, p)| (slot, p.wait_exit_code()));
+        // The last VM borrower and the descriptor close pass must finish
+        // before reporting a Linux process death. The reaper wakes us again.
+        .map(|(slot, p)| (slot, (p.state == ProcessState::Reaped).then_some(p.exit_code)));
     match select(candidates, frame.rdx & 1 != 0) {
         Decision::NoChild => linux_errno(10),
         Decision::Running => 0,
         Decision::Reap(slot, status) => {
+            // Linux consumes the zombie even when put_user(status) faults.
+            sched.processes[slot].child_wait = ChildWait::Consumed;
             if frame.rsi != 0 {
                 let hhdm = VirtAddr::new(crate::HHDM_REQ.response().unwrap().offset);
                 if crate::memory::user::copy_to_process_bytes(
-                    parent,
+                    &sched.processes[cur],
                     hhdm,
                     frame.rsi,
                     &status.to_ne_bytes(),
@@ -9534,7 +9579,6 @@ fn sys_linux_wait4(frame: &mut SyscallFrame) -> u64 {
                     return linux_errno(14);
                 }
             }
-            sched.processes[slot].child_wait = ChildWait::Consumed;
             sched.processes[slot].pid as u64
         }
         Decision::Park => {

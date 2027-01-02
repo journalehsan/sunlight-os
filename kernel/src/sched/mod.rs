@@ -3007,6 +3007,18 @@ impl Scheduler {
         ) {
             crate::ipc::complete_vfs_image_exit(proof);
         }
+        // A Linux wait can be installed after the leader finished, while
+        // its stack is pinned or a group borrower still holds the VM.
+        let child = &self.processes[idx];
+        if child.child_wait == crate::process::ChildWait::Pending
+            && self.processes.iter().any(|parent| {
+                parent.pid == child.ppid && parent.is_linux_compat()
+                    && parent.foreground.incarnation == child.foreground.parent_generation
+                    && (parent.wait_child == Some(child.pid) || parent.wait_child == Some(usize::MAX))
+            })
+        {
+            self.wake_pid(child.ppid);
+        }
         if self.processes[idx].service_reap_watcher.is_some() && owner_live {
             let reaped_ns = timing.then(crate::arch::x86_64::shadow_clock::monotonic_now_ns);
             let reaped_ms = timing.then(crate::timekeeping::monotonic_ms);

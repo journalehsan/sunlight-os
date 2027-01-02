@@ -225,6 +225,25 @@ pub fn control(command: u64, argument: u64, output: u64) -> u64 {
         0 => {
             CASE.store(argument as usize, Ordering::Release);
             let (rows, refs) = FdTable::service_description_counts();
+            crate::sched::with_scheduler(|s| {
+                let mut live = 0;
+                let mut pending = 0;
+                let mut cleanup = 0;
+                let mut futex = 0;
+                let mut ipc = 0;
+                for task in &s.processes {
+                    live += usize::from(task.process_lifetime_live());
+                    pending += usize::from(task.child_wait == crate::process::ChildWait::Pending);
+                    cleanup += usize::from(task.exit_cleanup_pending);
+                    ipc += usize::from(task.pending_call.is_some());
+                    futex += usize::from(task.linux_state().is_some_and(|l| l.futex_wait.is_some()));
+                }
+                crate::serial_println!(
+                    "[PROCESS-CHECK] case={} slots={} live={} pending={} cleanup={} ipc={} futex={} heap={}",
+                    argument, s.processes.len(), live, pending, cleanup, ipc, futex,
+                    crate::memory::heap::heap_stats().allocated
+                );
+            });
             let values = [
                 class_frame_count(Class::RamFsFileData),
                 class_frame_count(Class::UserPrivate),

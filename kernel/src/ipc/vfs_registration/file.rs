@@ -65,6 +65,21 @@ enum Cleanup {
 }
 
 impl Publication {
+    /// A fast replacement can exit before VFS pulls its incoming transfers.
+    /// Both endpoints must remain fenced until the re-key has settled.
+    pub(super) fn fences_retirement(&self, caller: Caller) -> bool {
+        if self.replied {
+            return false;
+        }
+        if self.op != api::TRANSFER {
+            return self.identity.caller == caller && self.mutation_pending();
+        }
+        self.identity.caller == caller
+            || api::Request::decode(&self.buffer)
+                .and_then(|request| api::decode_caller(request.payload))
+                .map_or(true, |destination| destination == caller)
+    }
+
     // These operations can change the medium before REPLY. In contrast,
     // PUBLISH_PRIVATE and runtime publication require ACK to commit.
     fn mutation(&self) -> bool {

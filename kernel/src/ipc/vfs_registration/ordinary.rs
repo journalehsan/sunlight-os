@@ -119,7 +119,10 @@ pub(crate) fn stage(
     let claim =
         match runtime.stage_spawn_inner(idx, owner.private_identity(), sched, caps, true, true) {
             Ok(claim) => claim,
-            Err(_) => {
+            Err(error) => {
+                #[cfg(feature = "native_c_guest")]
+                crate::serial_println!("[PROCESS] stage {:?}", error);
+                let _ = error;
                 drop(runtime);
                 owner.rollback_unstaged(sched, pmm);
                 return Err(SpawnError::NamespaceUnavailable);
@@ -182,7 +185,10 @@ pub(crate) fn resume(
             return Some(Ok(Progress::Parked));
         }
         Ok(Some(Terminal::Retained(_))) => {}
-        _ => {
+        failure => {
+            #[cfg(feature = "native_c_guest")]
+            crate::serial_println!("[PROCESS] retain {:?}", failure);
+            let _ = failure;
             abandon(&mut runtime, row, claim);
             return Some(Err(SpawnError::NamespaceUnavailable));
         }
@@ -332,7 +338,10 @@ pub(crate) fn resume(
             }
             Some(Ok(Progress::Published(slot, launch)))
         }
-        Err(_) => {
+        Err(error) => {
+            #[cfg(feature = "native_c_guest")]
+            crate::serial_println!("[PROCESS] publish {:?}", error);
+            let _ = error;
             runtime.spawns[row].as_mut().unwrap().ordinary = Some(launch);
             abandon(&mut runtime, row, claim);
             Some(Err(SpawnError::NamespaceUnavailable))
