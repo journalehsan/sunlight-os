@@ -1,0 +1,43 @@
+{
+  "child": {
+    "sha256": "9a04a754e4b0b8a2d4735ad428026e84b7b9eadcadb3340bc5a76451bee700ce",
+    "exit": 0,
+    "stdout": "reaped 42\nreaped 100\n",
+    "stderr": ""
+  },
+  "launcher": {
+    "sha256": "da62e9368bb2530d4c047e3f4cbdde3d6b495ebfa930c3dd0070fdf37caa346d",
+    "exit": 0,
+    "stdout": "workers 50\n",
+    "stderr": ""
+  },
+  "batch": {
+    "sha256": "61e455175efb776a402940ceef496229180d00321a523372d068689c678104cc",
+    "exit": 0,
+    "stdout": "batches 25\n",
+    "stderr": ""
+  },
+  "failure": {
+    "sha256": "4927fb62cfb03968a14637fd9b4b2b5cf8a9cef60463a7445c767640d888578a",
+    "exit": 0,
+    "stdout": "offset ok\n",
+    "stderr": ""
+  },
+  "thread": {
+    "sha256": "e9137685adbb5681814b81e61934f10c5827ca6282e50cdc81716942d0192e48",
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "threads": {
+    "sha256": "d4688d8b0f514657549976fda82cc0854c02f12846ad191c34b6dd08de76d8c0",
+    "exit": 0,
+    "stdout": "threads 32\n",
+    "stderr": ""
+  },
+  "worker": {
+    "sha256": "9369dbbd490611b1404f7d4188345e40d532c89683dddad5faa8a7de3b8c918b",
+    "launched_by": "launcher",
+    "expected_exit": 42
+  }
+}

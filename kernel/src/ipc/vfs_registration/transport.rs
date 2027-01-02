@@ -238,10 +238,8 @@ impl Runtime {
         // waits for both the publication gap and every pending transfer reply.
         let file_work_pending = |caller| {
             file_publications.iter().flatten().any(|publication| {
-                (publication.op == sunlight_ipc::vfs_rpc::file_transport::TRANSFER
-                    || publication.mutation_pending())
-                    && publication.identity.caller == caller
-                    && !publication.replied
+                publication.identity.registration == registration
+                    && publication.fences_retirement(caller)
             })
         };
         if let Some(caller) = remote
@@ -258,6 +256,12 @@ impl Runtime {
                 caller: caller.caller,
                 event_id: caller.id,
             }));
+        }
+        // A transfer can temporarily fence FileOwnerRetired. Sending the
+        // next retain during that gap would consume its single-send record
+        // while validate_derivation still rejects the outstanding barrier.
+        if remote.callers.iter().flatten().any(CallerDelivery::pending) {
+            return Ok(remote.ownership.releases().next());
         }
         // Allocation order is the replay order, regardless of slot reuse.
         if let Some((slot, id)) = remote

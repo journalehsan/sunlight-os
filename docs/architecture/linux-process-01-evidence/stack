@@ -1,0 +1,14 @@
+import subprocess,re,sys
+k=sys.argv[1]
+s=subprocess.check_output(['nm','-nC',k],text=True)
+for line in s.splitlines():
+ if not re.search(r'::(exec_on_kernel_stack|linux_fork|sys_spawn|prepare|copy_vm|stage|adopt|register|resume|insert_attributed_process|stage_spawn_inner|stage_spawn_from|wait_spawn_inner|publish_spawn|sys_linux_wait4|sys_exec|sys_linux_clone)$| syscall_dispatch$|vfs_registration.*::(dispatch|reply|receive|.*register.*)$',line):continue
+ a=int(line.split()[0],16)
+ if a<0xffffffff80000000:continue
+ out=subprocess.check_output(['objdump','-d','--start-address='+str(a),'--stop-address='+str(a+105),k],text=True)
+ n=0
+ for l in out.splitlines()[7:]:
+  if 'push' in l:n+=8
+  if m:=re.search(r'sub\s+\$0x(\w+),%rsp',l):n+=int(m[1],16)
+  if 'call' in l or 'ret ' in l:break
+ if n>100: print(n,line[19:][:126])

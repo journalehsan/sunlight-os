@@ -48,6 +48,7 @@ pub(super) struct Acquisition {
     parked: bool,
     authority: Option<executable::Authority>,
     buffer_slot: Option<executable::BufferSlot>,
+    pub(super) errno: u64,
     pub(super) started_ns: u64,
     pub(super) interpreter: Option<crate::process::elf_loader::BoundInterpreter>,
 }
@@ -62,6 +63,7 @@ impl Acquisition {
             parked: false,
             authority: None,
             buffer_slot: None,
+            errno: 13,
             started_ns: 0,
             interpreter: None,
         }
@@ -171,7 +173,7 @@ impl Acquisition {
                 self.interpreter = Some(interpreter);
                 break Ok(Some(application));
             }
-            if self.spawn {
+            if self.spawn || sched.current_process().is_linux_compat() {
                 if let Some(interpreter_path) =
                     crate::process::elf_loader::interpreter_path(&bytes, &source.path)
                 {
@@ -184,6 +186,7 @@ impl Acquisition {
             }
             break Ok(Some(bytes));
         };
+        if source.open_errno != 0 { self.errno = source.open_errno; }
         if matches!(result, Ok(None)) {
             *pending = Some((self.caller, self.spawn, source));
             if !replay {

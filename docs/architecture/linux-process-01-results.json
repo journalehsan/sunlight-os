@@ -1,0 +1,507 @@
+{
+  "milestone": "LINUX-PROCESS-01",
+  "base": "d44a697219166160f7b697d663bc2a320038e68c",
+  "missing": "e8aeb0317",
+  "source_tip": "72b844eed",
+  "disposition": {
+    "cloud_engineering": "PARTIAL",
+    "hosted": "PARTIAL",
+    "native_compile": "PASS",
+    "cloud_qemu_restricted": "PASS",
+    "installed": "NOT_RUN",
+    "overall": "PARTIAL",
+    "admitted": false
+  },
+  "gates": [
+    {
+      "id": "01",
+      "name": "Source provenance",
+      "status": "PARTIAL",
+      "detail": "d44a69721 verified, e8aeb0317 missing"
+    },
+    {
+      "id": "02",
+      "name": "HELIOS-STACK-01B preservation",
+      "status": "BLOCKED",
+      "detail": "Reconcile unavailable source and diagnostics"
+    },
+    {
+      "id": "03",
+      "name": "Cloud resource assessment",
+      "status": "PASS",
+      "detail": "See cap and cap-final"
+    },
+    {
+      "id": "04",
+      "name": "Lifecycle architecture",
+      "status": "PASS",
+      "detail": "Bounded eager private copy"
+    },
+    {
+      "id": "05",
+      "name": "Independent creation",
+      "status": "PASS",
+      "detail": "Raw fork and clone SIGCHLD with null stack"
+    },
+    {
+      "id": "06",
+      "name": "Parent and child identity",
+      "status": "PASS",
+      "detail": "Distinct PID, TID and parent checks"
+    },
+    {
+      "id": "07",
+      "name": "Private memory",
+      "status": "PASS",
+      "detail": "Stack, data and BSS"
+    },
+    {
+      "id": "08",
+      "name": "Status propagation",
+      "status": "PASS",
+      "detail": "Five normal codes"
+    },
+    {
+      "id": "09",
+      "name": "Blocking wait",
+      "status": "PASS",
+      "detail": "Specific and any"
+    },
+    {
+      "id": "10",
+      "name": "Nonblocking wait",
+      "status": "PASS",
+      "detail": "Pipe-gated WNOHANG"
+    },
+    {
+      "id": "11",
+      "name": "Exactly-once reaping",
+      "status": "PASS",
+      "detail": "ECHILD and copyout fault"
+    },
+    {
+      "id": "12",
+      "name": "Execution replacement",
+      "status": "PASS",
+      "detail": "Static worker only"
+    },
+    {
+      "id": "13",
+      "name": "Argument and environment",
+      "status": "PASS",
+      "detail": "Explicit vector and PID checks"
+    },
+    {
+      "id": "14",
+      "name": "Descriptor inheritance",
+      "status": "PARTIAL",
+      "detail": "Streams and pipes, general files pending"
+    },
+    {
+      "id": "15",
+      "name": "Pipe communication",
+      "status": "PASS",
+      "detail": "OK, EOF and CLOEXEC"
+    },
+    {
+      "id": "16",
+      "name": "Failure rollback",
+      "status": "PARTIAL",
+      "detail": "Full PMM and late exec fault sweeps outstanding"
+    },
+    {
+      "id": "17",
+      "name": "Kernel stack budget",
+      "status": "PARTIAL",
+      "detail": "ABI passes, incomplete nested bounds"
+    },
+    {
+      "id": "18",
+      "name": "Hosted regression",
+      "status": "PARTIAL",
+      "detail": "Selected suites passed with five skips and no 01B suite"
+    },
+    {
+      "id": "19",
+      "name": "Native compilation",
+      "status": "PASS",
+      "detail": "Diagnostic dev and release with lint override"
+    },
+    {
+      "id": "20",
+      "name": "QEMU single CPU",
+      "status": "PASS",
+      "detail": "boot14 and bootr5"
+    },
+    {
+      "id": "21",
+      "name": "QEMU multi CPU",
+      "status": "PASS",
+      "detail": "boot15 and bootr6"
+    },
+    {
+      "id": "22",
+      "name": "Optimized execution",
+      "status": "PASS",
+      "detail": "Release one and two CPUs"
+    },
+    {
+      "id": "23",
+      "name": "Repeated settlement",
+      "status": "PARTIAL",
+      "detail": "Stable warm frames, cold heap attribution open"
+    },
+    {
+      "id": "24",
+      "name": "Thread lifecycle",
+      "status": "PARTIAL",
+      "detail": "Raw thread in guest, GNU pthread only on host"
+    },
+    {
+      "id": "25",
+      "name": "Installed runner readiness",
+      "status": "PARTIAL",
+      "detail": "Prechecks and disposable runner, installed endurance adapter pending"
+    },
+    {
+      "id": "26",
+      "name": "Installed DevVM",
+      "status": "NOT_RUN",
+      "detail": "No installed target used"
+    }
+  ],
+  "hosted": {
+    "suites": {
+      "windows": 22,
+      "linux": 39,
+      "elf": 18,
+      "ipc": 210,
+      "kernel": 261,
+      "vfs_server": 118,
+      "fd": 26,
+      "vfs_registration": 171,
+      "thread_admission": 12,
+      "sparse_ledger": 1
+    },
+    "passed_invocations": 878,
+    "ignored": 5,
+    "overlap": true,
+    "seed": "0x5101"
+  },
+  "primary_runs": {
+    "/tmp/boot14/serial.log": {
+      "serial_sha256": "bd74ce0032536ae4c73e5097f3a33b9ae8333671c0f5b8cbcd43dadfac303528",
+      "passes": 2,
+      "children": 402,
+      "successful_waits": 400,
+      "consumed_efault": 2,
+      "replacements": 100,
+      "two_child_batches": 50,
+      "thread_joins": 2,
+      "reaped_including_actors": 414,
+      "refusal_log_lines": 0,
+      "heap": [
+        236456,
+        2850408,
+        2850408,
+        2854720,
+        2854720,
+        2865216,
+        2865216,
+        2865088,
+        2865088,
+        2865088,
+        2865088,
+        2865216,
+        2865216,
+        2865216,
+        2865216,
+        2865216,
+        2865216,
+        2865088,
+        2865088,
+        2865088
+      ],
+      "guest_timing": {
+        "prepare_ns": {
+          "n": 402,
+          "median": 3870794.0,
+          "p95": 12635778,
+          "maximum": 107377849
+        },
+        "replace_ns": {
+          "n": 100,
+          "median": 4993139.5,
+          "p95": 17355442,
+          "maximum": 30091984
+        }
+      },
+      "profile": "dev",
+      "vcpus": 1,
+      "ram_mib": 1024,
+      "exit": 33,
+      "kernel_sha256": "391d52c1d3613ef9cd24c0e4290986d4a2921acc070a9b9c990e35c251bd9b52"
+    },
+    "/tmp/boot15/serial.log": {
+      "serial_sha256": "3f17401c1228873933d0ca0b457d21ad8801b14ac4ed90713044bdbc4338ccb4",
+      "passes": 2,
+      "children": 402,
+      "successful_waits": 400,
+      "consumed_efault": 2,
+      "replacements": 100,
+      "two_child_batches": 50,
+      "thread_joins": 2,
+      "reaped_including_actors": 414,
+      "refusal_log_lines": 0,
+      "heap": [
+        240424,
+        2850792,
+        2850792,
+        2854976,
+        2854976,
+        2865216,
+        2865216,
+        2865216,
+        2865216,
+        2865216,
+        2865216,
+        2865216,
+        2865216,
+        2865216,
+        2865216,
+        2865216,
+        2865216,
+        2865088,
+        2865088,
+        2865088
+      ],
+      "guest_timing": {
+        "prepare_ns": {
+          "n": 402,
+          "median": 4807192.0,
+          "p95": 26565501,
+          "maximum": 144003175
+        },
+        "replace_ns": {
+          "n": 100,
+          "median": 6314384.5,
+          "p95": 17001757,
+          "maximum": 59170005
+        }
+      },
+      "profile": "dev",
+      "vcpus": 2,
+      "ram_mib": 1024,
+      "exit": 33,
+      "kernel_sha256": "391d52c1d3613ef9cd24c0e4290986d4a2921acc070a9b9c990e35c251bd9b52"
+    },
+    "/tmp/bootr5/serial.log": {
+      "serial_sha256": "734654093092ae5a7cd6a70ea2ca39ce2259fd459688e5284bf1f97fbbf224ca",
+      "passes": 2,
+      "children": 402,
+      "successful_waits": 400,
+      "consumed_efault": 2,
+      "replacements": 100,
+      "two_child_batches": 50,
+      "thread_joins": 2,
+      "reaped_including_actors": 414,
+      "refusal_log_lines": 0,
+      "heap": [
+        236328,
+        2850536,
+        2850408,
+        2854720,
+        2854720,
+        2865216,
+        2865216,
+        2865088,
+        2865088,
+        2865088,
+        2865088,
+        2865216,
+        2865216,
+        2865088,
+        2865088,
+        2865216,
+        2865216,
+        2865216,
+        2865216,
+        2865088
+      ],
+      "guest_timing": {
+        "prepare_ns": {
+          "n": 402,
+          "median": 3540725.5,
+          "p95": 50411388,
+          "maximum": 287891432
+        },
+        "replace_ns": {
+          "n": 100,
+          "median": 4640113.5,
+          "p95": 68749012,
+          "maximum": 407935759
+        }
+      },
+      "profile": "release",
+      "vcpus": 1,
+      "ram_mib": 1024,
+      "exit": 33,
+      "kernel_sha256": "f7a47fba526e68810e2012c89a40f49bdb033b5b65dec824242688f0e9df361b"
+    },
+    "/tmp/bootr6/serial.log": {
+      "serial_sha256": "0c25ca534dd645cb667d3fabad7cb107a1a5d96a9c973419c0c01f8cfa851571",
+      "passes": 2,
+      "children": 402,
+      "successful_waits": 400,
+      "consumed_efault": 2,
+      "replacements": 100,
+      "two_child_batches": 50,
+      "thread_joins": 2,
+      "reaped_including_actors": 414,
+      "refusal_log_lines": 0,
+      "heap": [
+        240424,
+        2850536,
+        2850536,
+        2854720,
+        2854720,
+        2865216,
+        2865216,
+        2865216,
+        2865216,
+        2865216,
+        2865216,
+        2865216,
+        2865216,
+        2865088,
+        2865088,
+        2865088,
+        2865088,
+        2865088,
+        2865088,
+        2865088
+      ],
+      "guest_timing": {
+        "prepare_ns": {
+          "n": 402,
+          "median": 4827625.0,
+          "p95": 55447053,
+          "maximum": 544370310
+        },
+        "replace_ns": {
+          "n": 100,
+          "median": 12490833.0,
+          "p95": 81225189,
+          "maximum": 296576552
+        }
+      },
+      "profile": "release",
+      "vcpus": 2,
+      "ram_mib": 1024,
+      "exit": 33,
+      "kernel_sha256": "f7a47fba526e68810e2012c89a40f49bdb033b5b65dec824242688f0e9df361b"
+    }
+  },
+  "primary_totals": {
+    "children": 1608,
+    "successful_waits": 1600,
+    "consumed_efault": 8,
+    "replacements": 400,
+    "two_child_batches": 200,
+    "thread_joins": 8
+  },
+  "separate_demand_run": {
+    "/tmp/boot17/serial.log": {
+      "serial_sha256": "ced5db467022a558cf020da32c60a76c8b1fbb7f38eb4044d54b5f283172d059",
+      "passes": 2,
+      "children": 402,
+      "successful_waits": 400,
+      "consumed_efault": 2,
+      "replacements": 100,
+      "two_child_batches": 50,
+      "thread_joins": 2,
+      "reaped_including_actors": 414,
+      "refusal_log_lines": 0,
+      "heap": [
+        240680,
+        2850792,
+        2850792,
+        2854976,
+        2854976,
+        2865472,
+        2865472,
+        2865472,
+        2865472,
+        2865472,
+        2865472,
+        2865472,
+        2865472,
+        2865472,
+        2865472,
+        2865472,
+        2865472,
+        2865472,
+        2865472,
+        2865472
+      ],
+      "guest_timing": {
+        "prepare_ns": {
+          "n": 402,
+          "median": 336236.0,
+          "p95": 1695350,
+          "maximum": 42881359
+        },
+        "replace_ns": {
+          "n": 100,
+          "median": 1150290.5,
+          "p95": 4070263,
+          "maximum": 7842112
+        }
+      }
+    }
+  },
+  "linux": {
+    "child": {
+      "sha256": "9a04a754e4b0b8a2d4735ad428026e84b7b9eadcadb3340bc5a76451bee700ce",
+      "exit": 0,
+      "stdout": "reaped 42\nreaped 100\n",
+      "stderr": ""
+    },
+    "launcher": {
+      "sha256": "da62e9368bb2530d4c047e3f4cbdde3d6b495ebfa930c3dd0070fdf37caa346d",
+      "exit": 0,
+      "stdout": "workers 50\n",
+      "stderr": ""
+    },
+    "batch": {
+      "sha256": "61e455175efb776a402940ceef496229180d00321a523372d068689c678104cc",
+      "exit": 0,
+      "stdout": "batches 25\n",
+      "stderr": ""
+    },
+    "failure": {
+      "sha256": "4927fb62cfb03968a14637fd9b4b2b5cf8a9cef60463a7445c767640d888578a",
+      "exit": 0,
+      "stdout": "offset ok\n",
+      "stderr": ""
+    },
+    "thread": {
+      "sha256": "e9137685adbb5681814b81e61934f10c5827ca6282e50cdc81716942d0192e48",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "threads": {
+      "sha256": "d4688d8b0f514657549976fda82cc0854c02f12846ad191c34b6dd08de76d8c0",
+      "exit": 0,
+      "stdout": "threads 32\n",
+      "stderr": ""
+    },
+    "worker": {
+      "sha256": "9369dbbd490611b1404f7d4188345e40d532c89683dddad5faa8a7de3b8c918b",
+      "launched_by": "launcher",
+      "expected_exit": 42
+    }
+  },
+  "historical_512_bytes": "unresolved"
+}

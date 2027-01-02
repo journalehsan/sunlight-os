@@ -10,6 +10,7 @@ use sunlight_libc::{
 struct Case {
     name: &'static str,
     elf: &'static [u8],
+    worker: &'static [u8],
     args: &'static [&'static [u8]],
     input: &'static [u8],
     environment: &'static [u8],
@@ -108,6 +109,9 @@ fn capture(number: usize, stream: usize, fd: Fd) -> usize {
 fn case_run(number: usize, case: &Case) {
     let names_before = names();
     let before = snapshot(number);
+    if !case.worker.is_empty() {
+        close(create(WORK, case.worker, 0o755)).unwrap();
+    }
     let image = create(IMAGE, case.elf, 0o755);
     assert!(case.elf.len() <= 64 * 1024 * 1024);
     let mut copied = 0;

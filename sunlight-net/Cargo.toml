@@ -744,7 +744,7 @@ smoltcp = {
 }
 sunlight-virtio = { path = "../sunlight-virtio" }
 sunlight-ipc = { path = "../ipc" }
-x86_64 = "0.15"
+x86_64 = { version = "0.15", default-features = false, features = ["instructions"] }
 log = { version = "0.4", default-features = false }
 
 [dev-dependencies]

@@ -1,0 +1,18 @@
+5
+5
+Cpus_allowed_list:	0-4
+MemTotal:       18440076 kB
+MemFree:        17912572 kB
+MemAvailable:   17778432 kB
+400000 100000
+17179869184
+154099712
+Filesystem      Size  Used Avail Use% Mounted on
+overlay          32G  832K   30G   1% /
+/bin/bash: line 1: rustup: command not found
+/bin/bash: line 1: qemu-system-x86_64: command not found
+/bin/bash: line 1: qemu-system-x86_64: command not found
+ls: cannot access '/dev/kvm': No such file or directory
+unlimited
+du: cannot access '*/target': No such file or directory
+du: cannot access '/home/agent/.cargo/registry': No such file or directory

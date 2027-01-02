@@ -219,6 +219,8 @@ impl Runtime {
             }
             if let Some(ordinary::Launch::Native {
                 streams, service_tokens, service_streams_derived, ..
+            } | ordinary::Launch::Fork {
+                streams, service_tokens, service_streams_derived, ..
             }) = self.spawns.iter_mut().flatten()
                 .find(|call| call.claim.registration == source.registration()
                     && call.claim.request_id == request_id && !call.detached)

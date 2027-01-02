@@ -1,0 +1,194 @@
+{
+  "/tmp/boot14/serial.log": {
+    "serial_sha256": "bd74ce0032536ae4c73e5097f3a33b9ae8333671c0f5b8cbcd43dadfac303528",
+    "passes": 2,
+    "children": 402,
+    "successful_waits": 400,
+    "consumed_efault": 2,
+    "replacements": 100,
+    "two_child_batches": 50,
+    "thread_joins": 2,
+    "reaped_including_actors": 414,
+    "refusal_log_lines": 0,
+    "heap": [
+      236456,
+      2850408,
+      2850408,
+      2854720,
+      2854720,
+      2865216,
+      2865216,
+      2865088,
+      2865088,
+      2865088,
+      2865088,
+      2865216,
+      2865216,
+      2865216,
+      2865216,
+      2865216,
+      2865216,
+      2865088,
+      2865088,
+      2865088
+    ],
+    "guest_timing": {
+      "prepare_ns": {
+        "n": 402,
+        "median": 3870794.0,
+        "p95": 12635778,
+        "maximum": 107377849
+      },
+      "replace_ns": {
+        "n": 100,
+        "median": 4993139.5,
+        "p95": 17355442,
+        "maximum": 30091984
+      }
+    }
+  },
+  "/tmp/boot15/serial.log": {
+    "serial_sha256": "3f17401c1228873933d0ca0b457d21ad8801b14ac4ed90713044bdbc4338ccb4",
+    "passes": 2,
+    "children": 402,
+    "successful_waits": 400,
+    "consumed_efault": 2,
+    "replacements": 100,
+    "two_child_batches": 50,
+    "thread_joins": 2,
+    "reaped_including_actors": 414,
+    "refusal_log_lines": 0,
+    "heap": [
+      240424,
+      2850792,
+      2850792,
+      2854976,
+      2854976,
+      2865216,
+      2865216,
+      2865216,
+      2865216,
+      2865216,
+      2865216,
+      2865216,
+      2865216,
+      2865216,
+      2865216,
+      2865216,
+      2865216,
+      2865088,
+      2865088,
+      2865088
+    ],
+    "guest_timing": {
+      "prepare_ns": {
+        "n": 402,
+        "median": 4807192.0,
+        "p95": 26565501,
+        "maximum": 144003175
+      },
+      "replace_ns": {
+        "n": 100,
+        "median": 6314384.5,
+        "p95": 17001757,
+        "maximum": 59170005
+      }
+    }
+  },
+  "/tmp/bootr5/serial.log": {
+    "serial_sha256": "734654093092ae5a7cd6a70ea2ca39ce2259fd459688e5284bf1f97fbbf224ca",
+    "passes": 2,
+    "children": 402,
+    "successful_waits": 400,
+    "consumed_efault": 2,
+    "replacements": 100,
+    "two_child_batches": 50,
+    "thread_joins": 2,
+    "reaped_including_actors": 414,
+    "refusal_log_lines": 0,
+    "heap": [
+      236328,
+      2850536,
+      2850408,
+      2854720,
+      2854720,
+      2865216,
+      2865216,
+      2865088,
+      2865088,
+      2865088,
+      2865088,
+      2865216,
+      2865216,
+      2865088,
+      2865088,
+      2865216,
+      2865216,
+      2865216,
+      2865216,
+      2865088
+    ],
+    "guest_timing": {
+      "prepare_ns": {
+        "n": 402,
+        "median": 3540725.5,
+        "p95": 50411388,
+        "maximum": 287891432
+      },
+      "replace_ns": {
+        "n": 100,
+        "median": 4640113.5,
+        "p95": 68749012,
+        "maximum": 407935759
+      }
+    }
+  },
+  "/tmp/bootr6/serial.log": {
+    "serial_sha256": "0c25ca534dd645cb667d3fabad7cb107a1a5d96a9c973419c0c01f8cfa851571",
+    "passes": 2,
+    "children": 402,
+    "successful_waits": 400,
+    "consumed_efault": 2,
+    "replacements": 100,
+    "two_child_batches": 50,
+    "thread_joins": 2,
+    "reaped_including_actors": 414,
+    "refusal_log_lines": 0,
+    "heap": [
+      240424,
+      2850536,
+      2850536,
+      2854720,
+      2854720,
+      2865216,
+      2865216,
+      2865216,
+      2865216,
+      2865216,
+      2865216,
+      2865216,
+      2865216,
+      2865088,
+      2865088,
+      2865088,
+      2865088,
+      2865088,
+      2865088,
+      2865088
+    ],
+    "guest_timing": {
+      "prepare_ns": {
+        "n": 402,
+        "median": 4827625.0,
+        "p95": 55447053,
+        "maximum": 544370310
+      },
+      "replace_ns": {
+        "n": 100,
+        "median": 12490833.0,
+        "p95": 81225189,
+        "maximum": 296576552
+      }
+    }
+  }
+}

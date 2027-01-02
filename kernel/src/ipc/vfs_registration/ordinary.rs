@@ -9,7 +9,20 @@ use x86_64::VirtAddr;
 pub(crate) static REJECT_STDIO_PUBLICATION: core::sync::atomic::AtomicUsize =
     core::sync::atomic::AtomicUsize::new(0);
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Adapter {
+    Native,
+    Capability,
+    Fork,
+}
+
 pub(crate) enum Launch {
+    Fork {
+        snapshot: alloc::boxed::Box<crate::process::fd_table::FdTable>,
+        streams: [Option<(i32, FileDescriptor)>; 3],
+        service_tokens: [u64; 3],
+        service_streams_derived: bool,
+    },
     Native {
         #[cfg(devvm_apps)]
         app_digest: Option<sha2::digest::Output<sha2::Sha256>>,
@@ -45,7 +58,7 @@ fn mounts_ready(launch: &Launch, sched: &Scheduler, parent: &Process) -> bool {
 }
 
 pub(crate) fn stage(
-    mut child: Process,
+    mut child: alloc::boxed::Box<Process>,
     mut launch: Launch,
     sched: &mut Scheduler,
     pmm: &mut PhysicalMemoryManager,
@@ -63,7 +76,9 @@ pub(crate) fn stage(
     if matches!(&launch, Launch::Capability { attachment: Some(_), .. }) {
         child.restrict_account_member_roles();
     }
-    if let Launch::Native { streams, service_tokens, .. } = &mut launch {
+    if let Launch::Native { streams, service_tokens, .. }
+        | Launch::Fork { streams, service_tokens, .. } = &mut launch
+    {
         let installed = (|| {
             for (fd, stream) in streams.iter().enumerate() {
                 let Some((_, source)) = stream.filter(|(_, entry)| entry.handle.is_service()) else {
@@ -104,7 +119,10 @@ pub(crate) fn stage(
     let claim =
         match runtime.stage_spawn_inner(idx, owner.private_identity(), sched, caps, true, true) {
             Ok(claim) => claim,
-            Err(_) => {
+            Err(error) => {
+                #[cfg(feature = "native_c_guest")]
+                crate::serial_println!("[PROCESS] stage {:?}", error);
+                let _ = error;
                 drop(runtime);
                 owner.rollback_unstaged(sched, pmm);
                 return Err(SpawnError::NamespaceUnavailable);
@@ -138,10 +156,11 @@ pub(super) fn park(sched: &mut Scheduler, idx: usize) {
 }
 
 pub(crate) fn resume(
-    native: bool,
+    adapter: Adapter,
     sched: &mut Scheduler,
     caps: &mut CapabilityBroker,
 ) -> Option<Result<Progress, SpawnError>> {
+    let native = adapter != Adapter::Capability;
     let idx = sched.current_process_index()?;
     let exact = process_identity(&sched.processes[idx]);
     let mut runtime = RUNTIME.lock();
@@ -152,7 +171,11 @@ pub(crate) fn resume(
                 && call
                     .ordinary
                     .as_ref()
-                    .is_some_and(|launch| matches!(**launch, Launch::Native { .. }) == native)
+                    .is_some_and(|launch| match **launch {
+                        Launch::Native { .. } => adapter == Adapter::Native,
+                        Launch::Capability { .. } => adapter == Adapter::Capability,
+                        Launch::Fork { .. } => adapter == Adapter::Fork,
+                    })
         })
     })?;
     let claim = runtime.spawns[row].as_ref().unwrap().claim;
@@ -162,7 +185,10 @@ pub(crate) fn resume(
             return Some(Ok(Progress::Parked));
         }
         Ok(Some(Terminal::Retained(_))) => {}
-        _ => {
+        failure => {
+            #[cfg(feature = "native_c_guest")]
+            crate::serial_println!("[PROCESS] retain {:?}", failure);
+            let _ = failure;
             abandon(&mut runtime, row, claim);
             return Some(Err(SpawnError::NamespaceUnavailable));
         }
@@ -203,6 +229,13 @@ pub(crate) fn resume(
                 }
             }
             let valid = match &*launch {
+                Launch::Fork { snapshot, service_tokens, service_streams_derived, .. } => {
+                    (*service_streams_derived || *service_tokens == [0; 3])
+                        && parent.is_linux_compat()
+                        && (0..256).all(|fd| snapshot.get(fd) == parent.fd_table.get(fd))
+                        && parent.account_membership.is_none_or(|reference|
+                            caps.session_allocation_live(reference, tick))
+                }
                 Launch::Native { membership, streams, service_tokens, service_streams_derived, .. } => {
                     parent.account_membership == *membership
                         && (*service_streams_derived || *service_tokens == [0; 3])
@@ -282,6 +315,14 @@ pub(crate) fn resume(
     match slot {
         Ok(slot) => {
             let mut launch = launch;
+            if let Launch::Fork { snapshot, .. } = &mut *launch {
+                // Publication cannot fail now. Drop private bootstrap descriptions,
+                // then adopt shared descriptions while the source remains locked.
+                let membership = sched.processes[idx].account_membership;
+                let child = &mut sched.processes[slot];
+                child.fd_table.commit_fork(snapshot);
+                child.account_membership = membership;
+            }
             if let Launch::Capability {
                 attachment, identity, ..
             } = &mut *launch
@@ -297,7 +338,10 @@ pub(crate) fn resume(
             }
             Some(Ok(Progress::Published(slot, launch)))
         }
-        Err(_) => {
+        Err(error) => {
+            #[cfg(feature = "native_c_guest")]
+            crate::serial_println!("[PROCESS] publish {:?}", error);
+            let _ = error;
             runtime.spawns[row].as_mut().unwrap().ordinary = Some(launch);
             abandon(&mut runtime, row, claim);
             Some(Err(SpawnError::NamespaceUnavailable))

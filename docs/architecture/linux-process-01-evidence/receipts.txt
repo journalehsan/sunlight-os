@@ -1,0 +1,49 @@
+[PROCESS-CHECK] case=0 slots=4 live=4 pending=0 cleanup=0 ipc=0 futex=0 heap=236456
+[NATIVE-C-START] case=0 name=child pid=6 bytes=13384 uid=1000
+[NATIVE-C-STREAM] case=0 fd=1 hex=7265617065642034320a726561706564203130300a
+[PROCESS-CHECK] case=0 slots=6 live=4 pending=0 cleanup=0 ipc=0 futex=0 heap=2850408
+[NATIVE-C-RESULT] case=0 exit=0 stdout=21 stderr=0 clean=1 file_before=0 file_after=0 private_before=2648 private_after=2648 pt_before=34 pt_after=34 rows=0:0 refs=0:0 names=5:5
+[PROCESS-CHECK] case=1 slots=6 live=4 pending=0 cleanup=0 ipc=0 futex=0 heap=2850408
+[NATIVE-C-START] case=1 name=launcher pid=107 bytes=9256 uid=1000
+[NATIVE-C-STREAM] case=1 fd=1 hex=776f726b6572732035300a
+[PROCESS-CHECK] case=1 slots=6 live=4 pending=0 cleanup=0 ipc=0 futex=0 heap=2854720
+[NATIVE-C-RESULT] case=1 exit=0 stdout=11 stderr=0 clean=1 file_before=0 file_after=0 private_before=2648 private_after=2648 pt_before=34 pt_after=34 rows=0:0 refs=0:0 names=5:5
+[PROCESS-CHECK] case=2 slots=6 live=4 pending=0 cleanup=0 ipc=0 futex=0 heap=2854720
+[NATIVE-C-START] case=2 name=batch pid=158 bytes=9312 uid=1000
+[NATIVE-C-STREAM] case=2 fd=1 hex=626174636865732032350a
+[PROCESS-CHECK] case=2 slots=7 live=4 pending=0 cleanup=0 ipc=0 futex=0 heap=2865216
+[NATIVE-C-RESULT] case=2 exit=0 stdout=11 stderr=0 clean=1 file_before=0 file_after=0 private_before=2648 private_after=2648 pt_before=34 pt_after=34 rows=0:0 refs=0:0 names=5:5
+[PROCESS-CHECK] case=3 slots=7 live=4 pending=0 cleanup=0 ipc=0 futex=0 heap=2865216
+[NATIVE-C-START] case=3 name=failure pid=209 bytes=9240 uid=1000
+[NATIVE-C-STREAM] case=3 fd=1 hex=6f6666736574206f6b0a
+[PROCESS-CHECK] case=3 slots=7 live=4 pending=0 cleanup=0 ipc=0 futex=0 heap=2865088
+[NATIVE-C-RESULT] case=3 exit=0 stdout=10 stderr=0 clean=1 file_before=0 file_after=0 private_before=2648 private_after=2648 pt_before=34 pt_after=34 rows=0:0 refs=0:0 names=5:5
+[PROCESS-CHECK] case=4 slots=7 live=4 pending=0 cleanup=0 ipc=0 futex=0 heap=2865088
+[NATIVE-C-START] case=4 name=thread pid=211 bytes=5184 uid=1000
+[PROCESS-CHECK] case=4 slots=7 live=4 pending=0 cleanup=0 ipc=0 futex=0 heap=2865088
+[NATIVE-C-RESULT] case=4 exit=0 stdout=0 stderr=0 clean=1 file_before=0 file_after=0 private_before=2648 private_after=2648 pt_before=34 pt_after=34 rows=0:0 refs=0:0 names=5:5
+[PROCESS-CHECK] case=5 slots=7 live=4 pending=0 cleanup=0 ipc=0 futex=0 heap=2865088
+[NATIVE-C-START] case=5 name=child pid=213 bytes=13384 uid=1000
+[NATIVE-C-STREAM] case=5 fd=1 hex=7265617065642034320a726561706564203130300a
+[PROCESS-CHECK] case=5 slots=7 live=4 pending=0 cleanup=0 ipc=0 futex=0 heap=2865216
+[NATIVE-C-RESULT] case=5 exit=0 stdout=21 stderr=0 clean=1 file_before=0 file_after=0 private_before=2648 private_after=2648 pt_before=34 pt_after=34 rows=0:0 refs=0:0 names=5:5
+[PROCESS-CHECK] case=6 slots=7 live=4 pending=0 cleanup=0 ipc=0 futex=0 heap=2865216
+[NATIVE-C-START] case=6 name=launcher pid=314 bytes=9256 uid=1000
+[NATIVE-C-STREAM] case=6 fd=1 hex=776f726b6572732035300a
+[PROCESS-CHECK] case=6 slots=7 live=4 pending=0 cleanup=0 ipc=0 futex=0 heap=2865216
+[NATIVE-C-RESULT] case=6 exit=0 stdout=11 stderr=0 clean=1 file_before=0 file_after=0 private_before=2648 private_after=2648 pt_before=34 pt_after=34 rows=0:0 refs=0:0 names=5:5
+[PROCESS-CHECK] case=7 slots=7 live=4 pending=0 cleanup=0 ipc=0 futex=0 heap=2865216
+[NATIVE-C-START] case=7 name=batch pid=365 bytes=9312 uid=1000
+[NATIVE-C-STREAM] case=7 fd=1 hex=626174636865732032350a
+[PROCESS-CHECK] case=7 slots=7 live=4 pending=0 cleanup=0 ipc=0 futex=0 heap=2865216
+[NATIVE-C-RESULT] case=7 exit=0 stdout=11 stderr=0 clean=1 file_before=0 file_after=0 private_before=2648 private_after=2648 pt_before=34 pt_after=34 rows=0:0 refs=0:0 names=5:5
+[PROCESS-CHECK] case=8 slots=7 live=4 pending=0 cleanup=0 ipc=0 futex=0 heap=2865216
+[NATIVE-C-START] case=8 name=failure pid=416 bytes=9240 uid=1000
+[NATIVE-C-STREAM] case=8 fd=1 hex=6f6666736574206f6b0a
+[PROCESS-CHECK] case=8 slots=7 live=4 pending=0 cleanup=0 ipc=0 futex=0 heap=2865088
+[NATIVE-C-RESULT] case=8 exit=0 stdout=10 stderr=0 clean=1 file_before=0 file_after=0 private_before=2648 private_after=2648 pt_before=34 pt_after=34 rows=0:0 refs=0:0 names=5:5
+[PROCESS-CHECK] case=9 slots=7 live=4 pending=0 cleanup=0 ipc=0 futex=0 heap=2865088
+[NATIVE-C-START] case=9 name=thread pid=418 bytes=5184 uid=1000
+[PROCESS-CHECK] case=9 slots=7 live=4 pending=0 cleanup=0 ipc=0 futex=0 heap=2865088
+[NATIVE-C-RESULT] case=9 exit=0 stdout=0 stderr=0 clean=1 file_before=0 file_after=0 private_before=2648 private_after=2648 pt_before=34 pt_after=34 rows=0:0 refs=0:0 names=5:5
+[NATIVE-C-DONE] cases=10

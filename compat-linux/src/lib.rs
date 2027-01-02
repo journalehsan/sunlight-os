@@ -20,6 +20,7 @@ pub mod futex;
 pub mod iovec;
 pub mod madvise;
 pub mod open_flags;
+pub mod wait;
 
 use heapless::{LinearMap, String, Vec};
 
